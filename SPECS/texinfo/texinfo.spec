@@ -9,18 +9,15 @@
 %global __provides_exclude ^(libtool|perl)\\(
 
 Name:           texinfo
-Version:        7.2
+Version:        7.3
 Release:        %autorelease
 Summary:        Tools needed to create Texinfo format documentation files
 License:        GPL-3.0-or-later
 URL:            https://www.gnu.org/software/texinfo/texinfo.html
 VCS:            git:https://https.git.savannah.gnu.org/git/texinfo.git
-#!RemoteAsset:  sha256:0329d7788fbef113fa82cb80889ca197a344ce0df7646fe000974c5d714363a6
-Source0:        https://ftpmirror.gnu.org/gnu/%{name}/%{name}-%{version}.tar.xz
+#!RemoteAsset:  sha256:51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e
+Source0:        https://ftpmirror.gnu.org/gnu/texinfo/texinfo-%{version}.tar.xz
 BuildSystem:    autotools
-
-# Fix tests treat the extra stderr output as failures
-Patch0:         0001-texinfo-7.2-fix-perl-precedence-warnings.patch
 
 BuildRequires:  perl-devel
 BuildRequires:  pkgconfig(ncurses)
