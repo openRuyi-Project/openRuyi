@@ -6,27 +6,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           findutils
-Version:        4.10.0
+Version:        4.11.0
 Release:        %autorelease
 Summary:        The GNU versions of find utilities (find and xargs)
 License:        GPL-3.0-or-later
 URL:            https://www.gnu.org/software/findutils/
 VCS:            git:https://https.git.savannah.gnu.org/git/findutils.git
-#!RemoteAsset
-Source0:        https://ftpmirror.gnu.org/gnu/%{name}/%{name}-%{version}.tar.xz
-#!RemoteAsset
-Source1:        https://ftpmirror.gnu.org/gnu/%{name}/%{name}-%{version}.tar.xz.sig
-#!RemoteAsset
-Source2:        https://savannah.gnu.org/project/release-gpgkeys.php?group=%{name}&download=1&file=./%{name}.keyring
+#!RemoteAsset:  sha256:bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd
+Source0:        https://ftp.gnu.org/gnu/findutils/findutils-%{version}.tar.xz
 BuildSystem:    autotools
 
-# adds a new option -xautofs to find to not descend into directories on autofs file systems
-Patch0:         findutils-xautofs.patch
-# https://git.savannah.gnu.org/cgit/findutils.git/commit/?id=e5d6eb919b9
-Patch1:         findutils-avoid-crash-system-loop.patch
-
-BuildOption(conf): --libexecdir=%{_libdir}/find
-BuildOption(conf): --localstatedir=%{_localstatedir}/lib
+BuildOption(conf):  --libexecdir=%{_libdir}/find
+BuildOption(conf):  --localstatedir=%{_localstatedir}/lib
 
 BuildRequires:  automake
 # BuildRequire dejagnu for 'runtest' to execute all tests.
@@ -64,8 +55,8 @@ rm %{buildroot}%{_mandir}/man5/locatedb.5*
 %{_bindir}/find
 %{_bindir}/xargs
 %{_infodir}/find.info*.gz
-%{_mandir}/man1/find.1%{?ext_man}
-%{_mandir}/man1/xargs.1%{?ext_man}
+%{_mandir}/man1/find.1*
+%{_mandir}/man1/xargs.1*
 
 %changelog
-%{?autochangelog}
+%autochangelog
