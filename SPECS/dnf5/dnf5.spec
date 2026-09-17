@@ -8,18 +8,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dnf5
-Version:        5.4.2.0
+Version:        5.4.5.0
 Release:        %autorelease
 Summary:        Command-line package manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/rpm-software-management/dnf5
-#!RemoteAsset:  sha256:fd37bad6c772bd0cc784a7a8808d530dfc06782f8dc7b225752eb296fcd1b7ad
+#!RemoteAsset:  sha256:fdfd7d9cdf0bb2e2235815869b574ccf7cc6082e8a27af9eb87c7f5cb6c8f6a6
 Source0:        https://github.com/rpm-software-management/dnf5/archive/%{version}/dnf5-%{version}.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DVERSION_PRIME:STRING=5
 BuildOption(conf):  -DVERSION_MAJOR:STRING=4
-BuildOption(conf):  -DVERSION_MINOR:STRING=2
+BuildOption(conf):  -DVERSION_MINOR:STRING=5
 BuildOption(conf):  -DVERSION_MICRO:STRING=0
 BuildOption(conf):  -DPACKAGE_VERSION:STRING=%{version}
 BuildOption(conf):  -DWITH_LIBDNF5_CLI:BOOL=ON
@@ -155,9 +155,10 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %dir %{_datadir}/dnf5/dnf5-plugins
 %dir %{_sysconfdir}/dnf/dnf5-plugins
 %dir %{_libdir}/libdnf5/plugins
-%{_sysconfdir}/bash_completion.d/dnf5
-%{_datadir}/zsh/site-functions/_dnf5
 %{_bindir}/dnf-automatic
+%{_datadir}/dbus-1/interfaces/org.rpm.dnf.v0.Automatic.xml
+%{_datadir}/dbus-1/system.d/org.rpm.dnf.v0.Automatic.conf
+%{_sysconfdir}/bash_completion.d/dnf5
 %{_unitdir}/dnf-automatic.service
 %{_unitdir}/dnf-automatic.timer
 %{_unitdir}/dnf5-automatic.service
@@ -166,6 +167,7 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %{_unitdir}/dnf5-makecache.timer
 %{_unitdir}/dnf5-offline-transaction-cleanup.service
 %{_unitdir}/dnf5-offline-transaction.service
+%{zsh_completions_dir}/_dnf5
 
 %files -n libdnf5
 %license lgpl-2.1.txt
@@ -186,6 +188,7 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %{_libdir}/libdnf5.so.*
 %ghost %attr(0755, root, root) %dir %{_var}/cache/libdnf5
 %ghost %attr(0755, root, root) %dir %{_sharedstatedir}/dnf
+%{_tmpfilesdir}/libdnf5.conf
 
 %files -n libdnf5-cli
 %{_libdir}/libdnf5-cli.so.*
@@ -198,6 +201,7 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/expired-pgp-keys.conf
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/local.conf
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/python_plugins_loader.conf
+%config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/00-systemd-inhibit.conf
 %dir %{_libdir}/dnf5
 %dir %{_libdir}/dnf5/plugins
 %doc %{_libdir}/dnf5/plugins/README
