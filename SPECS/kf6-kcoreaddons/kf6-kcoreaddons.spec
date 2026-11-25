@@ -12,17 +12,21 @@
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-kcoreaddons
-Version:        6.31.0
+Version:        6.32.0
 Release:        %autorelease
 Summary:        Utilities for core application functionality and accessing the OS
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            https://invent.kde.org/frameworks/kcoreaddons
-#!RemoteAsset:  sha256:d3a843249177a6e51714a7211c73829cb071dbebe4f30404423bbbc57ca5ee95
-Source:         https://download.kde.org/stable/frameworks/6.31/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:f7373a77afae97099de4359fba13987b46618ccb952f94ddc11c9d31277fe651
+Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
-BuildOption(conf):  -DBUILD_TESTING=OFF
+# knetworkmountstestnoconfig asserts ~/.qttest/config/network_mounts is absent,
+# but the other knetworkmounts* tests create that same file; under parallel
+# ctest they race and it fails randomly.
+BuildOption(check):  -E '^(kdirwatch_(stat|qfswatch)_unittest|knetworkmountstestnoconfig)$'
+
 BuildOption(conf):  -DENABLE_PCH:BOOL=FALSE
 BuildOption(conf):  -DBUILD_PYTHON_BINDINGS:BOOL=OFF
 BuildOption(conf):  -DBUILD_QCH:BOOL=OFF
@@ -49,6 +53,7 @@ BuildRequires:  python3dist(wheel)
 BuildRequires:  clang-devel
 BuildRequires:  cmake(Shiboken6)
 BuildRequires:  cmake(PySide6)
+BuildRequires:  cmake(Qt6CorePrivate) >= %{qt6_version}
 
 Requires:       shared-mime-info >= 1.8
 
@@ -76,6 +81,10 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description -n python-%{name}
 The package contains the PySide6 bindings library for %{name}.
+
+%check -p
+export QT_QPA_PLATFORM=offscreen
+export QT_LOGGING_TO_CONSOLE=1
 
 %files
 %license LICENSES/*
