@@ -7,21 +7,19 @@
 %define qt6_version 6.8.0
 
 %define rname networkmanager-qt
-# Full KF6 version (e.g. 6.31.0)
+# Full KF6 version (e.g. 6.32.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-networkmanager-qt
-Version:        6.31.0
+Version:        6.32.0
 Release:        %autorelease
 Summary:        A Qt wrapper for NetworkManager DBus API
 License:        LGPL-2.1-only OR LGPL-3.0-only
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/networkmanager-qt.git
-#!RemoteAsset:  sha256:b045f7430f66f16c7bb9ee8c254fe6d3631a74260c1b9be6b4c9ab1873ec9f5e
-Source:         https://download.kde.org/stable/frameworks/6.31/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:028134ebcb8aba0394377775a15741c8dc3fc33af9651508a6d819ac1e7f31a0
+Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
-
-BuildOption(conf):  -DBUILD_TESTING=OFF
 
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
 BuildRequires:  pkgconfig
@@ -35,6 +33,7 @@ BuildRequires:  qt6-doctools
 BuildRequires:  qt6-linguist
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(libnm) >= 1.4.0
+BuildRequires:  dbus-tools
 
 %description
 NetworkManagerQt provides access to all NetworkManager features
@@ -55,6 +54,11 @@ NetworkManagerQt provides access to all NetworkManager features
 exposed on DBus. It allows you to manage your connections and control
 your network devices and also provides a library for parsing connection
 settings which are used in DBus communication. Development files.
+
+%check
+export QT_QPA_PLATFORM=offscreen
+export QT_LOGGING_TO_CONSOLE=1
+dbus-run-session -- sh -c '%{ctest -E "^(managertest|settingstest)$"}'
 
 %files
 %doc README.md
