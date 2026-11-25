@@ -11,17 +11,15 @@
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-kio
-Version:        6.31.0
+Version:        6.32.0
 Release:        %autorelease
 Summary:        Network transparent access to files and data
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/kio
-#!RemoteAsset:  sha256:cdc8e3787be1f4a5c8f8a45fabab5cf540ef6380c549c6fd984f15f093b5eac0
-Source:         https://download.kde.org/stable/frameworks/6.31/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:d16d302a3db7a140703082f0a9a7c7127a5bff795c497f2ae7f8cbb53b100b59
+Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
-
-BuildOption(conf):  -DBUILD_TESTING=OFF
 
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
 BuildRequires:  attr-devel
@@ -70,6 +68,7 @@ BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(x11)
 BuildRequires:  docbook-xsl
 BuildRequires:  docbook-dtds
+BuildRequires:  dbus-tools
 Requires:       kf6-kded >= %{_kf6_version}
 # For discrete GPU discovery
 Recommends:     switcheroo-control
@@ -111,6 +110,15 @@ Development files.
 %install -a
 # Use langpacks macro to auto-split translations
 %find_lang %{name} --with-qt --all-name --generate-subpackages
+
+%check
+export QT_QPA_PLATFORM=offscreen
+export QT_LOGGING_TO_CONSOLE=1
+# mimetypefinderjob/openurljob: need network; commandlauncherjob_service: env-dependent
+# The rest rely on KMountPoint (/proc/self/mountinfo) and the trash: in a chroot
+# build (pbuild --vm-type=chroot) mountinfo shows the host's mounts, so mount
+# lookup and trash location fail.
+dbus-run-session -- sh -c '%{ctest -E "^(kiocore-mimetypefinderjobtest|kiogui-openurljobtest|kiogui-commandlauncherjob_servicetest|kioworkers-testtrash|kiocore-kmountpointtest|kiocore-deleteortrashjobtest|kiocore-jobtest|kiocore-kfileitemtest|kiowidgets-dropjobtest|kiowidgets-fileundomanagertest|kiowidgets-kdirmodeltest|kiofilewidgets-kdirlistertest)$"}'
 
 %files -f %{name}.lang
 %license LICENSES/*
