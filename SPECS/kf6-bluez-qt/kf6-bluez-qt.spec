@@ -7,21 +7,19 @@
 %define qt6_version 6.9.0
 
 %define rname bluez-qt
-# Full KF6 version (e.g. 6.31.0)
+# Full KF6 version (e.g. 6.32.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-bluez-qt
-Version:        6.31.0
+Version:        6.32.0
 Release:        %autorelease
 Summary:        Async Bluez wrapper library
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/bluez-qt
-#!RemoteAsset:  sha256:22b25448c6b5372ee4fba15bb938e698a599cec0d69816ceb0405451c879c827
-Source:         https://download.kde.org/stable/frameworks/6.31/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:53f9705366f1e142e921f3ec314d673d51341bd20d358c33ebe8fe4218d2cd6b
+Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
-
-BuildOption(conf):  -DBUILD_TESTING=OFF
 
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
 BuildRequires:  cmake(Qt6Core) >= %{qt6_version}
@@ -29,6 +27,7 @@ BuildRequires:  cmake(Qt6DBus) >= %{qt6_version}
 BuildRequires:  cmake(Qt6Network) >= %{qt6_version}
 BuildRequires:  cmake(Qt6Qml) >= %{qt6_version}
 BuildRequires:  cmake(Qt6Test) >= %{qt6_version}
+BuildRequires:  dbus-tools
 BuildRequires:  cmake(Qt6ToolsTools) >= %{qt6_version}
 BuildRequires:  qt6-qttools
 BuildRequires:  qt6-doctools
@@ -45,6 +44,12 @@ Requires:       cmake(Qt6DBus) >= %{qt6_version}
 
 %description    devel
 Development files for QBluez Async Bluez wrapper library.
+
+%check
+export QT_QPA_PLATFORM=offscreen
+export QT_LOGGING_TO_CONSOLE=1
+# fakebluez registers org.kde.bluezqt.test on the session bus
+dbus-run-session -- sh -c '%{ctest}'
 
 %files
 %doc README.md
