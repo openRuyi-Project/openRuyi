@@ -11,17 +11,17 @@
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-ki18n
-Version:        6.31.0
+Version:        6.32.0
 Release:        %autorelease
 Summary:        KDE Gettext-based UI text internationalization
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            https://invent.kde.org/frameworks/ki18n
-#!RemoteAsset:  sha256:9fa271c7a33b856451de1ed3ff105626c2763fbd3b11d3210b02cb30de43f2ba
-Source:         https://download.kde.org/stable/frameworks/6.31/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:b574b381e7510cf3b14d6a16f6ed5670220f10df7f2494c21a579d20ca1d017f
+Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
-BuildOption(conf):  -DBUILD_TESTING=OFF
+BuildOption(check):  -E '^(kcatalogtest|kcountrytest|kcountrysubdivisiontest|ktimezonetest)$'
 
 BuildRequires:  gettext-runtime
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
@@ -33,6 +33,7 @@ BuildRequires:  cmake(Qt6Widgets) >= %{qt6_version}
 BuildRequires:  qt6-qttools
 BuildRequires:  qt6-doctools
 BuildRequires:  qt6-linguist
+BuildRequires:  iso-codes-devel
 
 %description
 KI18n provides functionality for internationalizing user interface text
@@ -56,6 +57,10 @@ It wraps the standard Gettext functionality, so that the programmers
 and translators can use the familiar Gettext tools and workflows.
 Development files.
 
+%check -p
+export QT_QPA_PLATFORM=offscreen
+export QT_LOGGING_TO_CONSOLE=1
+
 %files
 %license LICENSES/*
 %doc README.md
@@ -73,6 +78,7 @@ Development files.
 %files devel
 %{_kf6_includedir}/KI18n/
 %{_kf6_includedir}/KI18nLocaleData/
+%{_kf6_includedir}/KI18nQml/
 %{_kf6_cmakedir}/KF6I18n/
 %{_kf6_libdir}/libKF6I18n.so
 %{_kf6_libdir}/libKF6I18nLocaleData.so
