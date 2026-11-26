@@ -171,13 +171,13 @@
 %global qemudocdir %{_docdir}/%{name}
 
 Name:           qemu
-Version:        11.1.2
+Version:        11.2.0
 Release:        %autorelease
 Summary:        Machine emulator and virtualizer
 License:        BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MIT
 URL:            http://www.qemu.org/
 VCS:            git:https://gitlab.com/qemu-project/qemu
-#!RemoteAsset:  sha256:731b5681e4bb18be313231579b8efd0296c5b015fa36dc533874b639ba838016
+#!RemoteAsset:  sha256:baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5
 Source0:        https://download.qemu.org/%{name}-%{version}.tar.xz
 Source1:        qemu-guest-agent.service
 Source2:        qemu-ga.sysconfig
@@ -200,6 +200,7 @@ BuildRequires:  pkgconfig(libaio)
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  python3dist(pip)
 BuildRequires:  python3dist(wheel)
+BuildRequires:  python3dist(setuptools)
 %if %{with have_block_iscsi}
 BuildRequires:  pkgconfig(libiscsi)
 %endif
@@ -1010,6 +1011,10 @@ pushd %{qemu_kvm_build}
 
 popd
 
+# Exclude build-generated Python bytecode from the packaged test sources.
+find %{buildroot}%{testsdir} -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+find %{buildroot}%{testsdir} -type d -name __pycache__ -empty -delete
+
 # We need to make the block device modules and other qemu SO files executable
 # otherwise RPM won't pick up their dependencies.
 chmod +x %{buildroot}%{_libdir}/%{name}/*.so
@@ -1024,9 +1029,6 @@ rm -rf %{buildroot}%{_datadir}/%{name}/openbios-sparc32
 rm -rf %{buildroot}%{_datadir}/%{name}/openbios-sparc64
 # Provided by package SLOF
 rm -rf %{buildroot}%{_datadir}/%{name}/slof.bin
-# Provided by package ipxe
-rm -rf %{buildroot}%{_datadir}/%{name}/pxe*rom
-rm -rf %{buildroot}%{_datadir}/%{name}/efi*rom
 # Provided by package seavgabios
 rm -rf %{buildroot}%{_datadir}/%{name}/vgabios*bin
 # Provided by package seabios
@@ -1685,6 +1687,11 @@ popd
 %endif
 
 %files system -f %{name}.lang
+%license %{_datadir}/qemu/hexagon-hypervisor-license.txt
+%{_datadir}/qemu/hexagon_booter_*
+%{_datadir}/qemu/hexagon_loadlinux_*
+%{_datadir}/qemu/efi-*.rom
+%{_datadir}/qemu/pxe-*.rom
 %{_bindir}/qemu-system-aarch64
 %{_bindir}/qemu-system-alpha
 %{_bindir}/qemu-system-hppa
