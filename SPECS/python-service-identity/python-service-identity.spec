@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
@@ -7,12 +8,12 @@
 %global srcname service_identity
 
 Name:           python-service-identity
-Version:        24.2.0
+Version:        26.1.0
 Release:        %autorelease
 Summary:        Service identity verification for pyOpenSSL
 License:        MIT
 URL:            https://github.com/pyca/service-identity
-#!RemoteAsset:  sha256:b8683ba13f0d39c6cd5d625d2c5f65421d6d707b013b375c355751557cbe8e09
+#!RemoteAsset:  sha256:6358c52882c96e66ac4a55eb3a72c7dd4a70763f8cc6fa4e70abde2656f4bf3b
 Source0:        https://files.pythonhosted.org/packages/source/s/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -38,6 +39,7 @@ relevant RFCs too.
 
 %files -f %{pyproject_files}
 %doc README.md
+%license LICENSE
 
 %changelog
 %autochangelog
