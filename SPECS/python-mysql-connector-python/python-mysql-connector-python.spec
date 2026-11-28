@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
@@ -8,13 +9,13 @@
 %global pypi_name mysql_connector_python
 
 Name:           python-%{srcname}
-Version:        9.7.0
+Version:        26.7.0
 Release:        %autorelease
 Summary:        MySQL driver written in Python
 License:        GPL-2.0-only WITH Universal-FOSS-exception-1.0
 URL:            https://dev.mysql.com/doc/connector-python/en/
 VCS:            git:https://github.com/mysql/mysql-connector-python.git
-#!RemoteAsset:  sha256:933887e71c871b6e9d8908459fe8303ebcf8feb5cc1e1c49caa6490e525cf78e
+#!RemoteAsset:  sha256:d8ff5ee236ea46661ee639336323e124ed868e37f3ea991bdc5de5a146f39fd5
 Source0:        https://files.pythonhosted.org/packages/source/m/%{srcname}/%{pypi_name}-%{version}.tar.gz
 # The C extension (_mysql_connector) is not built because openRuyi currently
 # provides MariaDB Connector/C rather than Oracle MySQL C API as the system
