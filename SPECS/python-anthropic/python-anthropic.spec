@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: HNO3Miracle <xiangao.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname anthropic
 
 Name:           python-%{srcname}
-Version:        0.105.2
+Version:        1.7.0
 Release:        %autorelease
 Summary:        Official Python library for the Anthropic API
 License:        MIT
 URL:            https://github.com/anthropics/anthropic-sdk-python
-#!RemoteAsset:  sha256:0e26b90841c2dced7cc6e98d21d5517d0be33f1876b8e779f478202e28bcaa07
+#!RemoteAsset:  sha256:0ab1b04668606ba1ae93f6d9e8dcc2e0c4f0debebd4eea4773a3a595f0836db1
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -29,7 +30,7 @@ BuildRequires:  python3dist(distro)
 BuildRequires:  python3dist(docstring-parser)
 BuildRequires:  python3dist(hatch-fancy-pypi-readme)
 BuildRequires:  python3dist(hatchling)
-BuildRequires:  python3dist(httpx)
+BuildRequires:  python3dist(httpx2) >= 2.0.0
 BuildRequires:  python3dist(jiter)
 BuildRequires:  python3dist(pip)
 BuildRequires:  python3dist(pydantic)
