@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Jvle <keke.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname archinfo
 
 Name:           python-%{srcname}
-Version:        9.2.214
+Version:        10.0.0
 Release:        %autorelease
 Summary:        Collection of classes that contain architecture-specific information
-License:        BSD
+License:        BSD-2-Clause
 URL:            https://github.com/angr/archinfo
-#!RemoteAsset:  sha256:423c7a87dffbf039596b8c80d3828ee83a2465fb2056f790eb1e169605d2dab7
+#!RemoteAsset:  sha256:8e0006c77e42266f5bd719b7c1ad5116ed60f018c996bd11c1fe89363eb43e3c
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -21,7 +22,7 @@ BuildOption(install):  -l %{srcname}
 
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  pyproject-rpm-macros
-BuildRequires:  python3dist(setuptools)
+BuildRequires:  python3dist(setuptools) >= 77
 BuildRequires:  python3dist(pip) >= 19
 
 Provides:       python3-%{srcname} = %{version}-%{release}
