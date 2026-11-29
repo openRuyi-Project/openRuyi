@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname bibtexparser
 
 Name:           python-%{srcname}
-Version:        1.4.4
+Version:        2.0.1
 Release:        %autorelease
 Summary:        A BibTeX parsing library
-License:        BSD-3-Clause OR LGPL-3.0-or-later
+License:        MIT
 URL:            https://github.com/sciunto-org/python-bibtexparser
-#!RemoteAsset:  sha256:093b6c824f7a71d3a748867c4057b71f77c55b8dbc07efc993b781771520d8fb
+#!RemoteAsset:  sha256:672a59f4ba431c4e9a6647cc7c42a267b22e257bcd2cfdb661863f3756c9ab14
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -24,21 +25,19 @@ BuildRequires:  pkgconfig(python3)
 BuildRequires:  python3dist(pip)
 BuildRequires:  python3dist(setuptools)
 BuildRequires:  python3dist(wheel)
-BuildRequires:  python3dist(pyparsing)
+BuildRequires:  python3dist(pylatexenc) >= 2.10
 
 Provides:       python3-%{srcname} = %{version}-%{release}
 %python_provide python3-%{srcname}
 
 %description
-BibtexParser is a python library to parse BibTeX files. The code relies
-on pyparsing and is tested with unit tests.
+BibtexParser is a python library to parse BibTeX files. It provides tools for reading and writing BibTeX files.
 
 %generate_buildrequires
 %pyproject_buildrequires
 
 %files -f %{pyproject_files}
-%doc README.rst
-%license COPYING
+%doc README.md
 
 %changelog
 %autochangelog
