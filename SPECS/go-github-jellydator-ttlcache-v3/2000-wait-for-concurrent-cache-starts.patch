@@ -1,0 +1,49 @@
+Subject: [PATCH] tests: wait for both concurrent calls to Cache.Start
+
+The two goroutines can be scheduled on either side of Stop. In that
+case the second call starts a fresh cleaner and the leak detector fails
+after all tests have passed. Wait for the no-op call before stopping
+and for the running cleaner to exit afterwards.
+
+Reference: https://github.com/jellydator/ttlcache/blob/v3.4.1/cache_test.go
+Upstream-Status: Pending
+---
+--- a/cache_test.go
++++ b/cache_test.go
+@@ -1132,8 +1132,14 @@
+ 	cache.stopCh = make(chan struct{})
+ 	cache.stopped = true
+ 
+-	go cache.Start()
+-	go cache.Start() // should be no-op
++	// One Start runs the cleaner and the other must return without starting it.
++	returned := make(chan struct{}, 2)
++	start := func() {
++		cache.Start()
++		returned <- struct{}{}
++	}
++	go start()
++	go start()
+ 
+ 	assert.Eventually(t, func() bool {
+ 		cache.stopMu.Lock()
+@@ -1141,8 +1147,18 @@
+ 		return !cache.stopped
+ 	}, time.Second, time.Millisecond*100)
+ 
++	// Stopping before the second call runs could start a new cleaner.
++	select {
++	case <-returned:
++	case <-time.After(time.Second):
++		t.Error("concurrent Start did not return")
++	}
+ 	assert.NotPanics(t, cache.Stop)
+-
++	select {
++	case <-returned:
++	case <-time.After(time.Second):
++		t.Error("cleaner did not stop")
++	}
+ }
+ 
+ func Test_Cache_Stop(t *testing.T) {
