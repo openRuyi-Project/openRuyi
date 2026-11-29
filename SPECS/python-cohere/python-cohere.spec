@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname cohere
 
 Name:           python-%{srcname}
-Version:        6.1.0
+Version:        7.1.1
 Release:        %autorelease
 Summary:        Python Library for Accessing the Cohere API
 License:        MIT
 URL:            https://github.com/cohere-ai/cohere-python
-#!RemoteAsset:  sha256:6a52bb459b71b5e79735412ee1a8e87028c5b3afba050c39815fe03c083249b3
+#!RemoteAsset:  sha256:3b0fe2e4ab255db4939783c085d935d1f694f09fd625d60ce14c94fd92792889
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/cohere-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
