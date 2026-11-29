@@ -8,6 +8,9 @@
 
 %bcond rocm 1
 
+# Match the LLVM toolchain used by rocm-llvm.
+%global llvm_maj_ver 22
+
 %define _name           ollama
 %define go_import_path  github.com/ollama/ollama
 %define _vpath_srcdir %{_builddir}/go/src/%{go_import_path}
@@ -91,11 +94,9 @@ BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(gopkg.in/yaml.v3)
 %if %{with rocm}
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(Clang)
 BuildRequires:  cmake(hip)
 BuildRequires:  cmake(hipblas)
 BuildRequires:  cmake(hsa-runtime64)
-BuildRequires:  cmake(LLVM)
 BuildRequires:  cmake(rocblas)
 BuildRequires:  cmake(rocsolver)
 BuildRequires:  pkgconfig(libdrm_amdgpu)
@@ -103,8 +104,10 @@ BuildRequires:  pkgconfig(libelf)
 BuildRequires:  pkgconfig(numa)
 BuildRequires:  rocm-llvm-macros
 BuildRequires:  rocminfo
-BuildRequires:  clang-tools-extra-devel
-BuildRequires:  compiler-rt
+BuildRequires:  clang-devel(major) = %{llvm_maj_ver}
+BuildRequires:  clang%{llvm_maj_ver}-tools-extra-devel
+BuildRequires:  compiler-rt(major) = %{llvm_maj_ver}
+BuildRequires:  llvm-devel(major) = %{llvm_maj_ver}
 BuildRequires:  hipcc
 %endif
 
