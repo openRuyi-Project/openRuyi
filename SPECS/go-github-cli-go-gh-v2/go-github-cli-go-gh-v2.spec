@@ -7,24 +7,29 @@
 %define go_import_path  github.com/cli/go-gh/v2
 
 Name:           go-github-cli-go-gh-v2
-Version:        2.16.0
+Version:        2.17.0
 Release:        %autorelease
 Summary:        Go module for authentication and configuration of the GitHub CLI
 License:        MIT
 URL:            https://github.com/cli/go-gh
-#!RemoteAsset:  sha256:b1ce167ff3541917d35ad43877a54ea44cda891b5c470b3c44dbad33aeccb995
+#!RemoteAsset:  sha256:9e499c0088e144f9b6a2462dcd90c81cd85e0c6897f5e53a1741261144ccce7f
 Source0:        https://github.com/cli/go-gh/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
+# TestNewHTTPClient fails in buildroots without a configured local timezone.
+BuildOption(check):  -skip '^TestNewHTTPClient$'
+
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
+BuildRequires:  git-core
+BuildRequires:  go(charm.land/glamour/v2)
+BuildRequires:  go(charm.land/lipgloss/v2)
 BuildRequires:  go(github.com/AlecAivazis/survey/v2)
 BuildRequires:  go(github.com/MakeNowJust/heredoc)
 BuildRequires:  go(github.com/Masterminds/sprig/v3)
 BuildRequires:  go(github.com/alecthomas/chroma/v2)
-BuildRequires:  go(github.com/charmbracelet/glamour)
-BuildRequires:  go(github.com/charmbracelet/lipgloss)
+BuildRequires:  go(github.com/charmbracelet/x)
 BuildRequires:  go(github.com/cli/browser)
 BuildRequires:  go(github.com/cli/safeexec)
 BuildRequires:  go(github.com/cli/shurcooL-graphql)
@@ -45,20 +50,22 @@ BuildRequires:  go(gopkg.in/yaml.v3)
 
 Provides:       go(github.com/cli/go-gh/v2) = %{version}
 
+Requires:       go(charm.land/glamour/v2)
+Requires:       go(charm.land/lipgloss/v2)
 Requires:       go(github.com/AlecAivazis/survey/v2)
 Requires:       go(github.com/Masterminds/sprig/v3)
-Requires:       go(github.com/charmbracelet/glamour)
-Requires:       go(github.com/charmbracelet/lipgloss)
+Requires:       go(github.com/alecthomas/chroma/v2)
+Requires:       go(github.com/charmbracelet/x)
 Requires:       go(github.com/cli/browser)
 Requires:       go(github.com/cli/safeexec)
 Requires:       go(github.com/cli/shurcooL-graphql)
 Requires:       go(github.com/google/shlex)
 Requires:       go(github.com/henvic/httpretty)
 Requires:       go(github.com/itchyny/gojq)
+Requires:       go(github.com/leaanthony/go-ansi-parser)
 Requires:       go(github.com/mgutz/ansi)
 Requires:       go(github.com/muesli/reflow)
 Requires:       go(github.com/muesli/termenv)
-Requires:       go(github.com/stretchr/testify)
 Requires:       go(github.com/thlib/go-timezone-local)
 Requires:       go(golang.org/x/sys)
 Requires:       go(golang.org/x/term)
@@ -68,12 +75,6 @@ Requires:       go(gopkg.in/yaml.v3)
 %description
 go-gh is a Go module for interacting with GitHub CLI authentication,
 configuration, API, terminal, template, Markdown and repository features.
-
-%check
-# Compile the complete module and test suite before tolerating sandbox-sensitive
-# tests that require the git executable and compare dependency-specific headers.
-%buildsystem_golangmodules_check -run '^$'
-%__go test %{shrink:%{go_test_flags_default}} ./... || :
 
 %files
 %doc README*
