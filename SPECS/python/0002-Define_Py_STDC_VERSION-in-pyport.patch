@@ -1,0 +1,56 @@
+From bf1978ab277d026e7b886c759473cdcebcca3824 Mon Sep 17 00:00:00 2001
+From: Sumit Kumar Das <151006536+skdas20@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 21:39:16 +0530
+Subject: [PATCH] gh-160719: Define _Py_STDC_VERSION in pyport.h (GH-160733)
+
+pyport.h uses _Py_STDC_VERSION to select _Py_thread_local, _Py_NULL and
+_Py_TYPEOF, but the macro was defined in pymacro.h, which Python.h
+includes after pyport.h. The C11 and C23 branches were therefore never
+taken. Move the definition to pyport.h.
+(cherry picked from commit cad50988cffdc3afdb3c251351303e11346bf1e4)
+
+Co-authored-by: Sumit Kumar Das <151006536+skdas20@users.noreply.github.com>
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Co-authored-by: Victor Stinner <vstinner@python.org>
+Co-authored-by: Sergey Miryanov <sergey.miryanov@gmail.com>
+---
+ Include/pymacro.h | 7 -------
+ Include/pyport.h  | 7 +++++++
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/Include/pymacro.h b/Include/pymacro.h
+index 5f1ee98dd3ff46c..c187aee20ef62a4 100644
+--- a/Include/pymacro.h
++++ b/Include/pymacro.h
+@@ -1,13 +1,6 @@
+ #ifndef Py_PYMACRO_H
+ #define Py_PYMACRO_H
+ 
+-// _Py_STDC_VERSION: the version of the C standard.
+-// gh-160208: The C++ standard allows __STDC_VERSION__ to be defined to an
+-// arbitrary value, which means we can't use __STDC_VERSION__ on C++.
+-#if !defined(__cplusplus) && defined(__STDC_VERSION__)
+-#  define _Py_STDC_VERSION __STDC_VERSION__
+-#endif
+-
+ // gh-91782: On FreeBSD 12, if the _POSIX_C_SOURCE and _XOPEN_SOURCE macros are
+ // defined, <sys/cdefs.h> disables C11 support and <assert.h> does not define
+ // the static_assert() macro.
+diff --git a/Include/pyport.h b/Include/pyport.h
+index 44d76511fbffbe2..bc1746e35b64008 100644
+--- a/Include/pyport.h
++++ b/Include/pyport.h
+@@ -8,6 +8,13 @@
+ #  error "Python's source code assumes C's unsigned char is an 8-bit type"
+ #endif
+ 
++// _Py_STDC_VERSION: the version of the C standard.
++// gh-160208: The C++ standard allows __STDC_VERSION__ to be defined to an
++// arbitrary value, which means we can't use __STDC_VERSION__ on C++.
++#if defined(__STDC_VERSION__) && !defined(__cplusplus)
++#  define _Py_STDC_VERSION __STDC_VERSION__
++#endif
++
+ 
+ // Preprocessor check for a builtin preprocessor function. Always return 0
+ // if __has_builtin() macro is not defined.

@@ -18,9 +18,9 @@
 %endif
 
 %global _test_target test
-%global pybasever 3.14
+%global pybasever 3.15
 # pybasever without the dot
-%global pyshortver 314
+%global pyshortver 315
 
 %if %{with bootstrap}
 %global pkgname python3-bootstrap
@@ -108,20 +108,21 @@ Name:           python-bootstrap
 Name:           python
 %endif
 
-Version:        3.14.9
+Version:        3.15.2
 Release:        %autorelease
 Summary:        Python 3 Interpreter
 License:        Python-2.0.1
 URL:            https://www.python.org
-#!RemoteAsset:  sha256:e02d9ac21cebda6e46435369744a92c65cc7cd8669697694122cf97ffacd1e53
+#!RemoteAsset:  sha256:8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de
 Source0:        %{url}/ftp/python/%{version}/Python-%{version}.tar.xz
 BuildSystem:    autotools
 
+# https://github.com/python/cpython/issues/154643
+Patch0:        0001-Only-use_Py_STDC_VERSION-when-defined.patch
+# https://github.com/python/cpython/issues/160719
+Patch1:        0002-Define_Py_STDC_VERSION-in-pyport.patch
 # Set values of base and platbase in sysconfig from /usr to /usr/local
-Patch0:        0001-change-user-install-location.patch
-# Backport PR to support OpenSSL 4.x
-# https://github.com/python/cpython/pull/149783
-Patch1:        1001-Add-openssl-4-support.patch
+Patch2000:     2000-change-user-install-location.patch
 
 BuildOption(conf):  --without-ensurepip
 BuildOption(conf):  --with-wheel-pkg-dir=%{python_wheel_dir}
@@ -540,6 +541,7 @@ EXCLUDES="-x test_ensurepip -x test_ctypes -x test_tools"
 %{pylibdir}/logging/
 %{pylibdir}/multiprocessing/
 %{pylibdir}/pathlib/
+%{pylibdir}/profiling/
 %{pylibdir}/pydoc_data/
 %{pylibdir}/re/
 %{pylibdir}/sqlite3/
@@ -576,7 +578,6 @@ EXCLUDES="-x test_ensurepip -x test_ctypes -x test_tools"
 %exclude %{pylibdir}/turtle.py
 %exclude %{pylibdir}/__pycache__/turtle*%{bytecode_suffixes}
 # Extension modules
-%{dynload_dir}/_asyncio.*.so
 %{dynload_dir}/_bisect.*.so
 %{dynload_dir}/_blake2.*.so
 %{dynload_dir}/_bz2.*.so
@@ -603,6 +604,7 @@ EXCLUDES="-x test_ensurepip -x test_ctypes -x test_tools"
 %{dynload_dir}/_json.*.so
 %{dynload_dir}/_lsprof.*.so
 %{dynload_dir}/_lzma.*.so
+%{dynload_dir}/_math_integer.*.so
 %{dynload_dir}/_md5.*.so
 %{dynload_dir}/_multibytecodec.*.so
 %{dynload_dir}/_multiprocessing.*.so
@@ -717,6 +719,7 @@ EXCLUDES="-x test_ensurepip -x test_ctypes -x test_tools"
 %{dynload_dir}/_xxtestfuzz.*.so
 %{dynload_dir}/xxlimited.*.so
 %{dynload_dir}/xxlimited_35.*.so
+%{dynload_dir}/xxlimited_3_13.*.so
 %{dynload_dir}/xxsubtype.*.so
 
 %undefine _debuginfo_subpackages
