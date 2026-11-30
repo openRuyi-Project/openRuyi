@@ -24,34 +24,31 @@ Co-authored-by: Miro Hrončok <miro@hroncok.cz>
 Co-authored-by: Michal Cyprian <m.cyprian@gmail.com>
 Co-authored-by: Lumír Balhar <frenzy.madness@gmail.com>
 ---
- Lib/site.py                |  9 ++++++-
+ Lib/site.py                |  5 ++++
  Lib/sysconfig/__init__.py  | 50 +++++++++++++++++++++++++++++++++++++-
  Lib/test/test_sysconfig.py | 17 +++++++++++--
- 3 files changed, 72 insertions(+), 4 deletions(-)
+ 3 files changed, 69 insertions(+), 3 deletions(-)
 
 diff --git a/Lib/site.py b/Lib/site.py
-index aedf36399c..2ae49a8029 100644
+index 89e136d7b1..f47fd63bd0 100644
 --- a/Lib/site.py
 +++ b/Lib/site.py
-@@ -415,8 +415,15 @@ def getsitepackages(prefixes=None):
-     return sitepackages
- 
- def addsitepackages(known_paths, prefixes=None):
--    """Add site-packages to sys.path"""
-+    """Add site-packages to sys.path
+@@ -322,8 +322,13 @@ def addsitepackages(self, prefixes=None):
+         Site-packages directories are computed from *prefixes*, or from the
+         global PREFIXES when *prefixes* is None.  Each directory's startup
+         data is accumulated for later processing by process().
 +
-+    '/usr/local' is included in PREFIXES if RPM build is not detected
-+    to make packages installed into this location visible.
-+
-+    """
-     _trace("Processing global site-packages")
-+    if ENABLE_USER_SITE and 'RPM_BUILD_ROOT' not in os.environ:
-+        PREFIXES.insert(0, "/usr/local")
-     for sitedir in getsitepackages(prefixes):
-         if os.path.isdir(sitedir):
-             addsitedir(sitedir, known_paths)
++        '/usr/local' is included in PREFIXES if RPM build is not detected
++        to make packages installed into this location visible.
+         """
+         _trace("Processing global site-packages")
++        if ENABLE_USER_SITE and 'RPM_BUILD_ROOT' not in os.environ:
++            PREFIXES.insert(0, "/usr/local")
+         for sitedir in getsitepackages(prefixes):
+             if os.path.isdir(sitedir):
+                 self.addsitedir(sitedir)
 diff --git a/Lib/sysconfig/__init__.py b/Lib/sysconfig/__init__.py
-index 510c7b9568..6e4e07e43b 100644
+index b93155131c..1f60c9ea3d 100644
 --- a/Lib/sysconfig/__init__.py
 +++ b/Lib/sysconfig/__init__.py
 @@ -106,6 +106,12 @@
@@ -67,7 +64,7 @@ index 510c7b9568..6e4e07e43b 100644
  def _get_implementation():
      return 'Python'
  
-@@ -167,6 +173,19 @@ def joinuser(*args):
+@@ -169,6 +175,19 @@ def joinuser(*args):
              },
      }
  
@@ -87,7 +84,7 @@ index 510c7b9568..6e4e07e43b 100644
  _SCHEME_KEYS = ('stdlib', 'platstdlib', 'purelib', 'platlib', 'include',
                  'scripts', 'data')
  
-@@ -266,11 +285,40 @@ def _extend_dict(target_dict, other_dict):
+@@ -257,11 +276,40 @@ def _extend_dict(target_dict, other_dict):
          target_dict[key] = value
  
  
@@ -130,10 +127,10 @@ index 510c7b9568..6e4e07e43b 100644
          # On Windows we want to substitute 'lib' for schemes rather
          # than the native value (without modifying vars, in case it
 diff --git a/Lib/test/test_sysconfig.py b/Lib/test/test_sysconfig.py
-index aca02c06bc..a4d0db0da8 100644
+index ce3a3c6fe4..c3b881c1b8 100644
 --- a/Lib/test/test_sysconfig.py
 +++ b/Lib/test/test_sysconfig.py
-@@ -130,8 +130,19 @@ def test_get_path(self):
+@@ -134,8 +134,19 @@ def test_get_path(self):
          for scheme in _INSTALL_SCHEMES:
              for name in _INSTALL_SCHEMES[scheme]:
                  expected = _INSTALL_SCHEMES[scheme][name].format(**config_vars)
@@ -154,7 +151,7 @@ index aca02c06bc..a4d0db0da8 100644
                      os.path.normpath(expected),
                  )
  
-@@ -386,7 +397,7 @@ def test_get_config_h_filename(self):
+@@ -395,7 +406,7 @@ def test_get_config_h_filename(self):
          self.assertTrue(os.path.isfile(config_h), config_h)
  
      def test_get_scheme_names(self):
@@ -163,7 +160,7 @@ index aca02c06bc..a4d0db0da8 100644
          if HAS_USER_BASE:
              wanted.extend(['nt_user', 'osx_framework_user', 'posix_user'])
          self.assertEqual(get_scheme_names(), tuple(sorted(wanted)))
-@@ -398,6 +409,8 @@ def test_symlink(self): # Issue 7880
+@@ -407,6 +418,8 @@ def test_symlink(self): # Issue 7880
              cmd = "-c", "import sysconfig; print(sysconfig.get_platform())"
              self.assertEqual(py.call_real(*cmd), py.call_link(*cmd))
  
