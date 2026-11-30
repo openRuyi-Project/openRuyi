@@ -8,9 +8,6 @@
 
 %bcond rocm 1
 
-# Match the LLVM toolchain used by rocm-llvm.
-%global llvm_maj_ver 22
-
 %define _name           ollama
 %define go_import_path  github.com/ollama/ollama
 %define _vpath_srcdir %{_builddir}/go/src/%{go_import_path}
@@ -93,6 +90,7 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(gopkg.in/yaml.v3)
 %if %{with rocm}
+%global llvm_maj_ver %{?rocmllvm_version}%{!?rocmllvm_version:22}
 BuildRequires:  cmake(amd_comgr)
 BuildRequires:  cmake(hip)
 BuildRequires:  cmake(hipblas)
