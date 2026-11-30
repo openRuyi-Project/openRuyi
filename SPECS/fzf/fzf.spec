@@ -2,18 +2,19 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define go_import_path  github.com/junegunn/fzf
 
 Name:           fzf
-Version:        0.74.5
+Version:        0.75.0
 Release:        %autorelease
 Summary:        Command-line fuzzy finder
 License:        MIT
 URL:            https://github.com/junegunn/fzf
-#!RemoteAsset:  sha256:5529d08897b85ae773695787c811ff9c9eeee32419c8a297fa1dbe586ed0a27e
+#!RemoteAsset:  sha256:165f6e0c1b9ba082346233681e3f1d1374e37f9fd3c1d7b6dfe09659ab893faa
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -67,6 +68,7 @@ install -D -m 0644 man/man1/fzf-tmux.1 %{buildroot}%{_mandir}/man1/fzf-tmux.1
 %check
 %go_common
 export GOFLAGS="-buildmode=pie -trimpath -buildvcs=false"
+# Run upstream Go unit tests for fzf.
 %__make -C %{_builddir}/go/src/%{go_import_path} FZF_VERSION=%{version} FZF_REVISION=tarball test
 
 %files
