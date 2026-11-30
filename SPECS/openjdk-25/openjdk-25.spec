@@ -204,10 +204,6 @@ Source1:        https://github.com/adoptium/temurin25-binaries/releases/download
 Source2:        https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25%2B36/OpenJDK25U-jdk_x64_linux_hotspot_25_36.tar.gz
 %endif
 
-# CVE-2026-91403: backport JDK-8395142 from jdk-25.0.5.0.2-ga.
-# Upstream: https://github.com/openjdk/jdk25u/commit/1a8a646ef3c8f5ad2f766d43114847a2ee31cf41
-Patch0:         1000-CA-Enhancements.patch
-
 BuildRequires:  findutils
 BuildRequires:  elfutils
 BuildRequires:  gzip
@@ -246,6 +242,37 @@ Requires:       %{name}-demo%{?_isa} = %{version}-%{release}
 Requires(post): update-alternatives
 Requires(postun): update-alternatives
 Requires(posttrans): update-alternatives
+
+%patchlist
+# Certificate trust fixes
+# CVE-2026-91403: backport JDK-8395142 from jdk-25.0.5.0.2-ga.
+# Upstream: https://github.com/openjdk/jdk25u/commit/1a8a646ef3c8f5ad2f766d43114847a2ee31cf41
+1000-8395142-CA-Enhancements.patch
+# CVE-2026-114820: backport JDK-8395690 from jdk-25.0.5.0.3-ga.
+# Upstream: https://github.com/openjdk/jdk25u/commit/264abcbf94198f68d681db78f69e08aa08e02666
+1001-8395690-CA-certificate-improvements.patch
+
+# Backports from jdk-25.0.5.1-ga
+# Upstream: https://github.com/openjdk/jdk25u/commit/fb4b264bdf2b508776dc0ef538f2dc03caef1cb6
+1002-8387162-Enhance-Kerberos-tickets.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/15880acaf0b5a4bf9710da2653ca3064bd7718e6
+1003-8387351-Enhance-TLS-connections.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/aa25d55441ecd7fe2fa82ff505ee193d1c5e1104
+1004-8389830-Enhance-JFR-Events.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/a76c55050cb9888e9c09ce2c45bf77d598901c4d
+1005-8389989-Enhance-loop-handling.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/599aebc2a645d23cb8f3e45ff3dfe72100817359
+1006-8390694-Enhance-vector-masks.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/43cc5510c7aa5e964ae8b31deb3fca39fb6da87c
+1007-8391595-REDO-Enhance-JMX-Connections.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/25bb7d35dcc1a7092eca2ba08124c85b3deec8a2
+1008-8393212-Base64-optimization-improvements.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/447f4cdcf549ad48a9617ca93defa8a10c96048a
+1009-8393456-Improve-TLS-client-connections.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/647b5d72fec37d1c9177a9159c5597284100d876
+1010-8387541-Enhance-StringBuilder-checks.patch
+# Upstream: https://github.com/openjdk/jdk25u/commit/86b58b61cfbee0d480847ce512e57589b67daaa3
+1011-8390852-Improve-integer-compression.patch
 
 %description
 The complete OpenJDK development kit, including the desktop runtime,

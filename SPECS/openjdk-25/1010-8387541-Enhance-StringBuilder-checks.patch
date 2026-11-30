@@ -1,0 +1,216 @@
+From 647b5d72fec37d1c9177a9159c5597284100d876 Mon Sep 17 00:00:00 2001
+From: Aleksei Voitylov <avoitylov@openjdk.org>
+Date: Thu, 12 Nov 2026 15:28:57 +0000
+Subject: [PATCH] 8387541: Enhance StringBuilder checks
+
+Reviewed-by: abakhtin, andrew
+Backport-of: 0b49e2fcff84041a7443e6cc0590b3b02bba7642
+---
+ .../java/lang/AbstractStringBuilder.java      | 65 ++++++++++++++-----
+ .../bench/java/lang/StringBuilders.java       | 50 +++++++++++++-
+ 2 files changed, 98 insertions(+), 17 deletions(-)
+
+diff --git a/src/java.base/share/classes/java/lang/AbstractStringBuilder.java b/src/java.base/share/classes/java/lang/AbstractStringBuilder.java
+index f1da102236a..8e1eb096eaf 100644
+--- a/src/java.base/share/classes/java/lang/AbstractStringBuilder.java
++++ b/src/java.base/share/classes/java/lang/AbstractStringBuilder.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2003, 2025, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2003, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -267,6 +267,9 @@ private static boolean needsNewBuffer(byte[] value, byte coder, int newCapacity,
+     private static byte[] ensureCapacityNewCoder(byte[] value, byte coder, int count,
+                                                  int minimumCapacity, byte newCoder) {
+         assert coder == newCoder || newCoder == UTF16 : "bad new coder UTF16 -> LATIN1";
++        if (minimumCapacity < 0) {
++            throwExcessiveLengthError();
++        }
+         // overflow-conscious code
+         // Compute the new larger size if growth is requested, otherwise keep the capacity the same
+         int oldCapacity = value.length >> coder;
+@@ -303,6 +306,9 @@ private static byte[] ensureCapacityNewCoder(byte[] value, byte coder, int count
+      * @param minimumCapacity the new minimum capacity
+      */
+     private static byte[] ensureCapacitySameCoder(byte[] value, byte coder, int minimumCapacity) {
++        if (minimumCapacity < 0) {
++            throwExcessiveLengthError();
++        }
+         // overflow-conscious code
+         int oldCapacity = value.length >> coder;
+         if (minimumCapacity - oldCapacity > 0) {
+@@ -334,17 +340,17 @@ private static byte[] inflateToUTF16(byte[] value, int count) {
+      * @param value the current buffer
+      * @param coder of the current buffer
+      * @param  minCapacity the desired minimum capacity
+-     * @throws OutOfMemoryError if minCapacity is less than zero or
+-     *         greater than (Integer.MAX_VALUE >> coder)
++     * @throws OutOfMemoryError if {@code minCapacity} is out of bounds
+      */
+     private static int newCapacity(byte[] value, byte coder, int minCapacity) {
++        assert minCapacity >= 0 : "Invalid minimum capacity: " + minCapacity;
+         int oldLength = value.length;
+-        int newLength = minCapacity << coder;
+-        int growth = newLength - oldLength;
+-        int length = ArraysSupport.newLength(oldLength, growth, oldLength + (2 << coder));
+-        if (length == Integer.MAX_VALUE) {
+-            throw new OutOfMemoryError("Required length exceeds implementation limit");
++        long newLength = (long) minCapacity << coder;
++        if (newLength < 0 || newLength >= Integer.MAX_VALUE) {
++            throwExcessiveLengthError();
+         }
++        int growth = (int) newLength - oldLength;
++        int length = ArraysSupport.newLength(oldLength, growth, oldLength + (2 << coder));
+         return length >> coder;
+     }
+ 
+@@ -2085,9 +2091,9 @@ long prepend(long lengthCoder, byte[] buffer) {
+     private AbstractStringBuilder repeat(char c, int count) {
+         byte coder = this.coder;
+         int prevCount = this.count;
+-        int limit = prevCount + count;
+         byte[] value = this.value;
+         byte newCoder = (byte) (coder | StringLatin1.coderFromChar(c));
++        int limit = repeatLimit(newCoder, prevCount, 1, count);
+         if (needsNewBuffer(value, coder, limit, newCoder)) {
+             this.value = value = ensureCapacityNewCoder(value, coder, prevCount, limit, newCoder);
+             this.coder = coder = newCoder;
+@@ -2183,14 +2189,10 @@ public AbstractStringBuilder repeat(CharSequence cs, int count) {
+         byte coder = this.coder;
+         int offset = this.count;
+         byte[] value = this.value;
+-        int valueLength = length << coder;
+-        if ((Integer.MAX_VALUE - offset) / count < valueLength) {
+-            throw new OutOfMemoryError("Required length exceeds implementation limit");
+-        }
+-        int total = count * length;
+-        int limit = offset + total;
++        final int limit;
+         if (cs instanceof String str) {
+             byte newCoder = (byte)(coder | str.coder());
++            limit = repeatLimit(newCoder, offset, length, count);
+             if (needsNewBuffer(value, coder, limit, newCoder)) {
+                 this.value = value = ensureCapacityNewCoder(value, coder, offset, limit, newCoder);
+                 this.coder = coder = newCoder;
+@@ -2198,12 +2200,14 @@ public AbstractStringBuilder repeat(CharSequence cs, int count) {
+             str.getBytes(value, offset, newCoder);
+         } else if (cs instanceof AbstractStringBuilder asb) {
+             byte newCoder = (byte)(coder | asb.coder);
++            limit = repeatLimit(newCoder, offset, length, count);
+             if (needsNewBuffer(value, coder, limit, newCoder)) {
+                 this.value = value = ensureCapacityNewCoder(value, coder, offset, limit, newCoder);
+                 this.coder = coder = newCoder;
+             }
+             asb.getBytes(value, offset, newCoder);
+         } else {
++            limit = repeatLimit(coder, offset, length, count);
+             byte[] currValue = ensureCapacitySameCoder(value, coder, limit);
+             value = appendChars(currValue, coder, offset, cs, 0, length);
+             if (currValue != value) {
+@@ -2211,8 +2215,37 @@ public AbstractStringBuilder repeat(CharSequence cs, int count) {
+             }
+             this.value = value;
+         }
+-        String.repeatCopyRest(value, offset << coder, total << coder, length << coder);
++        String.repeatCopyRest(value, offset << coder, (count * length) << coder, length << coder);
+         this.count = limit;
+         return this;
+     }
++
++    /**
++     * {@return the new {@linkplain #count length} (in {@code char}s) after
++     * appending the given sequence with specified repetitions}
++     *
++     * @param coder the {@linkplain #coder coder} that will be used for encoding
++     * @param offset the {@linkplain #count offset} (in {@code char}s) to start appending at
++     * @param seqLength the length in {@code char}s of the sequence to be repeated
++     * @param seqRepetition the repetition count
++     *
++     * @throws OutOfMemoryError If the resultant length is out of bounds
++     */
++    private static int repeatLimit(int coder, int offset, int seqLength, int seqRepetition) {
++        assert offset >= 0 : "Invalid offset: " + offset;
++        assert seqLength >= 0 : "Invalid sequence length: " + seqLength;
++        assert seqRepetition >= 0 : "Invalid sequence repetition count: " + seqRepetition;
++        long repeatedSeqLength = (long) seqLength * seqRepetition;
++        long limit = (long) offset + repeatedSeqLength;
++        long encodedLimit = limit << coder;
++        if (limit < 0 || encodedLimit < 0 || encodedLimit >= Integer.MAX_VALUE) {
++            throwExcessiveLengthError();
++        }
++        return (int) limit;
++    }
++
++    private static void throwExcessiveLengthError() {
++        throw new OutOfMemoryError("Required length exceeds implementation limit");
++    }
++
+ }
+diff --git a/test/micro/org/openjdk/bench/java/lang/StringBuilders.java b/test/micro/org/openjdk/bench/java/lang/StringBuilders.java
+index 4ef60d88fbf..51f8a040503 100644
+--- a/test/micro/org/openjdk/bench/java/lang/StringBuilders.java
++++ b/test/micro/org/openjdk/bench/java/lang/StringBuilders.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2014, 2024, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2014, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -466,6 +466,54 @@ public String emptyToString(Data data) {
+         return data.sbEmpty.toString();
+     }
+ 
++    @Benchmark
++    public StringBuilder repeatLatin1StringOntoLatin1StringBuilder(Data data) {
++        var sbLatin1 = new StringBuilder("a");
++        return sbLatin1.repeat(data.str, data.length);
++    }
++
++    @Benchmark
++    public StringBuilder repeatLatin1StringOntoUtf16StringBuilder(Data data) {
++        var sbUtf16 = new StringBuilder("\u04FF");
++        return sbUtf16.repeat(data.str, data.length);
++    }
++
++    @Benchmark
++    public StringBuilder repeatUtf16StringOntoLatin1StringBuilder(Data data) {
++        var sbLatin1 = new StringBuilder("a");
++        return sbLatin1.repeat(data.utf16Str, data.length);
++    }
++
++    @Benchmark
++    public StringBuilder repeatUtf16StringOntoUtf16StringBuilder(Data data) {
++        var sbUtf16 = new StringBuilder("\u04FF");
++        return sbUtf16.repeat(data.utf16Str, data.length);
++    }
++
++    @Benchmark
++    public StringBuilder repeatLatin1CodePointOntoLatin1StringBuilder(Data data) {
++        var sbLatin1 = new StringBuilder("a");
++        return sbLatin1.repeat('a', data.length);
++    }
++
++    @Benchmark
++    public StringBuilder repeatLatin1CodePointOntoUtf16StringBuilder(Data data) {
++        var sbUtf16 = new StringBuilder("\u04FF");
++        return sbUtf16.repeat('a', data.length);
++    }
++
++    @Benchmark
++    public StringBuilder repeatUtf16BmpCodePointOntoLatin1StringBuilder(Data data) {
++        var sbLatin1 = new StringBuilder("a");
++        return sbLatin1.repeat(0x4FF, data.length);
++    }
++
++    @Benchmark
++    public StringBuilder repeatUtf16BmpCodePointOntoUtf16StringBuilder(Data data) {
++        var sbUtf16 = new StringBuilder("\u04FF");
++        return sbUtf16.repeat(0x4FF, data.length);
++    }
++
+     @State(Scope.Thread)
+     public static class Data {
+         int i = 0;

@@ -1,0 +1,31 @@
+From 15880acaf0b5a4bf9710da2653ca3064bd7718e6 Mon Sep 17 00:00:00 2001
+From: Jan Kratochvil <jkratochvil@openjdk.org>
+Date: Wed, 11 Nov 2026 16:13:35 +0000
+Subject: [PATCH] 8387351: Enhance TLS connections
+
+Reviewed-by: andrew, mbaesken
+Backport-of: b65bc317c8feb6d3ca79748e7e0c14c621ce79a7
+---
+ .../share/classes/sun/security/ssl/SessionTicketExtension.java  | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/java.base/share/classes/sun/security/ssl/SessionTicketExtension.java b/src/java.base/share/classes/sun/security/ssl/SessionTicketExtension.java
+index 444af5d6dae..0b9f6ab98af 100644
+--- a/src/java.base/share/classes/sun/security/ssl/SessionTicketExtension.java
++++ b/src/java.base/share/classes/sun/security/ssl/SessionTicketExtension.java
+@@ -235,6 +235,7 @@ byte[] encrypt(HandshakeContext hc, SSLSessionImpl session) {
+ 
+                 ByteBuffer aad = ByteBuffer.allocate(Integer.BYTES + 1);
+                 aad.putInt(key.num).put(compressed);
++                aad.flip();
+                 c.updateAAD(aad);
+ 
+                 encrypted = c.doFinal(data);
+@@ -276,6 +277,7 @@ ByteBuffer decrypt(HandshakeContext hc) {
+                 byte compressed = data.get();
+                 ByteBuffer aad = ByteBuffer.allocate(Integer.BYTES + 1);
+                 aad.putInt(keyID).put(compressed);
++                aad.flip();
+                 c.updateAAD(aad);
+ 
+                 // use getOutputSize to avoid a ShortBufferException

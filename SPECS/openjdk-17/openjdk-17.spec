@@ -197,10 +197,6 @@ Source1:        https://github.com/adoptium/temurin17-binaries/releases/download
 Source2:        https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.16%2B8/OpenJDK17U-jdk_x64_linux_hotspot_17.0.16_8.tar.gz
 %endif
 
-# CVE-2026-91403: backport JDK-8395142 from jdk-17.0.21.0.2-ga.
-# Upstream: https://github.com/openjdk/jdk17u/commit/10d196353d5abdcc64f6d4bcf4f5ddcbfd97839e
-Patch0:         1000-CA-Enhancements.patch
-
 BuildRequires:  findutils
 BuildRequires:  elfutils
 BuildRequires:  gzip
@@ -235,6 +231,36 @@ Requires:       %{name}-demo%{?_isa} = %{version}-%{release}
 Requires(post): update-alternatives
 Requires(postun): update-alternatives
 Requires(posttrans): update-alternatives
+
+%patchlist
+# Certificate trust fixes
+# CVE-2026-91403: backport JDK-8395142 from jdk-17.0.21.0.2-ga.
+# Upstream: https://github.com/openjdk/jdk17u/commit/10d196353d5abdcc64f6d4bcf4f5ddcbfd97839e
+1000-8395142-CA-Enhancements.patch
+# CVE-2026-114820: backport JDK-8395690 from jdk-17.0.21.0.3-ga.
+# Upstream: https://github.com/openjdk/jdk17u/commit/50b7f2da1084d29fabefb1ec76c9ed56d802e78b
+1001-8395690-CA-certificate-improvements.patch
+
+# Backports from jdk-17.0.21.1-ga
+# Prerequisite for JDK-8387162.
+# Upstream: https://github.com/openjdk/jdk17u/commit/6656db954cde10eaa6a690269ce5cfd79108542d
+1002-8316771-Define-Krb5-error-code-messages.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/ba3fa5220ba37c7fffb2bd514c06357639d26dda
+1003-8387162-Enhance-Kerberos-tickets.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/6d83ddc40e0e63cc5b65fafc0fda5ab9b6bcc947
+1004-8389830-Enhance-JFR-Events.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/0d690409b008944ce378f6d9919278e19ff793a9
+1005-8389989-Enhance-loop-handling.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/6a15917d8b4c37e7958562fd28bbe7399f20b5b4
+1006-8390694-Enhance-vector-masks.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/5d233c30a61e28f34e650ab9c233d21f9fc77b73
+1007-8391595-REDO-Enhance-JMX-Connections.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/8ea73158afc9f2c62f72df68beb8723032bf695e
+1008-8393212-Base64-optimization-improvements.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/3e44663ee7ab47227efa52d79b21acdb23f6ed6d
+1009-8393456-Improve-TLS-client-connections.patch
+# Upstream: https://github.com/openjdk/jdk17u/commit/709bfb12aadc46e1837f6d50b735c74a2e573a5d
+1010-8387541-Enhance-StringBuilder-checks.patch
 
 %description
 The complete OpenJDK development kit, including the desktop runtime,
