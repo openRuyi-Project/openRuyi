@@ -5,7 +5,6 @@ Subject: [PATCH] 8395142: CA Enhancements
 
 Reviewed-by: abakhtin
 Backport-of: 22bc7357ce6bc5f1ed2f1e83e0544b2c25f781d4
-Signed-off-by: Dingli Zhang <dingli@iscas.ac.cn>
 ---
  .../BlockedCertsConverter.java                |  29 +-
  .../blockedcertsconverter/blocked.certs.pem   | 430 ++++++++++++++++++

@@ -197,10 +197,6 @@ Source1:        https://github.com/adoptium/temurin21-binaries/releases/download
 Source2:        https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jdk_x64_linux_hotspot_21.0.8_9.tar.gz
 %endif
 
-# CVE-2026-91403: backport JDK-8395142 from jdk-21.0.13.0.2-ga.
-# Upstream: https://github.com/openjdk/jdk21u/commit/85974eed594aa5a9e13a6a20713156ed8d9cd0ed
-Patch0:         1000-CA-Enhancements.patch
-
 BuildRequires:  findutils
 BuildRequires:  elfutils
 BuildRequires:  gzip
@@ -235,6 +231,38 @@ Requires:       %{name}-demo%{?_isa} = %{version}-%{release}
 Requires(post): update-alternatives
 Requires(postun): update-alternatives
 Requires(posttrans): update-alternatives
+
+%patchlist
+# Certificate trust fixes
+# CVE-2026-91403: backport JDK-8395142 from jdk-21.0.13.0.2-ga.
+# Upstream: https://github.com/openjdk/jdk21u/commit/85974eed594aa5a9e13a6a20713156ed8d9cd0ed
+1000-8395142-CA-Enhancements.patch
+# CVE-2026-114820: backport JDK-8395690 from jdk-21.0.13.0.3-ga.
+# Upstream: https://github.com/openjdk/jdk21u/commit/d339d5921ff6a4ed00bcef6bfeae726c1301cf7b
+1001-8395690-CA-certificate-improvements.patch
+
+# Backports from jdk-21.0.13.1-ga
+# Prerequisite for JDK-8387162.
+# Upstream: https://github.com/openjdk/jdk21u/commit/8f82e4e2dce756ca94d24a8040a1cfd39d155194
+1002-8316771-Define-Krb5-error-code-messages.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/c43b6442751acebb022a7caa3099c647bb37aa59
+1003-8387162-Enhance-Kerberos-tickets.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/ff88294b68d54a4540a419e0a1c144bdb754dc2a
+1004-8389830-Enhance-JFR-Events.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/8c2fb9e6fbad97b0e0f3692390321feabb562531
+1005-8389989-Enhance-loop-handling.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/43adc7e0ae96365e9cd4bda6061a48cce48ebf8d
+1006-8390694-Enhance-vector-masks.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/6a26c4680ab304ca8a352ac4d5b2f0768dd20447
+1007-8391595-REDO-Enhance-JMX-Connections.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/8e115fb5c7c5e2b35f0aa86353ce3f84b49e7319
+1008-8393212-Base64-optimization-improvements.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/af444aa47f310331930edf6e397b4391b7a0d893
+1009-8393456-Improve-TLS-client-connections.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/1fe01292a973b04c8c58d4914f4d2eeb22de59fd
+1010-8387541-Enhance-StringBuilder-checks.patch
+# Upstream: https://github.com/openjdk/jdk21u/commit/73741523324a9f7b219f510eaf838e2285b4d16c
+1011-8390852-Improve-integer-compression.patch
 
 %description
 The complete OpenJDK development kit, including the desktop runtime,

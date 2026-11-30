@@ -1,0 +1,269 @@
+From ba3fa5220ba37c7fffb2bd514c06357639d26dda Mon Sep 17 00:00:00 2001
+From: Francisco Ferrari Bihurriet <fferrari@openjdk.org>
+Date: Wed, 11 Nov 2026 15:56:41 +0000
+Subject: [PATCH] 8387162: Enhance Kerberos tickets
+
+Reviewed-by: abakhtin, andrew
+Backport-of: c8c7a16f8c99b4f711d79c57848bf7871c959d0e
+---
+ .../share/conf/security/java.security         | 33 ++++++++
+ .../classes/sun/security/krb5/KrbApReq.java   | 81 +++++++++++++++++--
+ .../sun/security/krb5/internal/Krb5.java      |  3 +-
+ .../security/krb5/internal/TicketFlags.java   | 11 +++
+ test/jdk/sun/security/krb5/auto/KDC.java      | 14 +++-
+ 5 files changed, 134 insertions(+), 8 deletions(-)
+
+diff --git a/src/java.base/share/conf/security/java.security b/src/java.base/share/conf/security/java.security
+index 6507dac4735..8da469f4ee8 100644
+--- a/src/java.base/share/conf/security/java.security
++++ b/src/java.base/share/conf/security/java.security
+@@ -494,6 +494,39 @@ sun.security.krb5.disableReferrals=false
+ # be overwritten with a System property (-Dsun.security.krb5.maxReferrals).
+ sun.security.krb5.maxReferrals=5
+ 
++#
++# Policy for Kerberos service transited field checking:
++#
++# In cross-realm authentication, if the service ticket includes a non-empty
++# transited field but the ticket flags do not have TRANSIT-POLICY-CHECKED set,
++# the application server should perform the transited-realm checks itself.
++# This is required in Section 2.7 of RFC 4120.
++#
++# This property determines whether the server performs the transited-realm
++# check when the service ticket does not have the TRANSIT-POLICY-CHECKED flag
++# set. If the value is set to "true", the JDK performs the check when
++# GSSContext.acceptSecContext is called to process the incoming context-
++# establishment token, which contains the service ticket.
++#
++# The check uses the explicit paths configured in the [capaths] section of
++# krb5.conf, or if that is not configured, uses an implicit hierarchical
++# relationship between realm names. If any of the realms encoded in the
++# transited field are not allowed, the context establishment will fail.
++# If the value is set to "false", no check is performed. The default value
++# of this property is "true".
++#
++# This property should be used at your own risk.
++#
++# If a system property of the same name is also specified, it supersedes the
++# security property value defined here.
++#
++# Note: This property is currently used by the Java Kerberos GSS-API mechanism
++# of the JDK Reference implementation. An application using native GSS-API
++# does not use this property; instead it follows the policy of the underlying
++# native GSS library. Support for this property is not guaranteed in other
++# Java SE implementations.
++sun.security.krb5.acceptor.checkTransitedPolicy = true
++
+ #
+ # This property contains a list of disabled EC Named Curves that can be included
+ # in the jdk.[tls|certpath|jar].disabledAlgorithms properties.  To include this
+diff --git a/src/java.security.jgss/share/classes/sun/security/krb5/KrbApReq.java b/src/java.security.jgss/share/classes/sun/security/krb5/KrbApReq.java
+index c4f520fe812..8646bd00ed4 100644
+--- a/src/java.security.jgss/share/classes/sun/security/krb5/KrbApReq.java
++++ b/src/java.security.jgss/share/classes/sun/security/krb5/KrbApReq.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2000, 2019, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2000, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -37,9 +37,15 @@
+ import java.net.InetAddress;
+ import sun.security.util.*;
+ import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.security.MessageDigest;
+ import java.security.NoSuchAlgorithmException;
++import java.util.List;
++import java.util.Locale;
++import java.util.Set;
++
+ import sun.security.krb5.internal.rcache.AuthTimeWithHash;
+ 
+ /**
+@@ -340,12 +346,52 @@ private void authenticate(Krb5AcceptCredential cred, InetAddress initiator)
+             }
+         }
+ 
+-        // XXX check for repeated authenticator
+-        // if found
+-        //    throw new KrbApErrException(Krb5.KRB_AP_ERR_REPEAT);
+-        // else
+-        //    save authenticator to check for later
++        if (DEBUG) {
++            System.out.println(">>> KrbApReq: Received ticket options " + enc_ticketPart.flags);
++        }
+ 
++        if (!enc_ticketPart.flags.get(Krb5.TKT_OPTS_TRANSIT_POLICY_CHECKED)
++                && enc_ticketPart.transited.contents.length != 0) {
++            // System property to control transited policy check:
++            //
++            // If true, compare transited field inside the service ticket to
++            // local settings, and fail with KRB_AP_PATH_NOT_ACCEPTED if there
++            // is no match. Otherwise, ignore the check.
++            //
++            // Default value is `true`. Set to `false` to revert to old behavior.
++            String propValue = SecurityProperties.privilegedGetOverridable(
++                    "sun.security.krb5.acceptor.checkTransitedPolicy");
++            boolean checkTransitedPolicy = true;  // default
++            if (propValue != null) {
++                propValue = propValue.toLowerCase(Locale.ROOT);
++                checkTransitedPolicy = switch (propValue) {
++                    case "true" -> true;
++                    case "false" -> false;
++                    default -> throw new IllegalArgumentException(
++                            "Invalid property value: " + propValue);
++                };
++            }
++            if (checkTransitedPolicy) {
++                if (enc_ticketPart.transited.trType == Krb5.DOMAIN_X500_COMPRESS) {
++                    String transited = new String(
++                            enc_ticketPart.transited.contents, StandardCharsets.UTF_8);
++                    String cRealm = enc_ticketPart.cname.getRealmAsString();
++                    String sRealm = apReqMessg.ticket.sname.getRealmAsString();
++                    String[] allowed = Realm.getRealmsList(cRealm, sRealm);
++                    if (DEBUG) {
++                        System.out.println(">>> KrbApReq: transited realm is " + transited
++                                + ", allowed is " + Arrays.toString(allowed)
++                                + ". Checking from " + cRealm + " to " + sRealm);
++                    }
++                    List<String> inTicket = parseTransited(transited);
++                    if (!Set.of(allowed).containsAll(inTicket)) {
++                        throw new KrbApErrException(Krb5.KRB_AP_PATH_NOT_ACCEPTED);
++                    }
++                } else {
++                    throw new KrbApErrException(Krb5.KRB_AP_PATH_NOT_ACCEPTED);
++                }
++            }
++        }
+         KerberosTime now = KerberosTime.now();
+ 
+         if ((enc_ticketPart.starttime != null &&
+@@ -379,6 +425,29 @@ private void authenticate(Krb5AcceptCredential cred, InetAddress initiator)
+         }
+     }
+ 
++    // https://datatracker.ietf.org/doc/html/rfc4120#section-3.3.3.2
++    // Only support "," and "." as special characters.
++    private static List<String> parseTransited(String input)
++            throws KrbApErrException {
++        ArrayList<String> output = new ArrayList<>();
++        String last = null;
++        for (String s : input.split(",", -1)) {
++            if (s == null || s.isEmpty() || s.contains("/")
++                    || s.contains("\\") || s.contains(" ")) {
++                throw new KrbApErrException(Krb5.KRB_AP_PATH_NOT_ACCEPTED);
++            }
++            if (s.endsWith(".")) {
++                if (last == null) {
++                    throw new KrbApErrException(Krb5.KRB_AP_PATH_NOT_ACCEPTED);
++                }
++                s = s + last;
++            }
++            output.add(s);
++            last = s;
++        }
++        return output;
++    }
++
+     /**
+      * Returns the credentials that are contained in the ticket that
+      * is part of this AP-REQ.
+diff --git a/src/java.security.jgss/share/classes/sun/security/krb5/internal/Krb5.java b/src/java.security.jgss/share/classes/sun/security/krb5/internal/Krb5.java
+index 39f9c9004ec..e2da0a3b1cd 100644
+--- a/src/java.security.jgss/share/classes/sun/security/krb5/internal/Krb5.java
++++ b/src/java.security.jgss/share/classes/sun/security/krb5/internal/Krb5.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2000, 2019, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2000, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -71,6 +71,7 @@ public class Krb5 {
+     public static final int TKT_OPTS_INITIAL      = 9;
+     public static final int TKT_OPTS_PRE_AUTHENT  = 10;
+     public static final int TKT_OPTS_HW_AUTHENT   = 11;
++    public static final int TKT_OPTS_TRANSIT_POLICY_CHECKED   = 12;
+     public static final int TKT_OPTS_DELEGATE     = 13;
+     public static final int TKT_OPTS_ENC_PA_REP   = 15;
+     public static final int TKT_OPTS_MAX          = 31;
+diff --git a/src/java.security.jgss/share/classes/sun/security/krb5/internal/TicketFlags.java b/src/java.security.jgss/share/classes/sun/security/krb5/internal/TicketFlags.java
+index cc1951f370c..294a4e69c9d 100644
+--- a/src/java.security.jgss/share/classes/sun/security/krb5/internal/TicketFlags.java
++++ b/src/java.security.jgss/share/classes/sun/security/krb5/internal/TicketFlags.java
+@@ -52,6 +52,8 @@
+  *                   initial(9),
+  *                   pre-authent(10),
+  *                   hw-authent(11),
++ *                   transited-policy-checked(12),
++ *                   ok-as-delegate(13)
+  *                   enc-pa-rep(15)
+  *                  }
+  */
+@@ -180,9 +182,18 @@ public String toString() {
+                 case 11:
+                     sb.append("HW-AUTHENT;");
+                     break;
++                case 12:
++                    sb.append("TRANSIT-POLICY-CHECKED;");
++                    break;
++                case 13:
++                    sb.append("OK-AS-DELEGATE;");
++                    break;
+                 case 15:
+                     sb.append("ENC-PA-REP;");
+                     break;
++                default:
++                    sb.append(i).append(";");
++                    break;
+                 }
+             }
+         }
+diff --git a/test/jdk/sun/security/krb5/auto/KDC.java b/test/jdk/sun/security/krb5/auto/KDC.java
+index c4fce1c06e6..df09fab3853 100644
+--- a/test/jdk/sun/security/krb5/auto/KDC.java
++++ b/test/jdk/sun/security/krb5/auto/KDC.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2008, 2020, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2008, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -996,6 +996,9 @@ protected byte[] processTgsReq(byte[] in) throws Exception {
+                     body.addresses != null ? body.addresses
+                             : etp.caddr,
+                     null);
++
++            enc = modifyEncTicketPart(1, enc);
++
+             EncryptionKey skey = keyForUser(service, e3, true);
+             if (skey == null) {
+                 throw new KrbException(Krb5.KDC_ERR_SUMTYPE_NOSUPP); // TODO
+@@ -1056,6 +1059,12 @@ protected byte[] processTgsReq(byte[] in) throws Exception {
+         }
+     }
+ 
++    // Overridable by subclass to modify a ticket before encryption.
++    // type is 0 for AS-REQ and 1 for TGS-REQ.
++    protected EncTicketPart modifyEncTicketPart(int type, EncTicketPart enc) {
++        return enc;
++    }
++
+     /**
+      * Processes a AS_REQ and generates a AS_REP (or KRB_ERROR)
+      * @param in the request
+@@ -1341,6 +1350,9 @@ protected byte[] processAsReq(byte[] in) throws Exception {
+                     till, rtime,
+                     body.addresses,
+                     null);
++
++            enc = modifyEncTicketPart(0, enc);
++
+             Ticket t = new Ticket(
+                     service,
+                     new EncryptedData(skey, enc.asn1Encode(), KeyUsage.KU_TICKET)
