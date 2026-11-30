@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Julian Zhu <julian.oe@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -118,6 +119,9 @@ BuildSystem:    autotools
 
 # Set values of base and platbase in sysconfig from /usr to /usr/local
 Patch0:        0001-change-user-install-location.patch
+# Backport PR to support OpenSSL 4.x
+# https://github.com/python/cpython/pull/149783
+Patch1:        1001-Add-openssl-4-support.patch
 
 BuildOption(conf):  --without-ensurepip
 BuildOption(conf):  --with-wheel-pkg-dir=%{python_wheel_dir}
