@@ -2,28 +2,32 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libdwarf
-Version:        2.2.0
+Version:        2.3.3
 Release:        %autorelease
 Summary:        Library to access DWARF debugging information
 License:        LGPL-2.1-only AND BSD-2-Clause-FreeBSD
 URL:            https://www.prevanders.net/dwarf.html
 VCS:            git:https://github.com/davea42/libdwarf-code
-#!RemoteAsset
+#!RemoteAsset:  sha256:bde13d1c49be6f2467326a6e0b3919247471455d16eefc3c6be26c7d4baca36a
 Source0:        https://github.com/davea42/libdwarf-code/releases/download/v%{version}/libdwarf-%{version}.tar.xz
-Patch0:         libdwarf-both.patch
 BuildSystem:    meson
+# Allow --default-library=both builds on Linux without setting LIBDWARF_STATIC for shared libs.
+Patch0:         libdwarf-both.patch
 
 BuildOption(conf):  -Ddwarfgen=true
 BuildOption(conf):  --default-library=both
 
-BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  meson
 BuildRequires:  pkgconfig(libzstd)
 BuildRequires:  pkgconfig(zlib)
+
+Provides:       %{name}-libs = %{version}-%{release}
 
 %description
 Libdwarf is a library of functions to provide read/write DWARF
@@ -54,8 +58,9 @@ Libdwarf-tools provides C++ version of dwarfdump (dwarfdump2) command-line utili
 to access DWARF debug information.
 
 %files
+%doc src/lib/libdwarf/{ChangeLog,README}
 %license src/lib/libdwarf/{COPYING,LIBDWARFCOPYRIGHT,LGPL.txt}
-%doc src/lib/libdwarf/{ChangeLo,README}
+# Shared libraries provided by the main package
 %{_libdir}/libdwarf.so.2
 %{_libdir}/libdwarf.so.2.*
 %{_libdir}/libdwarfp.so.2
@@ -81,4 +86,4 @@ to access DWARF debug information.
 %{_mandir}/man1/dwarfgen.1*
 
 %changelog
-%{?autochangelog}
+%autochangelog
