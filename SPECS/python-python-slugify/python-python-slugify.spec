@@ -1,19 +1,21 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname python-slugify
+%global pypi_name python_slugify
 
 Name:           python-%{srcname}
-Version:        8.0.4
+Version:        9.1.0
 Release:        %autorelease
 Summary:        Python module to deal with unicode slugs
-License:        BSD-3-Clause
+License:        MIT
 URL:            https://github.com/un33k/python-slugify
-#!RemoteAsset:  sha256:59202371d1d05b54a9e7720c5e038f928f45daaffe41dd10822f3907b937c856
-Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
+#!RemoteAsset:  sha256:3f02e8a0639c61e37eca5a783aae09112796d15d331ee3d5372241b61ee05f1c
+Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
 
