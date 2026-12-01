@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypi_name aiohttp_socks
 
 Name:           python-%{srcname}
-Version:        0.11.0
+Version:        0.12.0
 Release:        %autorelease
 Summary:        SOCKS proxy connector for aiohttp
 License:        Apache-2.0
 URL:            https://pypi.org/project/aiohttp-socks/
-#!RemoteAsset:  sha256:0afe51638527c79077e4bd6e57052c87c4824233d6e20bb061c53766421b10f0
+#!RemoteAsset:  sha256:3caf9f5a4164611122d412bc11b2f9114fd29c85e1ba27bb38060d3c236bdc8d
 Source0:        https://files.pythonhosted.org/packages/source/a/%{pypi_name}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
