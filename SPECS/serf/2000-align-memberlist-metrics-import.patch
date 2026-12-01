@@ -1,0 +1,176 @@
+From 98bbbd47cd27978042f4cc5d568b400a5666d021 Mon Sep 17 00:00:00 2001
+From: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 17:02:35 +0800
+Subject: [PATCH] Align serf metrics imports and fix Go vet findings
+
+---
+ client/rpc_client.go              | 2 +-
+ cmd/serf/command/agent/command.go | 2 +-
+ cmd/serf/command/agent/invoke.go  | 2 +-
+ cmd/serf/command/agent/ipc.go     | 2 +-
+ cmd/serf/command/info.go          | 2 +-
+ coordinate/client.go              | 2 +-
+ coordinate/config.go              | 2 +-
+ serf/config.go                    | 2 +-
+ serf/delegate.go                  | 2 +-
+ serf/ping_delegate.go             | 2 +-
+ serf/serf.go                      | 2 +-
+ serf/snapshot.go                  | 2 +-
+ 12 files changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/client/rpc_client.go b/client/rpc_client.go
+index d643ea7..679eb67 100644
+--- a/client/rpc_client.go
++++ b/client/rpc_client.go
+@@ -772,7 +772,7 @@ func (c *RPCClient) genericRPC(header *requestHeader, req interface{}, resp inte
+ // strToError converts a string to an error if not blank
+ func strToError(s string) error {
+ 	if s != "" {
+-		return fmt.Errorf(s)
++		return fmt.Errorf("%s", s)
+ 	}
+ 	return nil
+ }
+diff --git a/cmd/serf/command/agent/command.go b/cmd/serf/command/agent/command.go
+index 03efd3c..d60b68d 100644
+--- a/cmd/serf/command/agent/command.go
++++ b/cmd/serf/command/agent/command.go
+@@ -13,7 +13,7 @@ import (
+ 	"syscall"
+ 	"time"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ 	gsyslog "github.com/hashicorp/go-syslog"
+ 	"github.com/hashicorp/logutils"
+ 	"github.com/hashicorp/memberlist"
+diff --git a/cmd/serf/command/agent/invoke.go b/cmd/serf/command/agent/invoke.go
+index e707cb3..392d0b4 100644
+--- a/cmd/serf/command/agent/invoke.go
++++ b/cmd/serf/command/agent/invoke.go
+@@ -12,7 +12,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/armon/circbuf"
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ 	"github.com/hashicorp/serf/serf"
+ )
+ 
+diff --git a/cmd/serf/command/agent/ipc.go b/cmd/serf/command/agent/ipc.go
+index cd45a37..8580e31 100644
+--- a/cmd/serf/command/agent/ipc.go
++++ b/cmd/serf/command/agent/ipc.go
+@@ -34,7 +34,7 @@ import (
+ 	"sync/atomic"
+ 	"time"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ 	"github.com/hashicorp/go-msgpack/codec"
+ 	"github.com/hashicorp/logutils"
+ 	"github.com/hashicorp/serf/coordinate"
+diff --git a/cmd/serf/command/info.go b/cmd/serf/command/info.go
+index fbe993d..828b40a 100644
+--- a/cmd/serf/command/info.go
++++ b/cmd/serf/command/info.go
+@@ -88,7 +88,7 @@ func (s StatsContainer) String() string {
+ 
+ 	// Iterate over each top-level key
+ 	for _, key := range keys {
+-		buf.WriteString(fmt.Sprintf(key + ":\n"))
++		buf.WriteString(key + ":\n")
+ 
+ 		// Sort the sub-keys
+ 		subvals := s[key]
+diff --git a/coordinate/client.go b/coordinate/client.go
+index 32124a7..587da7f 100644
+--- a/coordinate/client.go
++++ b/coordinate/client.go
+@@ -7,7 +7,7 @@ import (
+ 	"sync"
+ 	"time"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ )
+ 
+ // Client manages the estimated network coordinate for a given node, and adjusts
+diff --git a/coordinate/config.go b/coordinate/config.go
+index 09c0caf..ede6bb3 100644
+--- a/coordinate/config.go
++++ b/coordinate/config.go
+@@ -1,7 +1,7 @@
+ package coordinate
+ 
+ import (
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ )
+ 
+ // Config is used to set the parameters of the Vivaldi-based coordinate mapping
+diff --git a/serf/config.go b/serf/config.go
+index b71b36c..bc4055a 100644
+--- a/serf/config.go
++++ b/serf/config.go
+@@ -6,7 +6,7 @@ import (
+ 	"os"
+ 	"time"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ 	"github.com/hashicorp/memberlist"
+ )
+ 
+diff --git a/serf/delegate.go b/serf/delegate.go
+index 4153739..f1c0c8b 100644
+--- a/serf/delegate.go
++++ b/serf/delegate.go
+@@ -4,7 +4,7 @@ import (
+ 	"bytes"
+ 	"fmt"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ 	"github.com/hashicorp/go-msgpack/codec"
+ 	"github.com/hashicorp/memberlist"
+ )
+diff --git a/serf/ping_delegate.go b/serf/ping_delegate.go
+index 63d4bda..08db7bb 100644
+--- a/serf/ping_delegate.go
++++ b/serf/ping_delegate.go
+@@ -4,7 +4,7 @@ import (
+ 	"bytes"
+ 	"time"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ 	"github.com/hashicorp/go-msgpack/codec"
+ 	"github.com/hashicorp/memberlist"
+ 	"github.com/hashicorp/serf/coordinate"
+diff --git a/serf/serf.go b/serf/serf.go
+index 51543ba..668b053 100644
+--- a/serf/serf.go
++++ b/serf/serf.go
+@@ -16,7 +16,7 @@ import (
+ 	"sync/atomic"
+ 	"time"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ 	"github.com/hashicorp/go-msgpack/codec"
+ 	"github.com/hashicorp/memberlist"
+ 	"github.com/hashicorp/serf/coordinate"
+diff --git a/serf/snapshot.go b/serf/snapshot.go
+index b62f924..41441f8 100644
+--- a/serf/snapshot.go
++++ b/serf/snapshot.go
+@@ -11,7 +11,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/armon/go-metrics"
++	"github.com/hashicorp/go-metrics"
+ )
+ 
+ /*
