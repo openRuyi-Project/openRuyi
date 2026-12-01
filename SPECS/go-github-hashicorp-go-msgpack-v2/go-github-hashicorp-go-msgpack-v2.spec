@@ -24,6 +24,8 @@ BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(github.com/hashicorp/go-msgpack/v2) = %{version}
 
+Requires:       go(golang.org/x/tools)
+
 %description
 This repository contains the go-msgpack library.
 
@@ -39,8 +41,8 @@ For detailed usage information, read the primer at
 (http://ugorji.net/blog/go-codec-primer) .
 
 %files
-%doc README*
-%license LICENSE*
+%doc README.md
+%license LICENSE
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
