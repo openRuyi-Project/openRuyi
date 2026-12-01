@@ -44,6 +44,7 @@ BuildRequires:  go-rpm-macros
 
 Provides:       go(go.opentelemetry.io/otel) = %{version}
 Provides:       go(go.opentelemetry.io/otel/attribute) = %{version}
+Provides:       go(go.opentelemetry.io/otel/baggage) = %{version}
 Provides:       go(go.opentelemetry.io/otel/codes) = %{version}
 Provides:       go(go.opentelemetry.io/otel/propagation) = %{version}
 Provides:       go(go.opentelemetry.io/otel/semconv/v1.17.0) = %{version}
