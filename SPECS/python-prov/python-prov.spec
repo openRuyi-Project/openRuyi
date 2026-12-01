@@ -1,23 +1,26 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname prov
 
 Name:           python-%{srcname}
-Version:        2.1.1
+Version:        3.2.2
 Release:        %autorelease
 Summary:        W3C Provenance Data Model library
 License:        MIT
 URL:            https://github.com/trungdong/prov
-#!RemoteAsset:  sha256:7d012b164f5bbb42e118ed9d25788ab012d09082b722bc9dd4e811a309ea57f5
+#!RemoteAsset:  sha256:52ed12c0efa273976fa7d012f1479af814fa4a17dd485826c96ae1915ccc7a7d
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
 
 BuildOption(install):  -l %{srcname}
+# The upstream test suite has separate dependencies.
+BuildOption(check):  -e prov.tests.*
 
 BuildRequires:  pyproject-rpm-macros
 BuildRequires:  pkgconfig(python3)
@@ -41,7 +44,7 @@ import/export.
 %pyproject_buildrequires
 
 %files -f %{pyproject_files}
-%doc AUTHORS.rst HISTORY.rst README.rst
+%doc README.md
 %license LICENSE
 %{_bindir}/prov-compare
 %{_bindir}/prov-convert
