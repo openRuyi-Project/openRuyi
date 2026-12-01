@@ -1,0 +1,23 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 00:00:00 +0800
+Subject: [PATCH] Reserve prompt width inside the clamped viewport
+
+When MaxWidth is smaller than the terminal, calculate text width from the
+clamped viewport before subtracting the prompt and line numbers. Otherwise
+rows exceed the viewport and current Bubbles wraps them again, hiding the
+last row and its cursor. The max_width fixture exercises this case.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/editline/internal/textarea/textarea.go
++++ b/editline/internal/textarea/textarea.go
+@@ -881,7 +881,7 @@
+ 
+ 	// Since the width of the textarea input is dependent on the width of the
+ 	// prompt and line numbers, we need to calculate it by subtracting.
+-	inputWidth := w
++	inputWidth := m.viewport.Width
+ 	if m.ShowLineNumbers {
+ 		inputWidth -= rw.StringWidth(fmt.Sprintf(m.lineNumberFormat, 0))
+ 	}
