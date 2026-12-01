@@ -1,0 +1,33 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:00:00 +0800
+Subject: [PATCH] Test compiled BPF behavior across libpcap versions
+
+libpcap 1.10.7 reorders the IPv4 and IPv6 branches of the UDP filter.
+Retain the fixed instruction test and validate compiler output by execution.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/pcap/pcap_test.go
++++ b/pcap/pcap_test.go
+@@ -248,13 +248,14 @@
+ 			} else if expected.Error {
+ 				t.Error("expected error but didn't see one")
+ 			} else {
+-				if len(bpf) != len(expected.BpfInstruction) {
+-					t.Errorf("expected %d instructions, got %d", len(expected.BpfInstruction), len(bpf))
+-				}
+-				for i := 0; i < len(bpf); i++ {
+-					if bpf[i] != expected.BpfInstruction[i] {
+-						t.Errorf("expected instruction %d = %x, got %x", i, expected.BpfInstruction[i], bpf[i])
+-					}
++				// libpcap may reorder equivalent BPF instructions between releases.
++				// Check the compiled program as well as the fixed bytecode above.
++				compiled, err := handle.NewBPFInstructionFilter(bpf)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if matches := compiled.Matches(ci, data); matches != expected.Result {
++					t.Errorf("compiled filter result was %v, want %v", matches, expected.Result)
+ 				}
+ 			}
+ 		}
