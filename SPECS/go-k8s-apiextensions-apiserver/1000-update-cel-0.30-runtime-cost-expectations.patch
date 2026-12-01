@@ -1,0 +1,31 @@
+From f6b3410491a1f6e4a11a85d160ee6bf11e9eb33b Mon Sep 17 00:00:00 2001
+From: Davanum Srinivas <davanum@gmail.com>
+Date: Wed, 29 Jul 2026 14:37:08 -0700
+Subject: [PATCH] Update CEL runtime cost expectations for cel-go v0.30.0
+
+cel-go v0.30.0 stops evaluating the right hand side of == and != when
+the left hand side is an error (cel-expr/cel-go#1369). The runtime cost
+tracker only charges a call when all of its arguments were observed, so
+expressions that compare a field that is unset inside a comprehension
+now cost less at runtime. Estimated costs are unchanged.
+Upstream: https://github.com/kubernetes/kubernetes/pull/141058
+
+---
+ .../pkg/apiserver/schema/cel/celcoststability_test.go         | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pkg/apiserver/schema/cel/celcoststability_test.go b/pkg/apiserver/schema/cel/celcoststability_test.go
+index d22a3a40c2027..f44d776a26c12 100644
+--- a/pkg/apiserver/schema/cel/celcoststability_test.go
++++ b/pkg/apiserver/schema/cel/celcoststability_test.go
+@@ -438,8 +438,8 @@ func TestCelCostStability(t *testing.T) {
+ 				// - without has checks:
+ 
+ 				// all() and exists() macros ignore errors from predicates so long as the condition holds for at least one element
+-				"self.listMap.exists(m, m.v2 == 'z')": 24,
+-				"!self.listMap.all(m, m.v2 != 'z')":   22,
++				"self.listMap.exists(m, m.v2 == 'z')": 22,
++				"!self.listMap.all(m, m.v2 != 'z')":   20,
+ 
+ 				// two variable comprehensions
+ 				"!self.listMap.all(i, m, has(m.v2) && m.v2 != 'z')":                            10,
