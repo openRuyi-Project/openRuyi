@@ -9,6 +9,13 @@
 %define _name           crypto
 %define go_import_path  golang.org/x/crypto
 
+# The nested fallback module is already included in the v0.57.0 archive
+# (golang/crypto commit 3f62bf119e84c6e35e8518a2958089ade622d1a3).
+%define fallback_version  0+git20261201.3f62bf119e84
+%global go_submodules %{expand:
+golang.org/x/crypto/x509roots/fallback %{fallback_version}
+}
+
 # We need to to avoid circular dependency between go-golang-x-crypto and go-golang-x-net
 # So we need to manually download the right version of golang.org/x/net and place it in the source tree
 # Check https://github.com/golang/crypto/blob/master/go.mod for the correct version
@@ -41,6 +48,7 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 
 Provides:       go(golang.org/x/crypto) = %{version}
+Provides:       go(golang.org/x/crypto/x509roots/fallback) = %{fallback_version}
 
 Requires:       go(golang.org/x/sys)
 Requires:       go(golang.org/x/net)
