@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           clonezilla
-Version:        5.19.21
+Version:        5.21.5
 Release:        %autorelease
 Summary:        Partition and disk imaging and cloning tool
 License:        GPL-2.0-or-later
 URL:            https://clonezilla.org/
 VCS:            git:https://gitlab.com/stevenshiau/clonezilla.git
-#!RemoteAsset:  sha256:c0d0f858a95c745e84aaebd5e1caf901cc78732c195944ee5d2e9fde4c8daed6
+#!RemoteAsset:  sha256:938f6f07741cdd29784ce3935b3a3c936846aae86b710d934fd355171e3c7a6e
 Source:         https://github.com/stevenshiau/clonezilla/archive/refs/tags/v%{version}.tar.gz
 BuildArch:      noarch
 
@@ -42,7 +42,7 @@ Requires:       bc
 Requires:       bzip2
 Requires:       coreutils
 Requires:       dialog
-Requires:       drbl >= 5.11.23
+Requires:       drbl >= 5.11.26
 Requires:       e2fsprogs
 Requires:       findutils
 Requires:       gawk
@@ -54,7 +54,7 @@ Requires:       lz4
 Requires:       lzop
 Requires:       ntfs-3g
 Requires:       parted
-Requires:       partclone >= 0.3.52
+Requires:       partclone >= 0.3.55
 Requires:       pbzip2
 Requires:       perl
 Requires:       perl(Logfile::Rotate)
