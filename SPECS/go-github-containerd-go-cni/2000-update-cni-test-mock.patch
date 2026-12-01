@@ -1,0 +1,50 @@
+From a7e2554473424400bc72ebf412222a86987a4dbf Mon Sep 17 00:00:00 2001
+From: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:59:37 +0800
+Subject: [PATCH] Implement CNI 1.3 methods in MockCNI
+
+---
+ cni_test.go | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/cni_test.go b/cni_test.go
+index c2b0b2f..95a7236 100644
+--- a/cni_test.go
++++ b/cni_test.go
+@@ -26,6 +26,7 @@ import (
+ 	types020 "github.com/containernetworking/cni/pkg/types/020"
+ 	types040 "github.com/containernetworking/cni/pkg/types/040"
+ 	types100 "github.com/containernetworking/cni/pkg/types/100"
++	"github.com/containernetworking/cni/pkg/version"
+ 	"github.com/stretchr/testify/assert"
+ 	"github.com/stretchr/testify/mock"
+ )
+@@ -309,6 +310,14 @@ func (m *MockCNI) AddNetworkList(ctx context.Context, net *cnilibrary.NetworkCon
+ 	return args.Get(0).(types.Result), args.Error(1)
+ }
+ 
++func (m *MockCNI) GCNetworkList(ctx context.Context, net *cnilibrary.NetworkConfigList, args *cnilibrary.GCArgs) error {
++	return m.Called(net, args).Error(0)
++}
++
++func (m *MockCNI) GetStatusNetworkList(ctx context.Context, net *cnilibrary.NetworkConfigList) error {
++	return m.Called(net).Error(0)
++}
++
+ func (m *MockCNI) CheckNetworkList(ctx context.Context, net *cnilibrary.NetworkConfigList, rt *cnilibrary.RuntimeConf) error {
+ 	args := m.Called(net, rt)
+ 	return args.Error(0)
+@@ -348,3 +357,13 @@ func (m *MockCNI) GetNetworkListCachedResult(net *cnilibrary.NetworkConfigList,
+ 	args := m.Called(net, rt)
+ 	return args.Get(0).(types.Result), args.Error(1)
+ }
++
++func (m *MockCNI) GetCachedAttachments(containerID string) ([]*cnilibrary.NetworkAttachment, error) {
++	args := m.Called(containerID)
++	return args.Get(0).([]*cnilibrary.NetworkAttachment), args.Error(1)
++}
++
++func (m *MockCNI) GetVersionInfo(ctx context.Context, pluginType string) (version.PluginInfo, error) {
++	args := m.Called(pluginType)
++	return args.Get(0).(version.PluginInfo), args.Error(1)
++}
