@@ -24,6 +24,8 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 
 Provides:       go(github.com/cockroachdb/datadriven) = %{version}
 
+Requires:       go(github.com/pmezard/go-difflib)
+
 %description
 Data-Driven Tests for Go
 
@@ -35,8 +37,8 @@ tests, this can significantly reduce the friction involved in writing
 and reading these tests.
 
 %files
-%license LICENSE*
 %doc README*
+%license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
