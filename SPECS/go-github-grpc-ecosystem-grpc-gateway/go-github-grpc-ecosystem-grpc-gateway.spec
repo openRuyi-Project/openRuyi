@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Julian Zhu <julian.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -13,10 +14,13 @@ Release:        %autorelease
 Summary:        gRPC to JSON proxy generator following the gRPC HTTP spec
 License:        BSD-3-Clause
 URL:            https://github.com/grpc-ecosystem/grpc-gateway
-#!RemoteAsset
+#!RemoteAsset:  sha256:1d4f949bf463e324632653082012dba2d4b25e58e70584fedbdad7a626e2d445
 Source0:        https://github.com/grpc-ecosystem/grpc-gateway/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
+
+# Go vet rejects the string format used for extension slices.
+Patch2000:      2000-format-extension-slices-in-tests.patch
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
@@ -43,9 +47,9 @@ This helps you provide your APIs in both gRPC and RESTful style at the
 same time.
 
 %files
-%license LICENSE*
 %doc README*
+%license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog
