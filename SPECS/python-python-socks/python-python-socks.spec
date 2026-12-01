@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypi_name python_socks
 
 Name:           python-%{srcname}
-Version:        2.8.1
+Version:        3.1.1
 Release:        %autorelease
 Summary:        Core proxy (SOCKS4, SOCKS5, HTTP tunneling) functionality for Python
 License:        Apache-2.0
 URL:            https://github.com/romis2012/python-socks
-#!RemoteAsset:  sha256:698daa9616d46dddaffe65b87db222f2902177a2d2b2c0b9a9361df607ab3687
+#!RemoteAsset:  sha256:8d3e817cdbe858dc0bb8c8fdc8e79b6ce37acce110d33374c6f57a675cc9029e
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -39,7 +40,7 @@ Supports SOCKS4(a), SOCKS5, HTTP (tunneling) proxy and provides sync and async
 (asyncio, trio) APIs. It is used internally by aiohttp-socks and
 httpx-socks packages.
 
-%pyproject_extras_subpkg -n python-%{srcname} asyncio trio curio
+%pyproject_extras_subpkg -n python-%{srcname} asyncio trio anyio
 
 %generate_buildrequires
 %pyproject_buildrequires -x asyncio
