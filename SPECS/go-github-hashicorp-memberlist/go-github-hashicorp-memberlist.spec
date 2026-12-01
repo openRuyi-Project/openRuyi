@@ -26,7 +26,7 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/armon/go-metrics)
 BuildRequires:  go(github.com/google/btree)
-BuildRequires:  go(github.com/hashicorp/go-msgpack)
+BuildRequires:  go(github.com/hashicorp/go-msgpack/v2/codec)
 BuildRequires:  go(github.com/hashicorp/go-multierror)
 BuildRequires:  go(github.com/hashicorp/go-sockaddr)
 BuildRequires:  go(github.com/miekg/dns)
@@ -37,7 +37,7 @@ Provides:       go(github.com/hashicorp/memberlist) = %{version}
 
 Requires:       go(github.com/armon/go-metrics)
 Requires:       go(github.com/google/btree)
-Requires:       go(github.com/hashicorp/go-msgpack)
+Requires:       go(github.com/hashicorp/go-msgpack/v2/codec)
 Requires:       go(github.com/hashicorp/go-multierror)
 Requires:       go(github.com/hashicorp/go-sockaddr)
 Requires:       go(github.com/miekg/dns)
