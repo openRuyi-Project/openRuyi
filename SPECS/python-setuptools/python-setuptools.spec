@@ -57,9 +57,7 @@ BuildRequires:  unzip
 # Bootstrap from the source tree without an installed setuptools.
 BuildRequires:  python3-bootstrap-devel
 %else
-BuildRequires:  pkgconfig(python3)
-# Use an existing setuptools installation to regenerate metadata.
-BuildRequires:  python3dist(setuptools)
+BuildRequires:  python-srpm-macros
 %endif
 
 # python3 bootstrap: this is built before the final build of python3, which
@@ -97,6 +95,10 @@ rm -r docs/conf.py
 
 %if %{without bootstrap}
 %generate_buildrequires
+# Require the target normal python3-devel and target-versioned build deps.
+echo "python3-devel >= %{__default_python3_version}"
+echo "python%{__default_python3_version}dist(setuptools)"
+echo "python%{__default_python3_version}dist(pip)"
 %pyproject_buildrequires -r
 %endif
 
