@@ -3,37 +3,29 @@
 # SPDX-FileContributor: Jingwiw <wangjingwei@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global sover 0
 
 Name:           xxhash
-Version:        0.8.3
+Version:        0.8.4
 Release:        %autorelease
 Summary:        Extremely fast non-cryptographic hash algorithm
 License:        BSD-2-Clause AND GPL-2.0-only
 URL:            https://cyan4973.github.io/xxHash/
 VCS:            git:https://github.com/Cyan4973/xxHash
-#!RemoteAsset
+#!RemoteAsset:  sha256:5738270935e7c3d38a79b3adf7c9692566ce7895a25f67de43ad52ab504acd32
 Source0:        https://github.com/Cyan4973/xxHash/archive/v%{version}/%{name}-v%{version}.tar.gz
 BuildSystem:    autotools
-
-# Patch0: Fix build failures on non-x86 arches with DISPATCH=1 enabled
-Patch0:         xxhash-fix-non-x86-dispatch.patch
-# Patch1: Ensure test suite respects distro CFLAGS for security hardening
-Patch1:         xxhash-test-respect-cflags.patch
 
 BuildOption(build):  DISPATCH=1
 BuildOption(install):  PREFIX=%{_prefix}
 BuildOption(install):  BINDIR=%{_bindir}
 BuildOption(install):  LIBDIR=%{_libdir}
 
-BuildRequires:  gcc
 BuildRequires:  make
-BuildRequires:  autoconf
-BuildRequires:  automake
-BuildRequires:  libtool
 BuildRequires:  pkgconfig
 
 %description
@@ -50,14 +42,14 @@ This package contains the headers, pkg-config file, and symbolic links
 necessary for developing applications that use the xxHash library.
 
 %conf
+# No configure script; xxHash uses a plain Makefile.
 
 %install -a
-
 rm -f %{buildroot}%{_libdir}/libxxhash.a
 
 %files
-%license LICENSE
 %doc README.md
+%license LICENSE
 %{_bindir}/*
 %{_mandir}/man1/*
 %{_libdir}/libxxhash.so.%{sover}
@@ -69,4 +61,4 @@ rm -f %{buildroot}%{_libdir}/libxxhash.a
 %{_libdir}/pkgconfig/libxxhash.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
