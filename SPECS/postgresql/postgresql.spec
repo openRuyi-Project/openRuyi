@@ -197,14 +197,15 @@ Requires:       tcl%{?_isa}
 PL/Tcl and PL/TclU let database functions use Tcl. Install this package
 and create the required language extension in each database.
 
-%package        plpython3
-Summary:        The Python3 procedural language for PostgreSQL
+%package        plpython
+Summary:        PL/Python procedural language for PostgreSQL
 Requires:       %{name}-server%{?_isa} = %{version}-%{release}
+Provides:       %{name}-plpython3 = %{version}-%{release}
+Provides:       %{name}-plpython3%{?_isa} = %{version}-%{release}
+Obsoletes:      %{name}-plpython3 < 19.0
 
-%description    plpython3
-The postgresql-plpython3 package contains the PL/Python3 procedural language,
-which is an extension to the PostgreSQL database server.
-Install this if you want to write database functions in Python 3.
+%description    plpython
+PL/Python lets PostgreSQL functions and procedures use Python 3.
 
 %if %{with test}
 %package        test
@@ -283,7 +284,7 @@ rm -f $RPM_BUILD_ROOT%{_docdir}/%{name}/extension/*.example
     libpq5-%{majorversion} ecpglib6-%{majorversion} main.lst
 %find_lang plperl-%{majorversion} plperl.lst
 %find_lang pltcl-%{majorversion} pltcl.lst
-%find_lang plpython-%{majorversion} plpython3.lst
+%find_lang plpython-%{majorversion} plpython.lst
 %if %{with test}
 %find_lang postgresql-regress-%{majorversion} test.lst
 %else
@@ -560,7 +561,7 @@ install -m0644 -D %{SOURCE5} %{buildroot}%{_unitdir}/postgresql.service
 %{_datadir}/postgresql/extension/pltcl*
 %{_libdir}/postgresql/pltcl.so
 
-%files plpython3 -f plpython3.lst
+%files plpython -f plpython.lst
 %{_datadir}/postgresql/extension/plpython3*
 %{_libdir}/postgresql/plpython3.so
 %{_datadir}/postgresql/extension/hstore_plpython3u*
