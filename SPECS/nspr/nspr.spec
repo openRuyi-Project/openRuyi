@@ -7,14 +7,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           nspr
-Version:        4.39.0
+Version:        4.41.0
 Release:        %autorelease
 Summary:        Netscape Portable Runtime libraries
 License:        MPL-2.0
 URL:            https://firefox-source-docs.mozilla.org/nspr/index.html
 VCS:            hg:https://hg.mozilla.org/projects/nspr
-#!RemoteAsset:  sha256:bbd02ee87a55676063a63e5bc819e0227de2666b47307b2a0134414cdf42368e
-Source0:        https://ftp.mozilla.org/pub/nspr/releases/v4.39/src/%{name}-4.39.tar.gz#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6
+Source0:        https://ftp.mozilla.org/pub/nspr/releases/v4.41/src/%{name}-4.41.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
 # Use GCC atomic built-ins for x86/x86_64
