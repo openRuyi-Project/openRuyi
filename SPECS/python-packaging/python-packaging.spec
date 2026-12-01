@@ -22,12 +22,12 @@ Name:           python-%{srcname}-bootstrap
 %else
 Name:           python-%{srcname}
 %endif
-Version:        25.0
+Version:        26.4
 Release:        %autorelease
 Summary:        Core utilities for Python packages
 License:        BSD-2-Clause OR Apache-2.0
 URL:            https://github.com/pypa/packaging
-#!RemoteAsset:  sha256:15b6ba95eb12d8f99dcf215ea37cbea16812ef28358e8ef3d9344acb827acac1
+#!RemoteAsset:  sha256:3b2c03aa67b871127125250e0bebdfb25488cffca0bc1f3477646ff9ecf868af
 Source:         %{url}/archive/%{version}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 
@@ -37,8 +37,8 @@ BuildRequires:  unzip
 BuildRequires:  python3-bootstrap-devel
 BuildRequires:  python-flit-core-bootstrap
 %else
-BuildRequires:  pkgconfig(python3)
-BuildRequires:  python3dist(flit-core)
+BuildRequires:  python-srpm-macros
+BuildRequires:  python3-rpm-generators
 %endif
 
 %if %{with bootstrap}
@@ -59,6 +59,9 @@ dealing with versions, specifiers, markers etc.
 
 %if %{without bootstrap}
 %generate_buildrequires
+echo "python3-devel >= %{__default_python3_version}"
+echo "python%{__default_python3_version}dist(flit-core)"
+echo "python%{__default_python3_version}dist(pip)"
 %pyproject_buildrequires -r
 %endif
 
