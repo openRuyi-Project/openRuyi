@@ -1,0 +1,71 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 00:00:00 +0800
+Subject: [PATCH] Adapt textinput styles and filtered completion pagination
+
+Bubbles removed the unused BackgroundStyle field and moved cursor styling
+to Cursor.Style. Apply the public background style around the search view
+and retain the focused and blurred styles. Apply the completion filter
+cursor style through the current API and recalculate pagination after
+asynchronous filter results arrive.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/editline/editline.go
++++ b/editline/editline.go
+@@ -345,9 +345,8 @@
+ 	m.updatePrompt()
+ 	m.hctrl.pattern.PromptStyle = m.FocusedStyle.SearchInput.PromptStyle
+ 	m.hctrl.pattern.TextStyle = m.FocusedStyle.SearchInput.TextStyle
+-	m.hctrl.pattern.BackgroundStyle = m.FocusedStyle.SearchInput.BackgroundStyle
+ 	m.hctrl.pattern.PlaceholderStyle = m.FocusedStyle.SearchInput.PlaceholderStyle
+-	m.hctrl.pattern.CursorStyle = m.FocusedStyle.SearchInput.CursorStyle
++	m.hctrl.pattern.Cursor.Style = m.FocusedStyle.SearchInput.CursorStyle
+ 	m.completions.Focus()
+ 
+ 	var cmd tea.Cmd
+@@ -366,9 +365,8 @@
+ 	m.completions.Blur()
+ 	m.hctrl.pattern.PromptStyle = m.BlurredStyle.SearchInput.PromptStyle
+ 	m.hctrl.pattern.TextStyle = m.BlurredStyle.SearchInput.TextStyle
+-	m.hctrl.pattern.BackgroundStyle = m.BlurredStyle.SearchInput.BackgroundStyle
+ 	m.hctrl.pattern.PlaceholderStyle = m.BlurredStyle.SearchInput.PlaceholderStyle
+-	m.hctrl.pattern.CursorStyle = m.BlurredStyle.SearchInput.CursorStyle
++	m.hctrl.pattern.Cursor.Style = m.BlurredStyle.SearchInput.CursorStyle
+ }
+ 
+ // Init is part of the tea.Model interface.
+@@ -1066,7 +1064,11 @@
+ 	buf.WriteString(m.text.View())
+ 	if m.currentlySearching() {
+ 		buf.WriteByte('\n')
+-		buf.WriteString(m.hctrl.pattern.View())
++		style := m.BlurredStyle.SearchInput.BackgroundStyle
++		if m.hctrl.pattern.Focused() {
++			style = m.FocusedStyle.SearchInput.BackgroundStyle
++		}
++		buf.WriteString(style.Render(m.hctrl.pattern.View()))
+ 	} else {
+ 		buf.WriteByte('\n')
+ 		buf.WriteString(m.help.View(m))
+--- a/complete/complete.go
++++ b/complete/complete.go
+@@ -291,6 +291,7 @@
+ 		r := &renderer{m: m, listIdx: i, width: maxWidth}
+ 		l := list.New(m.listItems[i], r, maxWidth, stdHeight)
+ 		l.Title = category
++		l.FilterInput.Cursor.Style = m.Styles.FilterCursor
+ 		l.KeyMap = m.KeyMap.KeyMap
+ 		l.DisableQuitKeybindings()
+ 		l.SetShowHelp(false)
+@@ -434,6 +435,10 @@
+ 		return m, nil
+ 	}
+ 	newModel, cmd := m.valueLists[m.selectedList].Update(imsg)
++	if _, ok := imsg.(list.FilterMatchesMsg); ok {
++		// Bubbles returns filter matches before refreshing pagination.
++		newModel.SetSize(newModel.Width(), newModel.Height())
++	}
+ 	// By default, the list blocks the enter key when the
+ 	// filtering prompt is open but there is no filter entered.
+ 	// We don't like this - enter should just accept the current item.

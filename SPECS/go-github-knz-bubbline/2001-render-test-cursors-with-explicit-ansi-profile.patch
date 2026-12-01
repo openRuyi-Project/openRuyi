@@ -1,0 +1,88 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 00:00:00 +0800
+Subject: [PATCH] Use explicit ANSI cursor rendering in tests
+
+Current terminal rendering disables styling without a TTY. Give test
+cursors an explicit ANSI renderer so golden checks still assert cursor
+position and completion emphasis. Test focused and blurred search backgrounds.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- /dev/null
++++ b/editline/export_test.go
+@@ -0,0 +1,40 @@
++package editline
++
++import (
++	"io"
++	"strings"
++	"testing"
++
++	"github.com/charmbracelet/lipgloss"
++	"github.com/muesli/termenv"
++)
++
++// SetTestCursorRenderer preserves visible cursor and emphasis assertions even
++// when the build worker has no terminal. Other styles stay monochrome.
++func SetTestCursorRenderer(m *Model) {
++	r := lipgloss.NewRenderer(io.Discard)
++	r.SetColorProfile(termenv.ANSI)
++	m.text.Cursor.Style = m.text.Cursor.Style.Renderer(r)
++	m.FocusedStyle.SearchInput.CursorStyle = m.FocusedStyle.SearchInput.CursorStyle.Renderer(r)
++	m.BlurredStyle.SearchInput.CursorStyle = m.BlurredStyle.SearchInput.CursorStyle.Renderer(r)
++	m.completions.Styles.FilterCursor = lipgloss.NewStyle().Renderer(r)
++	m.completions.Styles.Description = m.completions.Styles.Description.Renderer(r)
++	m.Focus()
++}
++
++func TestSearchBackgroundStyle(t *testing.T) {
++	r := lipgloss.NewRenderer(io.Discard)
++	r.SetColorProfile(termenv.ANSI)
++	m := New(40, 10)
++	m.AddHistoryEntry("history entry")
++	m.FocusedStyle.SearchInput.BackgroundStyle = r.NewStyle().Background(lipgloss.Color("1"))
++	m.BlurredStyle.SearchInput.BackgroundStyle = r.NewStyle().Background(lipgloss.Color("2"))
++	m.historyStartSearch()
++	if view := m.View(); !strings.Contains(view, "\x1b[41m") {
++		t.Fatalf("focused search has no red background: %q", view)
++	}
++	m.Blur()
++	if view := m.View(); !strings.Contains(view, "\x1b[42m") {
++		t.Fatalf("blurred search has no green background: %q", view)
++	}
++}
+--- a/editline/getline_test.go
++++ b/editline/getline_test.go
+@@ -29,6 +29,7 @@
+ 		}
+ 
+ 		m := bubbline.New()
++		editline.SetTestCursorRenderer(m.Model)
+ 		catwalk.RunModel(t, path, m,
+ 			catwalk.WithUpdater(testCmd),
+ 			catwalk.WithObserver("value", func(out io.Writer, m tea.Model) error {
+--- a/editline/internal/textarea/textarea_test.go
++++ b/editline/internal/textarea/textarea_test.go
+@@ -8,15 +8,21 @@
+ 	"testing"
+ 
+ 	tea "github.com/charmbracelet/bubbletea"
++	"github.com/charmbracelet/lipgloss"
+ 	"github.com/cockroachdb/datadriven"
+ 	"github.com/knz/catwalk"
++	"github.com/muesli/termenv"
+ )
+ 
+ func TestTextArea(t *testing.T) {
++	r := lipgloss.NewRenderer(io.Discard)
++	r.SetColorProfile(termenv.ANSI)
+ 	datadriven.Walk(t, "testdata", func(t *testing.T, path string) {
+ 		m := testModel{
+ 			text: New(),
+ 		}
++
++		m.text.Cursor.Style = m.text.Cursor.Style.Renderer(r)
+ 
+ 		catwalk.RunModel(t, path, &m,
+ 			catwalk.WithUpdater(testCmd),

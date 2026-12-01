@@ -1,0 +1,105 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 00:10:00 +0800
+Subject: [PATCH] Refresh current widget rendering fixtures
+
+Current Bubbles omits empty title escape sequences, clips the search
+placeholder to its width, and renders completion titles differently.
+Bubble Tea exposes Paste and collapses single-command batches. Retain
+cursor, value, selection and pagination assertions; reflect the corrected
+MaxWidth wrapping without losing text or the final cursor row.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/editline/testdata/autocomplete_choice
++++ b/editline/testdata/autocomplete_choice
+@@ -14,7 +14,7 @@
+ ----
+ TEA PRINT: {We're matching ""!}
+ -- view:
+-[;mnames[0m        ␤
++names        ␤
+  Alice       ␤
+  Amanda      ␤
+              ␤
+@@ -57,7 +57,7 @@
+ enter
+ ----
+ -- view:
+-[;mnames[0m        ␤
++names        ␤
+  Arthur      ␤
+              ␤
+              ␤
+@@ -101,7 +101,7 @@
+ ----
+ TEA PRINT: {We're matching "B"!}
+ -- view:
+-[;mnames[0m …  ␤
++names    ␤
+  Barbara ␤
+  Betty   ␤
+  Brenda  ␤
+@@ -117,7 +117,7 @@
+ key alt+?
+ ----
+ -- view:
+-[;mnames[0m …  ␤
++names    ␤
+  Barbara ␤
+  Betty   ␤
+  Brenda  ␤
+@@ -136,7 +136,7 @@
+ key alt+?
+ ----
+ -- view:
+-[;mnames[0m …  ␤
++names    ␤
+  Barbara ␤
+  Betty   ␤
+  Brenda  ␤
+@@ -165,7 +165,7 @@
+ ----
+ TEA PRINT: {We're matching "Chr"!}
+ -- view:
+-[;mnames[0m        ␤
++names        ␤
+  Christine   ␤
+  Christopher ␤
+              ␤
+--- a/editline/testdata/history_search
++++ b/editline/testdata/history_search
+@@ -19,7 +19,7 @@
+ ----
+ -- view:
+ > baseline text[7m [0m                      ␤
+-bck:[7me[0mnter search term, or C-g to cancel search🛇
++bck:[7me[0mnter search term, or C-g to cancel sea🛇
+ 
+ # Once we start typing text, we get to the first entry that matches.
+ run
+--- a/editline/testdata/max_width
++++ b/editline/testdata/max_width
+@@ -12,7 +12,8 @@
+ paste "some text\nmore lines\nagain lines\nfinal line"
+ ----
+ -- view:
+-> some tex␤
++> some    ␤
++  text    ␤
+   more    ␤
+   lines   ␤
+   again   ␤
+--- a/editline/testdata/redraw
++++ b/editline/testdata/redraw
+@@ -21,9 +21,8 @@
+ > [7m [0m                                                                           ␤
+ M-? toggle key help • C-d erase/stop • C-c clear/cancel • M-. hide/show prompt🛇
+ -- trace: processing 1 messages
+--- trace: msg tea.KeyMsg{Type:12, Runes:[]int32(nil), Alt:false}
++-- trace: msg tea.KeyMsg{Type:12, Runes:[]int32(nil), Alt:false, Paste:false}
+ -- trace: processing 1 cmds
+--- trace: expanded 1 commands
+ -- trace: translated cmd: tea.clearScreenMsg
+ -- trace: processing 1 messages
+ -- trace: msg tea.clearScreenMsg{}
