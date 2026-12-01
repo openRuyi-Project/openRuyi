@@ -24,15 +24,29 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
 Provides:       go(github.com/hashicorp/golang-lru/v2) = %{version}
+Provides:       go(github.com/hashicorp/golang-lru/arc/v2) = %{version}
 
 %description
 This provides the lru package which implements a fixed-size thread safe
 LRU cache. It is based on the cache in Groupcache.
 
+%install -a
+install -d %{buildroot}%{go_sys_gopath}/github.com/hashicorp/golang-lru/arc/v2
+cp -a arc/. %{buildroot}%{go_sys_gopath}/github.com/hashicorp/golang-lru/arc/v2/
+rm -rf %{buildroot}%{go_sys_gopath}/%{go_import_path}/arc
+
+%check -a
+%{go_common}
+rm -rf %{_builddir}/go/src/github.com/hashicorp/golang-lru/arc/v2
+install -d %{_builddir}/go/src/github.com/hashicorp/golang-lru/arc/v2
+cp -a arc/. %{_builddir}/go/src/github.com/hashicorp/golang-lru/arc/v2/
+%{__go} test %{go_test_flags_default} github.com/hashicorp/golang-lru/arc/v2/...
+
 %files
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
+%{go_sys_gopath}/github.com/hashicorp/golang-lru/arc/v2
 
 %changelog
 %autochangelog
