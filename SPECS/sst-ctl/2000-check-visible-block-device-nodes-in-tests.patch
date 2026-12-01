@@ -1,0 +1,42 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] test: require visible block device nodes for hardware cases
+
+The build sandbox can expose host sysfs entries without corresponding
+/dev nodes. Run the real-device case only for visible block devices and
+report its absence explicitly, preserving all mocked block I/O tests.
+
+Reference: https://github.com/intel/goresctrl/blob/v0.5.0/pkg/blockio/blockio_test.go
+
+Upstream-Status: Pending
+---
+--- a/pkg/blockio/blockio_test.go
++++ b/pkg/blockio/blockio_test.go
+@@ -160,7 +160,18 @@
+ 	devBlockDevs := []string{}
+ 	for _, sysfsBlockDev := range sysfsBlockDevs {
+ 		if strings.HasPrefix(sysfsBlockDev, "/sys/block/sd") || strings.HasPrefix(sysfsBlockDev, "/sys/block/vd") {
+-			devBlockDevs = append(devBlockDevs, strings.Replace(sysfsBlockDev, "/sys/block/", "/dev/", 1))
++			device := strings.Replace(sysfsBlockDev, "/sys/block/", "/dev/", 1)
++			info, err := os.Stat(device)
++			if os.IsNotExist(err) {
++				continue // sysfs may expose host disks outside the build sandbox.
++			}
++			if err != nil {
++				t.Fatal(err)
++			}
++			if info.Mode()&os.ModeDevice == 0 || info.Mode()&os.ModeCharDevice != 0 {
++				t.Fatalf("expected a block device at %s", device)
++			}
++			devBlockDevs = append(devBlockDevs, device)
+ 		}
+ 	}
+ 	t.Logf("test real block devices: %v", devBlockDevs)
+@@ -206,6 +217,8 @@
+ 			name:            "real block devices",
+ 			devWildcards:    devBlockDevs,
+ 			expectedMatches: len(devBlockDevs),
++			disabled:        len(devBlockDevs) == 0,
++			disabledReason:  "no block device nodes are exposed in this environment",
+ 		},
+ 	}
+ 	for _, tc := range tcases {
