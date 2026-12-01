@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           drbl
-Version:        5.11.23
+Version:        5.11.26
 Release:        %autorelease
 Summary:        Diskless Remote Boot in Linux
 License:        GPL-2.0-only
 URL:            https://drbl.org/
 VCS:            git:https://github.com/stevenshiau/drbl.git
-#!RemoteAsset:  sha256:3d5e0f6d037aeca26f2451648f58cf2c04c0a7403ea0a0f31b6642b0b2da52e9
+#!RemoteAsset:  sha256:bee6ddda5e9e47016222c8d303781e6a46506e54d6c8b8da5a501b9756502483
 Source:         https://github.com/stevenshiau/drbl/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
