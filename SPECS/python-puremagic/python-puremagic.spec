@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname puremagic
 
 Name:           python-%{srcname}
-Version:        1.30
+Version:        2.2.0
 Release:        %autorelease
 Summary:        Pure python implementation of magic file detection
 License:        MIT
 URL:            https://github.com/cdgriffith/puremagic
-#!RemoteAsset:  sha256:f9ff7ac157d54e9cf3bff1addfd97233548e75e685282d84ae11e7ffee1614c9
+#!RemoteAsset:  sha256:eb4bddf07c177c4b434554b92165b67449f5a51e152b976202d6254498810eef
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -39,6 +40,7 @@ It does NOT try to match files on non-magic string.
 %files -f %{pyproject_files}
 %doc AUTHORS.rst CHANGELOG.md README.rst
 %license LICENSE
+%{_bindir}/puremagic
 
 %changelog
 %autochangelog
