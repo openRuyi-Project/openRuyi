@@ -36,9 +36,9 @@ BuildArch:      noarch
 %if %{with bootstrap}
 BuildRequires:  python3-bootstrap-devel
 %else
-BuildRequires:  pkgconfig(python3)
-BuildRequires:  python3dist(packaging)
-BuildRequires:  python3dist(pip)
+BuildRequires:  python-srpm-macros
+BuildRequires:  python3-rpm-generators
+BuildRequires:  pyproject-rpm-macros
 %endif
 
 # RPM generators are not yet available when we bootstrap
@@ -67,6 +67,9 @@ sed -iE 's/, *"flit_core\/vendor\/\*\*\/LICENSE\*"//' pyproject.toml
 
 %if %{without bootstrap}
 %generate_buildrequires
+echo "python3-devel >= %{__default_python3_version}"
+echo "python%{__default_python3_version}dist(packaging)"
+echo "python%{__default_python3_version}dist(pip)"
 %pyproject_buildrequires
 %endif
 
