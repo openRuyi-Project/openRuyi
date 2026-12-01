@@ -71,22 +71,34 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/aws/smithy-go)
 
 Provides:       go(github.com/aws/aws-sdk-go-v2) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream) = 1.7.10
 Provides:       go(github.com/aws/aws-sdk-go-v2/config) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/credentials) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/feature/ec2/imds) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/internal/configsources) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/internal/endpoints/v2) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/internal/ini) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/internal/v4a) = 1.4.24
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/appconfig) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/dynamodb) = 1.57.3
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/ec2) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/ecr) = 1.57.2
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/ecrpublic) = 1.38.15
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/ecs) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/elasticache) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/internal/checksum) = 1.9.15
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery) = 1.11.23
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/internal/presigned-url) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/internal/s3shared) = 1.19.23
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/kafka) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/lightsail) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/rds) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/route53) = 1.62.7
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/s3) = 1.101.0
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/signin) = %{version}
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/sns) = 1.39.17
+Provides:       go(github.com/aws/aws-sdk-go-v2/service/sqs) = 1.42.27
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/ssm) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/sso) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/service/ssooidc) = %{version}
@@ -97,6 +109,26 @@ Requires:       go(github.com/aws/smithy-go)
 %description
 This package provides the AWS SDK for Go v2 core module and selected service
 module import paths from the upstream release archive.
+
+%install -a
+# Align generated .goipath versions for newly exported submodules with their actual release-2026-05-21 semvers.
+while read -r submod ver; do
+    [ -n "$submod" ] || continue
+    find "%{buildroot}%{go_sys_gopath}/%{go_import_path}/$submod" -name .goipath -exec sh -c 'printf "version:%s\n" "$1" > "$2"' _ "$ver" {} \;
+done <<'EOF'
+aws/protocol/eventstream 1.7.10
+internal/v4a 1.4.24
+service/dynamodb 1.57.3
+service/ecr 1.57.2
+service/ecrpublic 1.38.15
+service/internal/checksum 1.9.15
+service/internal/endpoint-discovery 1.11.23
+service/internal/s3shared 1.19.23
+service/route53 1.62.7
+service/s3 1.101.0
+service/sns 1.39.17
+service/sqs 1.42.27
+EOF
 
 %files
 %doc CHANGELOG.md
