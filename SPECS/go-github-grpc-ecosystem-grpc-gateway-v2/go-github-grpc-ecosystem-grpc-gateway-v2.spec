@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: HNO3Miracle <xiangao.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -17,6 +18,9 @@ URL:            https://github.com/grpc-ecosystem/grpc-gateway
 Source0:        https://github.com/grpc-ecosystem/grpc-gateway/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
+
+# Go vet rejects the string format used for extension slices.
+Patch2000:      2000-format-extension-slices-in-tests.patch
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
