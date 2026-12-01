@@ -1,14 +1,17 @@
-From 3c0903bb5498bbda4f78c95087dc412a94717d88 Mon Sep 17 00:00:00 2001
+From 881e9af6ebe00082fec74b9bb5bfc1cd9586af82 Mon Sep 17 00:00:00 2001
 From: misaka00251 <liuxin@iscas.ac.cn>
-Date: Fri, 26 Jun 2026 16:43:33 +0800
+Date: Tue, 1 Dec 2026 02:59:14 +1100
 Subject: [PATCH] Relax hatchling version
 
+Adapt the existing openRuyi patch to the 3.0.2 source layout.
+
+Upstream-Status: Inappropriate [distribution dependency policy]
 ---
  pyproject.toml | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/pyproject.toml b/pyproject.toml
-index ac8288c0..b819bda5 100644
+index af69515..a3b0e35 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -1,6 +1,6 @@
@@ -17,8 +20,8 @@ index ac8288c0..b819bda5 100644
 -  "hatchling>=1.27,<1.28",
 +  "hatchling>=1.27",
    "setuptools_scm[toml]>=8",
- ]
- build-backend = "hatchling.build"
+   # vcs-versioning 2.x changes .dev0 handling so v3.0.1.dev0 stays on
+   # 3.0.1rcN instead of PyMilvus master's intended 3.1.0rcN line.
 -- 
-2.54.0
+2.53.0
 
