@@ -49,14 +49,12 @@ BuildArch:      noarch
 
 %undefine _py3_shebang_s
 
-BuildRequires:  pkgconfig(python3)
+BuildRequires:  python-srpm-macros
 # python3 bootstrap: this is rebuilt before the final build of python3, which
 # adds the dependency on python3-rpm-generators, so we require it manually
 # Note that the package prefix is always python3-, even if we build for 3.X
 BuildRequires:  python3-rpm-generators
 BuildRequires:  pyproject-rpm-macros
-BuildRequires:  python3dist(setuptools)
-BuildRequires:  python3dist(flit-core)
 %if %{without bash}
 BuildRequires:  bash-completion
 %endif
@@ -92,6 +90,11 @@ A Python wheel of pip to use with venv.
 # Remove windows executable binaries
 rm -v src/pip/_vendor/distlib/*.exe
 sed -i '/\.exe/d' pyproject.toml
+
+%generate_buildrequires
+echo "pkgconfig(python-%{__default_python3_version})"
+echo "python%{__default_python3_version}dist(setuptools)"
+echo "python%{__default_python3_version}dist(flit-core)"
 
 %build
 export PYTHONPATH=./src/
