@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           partclone
-Version:        0.3.52
+Version:        0.3.55
 Release:        %autorelease
 Summary:        File system aware partition imaging tool
 # Partclone's own code is GPL-2.0-or-later. The bundled btrfs, xfs and f2fs
@@ -20,7 +20,7 @@ Summary:        File system aware partition imaging tool
 License:        BSD-2-Clause AND BSD-3-Clause AND (CC0-1.0 OR OpenSSL OR Apache-2.0) AND GPL-2.0-only AND (GPL-2.0-only OR MIT) AND (GPL-2.0-only WITH Linux-syscall-note) AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later
 URL:            https://partclone.org/
 VCS:            git:https://github.com/Thomas-Tsai/partclone.git
-#!RemoteAsset:  sha256:15fcfafb42fea1fdbc9a022b2dc8cc49f60d49fee969b41ef3d05d944471dc12
+#!RemoteAsset:  sha256:bbef594e5089c7a811da1a05f80fe0b6687c1f06d1f5a201c2fb9bdfd572f39c
 Source:         https://github.com/Thomas-Tsai/partclone/archive/refs/tags/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
