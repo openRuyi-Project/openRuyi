@@ -1,0 +1,31 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] retry: return the context error when cancellation stops retries
+
+The cancellation branch returned the previous call error even though the
+existing regression test requires context.Canceled. Correct the template
+and its generated fixture, retaining the return values and retry count.
+
+Reference: https://github.com/hexdigest/gowrap/blob/v1.1.8/templates/retry
+
+Upstream-Status: Pending
+---
+--- a/templates/retry
++++ b/templates/retry
+@@ -34,6 +34,7 @@
+         {{- if $method.AcceptsContext}}
+           select {
+           case <-ctx.Done():
++            err = ctx.Err()
+             return
+           case <-_ticker.C:
+           }
+--- a/templates_tests/interface_with_retry.go
++++ b/templates_tests/interface_with_retry.go
+@@ -38,6 +38,7 @@
+ 	for _i := 0; _i < _d._retryCount && err != nil; _i++ {
+ 		select {
+ 		case <-ctx.Done():
++			err = ctx.Err()
+ 			return
+ 		case <-_ticker.C:
+ 		}
