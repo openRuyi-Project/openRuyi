@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: tangyihong <yihong.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -17,12 +18,16 @@ URL:            https://github.com/hashicorp/serf
 Source0:        https://github.com/hashicorp/serf/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildSystem:    golang
 
+# Memberlist uses the HashiCorp metrics import path for its Label type.
+# Use literal formats for the Go vet checks in the same update.
+Patch2000:      2000-align-memberlist-metrics-import.patch
+
 BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/armon/circbuf)
-BuildRequires:  go(github.com/armon/go-metrics)
+BuildRequires:  go(github.com/hashicorp/go-metrics)
 BuildRequires:  go(github.com/hashicorp/go-msgpack)
 BuildRequires:  go(github.com/hashicorp/go-syslog)
 BuildRequires:  go(github.com/hashicorp/logutils)
@@ -42,7 +47,7 @@ Summary:        Service orchestration and membership using a gossip protocol (so
 BuildArch:      noarch
 Provides:       go(github.com/hashicorp/serf) = %{version}
 Requires:       go(github.com/armon/circbuf)
-Requires:       go(github.com/armon/go-metrics)
+Requires:       go(github.com/hashicorp/go-metrics)
 Requires:       go(github.com/hashicorp/go-msgpack)
 Requires:       go(github.com/hashicorp/memberlist)
 
