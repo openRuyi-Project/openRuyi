@@ -4,27 +4,26 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: purofle <yuguo.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libwebsockets
-Version:        4.5.8
+Version:        5.1.0
 Release:        %autorelease
 Summary:        A lightweight C library for Websockets
-License:        LGPL-2.1-or-later and LicenseRef-openRuyi-Public-Domain and BSD-3-Clause and MIT and Zlib
+License:        LGPL-2.1-or-later and LicenseRef-openRuyi-Public-Domain and BSD-3-Clause and MIT and Zlib and OFL-1.1
 URL:            https://libwebsockets.org
 VCS:            git:https://github.com/warmcat/libwebsockets
-#!RemoteAsset:  sha256:b6ade658f4af3a823d0dc806ae5ef0623f0f4f5e2aeb895a0f77c4783840c30e
+#!RemoteAsset:  sha256:9acbba00aaa9e6178ae09c6f920d95449b527c1417e81d2cdd4103bc6d64d13f
 Source0:        https://github.com/warmcat/libwebsockets/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
-# https://github.com/warmcat/libwebsockets/pull/3570
-Patch0:         0001-core-net-Fix-ISO-C23-errors-with-strchr.patch
-
-# https://github.com/warmcat/libwebsockets/pull/3591
-Patch1:         0002-fops-zip-Fix-ramount-may-be-used-uninitialized.patch
+# OpenSSL 4 returns a const public-key pointer from X509_get_X509_PUBKEY().
+Patch2000:      2000-openssl4-const-certificate-accessors.patch
 
 BuildOption(conf):  -DLWS_WITH_HTTP2:BOOL=ON
+BuildOption(conf):  -DLWS_WITH_HTTP3:BOOL=OFF
 BuildOption(conf):  -DLWS_IPV6:BOOL=ON
 BuildOption(conf):  -DLWS_WITH_ZIP_FOPS:BOOL=ON
 BuildOption(conf):  -DLWS_WITH_SOCKS5:BOOL=ON
@@ -74,17 +73,18 @@ This package contains the header files and development libraries needed to
 develop applications that use libwebsockets.
 
 %files
-%license LICENSE
 %doc README.md READMEs/
+%license LICENSE
+%{_datadir}/libwebsockets/fonts/
 %{_libdir}/%{name}.so.*
 
 %files devel
 %{_includedir}/*.h
 %{_includedir}/%{name}
 %{_libdir}/*.so
+%{_libdir}/cmake/libwebsockets/
 %{_libdir}/pkgconfig/libwebsockets.pc
 %{_libdir}/pkgconfig/libwebsockets_static.pc
-%{_libdir}/cmake/libwebsockets/
 
 %changelog
 %autochangelog
