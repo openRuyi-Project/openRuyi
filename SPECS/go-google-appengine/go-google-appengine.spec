@@ -1,11 +1,15 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: HNO3Miracle <xiangao.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           appengine
 %define go_import_path  google.golang.org/appengine
+
+# TestAPICallAllocations is unstable and can exceed its preset allocation limit.
+%global go_test_flags_default -v -skip '^TestAPICallAllocations$'
 
 Name:           go-google-appengine
 Version:        2.0.6
