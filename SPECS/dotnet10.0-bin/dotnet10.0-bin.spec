@@ -66,6 +66,7 @@ ExclusiveArch:  riscv64 x86_64
 
 BuildRequires:  bash
 BuildRequires:  icu
+BuildRequires:  openssl-3
 BuildRequires:  tar
 BuildRequires:  gzip
 
@@ -101,8 +102,9 @@ to install Dotnet for a development environment, you should install
 Version:        %{runtime_version}
 Summary:        .NET %{dotnet_major} runtime
 Requires:       dotnet-hostfxr-%{dotnet_major}-bin%{?_isa} >= %{runtime_version}-%{release}
-# libicu is dlopen()ed
+# These libraries are loaded at runtime.
 Requires:       icu
+Requires:       openssl-3%{?_isa}
 Provides:       dotnet-runtime-%{dotnet_major} = %{version}
 
 %description -n dotnet-runtime-%{dotnet_major}-bin
