@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypi_name python_ulid
 
 Name:           python-%{srcname}
-Version:        3.1.0
+Version:        4.0.1
 Release:        %autorelease
 Summary:        Universally unique lexicographically sortable identifier
 License:        MIT
 URL:            https://github.com/mdomke/python-ulid
-#!RemoteAsset:  sha256:ff0410a598bc5f6b01b602851a3296ede6f91389f913a5d5f8c496003836f636
+#!RemoteAsset:  sha256:bbeec02556190bb9dc3401faa7268696acbfbe7b6db9908c155dc3548629f20c
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
