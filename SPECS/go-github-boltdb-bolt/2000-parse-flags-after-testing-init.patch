@@ -1,0 +1,34 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] test: parse flags after the testing harness initializes
+
+Go registers its test flags after package init. Move flag parsing into
+TestMain so the existing property tests accept current Go test flags.
+
+Reference: https://github.com/boltdb/bolt/blob/v1.3.1/quick_test.go
+Upstream-Status: Pending
+---
+--- a/quick_test.go
++++ b/quick_test.go
+@@ -7,6 +7,7 @@
+ 	"math/rand"
+ 	"os"
+ 	"reflect"
++	"testing"
+ 	"testing/quick"
+ 	"time"
+ )
+@@ -29,9 +30,14 @@
+ 	flag.IntVar(&qmaxitems, "quick.maxitems", 1000, "")
+ 	flag.IntVar(&qmaxksize, "quick.maxksize", 1024, "")
+ 	flag.IntVar(&qmaxvsize, "quick.maxvsize", 1024, "")
++}
++
++// Parse test flags after testing has registered them, not during package init.
++func TestMain(m *testing.M) {
+ 	flag.Parse()
+ 	fmt.Fprintln(os.Stderr, "seed:", qseed)
+ 	fmt.Fprintf(os.Stderr, "quick settings: count=%v, items=%v, ksize=%v, vsize=%v\n", qcount, qmaxitems, qmaxksize, qmaxvsize)
++	os.Exit(m.Run())
+ }
+ 
+ func qconfig() *quick.Config {
