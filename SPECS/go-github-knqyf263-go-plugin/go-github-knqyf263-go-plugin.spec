@@ -32,20 +32,159 @@ BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-# It seems that the API changed after v0.6.0
-BuildRequires:  go(github.com/planetscale/vtprotobuf) = 0.4.0
+# Adapt protoc code generator (gen/) to vtprotobuf >= 0.6 so it coexists cleanly with grpc/control-plane.
+BuildRequires:  go(github.com/planetscale/vtprotobuf) >= 0.6
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/tetratelabs/wazero)
 BuildRequires:  go(google.golang.org/protobuf)
 
 Provides:       go(github.com/knqyf263/go-plugin) = %{version}
 
-Requires:       go(github.com/planetscale/vtprotobuf) = 0.4.0
+Requires:       go(github.com/planetscale/vtprotobuf) >= 0.6
 Requires:       go(github.com/tetratelabs/wazero)
 Requires:       go(google.golang.org/protobuf)
 
 %description
 go-plugin is an extensible WebAssembly plugin framework for Go.
+
+%prep -a
+# Adapt protoc code generator to vtprotobuf >= 0.6 (Config + Plugin-based Generate()).
+sed -i \
+    -e 's/&vtgenerator\.Extensions{}/\&vtgenerator.Config{}/' \
+    -e 's/vtgenerator\.NewGenerator(plugin\.Files, featureNames, ext)/vtgenerator.NewGenerator(plugin, featureNames, ext)/' \
+    gen/main.go
+cat <<'EOF' > gen/vtproto.go
+package gen
+
+import (
+	"bytes"
+	"fmt"
+
+	vtgenerator "github.com/planetscale/vtprotobuf/generator"
+	"google.golang.org/protobuf/compiler/protogen"
+	"google.golang.org/protobuf/types/pluginpb"
+)
+
+func (gg *Generator) generateVTFile(f *fileInfo) {
+	subReq := &pluginpb.CodeGeneratorRequest{
+		FileToGenerate:  []string{f.File.Desc.Path()},
+		Parameter:       gg.plugin.Request.Parameter,
+		ProtoFile:       gg.plugin.Request.ProtoFile,
+		CompilerVersion: gg.plugin.Request.CompilerVersion,
+	}
+	subPlugin, err := protogen.Options{}.New(subReq)
+	if err != nil {
+		gg.plugin.Error(err)
+		return
+	}
+	for _, sf := range subPlugin.Files {
+		if !sf.Generate {
+			continue
+		}
+		walkMessages(sf.Messages, func(message *protogen.Message) {
+			for _, field := range message.Fields {
+				replaceImport(field.Message)
+			}
+			replaceImport(message)
+		})
+		for _, svc := range sf.Services {
+			for _, method := range svc.Methods {
+				walkMessages([]*protogen.Message{method.Input, method.Output}, func(message *protogen.Message) {
+					replaceImport(message)
+				})
+			}
+		}
+	}
+	vtgen, err := vtgenerator.NewGenerator(subPlugin, []string{"marshal", "unmarshal", "size"}, &vtgenerator.Config{})
+	if err != nil {
+		gg.plugin.Error(err)
+		return
+	}
+	vtgen.Generate()
+	resp := subPlugin.Response()
+	if resp.Error != nil {
+		gg.plugin.Error(fmt.Errorf("%s", *resp.Error))
+		return
+	}
+	if len(resp.File) == 0 {
+		return
+	}
+	b := []byte(resp.File[0].GetContent())
+	if idx := bytes.Index(b, []byte("import ")); idx != -1 {
+		b = b[idx:]
+	}
+	filename := f.GeneratedFilenamePrefix + "_vtproto.pb.go"
+	g := gg.plugin.NewGeneratedFile(filename, f.GoImportPath)
+	gg.generateHeader(g, f)
+	g.Write(b)
+}
+EOF
+cat <<'EOF' > gen/vtproto_test.go
+package gen
+
+import (
+	"strings"
+	"testing"
+
+	"google.golang.org/protobuf/compiler/protogen"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/descriptorpb"
+	"google.golang.org/protobuf/types/pluginpb"
+)
+
+func TestGenerateVTFileForwardsParameter(t *testing.T) {
+	req := &pluginpb.CodeGeneratorRequest{
+		FileToGenerate: []string{"example.proto"},
+		Parameter:      proto.String("Mexample.proto=example.com/custompkg"),
+		ProtoFile: []*descriptorpb.FileDescriptorProto{
+			{
+				Name:    proto.String("example.proto"),
+				Package: proto.String("example"),
+				Syntax:  proto.String("proto3"),
+				MessageType: []*descriptorpb.DescriptorProto{
+					{
+						Name: proto.String("Ping"),
+					},
+				},
+			},
+		},
+	}
+
+	plugin, err := protogen.Options{}.New(req)
+	if err != nil {
+		t.Fatalf("protogen.Options.New() failed: %v", err)
+	}
+
+	g, err := NewGenerator(plugin)
+	if err != nil {
+		t.Fatalf("NewGenerator() failed: %v", err)
+	}
+
+	for _, f := range plugin.Files {
+		if f.Generate {
+			g.GenerateFiles(f, Options{})
+		}
+	}
+
+	resp := plugin.Response()
+	if resp.Error != nil {
+		t.Fatalf("plugin response error: %s", *resp.Error)
+	}
+
+	var foundVT bool
+	for _, rf := range resp.File {
+		if strings.HasSuffix(rf.GetName(), "_vtproto.pb.go") {
+			foundVT = true
+			if !strings.Contains(rf.GetContent(), "package custompkg") {
+				t.Fatalf("expected mapped package custompkg in %s, got:\n%s", rf.GetName(), rf.GetContent())
+			}
+		}
+	}
+	if !foundVT {
+		t.Fatalf("expected *_vtproto.pb.go file in response, got %d files", len(resp.File))
+	}
+}
+EOF
 
 %files
 %doc README.md
