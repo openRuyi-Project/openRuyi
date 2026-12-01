@@ -23,6 +23,7 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(github.com/hashicorp/go-msgpack/v2) = %{version}
+Provides:       go(github.com/hashicorp/go-msgpack/v2/codec) = %{version}
 
 %description
 This repository contains the go-msgpack library.
