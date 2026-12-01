@@ -1,0 +1,82 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: provide riscv64 archives and isolate manager listeners
+
+The download tests serve generated archives from a local HTTP server; add
+riscv64 entries to their fake release index. Manager tests run concurrently
+with other Go packages, so use ephemeral metrics ports instead of :8080.
+Bound the leader-election wait so a startup error cannot hide behind a
+ten-minute suite timeout. Keep all download, election and leak assertions.
+
+Upstream: https://github.com/kubernetes-sigs/controller-runtime/tree/v0.25.0/pkg
+Status: Not submitted; portable offline test fixtures.
+
+--- a/pkg/envtest/binaries_test.go
++++ b/pkg/envtest/binaries_test.go
+@@ -234,6 +234,7 @@
+ 				"envtest-v1.32.0-linux-arm64.tar.gz":   {},
+ 				"envtest-v1.32.0-linux-ppc64le.tar.gz": {},
+ 				"envtest-v1.32.0-linux-s390x.tar.gz":   {},
++				"envtest-v1.32.0-linux-riscv64.tar.gz": {},
+ 				"envtest-v1.32.0-windows-amd64.tar.gz": {},
+ 			},
+ 			"v1.31.4": map[string]archive{
+@@ -243,6 +244,7 @@
+ 				"envtest-v1.31.4-linux-arm64.tar.gz":   {},
+ 				"envtest-v1.31.4-linux-ppc64le.tar.gz": {},
+ 				"envtest-v1.31.4-linux-s390x.tar.gz":   {},
++				"envtest-v1.31.4-linux-riscv64.tar.gz": {},
+ 				"envtest-v1.31.4-windows-amd64.tar.gz": {},
+ 			},
+ 			"v1.31.0": map[string]archive{
+@@ -252,6 +254,7 @@
+ 				"envtest-v1.31.0-linux-arm64.tar.gz":   {},
+ 				"envtest-v1.31.0-linux-ppc64le.tar.gz": {},
+ 				"envtest-v1.31.0-linux-s390x.tar.gz":   {},
++				"envtest-v1.31.0-linux-riscv64.tar.gz": {},
+ 				"envtest-v1.31.0-windows-amd64.tar.gz": {},
+ 			},
+ 		},
+--- a/pkg/internal/controller/controller_test.go
++++ b/pkg/internal/controller/controller_test.go
+@@ -51,6 +51,7 @@
+ 	"sigs.k8s.io/controller-runtime/pkg/leaderelection"
+ 	fakeleaderelection "sigs.k8s.io/controller-runtime/pkg/leaderelection/fake"
+ 	"sigs.k8s.io/controller-runtime/pkg/manager"
++	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
+ 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
+ 	"sigs.k8s.io/controller-runtime/pkg/source"
+ )
+@@ -1675,6 +1676,7 @@
+ 			cfg, err := testenv.Start()
+ 			Expect(err).NotTo(HaveOccurred())
+ 			m, err := manager.New(cfg, manager.Options{
++				Metrics:                             metricsserver.Options{BindAddress: "127.0.0.1:0"},
+ 				LeaderElection:                      true,
+ 				LeaderElectionID:                    "some-leader-election-id",
+ 				LeaderElectionNamespace:             "default",
+@@ -1702,7 +1704,7 @@
+ 
+ 			By("Unblocking leader election")
+ 			resourceLockWithHooks.UnblockLeaderElection()
+-			<-m.Elected()
++			Eventually(m.Elected()).WithTimeout(time.Minute).Should(BeClosed())
+ 			Expect(<-runnableExecutionOrderChan).To(Equal(nonWarmupRunnableName))
+ 
+ 			cancel()
+@@ -1817,6 +1819,7 @@
+ 				}
+ 
+ 				m, err := manager.New(cfg, manager.Options{
++					Metrics:                 metricsserver.Options{BindAddress: "127.0.0.1:0"},
+ 					LeaderElection:          leaderElection,
+ 					LeaderElectionID:        "some-leader-election-id",
+ 					LeaderElectionNamespace: "default",
+@@ -1841,7 +1844,7 @@
+ 					close(waitChan)
+ 				}()
+ 
+-				<-m.Elected()
++				Eventually(m.Elected()).WithTimeout(time.Minute).Should(BeClosed())
+ 				By("stopping the manager via context")
+ 				cancel()
+ 				<-waitChan
