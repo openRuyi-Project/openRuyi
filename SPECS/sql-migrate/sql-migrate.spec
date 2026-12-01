@@ -28,7 +28,7 @@ BuildRequires:  go(github.com/gobuffalo/packr/v2)
 BuildRequires:  go(github.com/lib/pq)
 BuildRequires:  go(github.com/mattn/go-sqlite3)
 BuildRequires:  go(github.com/mitchellh/cli)
-BuildRequires:  go(github.com/olekukonko/tablewriter) < 1.0.0
+BuildRequires:  go(github.com/olekukonko/tablewriter) >= 1.0
 BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/gorp.v1)
 BuildRequires:  go(gopkg.in/yaml.v2)
@@ -47,12 +47,33 @@ Requires:       go(github.com/go-sql-driver/mysql)
 Requires:       go(github.com/lib/pq)
 Requires:       go(github.com/mattn/go-sqlite3)
 Requires:       go(github.com/mitchellh/cli)
-Requires:       go(github.com/olekukonko/tablewriter) < 1.0.0
+Requires:       go(github.com/olekukonko/tablewriter) >= 1.0
 Requires:       go(gopkg.in/gorp.v1)
 Requires:       go(gopkg.in/yaml.v2)
 
 %description -n go-github-rubenv-sql-migrate
 This package provides the reusable Go source for sql-migrate.
+
+%prep -a
+# Backport upstream SetDisableCreateTable(bool) needed by helm >= 3.16 while staying on gorp.v1,
+# and adapt sql-migrate status CLI table output to tablewriter >= 1.0.
+sed -i \
+    -e 's|\tSchemaName string|\tSchemaName string\n\tDisableCreateTable bool|' \
+    -e 's|err := dbMap\.CreateTablesIfNotExists()|if ms.DisableCreateTable { return dbMap, nil }\n\terr := dbMap.CreateTablesIfNotExists()|' \
+    migrate.go
+cat <<'EOF' >> migrate.go
+
+// SetDisableCreateTable sets whether CreateTablesIfNotExists is skipped.
+func SetDisableCreateTable(disable bool) {
+	migSet.DisableCreateTable = disable
+}
+EOF
+sed -i \
+    -e 's|table\.SetHeader(\[\]string{"Migration", "Applied"})|table.Header("Migration", "Applied")|' \
+    -e 's|table\.SetColWidth(60)|table.Options(tablewriter.WithMaxWidth(60))|' \
+    sql-migrate/command_status.go
+cp -a migrate.go %{_builddir}/go/src/%{go_import_path}/migrate.go
+cp -a sql-migrate/command_status.go %{_builddir}/go/src/%{go_import_path}/sql-migrate/command_status.go
 
 %build
 # The executable is below the library root.
