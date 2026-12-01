@@ -4,6 +4,7 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: Suyun <ziyu.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -24,6 +25,9 @@ BuildSystem:    autotools
 
 # Initialize PKINIT test data: https://github.com/krb5/krb5/commit/34d661676b1db04d870be3d7ad26616aa69d1f3d
 Patch1:         1001-initialize-pkinit-test-data.patch
+
+# Use OpenSSL APIs to verify KKDCP certificates.
+Patch1002:      1002-Use-X509_check_host-to-verify-KKDCP-server-cert.patch
 
 BuildOption(conf):  --without-krb5-config
 BuildOption(conf):  --without-ldap
