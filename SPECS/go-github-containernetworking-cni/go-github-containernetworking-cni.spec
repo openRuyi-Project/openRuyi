@@ -24,8 +24,14 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/onsi/ginkgo/v2)
 BuildRequires:  go(github.com/onsi/gomega)
+BuildRequires:  go(go.opentelemetry.io/otel/baggage)
+BuildRequires:  go(go.opentelemetry.io/otel/propagation)
+BuildRequires:  go(go.opentelemetry.io/otel/trace)
 
 Provides:       go(%{go_import_path}) = %{version}
+Requires:       go(go.opentelemetry.io/otel/baggage)
+Requires:       go(go.opentelemetry.io/otel/propagation)
+Requires:       go(go.opentelemetry.io/otel/trace)
 
 %description
 CNI provides APIs for invoking container network plugins and handling network
