@@ -1,0 +1,68 @@
+From dba4ab50fdcb5a78f479c1673130993caefcfdc6 Mon Sep 17 00:00:00 2001
+From: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:52:47 +0800
+Subject: [PATCH] Use OpenSSL 4 compatible certificate accessors
+
+---
+ lib/tls/openssl/openssl-server.c | 13 ++++++++++---
+ lib/tls/openssl/openssl-x509.c   |  2 +-
+ 2 files changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/lib/tls/openssl/openssl-server.c b/lib/tls/openssl/openssl-server.c
+index 401f9dc..8ec921d 100644
+--- a/lib/tls/openssl/openssl-server.c
++++ b/lib/tls/openssl/openssl-server.c
+@@ -759,7 +759,7 @@ lws_tls_acme_sni_cert_create(struct lws_vhost *vhost, const char *san_a,
+ 	GENERAL_NAMES *gens = sk_GENERAL_NAME_new_null();
+ 	GENERAL_NAME *gen = NULL;
+ 	ASN1_IA5STRING *ia5 = NULL;
+-	X509_NAME *name;
++	X509_NAME *name = NULL;
+ 
+ 	if (!gens)
+ 		return 1;
+@@ -790,7 +790,9 @@ lws_tls_acme_sni_cert_create(struct lws_vhost *vhost, const char *san_a,
+ 
+ 	X509_set_pubkey(vhost->tls.ss->x509, vhost->tls.ss->pkey);
+ 
+-	name = X509_get_subject_name(vhost->tls.ss->x509);
++	name = X509_NAME_new();
++	if (!name)
++		goto bail2;
+ 	X509_NAME_add_entry_by_txt(name, "C",  MBSTRING_ASC,
+ 				   (unsigned char *)"GB",          -1, -1, 0);
+ 	X509_NAME_add_entry_by_txt(name, "O",  MBSTRING_ASC,
+@@ -801,7 +803,11 @@ lws_tls_acme_sni_cert_create(struct lws_vhost *vhost, const char *san_a,
+ 		lwsl_notice("failed to add CN\n");
+ 		goto bail2;
+ 	}
+-	X509_set_issuer_name(vhost->tls.ss->x509, name);
++	if (!X509_set_subject_name(vhost->tls.ss->x509, name) ||
++	    !X509_set_issuer_name(vhost->tls.ss->x509, name))
++		goto bail2;
++	X509_NAME_free(name);
++	name = NULL;
+ 
+ 	/* add the SAN payloads */
+ 
+@@ -861,6 +867,7 @@ lws_tls_acme_sni_cert_create(struct lws_vhost *vhost, const char *san_a,
+ 	return 0;
+ 
+ bail2:
++	X509_NAME_free(name);
+ 	RSA_free(vhost->tls.ss->rsa);
+ bail1:
+ 	EVP_PKEY_free(vhost->tls.ss->pkey);
+diff --git a/lib/tls/openssl/openssl-x509.c b/lib/tls/openssl/openssl-x509.c
+index 15c853c..4a70013 100644
+--- a/lib/tls/openssl/openssl-x509.c
++++ b/lib/tls/openssl/openssl-x509.c
+@@ -500,7 +500,7 @@ lws_x509_public_to_jwk(struct lws_jwk *jwk, struct lws_x509_cert *x509,
+ 	const EC_POINT *ecpoint;
+ 	const EC_GROUP *ecgroup;
+ 	EC_KEY *ecpub = NULL;
+-	X509_PUBKEY *pubkey;
++	const X509_PUBKEY *pubkey;
+ 	RSA *rsapub = NULL;
+ 	BIGNUM *mpi[4];
+ 	EVP_PKEY *pkey;

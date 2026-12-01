@@ -4,6 +4,7 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: purofle <yuguo.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -23,6 +24,9 @@ Patch0:         0001-core-net-Fix-ISO-C23-errors-with-strchr.patch
 
 # https://github.com/warmcat/libwebsockets/pull/3591
 Patch1:         0002-fops-zip-Fix-ramount-may-be-used-uninitialized.patch
+
+# OpenSSL 4 returns const subject-name and public-key pointers.
+Patch2000:      2000-openssl4-const-certificate-accessors.patch
 
 BuildOption(conf):  -DLWS_WITH_HTTP2:BOOL=ON
 BuildOption(conf):  -DLWS_IPV6:BOOL=ON
