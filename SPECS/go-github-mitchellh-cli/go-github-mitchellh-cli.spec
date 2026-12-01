@@ -31,6 +31,7 @@ BuildRequires:  go(github.com/hashicorp/errwrap)
 BuildRequires:  go(github.com/hashicorp/go-multierror)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/posener/complete)
+BuildRequires:  go(github.com/Masterminds/sprig/v3)
 
 Provides:       go(github.com/mitchellh/cli) = %{version}
 
@@ -40,6 +41,7 @@ Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/hashicorp/go-multierror)
 Requires:       go(github.com/mattn/go-isatty)
 Requires:       go(github.com/posener/complete)
+Requires:       go(github.com/Masterminds/sprig/v3)
 
 %description
 cli is a library for implementing command-line interfaces in Go: subcommands,
