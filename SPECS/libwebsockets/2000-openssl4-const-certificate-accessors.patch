@@ -1,0 +1,27 @@
+From f5e2a263609d2c9b6bc82b9ad0d60f2e619490e9 Mon Sep 17 00:00:00 2001
+From: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+Date: Fri, 4 Dec 2026 16:37:30 +0800
+Subject: [PATCH] Use OpenSSL 4 compatible public key accessor
+
+OpenSSL 4 const-qualifies the return value of X509_get_X509_PUBKEY().
+Keep it const, it is only passed to const-qualified accessors.
+---
+ lib/tls/openssl/openssl-x509.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/tls/openssl/openssl-x509.c b/lib/tls/openssl/openssl-x509.c
+index 409e720..acc0d63 100644
+--- a/lib/tls/openssl/openssl-x509.c
++++ b/lib/tls/openssl/openssl-x509.c
+@@ -758,7 +758,7 @@ lws_x509_public_to_jwk(struct lws_jwk *jwk, struct lws_x509_cert *x509,
+ {
+ 	int id, n, ret = -1, count;
+ 	ASN1_OBJECT *obj = NULL;
+-	X509_PUBKEY *pubkey;
++	const X509_PUBKEY *pubkey;
+ 	BIGNUM *mpi[4];
+ 	EVP_PKEY *pkey;
+ #if !defined(LWS_HAVE_EVP_PKEY_GET_BN_PARAM)
+-- 
+2.56.1
+
