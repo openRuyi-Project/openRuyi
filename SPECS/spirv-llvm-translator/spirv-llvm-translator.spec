@@ -5,8 +5,13 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# NOTE: Keep the version of LLVM used for this package the same as that used
+# for mesa.
+%global llvm_maj_ver 22
+%global fullversion %{llvm_maj_ver}.1.3
+
 Name:           spirv-llvm-translator
-Version:        22.1.3
+Version:        %fullversion
 Release:        %autorelease
 Summary:        LLVM to SPIRV Translator
 License:        NCSA
@@ -20,7 +25,6 @@ Patch2000:      2000-Revert-Remove-internal-values-for-SPV_INTEL_predicat.patch
 
 BuildOption(conf):  -DLLVM_BUILD_TOOLS=ON
 BuildOption(conf):  -DCMAKE_INSTALL_RPATH:BOOL=";"
-BuildOption(conf):  -DLLVM_DIR="%{_libdir}/cmake/llvm"
 BuildOption(conf):  -DLLVM_EXTERNAL_PROJECTS="SPIRV-Headers"
 BuildOption(conf):  -DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR="%{_includedir}/spirv"
 BuildOption(conf):  -DLLVM_LIBDIR_SUFFIX=64
@@ -29,8 +33,8 @@ BuildRequires:  cmake
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  ninja
-BuildRequires:  (cmake(LLVM) >= 22 with cmake(LLVM) < 23)
-BuildRequires:  (llvm-static >= 22 with llvm-static < 23)
+BuildRequires:  llvm%{llvm_maj_ver}-devel
+BuildRequires:  llvm%{llvm_maj_ver}-static
 BuildRequires:  pkgconfig(SPIRV-Headers)
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  pkgconfig(libxml-2.0)
@@ -46,6 +50,9 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description    devel
 Development files for LLVM to SPIRV Translator.
+
+%conf -p
+export LLVM_DIR=%{_libdir}/llvm%{llvm_maj_ver}
 
 %files
 %doc README.md
