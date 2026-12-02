@@ -7,12 +7,12 @@
 %global srcname preshed
 
 Name:           python-%{srcname}
-Version:        3.0.12
+Version:        3.0.15
 Release:        %autorelease
 Summary:        Cython hash table that trusts the keys are pre-hashed
 License:        MIT
 URL:            https://github.com/explosion/preshed
-#!RemoteAsset:  sha256:b73f9a8b54ee1d44529cc6018356896cff93d48f755f29c134734d9371c0d685
+#!RemoteAsset:  sha256:47c6ccd9e2b5639f5983a1645bb270e8812964c03f23e989ee7996c64691fdc8
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
