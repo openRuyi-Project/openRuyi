@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name zerotrie
-%global full_version 0.2.4
+%global full_version 0.2.5
 %global pkgname zerotrie-0.2
 
 Name:           rust-zerotrie-0.2
-Version:        0.2.4
+Version:        0.2.5
 Release:        %autorelease
 Summary:        Rust crate "zerotrie"
 License:        Unicode-3.0
 URL:            https://icu4x.unicode.org
-#!RemoteAsset:  sha256:0f9152d31db0792fa83f70fb2f83148effb5c1f5b8c7686c3459e361d9bc20bf
+#!RemoteAsset:  sha256:4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
@@ -21,6 +21,7 @@ BuildSystem:    rustcrates
 BuildRequires:  rust-rpm-macros
 
 Requires:       crate(displaydoc-0.2) >= 0.2.3
+
 Provides:       crate(%{pkgname}) = %{version}
 Provides:       crate(%{pkgname}/default) = %{version}
 
@@ -30,7 +31,7 @@ Source code for takopackized Rust crate "zerotrie"
 %package     -n %{name}+alloc
 Summary:        Data structure that efficiently maps strings to integers - feature "alloc"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(zerovec-0.11/alloc) >= 0.11.6
+Requires:       crate(zerovec-0.11/alloc) >= 0.11.7
 Provides:       crate(%{pkgname}/alloc) = %{version}
 
 %description -n %{name}+alloc
@@ -40,7 +41,7 @@ This metapackage enables feature "alloc" for the Rust zerotrie crate, by pulling
 Summary:        Data structure that efficiently maps strings to integers - feature "databake"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(databake-0.2/derive) >= 0.2.0
-Requires:       crate(zerovec-0.11/databake) >= 0.11.6
+Requires:       crate(zerovec-0.11/databake) >= 0.11.7
 Provides:       crate(%{pkgname}/databake) = %{version}
 
 %description -n %{name}+databake
@@ -49,7 +50,7 @@ This metapackage enables feature "databake" for the Rust zerotrie crate, by pull
 %package     -n %{name}+dense
 Summary:        Data structure that efficiently maps strings to integers - feature "dense" and 1 more
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(zerovec-0.11) >= 0.11.6
+Requires:       crate(zerovec-0.11) >= 0.11.7
 Provides:       crate(%{pkgname}/dense) = %{version}
 Provides:       crate(%{pkgname}/zerovec) = %{version}
 
@@ -75,7 +76,7 @@ Requires:       crate(%{pkgname}/alloc) = %{version}
 Requires:       crate(litemap-0.8/alloc) >= 0.8.0
 Requires:       crate(litemap-0.8/serde) >= 0.8.0
 Requires:       crate(serde-core-1) >= 1.0.220
-Requires:       crate(zerovec-0.11/serde) >= 0.11.6
+Requires:       crate(zerovec-0.11/serde) >= 0.11.7
 Provides:       crate(%{pkgname}/serde) = %{version}
 
 %description -n %{name}+serde
@@ -84,7 +85,7 @@ This metapackage enables feature "serde" for the Rust zerotrie crate, by pulling
 %package     -n %{name}+yoke
 Summary:        Data structure that efficiently maps strings to integers - feature "yoke"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(yoke-0.8/derive) >= 0.8.2
+Requires:       crate(yoke-0.8/derive) >= 0.8.3
 Provides:       crate(%{pkgname}/yoke) = %{version}
 
 %description -n %{name}+yoke
