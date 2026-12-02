@@ -7,12 +7,12 @@
 %global srcname cymem
 
 Name:           python-%{srcname}
-Version:        2.0.13
+Version:        2.0.16
 Release:        %autorelease
 Summary:        Manage calls to calloc/free through Cython
 License:        MIT
 URL:            https://github.com/explosion/cymem
-#!RemoteAsset:  sha256:1c91a92ae8c7104275ac26bd4d29b08ccd3e7faff5893d3858cb6fadf1bc1588
+#!RemoteAsset:  sha256:a1f2f2bf8632f152867967a86dd58014064aa09bf9cb17ae297f4c33a8fc8b6e
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
