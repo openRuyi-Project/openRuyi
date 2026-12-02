@@ -8,12 +8,12 @@
 %global pypi_name language_tags
 
 Name:           python-%{srcname}
-Version:        1.3.1
+Version:        1.3.2
 Release:        %autorelease
 Summary:        Dealing with IANA language tags in Python
 License:        MIT
 URL:            https://github.com/OnroerendErfgoed/language-tags
-#!RemoteAsset:  sha256:b15f05505dad3ad296a1782d5a6083fd141309186094d1ab08095348f4203f37
+#!RemoteAsset:  sha256:fdce91ca2f770710853b3f413205042225e8e64108e6fdb101677d32bab11814
 Source0:        https://files.pythonhosted.org/packages/source/l/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
