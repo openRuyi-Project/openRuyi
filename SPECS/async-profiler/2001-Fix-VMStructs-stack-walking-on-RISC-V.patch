@@ -1,0 +1,435 @@
+From 06f081dba2ebbb311fa0b80b00f1819e27be7119 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Tue, 1 Sep 2026 19:50:08 +0800
+Subject: [PATCH] Fix VMStructs stack walking on RISC-V
+
+---
+ src/arch.h                 |  20 ++++-
+ src/dwarf.cpp              |   2 +-
+ src/dwarf.h                |  13 +++
+ src/stackFrame_riscv64.cpp | 169 +++++++++++++++++++++++++++++++++++--
+ src/stackWalker.cpp        |  28 +++---
+ src/vmStructs.cpp          |   7 ++
+ src/vmStructs.h            |   8 ++
+ 7 files changed, 227 insertions(+), 20 deletions(-)
+
+diff --git a/src/arch.h b/src/arch.h
+index 05ed4ea..ec07cb8 100644
+--- a/src/arch.h
++++ b/src/arch.h
+@@ -55,6 +55,7 @@ const int BREAKPOINT_OFFSET = 0;
+ 
+ const int SYSCALL_SIZE = 2;
+ const int FRAME_PC_SLOT = 1;
++const int FRAME_LINK_SLOT = 0;
+ const int PLT_HEADER_SIZE = 16;
+ const int PLT_ENTRY_SIZE = 16;
+ const int PERF_REG_PC = 8;  // PERF_REG_X86_IP
+@@ -76,6 +77,7 @@ const int BREAKPOINT_OFFSET = 0;
+ 
+ const int SYSCALL_SIZE = sizeof(instruction_t);
+ const int FRAME_PC_SLOT = 1;
++const int FRAME_LINK_SLOT = 0;
+ const int PLT_HEADER_SIZE = 20;
+ const int PLT_ENTRY_SIZE = 12;
+ const int PERF_REG_PC = 15;  // PERF_REG_ARM_PC
+@@ -96,6 +98,7 @@ const int BREAKPOINT_OFFSET = 0;
+ 
+ const int SYSCALL_SIZE = sizeof(instruction_t);
+ const int FRAME_PC_SLOT = 1;
++const int FRAME_LINK_SLOT = 0;
+ const int PLT_HEADER_SIZE = 32;
+ const int PLT_ENTRY_SIZE = 16;
+ const int PERF_REG_PC = 32;  // PERF_REG_ARM64_PC
+@@ -118,6 +121,7 @@ const int BREAKPOINT_OFFSET = 8;
+ 
+ const int SYSCALL_SIZE = sizeof(instruction_t);
+ const int FRAME_PC_SLOT = 2;
++const int FRAME_LINK_SLOT = 0;
+ const int PLT_HEADER_SIZE = 24;
+ const int PLT_ENTRY_SIZE = 24;
+ const int PERF_REG_PC = 32;  // PERF_REG_POWERPC_NIP
+@@ -141,7 +145,12 @@ const instruction_t BREAKPOINT = 0x00100073; // EBREAK
+ const int BREAKPOINT_OFFSET = 0;
+ 
+ const int SYSCALL_SIZE = sizeof(instruction_t);
+-const int FRAME_PC_SLOT = 1;    // return address is at -1 from FP
++const int FRAME_PC_SLOT = 1;
++// Unlike x86 and AArch64, RISC-V points FP at the sender SP rather than at the
++// saved FP, i.e. the frame link pair lives *below* FP: fp[-1] is the return
++// address and fp[-2] is the caller's FP. Both the RISC-V psABI and HotSpot
++// (see frame_riscv.hpp: link_offset = -2, return_addr_offset = -1) do it this way.
++const int FRAME_LINK_SLOT = -2;
+ const int PLT_HEADER_SIZE = 24; // Best guess from examining readelf
+ const int PLT_ENTRY_SIZE = 24;  // ...same...
+ const int PERF_REG_PC = 0;      // PERF_REG_RISCV_PC
+@@ -162,6 +171,7 @@ const int BREAKPOINT_OFFSET = 0;
+ 
+ const int SYSCALL_SIZE = sizeof(instruction_t);
+ const int FRAME_PC_SLOT = 1;
++const int FRAME_LINK_SLOT = 0;
+ const int PLT_HEADER_SIZE = 32;
+ const int PLT_ENTRY_SIZE = 16;
+ const int PERF_REG_PC = 0;      // PERF_REG_LOONGARCH_PC
+@@ -181,6 +191,14 @@ const int PERF_REG_PC = 0;      // PERF_REG_LOONGARCH_PC
+ #endif
+ 
+ 
++// Layout of the frame link, relative to the frame pointer:
++//   fp[FRAME_LINK_SLOT] - caller's frame pointer
++//   fp[FRAME_RA_SLOT]   - return address
++//   fp + FRAME_SENDER_SP_OFFSET - sender stack pointer
++const int FRAME_RA_SLOT = FRAME_LINK_SLOT + FRAME_PC_SLOT;
++const int FRAME_SENDER_SP_OFFSET = (FRAME_RA_SLOT + 1) * (int)sizeof(void*);
++
++
+ // On Apple M1 and later processors, memory is either writable or executable (W^X)
+ #if defined(__aarch64__) && defined(__APPLE__)
+ #  define WX_MEMORY  true
+diff --git a/src/dwarf.cpp b/src/dwarf.cpp
+index 18d9cd0..9791d27 100644
+--- a/src/dwarf.cpp
++++ b/src/dwarf.cpp
+@@ -56,7 +56,7 @@ enum {
+ 
+ 
+ FrameDesc FrameDesc::empty_frame = {0, DW_REG_SP | EMPTY_FRAME_SIZE << 8, DW_SAME_FP, INITIAL_PC_OFFSET};
+-FrameDesc FrameDesc::default_frame = {0, DW_REG_FP | LINKED_FRAME_SIZE << 8, -LINKED_FRAME_SIZE, -LINKED_FRAME_SIZE + DW_STACK_SLOT};
++FrameDesc FrameDesc::default_frame = {0, DW_REG_FP | LINKED_FRAME_SIZE << 8, LINKED_FRAME_FP_OFF, LINKED_FRAME_PC_OFF};
+ 
+ 
+ DwarfParser::DwarfParser(const char* name, const char* image_base) {
+diff --git a/src/dwarf.h b/src/dwarf.h
+index 8718eed..f7b45a6 100644
+--- a/src/dwarf.h
++++ b/src/dwarf.h
+@@ -66,6 +66,19 @@ const int INITIAL_PC_OFFSET = DW_LINK_REGISTER;
+ #endif
+ 
+ 
++// Description of a frame with a linked frame pointer: the CFA is
++// fp + LINKED_FRAME_SIZE, and the caller's FP and the return address
++// are stored at these offsets relative to the CFA.
++#if defined(__riscv) && (__riscv_xlen == 64)
++// RISC-V keeps the frame link below FP rather than above it, see FRAME_LINK_SLOT
++const int LINKED_FRAME_FP_OFF = FRAME_LINK_SLOT * (int)sizeof(void*);
++const int LINKED_FRAME_PC_OFF = FRAME_RA_SLOT * (int)sizeof(void*);
++#else
++const int LINKED_FRAME_FP_OFF = -LINKED_FRAME_SIZE;
++const int LINKED_FRAME_PC_OFF = -LINKED_FRAME_SIZE + DW_STACK_SLOT;
++#endif
++
++
+ struct FrameDesc {
+     u32 loc;
+     int cfa;
+diff --git a/src/stackFrame_riscv64.cpp b/src/stackFrame_riscv64.cpp
+index 9017f15..fb1c5e0 100644
+--- a/src/stackFrame_riscv64.cpp
++++ b/src/stackFrame_riscv64.cpp
+@@ -64,26 +64,185 @@ void StackFrame::ret() {
+     pc() = link();
+ }
+ 
++// Size of the frame link pushed by MacroAssembler::enter()
++static const int FRAME_LINK_SIZE = 2 * sizeof(void*);
++
++// MacroAssembler::enter() emits
++//   addi sp, sp, -16
++//   sd   ra, 8(sp)
++//   sd   fp, 0(sp)
++//   addi fp, sp, 16
++// Every instruction has a compressed alias, and the JVM uses them whenever
++// UseRVC is on, which is the default (implied by UseRVA20U64).
++// Returns the length of the sequence in bytes, or 0 if `entry` does not start with it.
++static inline int framePushSize(const unsigned short* entry) {
++    if (entry[0] == 0x1141 && entry[1] == 0xe406 && entry[2] == 0xe022 && entry[3] == 0x0800) {
++        // c.addi / c.sdsp / c.sdsp / c.addi4spn
++        return 4 * sizeof(unsigned short);
++    }
++    if (((const unsigned int*)entry)[0] == 0xff010113 && ((const unsigned int*)entry)[1] == 0x00113423
++        && ((const unsigned int*)entry)[2] == 0x00813023 && ((const unsigned int*)entry)[3] == 0x01010413)
++    {
++        return 4 * sizeof(unsigned int);
++    }
++    return 0;
++}
++
++static inline bool isReturn(const unsigned short* ip) {
++    // ret == jalr x0, 0(x1), or its compressed alias c.jr ra
++    return ip[0] == 0x8082 || (ip[0] == 0x8067 && ip[1] == 0x0000);
++}
++
++// Length of an instruction: everything but 0bxxxxxxxxxxxxxx11 is a 16-bit RVC opcode
++static inline int insnLength(unsigned short insn) {
++    return (insn & 3) == 3 ? 4 : 2;
++}
++
++// If the instruction subtracts a constant from SP, return the number of reserved bytes,
++// otherwise 0. Covers the forms emitted by MacroAssembler::sub(sp, sp, imm).
++static inline int spDecrement(const unsigned short* ip) {
++    unsigned short insn = *ip;
++    if ((insn & 0xff83) == 0x1101) {
++        // c.addi sp, nzimm[5:0], negative
++        int imm = ((insn >> 7) & 0x20) | ((insn >> 2) & 0x1f);
++        return 64 - imm;
++    }
++    if ((insn & 0xff83) == 0x7101) {
++        // c.addi16sp sp, nzimm[9:4], negative
++        int imm = ((insn >> 3) & 0x200) | ((insn << 4) & 0x180) | ((insn << 1) & 0x40)
++                | ((insn << 3) & 0x20) | ((insn >> 2) & 0x10);
++        return 1024 - imm;
++    }
++    if ((insn & 3) == 3 && (*(const unsigned int*)ip & 0x800fffff) == 0x80010113) {
++        // addi sp, sp, imm[11:0], negative
++        return 4096 - (int)((*(const unsigned int*)ip >> 20) & 0xfff);
++    }
++    return 0;
++}
++
++// Does the instruction reserve stack space? Besides the immediate forms decoded by
++// spDecrement, a frame larger than a 12-bit immediate is reserved with a register.
++static inline bool reservesStack(const unsigned short* ip) {
++    if (spDecrement(ip) > 0) {
++        return true;
++    }
++    if (insnLength(*ip) == 2) {
++        // c.add sp, rs2
++        return (*ip & 0xff83) == 0x9102;
++    }
++    unsigned int insn = *(const unsigned int*)ip;
++    //   add sp, sp, rs2  |  sub sp, sp, rs2
++    return (insn & 0xfe0fffff) == 0x00010133 || (insn & 0xfe0fffff) == 0x40010133;
++}
++
++// Walk the instructions in [entry, ip) and return the number of bytes SP has been
++// decremented by, or -1 if the amount is not encoded in the instruction. Only a short
++// window is inspected: both method prologues and the leaf stub prologues this is used
++// for reserve their stack space up front.
++static int allocatedFrameSize(const unsigned short* entry, const unsigned short* ip, int max_insns) {
++    for (int i = 0; i < max_insns && entry < ip; i++) {
++        int size = spDecrement(entry);
++        if (size > 0) {
++            return size;
++        }
++        if (reservesStack(entry)) {
++            return -1;
++        }
++        entry += insnLength(*entry) / sizeof(unsigned short);
++    }
++    return 0;
++}
++
++// Well-known leaf stubs that keep the caller PC in the link register.
++// Their stack frame, if any, is reserved by a single SP decrement up front.
++static inline bool isLeafStub(const char* name) {
++    // Dispatch by the first character to optimize lookup
++    switch (name[0]) {
++        case 'b':
++            return startsWith(name, "bigInteger");
++        case 'c':
++            return startsWith(name, "copy_byte_")
++                || startsWith(name, "compare_long_string_");
++        case 'f':
++            return startsWith(name, "f2hf");
++        case 'h':
++            return startsWith(name, "hf2f");
++        case 'm':
++            return startsWith(name, "md5_implCompress");
++        case 's':
++            return startsWith(name, "string_indexof_linear_");
++        case 'z':
++            return startsWith(name, "zero_blocks");
++        default:
++            return false;
++    }
++}
++
+ bool StackFrame::unwindStub(instruction_t* entry, const char* name, uintptr_t& pc, uintptr_t& sp, uintptr_t& fp) {
+-    instruction_t* ip = (instruction_t*)pc;
+-    if (ip == entry
++    const unsigned short* ip = (const unsigned short*)pc;
++    if (ip == (const unsigned short*)entry || isReturn(ip)
+         || startsWith(name, "itable")
+         || startsWith(name, "vtable")
+         || streq(name, "InlineCacheBuffer"))
+     {
++        // Either nothing has been pushed yet, or the frame has been popped already
+         pc = link();
+         return true;
+     }
++
++    int push_size = entry != NULL ? framePushSize((const unsigned short*)entry) : 0;
++    if (push_size > 0) {
++        if (pc < (uintptr_t)entry + push_size) {
++            // SP has been decremented, but FP does not point to the new frame yet.
++            // The return address is still live in the link register.
++            sp += FRAME_LINK_SIZE;
++            pc = link();
++            return true;
++        } else if (withinCurrentStack(fp) && fp >= sp) {
++            // The stub may have called out and clobbered RA, so take the caller
++            // from the frame link instead
++            pc = ((uintptr_t*)fp)[FRAME_RA_SLOT];
++            uintptr_t sender_sp = fp + FRAME_SENDER_SP_OFFSET;
++            fp = ((uintptr_t*)fp)[FRAME_LINK_SLOT];
++            sp = sender_sp;
++            return true;
++        }
++    } else if (entry != NULL && isLeafStub(name)) {
++        // Leaf stubs keep the caller PC in RA, only SP needs to be restored
++        int frame_size = allocatedFrameSize((const unsigned short*)entry, ip, 8);
++        if (frame_size >= 0) {
++            sp += frame_size;
++            pc = link();
++            return true;
++        }
++    }
+     return false;
+ }
+ 
+ bool StackFrame::unwindPrologue(NMethod* nm, uintptr_t& pc, uintptr_t& sp, uintptr_t& fp) {
+-    // Not yet implemented
+-    return false;
++    // MacroAssembler::build_frame() emits
++    //   sub sp, sp, #frame_size
++    //   sd  fp, [sp, #frame_size-16]
++    //   sd  ra, [sp, #frame_size-8]
++    // None of these clobbers the link register, and the frame is complete right
++    // after the sequence, so the caller PC is always still in RA. The only thing
++    // to figure out is whether SP has already been decremented.
++    const unsigned short* ip = (const unsigned short*)pc;
++    const unsigned short* entry = (const unsigned short*)nm->entry();
++    if (ip > entry && nm->frameSize() > 0 && allocatedFrameSize(entry, ip, 32) != 0) {
++        sp += nm->frameSize() * sizeof(void*);
++    }
++    pc = link();
++    return true;
+ }
+ 
+ bool StackFrame::unwindEpilogue(NMethod* nm, uintptr_t& pc, uintptr_t& sp, uintptr_t& fp) {
+-    // Not yet implemented
++    // MacroAssembler::remove_frame() restores FP and RA, then adds the frame size
++    // back to SP, so at the final `ret` both SP and RA are those of the caller.
++    if (isReturn((const unsigned short*)pc)) {
++        pc = link();
++        return true;
++    }
+     return false;
+ }
+ 
+diff --git a/src/stackWalker.cpp b/src/stackWalker.cpp
+index ab59a11..f8d9e53 100644
+--- a/src/stackWalker.cpp
++++ b/src/stackWalker.cpp
+@@ -107,13 +107,13 @@ int StackWalker::walkFP(void* ucontext, const void** callchain, int max_depth) {
+             break;
+         }
+ 
+-        pc = stripPointer(SafeAccess::load((void**)fp + FRAME_PC_SLOT));
++        pc = stripPointer(SafeAccess::load((void**)fp + FRAME_RA_SLOT));
+         if (inDeadZone(pc)) {
+             break;
+         }
+ 
+-        sp = fp + (FRAME_PC_SLOT + 1) * sizeof(void*);
+-        fp = *(uintptr_t*)fp;
++        sp = fp + FRAME_SENDER_SP_OFFSET;
++        fp = *((uintptr_t*)fp + FRAME_LINK_SLOT);
+     }
+ 
+     return depth;
+@@ -194,8 +194,9 @@ int StackWalker::walkDwarf(void* ucontext, const void** callchain, int max_depth
+                 break;
+             }
+ 
+-            if (EMPTY_FRAME_SIZE == 0 && cfa_off == 0 && f->fp_off != DW_SAME_FP) {
+-                // AArch64 default_frame
++            if (EMPTY_FRAME_SIZE == 0 && FRAME_LINK_SLOT == 0 && cfa_off == 0 && f->fp_off != DW_SAME_FP) {
++                // AArch64 default_frame. Not applicable to RISC-V, where the CFA
++                // already is the sender SP because the frame link lives below FP.
+                 sp = defaultSenderSP(sp, fp);
+                 if (sp < prev_sp || sp >= bottom || !aligned(sp)) {
+                     break;
+@@ -314,13 +315,13 @@ int StackWalker::walkVM(void* ucontext, ASGCT_CallFrame* frames, int max_depth,
+                         fillFrame(frames[depth++], FRAME_INTERPRETED, bci, method_id);
+ 
+                         sp = ((uintptr_t*)fp)[InterpreterFrame::sender_sp_offset];
+-                        if (sp < fp + 2 * sizeof(void*)) {
++                        if (sp < fp + FRAME_SENDER_SP_OFFSET) {
+                             // Stored sender_sp is the "unextended" SP, which can be less than SP
+                             // on AArch64 and RISC-V. Raw sender_sp is two words below FP.
+-                            sp = fp + 2 * sizeof(void*);
++                            sp = fp + FRAME_SENDER_SP_OFFSET;
+                         }
+-                        pc = stripPointer(((void**)fp)[FRAME_PC_SLOT]);
+-                        fp = *(uintptr_t*)fp;
++                        pc = stripPointer(((void**)fp)[FRAME_RA_SLOT]);
++                        fp = *((uintptr_t*)fp + FRAME_LINK_SLOT);
+                         continue;
+                     }
+                 }
+@@ -332,9 +333,9 @@ int StackWalker::walkVM(void* ucontext, ASGCT_CallFrame* frames, int max_depth,
+                         fillFrame(frames[depth++], FRAME_INTERPRETED, 0, method_id);
+ 
+                         if (is_plausible_interpreter_frame) {
+-                            pc = stripPointer(((void**)fp)[FRAME_PC_SLOT]);
++                            pc = stripPointer(((void**)fp)[FRAME_RA_SLOT]);
+                             sp = frame.senderSP();
+-                            fp = *(uintptr_t*)fp;
++                            fp = *((uintptr_t*)fp + FRAME_LINK_SLOT);
+                         } else {
+                             pc = stripPointer(*(void**)sp);
+                             sp = frame.senderSP();
+@@ -496,8 +497,9 @@ int StackWalker::walkVM(void* ucontext, ASGCT_CallFrame* frames, int max_depth,
+                 break;
+             }
+ 
+-            if (EMPTY_FRAME_SIZE == 0 && cfa_off == 0 && f->fp_off != DW_SAME_FP) {
+-                // AArch64 default_frame
++            if (EMPTY_FRAME_SIZE == 0 && FRAME_LINK_SLOT == 0 && cfa_off == 0 && f->fp_off != DW_SAME_FP) {
++                // AArch64 default_frame. Not applicable to RISC-V, where the CFA
++                // already is the sender SP because the frame link lives below FP.
+                 sp = defaultSenderSP(sp, fp);
+             }
+         }
+diff --git a/src/vmStructs.cpp b/src/vmStructs.cpp
+index 4e0a113..b767aae 100644
+--- a/src/vmStructs.cpp
++++ b/src/vmStructs.cpp
+@@ -508,6 +508,13 @@ void VMStructs::resolveOffsets() {
+ #elif defined(__arm__) || defined(__thumb__)
+     _interpreter_frame_bcp_offset = VM::hotspot_version() >= 11 ? -8 : 0;
+     _entry_frame_call_wrapper_offset = 0;
++#elif defined(__riscv) && (__riscv_xlen == 64)
++    // Same interpreter frame layout as AArch64, shifted by two words,
++    // because RISC-V points FP at the sender SP. See frame_riscv.hpp.
++    _interpreter_frame_bcp_offset = VM::hotspot_version() >= 11 ? -11 : 0;
++    // Neither constant is exported through VMStructs on RISC-V.
++    // frame::entry_frame_call_wrapper_offset == -10 words
++    _entry_frame_call_wrapper_offset = -80;
+ #endif
+ 
+     // JDK-8292758 has slightly changed ScopeDesc encoding
+diff --git a/src/vmStructs.h b/src/vmStructs.h
+index d281905..9008964 100644
+--- a/src/vmStructs.h
++++ b/src/vmStructs.h
+@@ -699,9 +699,17 @@ class ScopeDesc : VMStructs {
+ 
+ class InterpreterFrame : VMStructs {
+   public:
++    // Offsets relative to the interpreter frame pointer, see
++    // frame_<cpu>.hpp: interpreter_frame_sender_sp_offset / interpreter_frame_method_offset.
++    // RISC-V shifts the whole frame by two words, since its FP points at the sender SP.
+     enum {
++#if defined(__riscv) && (__riscv_xlen == 64)
++        sender_sp_offset = -3,
++        method_offset = -5
++#else
+         sender_sp_offset = -1,
+         method_offset = -3
++#endif
+     };
+ 
+     static int bcp_offset() {
