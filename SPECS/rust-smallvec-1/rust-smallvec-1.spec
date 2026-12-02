@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name smallvec
-%global full_version 1.16.1
+%global full_version 1.16.6
 %global pkgname smallvec-1
 
 Name:           rust-smallvec-1
-Version:        1.16.1
+Version:        1.16.6
 Release:        %autorelease
 Summary:        Rust crate "smallvec"
 License:        MIT OR Apache-2.0
-URL:            https://github.com/servo/rust-smallvec
-#!RemoteAsset:  sha256:ba467056f1b547ed52077911161fc86985becbc60e8e1857c8a144dab0def891
+URL:            https://smallvec.rs
+#!RemoteAsset:  sha256:3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
