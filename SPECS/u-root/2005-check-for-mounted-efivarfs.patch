@@ -1,0 +1,24 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 07:40:00 +0800
+Subject: [PATCH] Skip the firmware test when efivarfs is not mounted
+
+The firmware directory can exist in a build sandbox without being an
+efivarfs mount. Skip only ErrNoFS and retain failures for other errors;
+the existing fake-filesystem tests still exercise command behavior.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/cmds/exp/efivarfs/efivarfs_test.go
++++ b/cmds/exp/efivarfs/efivarfs_test.go
+@@ -198,7 +198,9 @@
+ 		t.Skipf("%q: %v, skipping test", efivarfs.DefaultVarFS, err)
+ 	}
+ 
+-	if err := runpath(os.Stdout, efivarfs.DefaultVarFS, false, "", "", "", ""); err != nil {
++	if err := runpath(os.Stdout, efivarfs.DefaultVarFS, false, "", "", "", ""); errors.Is(err, efivarfs.ErrNoFS) {
++		t.Skipf("efivarfs is not mounted: %v", err)
++	} else if err != nil {
+ 		t.Errorf(`runpath(os.Stdout, %q, false, "", "", "", "", ""): %v != %v`, efivarfs.DefaultVarFS, err, efivarfs.ErrNoFS)
+ 	}
+ }

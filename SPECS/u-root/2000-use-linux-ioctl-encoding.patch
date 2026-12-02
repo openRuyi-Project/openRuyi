@@ -1,0 +1,73 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 17:00:00 +0800
+Subject: [PATCH] Use the Linux ioctl request encoding directly
+
+The go-ioctl repository is no longer available. Preserve its generic
+Linux request encoding for IPMI and NVRAM, and use the x/sys MEI constant.
+No device operations or exported entrypoints are removed.
+
+Reference: https://github.com/torvalds/linux/blob/master/include/uapi/linux/ipmi.h
+Reference: https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/ioctl.h
+
+Reference: https://github.com/torvalds/linux/blob/master/include/uapi/linux/nvram.h
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/pkg/ipmi/ipmi.go
++++ b/pkg/ipmi/ipmi.go
+@@ -18,13 +18,11 @@
+ 	"syscall"
+ 	"time"
+ 	"unsafe"
+-
+-	"github.com/vtolstov/go-ioctl"
+ )
+ 
+ var (
+-	_IPMICTL_RECEIVE_MSG_TRUNC = ioctl.IOWR(_IPMI_IOC_MAGIC, 11, uintptr(unsafe.Sizeof(response{})))
+-	_IPMICTL_SEND_COMMAND      = ioctl.IOR(_IPMI_IOC_MAGIC, 13, uintptr(unsafe.Sizeof(request{})))
++	_IPMICTL_RECEIVE_MSG_TRUNC = uintptr(3<<30 | unsafe.Sizeof(response{})<<16 | _IPMI_IOC_MAGIC<<8 | 11)
++	_IPMICTL_SEND_COMMAND      = uintptr(2<<30 | unsafe.Sizeof(request{})<<16 | _IPMI_IOC_MAGIC<<8 | 13)
+ 
+ 	timeout = time.Second * 10
+ 
+--- a/pkg/mei/mei_linux.go
++++ b/pkg/mei/mei_linux.go
+@@ -15,7 +15,7 @@
+ 	"syscall"
+ 	"unsafe"
+ 
+-	"github.com/vtolstov/go-ioctl"
++	"golang.org/x/sys/unix"
+ )
+ 
+ // DefaultMEIDevicePath is the path of the default MEI device. This file will be
+@@ -32,7 +32,7 @@
+ 
+ // see include/uapi/linux/mei.h
+ var (
+-	IoctlMEIConnectClient = ioctl.IOWR('H', 0x01, uintptr(len(ClientGUID{})))
++	IoctlMEIConnectClient = uintptr(unix.IOCTL_MEI_CONNECT_CLIENT)
+ )
+ 
+ // ClientGUID is the data buffer to pass to `ioctl` to connect to
+--- a/cmds/exp/systemboot/systemboot_linux.go
++++ b/cmds/exp/systemboot/systemboot_linux.go
+@@ -8,7 +8,6 @@
+ import (
+ 	"os"
+ 
+-	"github.com/vtolstov/go-ioctl"
+ 	"golang.org/x/sys/unix"
+ )
+ 
+@@ -17,7 +16,7 @@
+ )
+ 
+ // ioctl to clear whole CMOS/NV-RAM
+-var _NVRAM_INIT = ioctl.IO(_IOC_NVRAM, 0x40)
++const _NVRAM_INIT = _IOC_NVRAM<<8 | 0x40
+ 
+ func cmosClear() error {
+ 	f, err := os.OpenFile("/dev/nvram", os.O_RDWR, 0)
