@@ -7,12 +7,12 @@
 %global srcname genshi
 
 Name:           python-%{srcname}
-Version:        0.7.11
+Version:        0.7.12
 Release:        %autorelease
 Summary:        Toolkit for stream-based generation of output for the web
 License:        BSD-3-Clause
 URL:            https://genshi.edgewall.org/
-#!RemoteAsset:  sha256:82c4f9bbf4b03be5162a24d6d8e4fdbfe3ed2602d3ebcbf505a33350a379dcb7
+#!RemoteAsset:  sha256:4bca21a5a2515dabf985176be897a5b3b624626b4a9fcb648720b7c5fab71627
 Source:         https://files.pythonhosted.org/packages/source/g/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
