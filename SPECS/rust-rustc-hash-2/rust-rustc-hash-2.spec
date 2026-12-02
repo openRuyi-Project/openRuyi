@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name rustc-hash
-%global full_version 2.1.2
+%global full_version 2.1.3
 %global pkgname rustc-hash-2
 
 Name:           rust-rustc-hash-2
-Version:        2.1.2
+Version:        2.1.3
 Release:        %autorelease
 Summary:        Rust crate "rustc-hash"
 License:        Apache-2.0 OR MIT
 URL:            https://github.com/rust-lang/rustc-hash
-#!RemoteAsset:  sha256:94300abf3f1ae2e2b8ffb7b58043de3d399c73fa6f4b73826402a5c457614dbe
+#!RemoteAsset:  sha256:6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
@@ -32,7 +32,7 @@ Source code for takopackized Rust crate "rustc-hash"
 Summary:        Speedy, non-cryptographic hashing algorithm used by rustc - feature "rand"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/std) = %{version}
-Requires:       crate(rand-0.8/default) >= 0.8.0
+Requires:       crate(rand-0.9/default) >= 0.9.0
 Provides:       crate(%{pkgname}/rand) = %{version}
 
 %description -n %{name}+rand
