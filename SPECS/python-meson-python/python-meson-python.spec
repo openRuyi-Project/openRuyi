@@ -8,12 +8,12 @@
 %global pypi_name meson_python
 
 Name:           python-%{srcname}
-Version:        0.19.0
+Version:        0.22.1
 Release:        %autorelease
 License:        MIT
 URL:            https://github.com/mesonbuild/meson-python
 Summary:        Meson-based build backend for Python
-#!RemoteAsset:  sha256:9959d198aa69b57fcfd354a34518c6f795b781a73ed0656f4d01660160cc2553
+#!RemoteAsset:  sha256:52c88628b0e5671592dc2306613fb5f6f3615fd24def059b9894f143b7f9a139
 Source0:        https://files.pythonhosted.org/packages/source/m/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
