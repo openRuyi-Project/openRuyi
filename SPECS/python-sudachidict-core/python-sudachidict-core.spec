@@ -8,16 +8,16 @@
 %global pypi_name sudachidict_core
 
 Name:           python-%{srcname}
-Version:        20260116
+Version:        20261015
 Release:        %autorelease
 Summary:        A lexicon for Sudachi
 License:        Apache-2.0
 URL:            https://github.com/WorksApplications/SudachiDict
-#!RemoteAsset:  sha256:81d3c8bbd880a58de33f9fb441663f46fb46a97b829d7ba7598f7085fedf319e
+#!RemoteAsset:  sha256:32d2bfc1491b82659959d28f79eb7c034d3a57d77f7610c3d2ea834151d15d23
 Source0:        https://files.pythonhosted.org/packages/source/s/%{srcname}/%{pypi_name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:e74b86d76fd07bfb162aee45f52c57958a4abc1f627ec0013327a64202362499
+#!RemoteAsset:  sha256:32c1dc51db66218fdd68975ec3ecbd806628bc1f027ba4834baabd548fae2bae
 Source1:        http://sudachi.s3-website-ap-northeast-1.amazonaws.com/sudachidict-raw/%{version}/core_lex.zip
-#!RemoteAsset:  sha256:0ad4a03a55ae1f71cd86be615c38b93a649ee7f9a089a1ac9049ea1829586c6d
+#!RemoteAsset:  sha256:e14eb78decd7b059218735738a626c618388da3f1faedb62e5509a1ca1657041
 Source2:        http://sudachi.s3-website-ap-northeast-1.amazonaws.com/sudachidict-raw/%{version}/small_lex.zip
 #!RemoteAsset:  sha256:3ccaed582481b31be170c7200cf1cb2856f2d14c2fa601b3692d97dbad5a3bd1
 Source3:        http://sudachi.s3-website-ap-northeast-1.amazonaws.com/sudachidict-raw/matrix.def.zip
