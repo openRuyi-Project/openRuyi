@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name pyo3
-%global full_version 0.29.0
+%global full_version 0.29.3
 %global pkgname pyo3-0.29
 
 Name:           rust-pyo3-0.29
-Version:        0.29.0
+Version:        0.29.3
 Release:        %autorelease
 Summary:        Rust crate "pyo3"
 License:        MIT OR Apache-2.0
 URL:            https://github.com/pyo3/pyo3
-#!RemoteAsset:  sha256:cd274650b21d4bfc26a0a47587962c1edb425f69287324355cd040c3ea66071c
+#!RemoteAsset:  sha256:700d18fa267b73b9b521fd7e13580e2f446916f176cacee1ab63fcc8191f1655
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
@@ -23,8 +23,9 @@ BuildRequires:  rust-rpm-macros
 Requires:       crate(libc-0.2/default) >= 0.2.62
 Requires:       crate(once-cell-1/default) >= 1.21.0
 Requires:       crate(portable-atomic-1/default) >= 1.0.0
-Requires:       crate(pyo3-build-config-0.29) >= 0.29.0
-Requires:       crate(pyo3-ffi-0.29/default) >= 0.29.0
+Requires:       crate(pyo3-build-config-0.29) >= 0.29.3
+Requires:       crate(pyo3-ffi-0.29/default) >= 0.29.3
+
 Provides:       crate(%{pkgname}) = %{version}
 Provides:       crate(%{pkgname}/auto-initialize) = %{version}
 Provides:       crate(%{pkgname}/nightly) = %{version}
@@ -36,7 +37,7 @@ Source code for takopackized Rust crate "pyo3"
 %package     -n %{name}+abi3
 Summary:        Bindings to Python interpreter - feature "abi3"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3) = %{version}
 
 %description -n %{name}+abi3
@@ -46,7 +47,7 @@ This metapackage enables feature "abi3" for the Rust pyo3 crate, by pulling in a
 Summary:        Bindings to Python interpreter - feature "abi3-py310"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3-py311) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py310) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py310) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py310) = %{version}
 
 %description -n %{name}+abi3-py310
@@ -56,7 +57,7 @@ This metapackage enables feature "abi3-py310" for the Rust pyo3 crate, by pullin
 Summary:        Bindings to Python interpreter - feature "abi3-py311"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3-py312) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py311) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py311) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py311) = %{version}
 
 %description -n %{name}+abi3-py311
@@ -66,7 +67,7 @@ This metapackage enables feature "abi3-py311" for the Rust pyo3 crate, by pullin
 Summary:        Bindings to Python interpreter - feature "abi3-py312"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3-py313) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py312) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py312) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py312) = %{version}
 
 %description -n %{name}+abi3-py312
@@ -76,7 +77,7 @@ This metapackage enables feature "abi3-py312" for the Rust pyo3 crate, by pullin
 Summary:        Bindings to Python interpreter - feature "abi3-py313"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3-py314) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py313) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py313) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py313) = %{version}
 
 %description -n %{name}+abi3-py313
@@ -86,7 +87,7 @@ This metapackage enables feature "abi3-py313" for the Rust pyo3 crate, by pullin
 Summary:        Bindings to Python interpreter - feature "abi3-py314"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3-py315) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py314) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py314) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py314) = %{version}
 
 %description -n %{name}+abi3-py314
@@ -96,7 +97,7 @@ This metapackage enables feature "abi3-py314" for the Rust pyo3 crate, by pullin
 Summary:        Bindings to Python interpreter - feature "abi3-py315"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py315) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py315) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py315) = %{version}
 
 %description -n %{name}+abi3-py315
@@ -106,7 +107,7 @@ This metapackage enables feature "abi3-py315" for the Rust pyo3 crate, by pullin
 Summary:        Bindings to Python interpreter - feature "abi3-py38"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3-py39) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py38) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py38) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py38) = %{version}
 
 %description -n %{name}+abi3-py38
@@ -116,7 +117,7 @@ This metapackage enables feature "abi3-py38" for the Rust pyo3 crate, by pulling
 Summary:        Bindings to Python interpreter - feature "abi3-py39"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3-py310) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3-py39) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3-py39) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3-py39) = %{version}
 
 %description -n %{name}+abi3-py39
@@ -125,7 +126,7 @@ This metapackage enables feature "abi3-py39" for the Rust pyo3 crate, by pulling
 %package     -n %{name}+abi3t
 Summary:        Bindings to Python interpreter - feature "abi3t"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3t) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3t) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3t) = %{version}
 
 %description -n %{name}+abi3t
@@ -135,7 +136,7 @@ This metapackage enables feature "abi3t" for the Rust pyo3 crate, by pulling in 
 Summary:        Bindings to Python interpreter - feature "abi3t-py315"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/abi3t) = %{version}
-Requires:       crate(pyo3-ffi-0.29/abi3t-py315) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/abi3t-py315) >= 0.29.3
 Provides:       crate(%{pkgname}/abi3t-py315) = %{version}
 
 %description -n %{name}+abi3t-py315
@@ -222,7 +223,7 @@ This metapackage enables feature "either" for the Rust pyo3 crate, by pulling in
 Summary:        Bindings to Python interpreter - feature "experimental-async"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/macros) = %{version}
-Requires:       crate(pyo3-macros-0.29/experimental-async) >= 0.29.0
+Requires:       crate(pyo3-macros-0.29/experimental-async) >= 0.29.3
 Provides:       crate(%{pkgname}/experimental-async) = %{version}
 
 %description -n %{name}+experimental-async
@@ -231,7 +232,7 @@ This metapackage enables feature "experimental-async" for the Rust pyo3 crate, b
 %package     -n %{name}+experimental-inspect
 Summary:        Bindings to Python interpreter - feature "experimental-inspect"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(pyo3-macros-0.29/experimental-inspect) >= 0.29.0
+Requires:       crate(pyo3-macros-0.29/experimental-inspect) >= 0.29.3
 Provides:       crate(%{pkgname}/experimental-inspect) = %{version}
 
 %description -n %{name}+experimental-inspect
@@ -240,7 +241,7 @@ This metapackage enables feature "experimental-inspect" for the Rust pyo3 crate,
 %package     -n %{name}+extension-module
 Summary:        Bindings to Python interpreter - feature "extension-module"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(pyo3-ffi-0.29/extension-module) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/extension-module) >= 0.29.3
 Provides:       crate(%{pkgname}/extension-module) = %{version}
 
 %description -n %{name}+extension-module
@@ -293,7 +294,7 @@ This metapackage enables feature "full" for the Rust pyo3 crate, by pulling in a
 %package     -n %{name}+generate-import-lib
 Summary:        Bindings to Python interpreter - feature "generate-import-lib"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(pyo3-ffi-0.29/generate-import-lib) >= 0.29.0
+Requires:       crate(pyo3-ffi-0.29/generate-import-lib) >= 0.29.3
 Provides:       crate(%{pkgname}/generate-import-lib) = %{version}
 
 %description -n %{name}+generate-import-lib
@@ -348,7 +349,7 @@ This metapackage enables feature "lock_api" for the Rust pyo3 crate, by pulling 
 Summary:        Bindings to Python interpreter - feature "multiple-pymethods"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/inventory) = %{version}
-Requires:       crate(pyo3-macros-0.29/multiple-pymethods) >= 0.29.0
+Requires:       crate(pyo3-macros-0.29/multiple-pymethods) >= 0.29.3
 Provides:       crate(%{pkgname}/multiple-pymethods) = %{version}
 
 %description -n %{name}+multiple-pymethods
@@ -404,7 +405,7 @@ This metapackage enables feature "parking_lot" for the Rust pyo3 crate, by pulli
 %package     -n %{name}+pyo3-macros
 Summary:        Bindings to Python interpreter - feature "pyo3-macros" and 2 more
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(pyo3-macros-0.29/default) >= 0.29.0
+Requires:       crate(pyo3-macros-0.29/default) >= 0.29.3
 Provides:       crate(%{pkgname}/default) = %{version}
 Provides:       crate(%{pkgname}/macros) = %{version}
 Provides:       crate(%{pkgname}/pyo3-macros) = %{version}
@@ -458,10 +459,6 @@ Provides:       crate(%{pkgname}/uuid) = %{version}
 
 %description -n %{name}+uuid
 This metapackage enables feature "uuid" for the Rust pyo3 crate, by pulling in any additional dependencies needed by that feature.
-
-%prep -a
-# Upstream helper scripts are packaged as source files only, not runtime executables.
-find . -type f -name '*.py' -exec chmod a-x {} +
 
 %files
 %{_datadir}/cargo/registry/%{crate_name}-%{version}/
