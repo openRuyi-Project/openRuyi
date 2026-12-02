@@ -1,0 +1,53 @@
+From e1301a7d3ee3fd70f6626bd616573453ded71d81 Mon Sep 17 00:00:00 2001
+From: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 18:02:12 +0800
+Subject: [PATCH] Use stable ed25519-dalek and NIST P-curve crate versions
+
+The prerelease constraints 3.0.0-rc.1 and 0.14.0-rc.15 map to separate
+prerelease RPM capability keys even though the stable 3.0.0 and 0.14.0
+releases are semver-compatible and selected by downstream Cargo locks.
+
+Signed-off-by: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+---
+ Cargo.toml | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 4204c07..d12c8e1 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -203,7 +203,7 @@ optional = true
+ default-features = false
+ 
+ [dependencies.ed25519-dalek]
+-version = "3.0.0-rc.1"
++version = "3.0.0"
+ optional = true
+ default-features = false
+ 
+@@ -229,19 +229,19 @@ version = "0.13"
+ optional = true
+ 
+ [dependencies.p256]
+-version = "0.14.0-rc.15"
++version = "0.14.0"
+ features = ["ecdsa"]
+ optional = true
+ default-features = false
+ 
+ [dependencies.p384]
+-version = "0.14.0-rc.15"
++version = "0.14.0"
+ features = ["ecdsa"]
+ optional = true
+ default-features = false
+ 
+ [dependencies.p521]
+-version = "0.14.0-rc.15"
++version = "0.14.0"
+ features = ["ecdsa"]
+ optional = true
+ default-features = false
+-- 
+2.54.0
+
