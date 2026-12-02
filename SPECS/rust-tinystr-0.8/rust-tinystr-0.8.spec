@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name tinystr
-%global full_version 0.8.3
+%global full_version 0.8.5
 %global pkgname tinystr-0.8
 
 Name:           rust-tinystr-0.8
-Version:        0.8.3
+Version:        0.8.5
 Release:        %autorelease
 Summary:        Rust crate "tinystr"
 License:        Unicode-3.0
 URL:            https://github.com/unicode-org/icu4x
-#!RemoteAsset:  sha256:c8323304221c2a851516f22236c5722a72eaa19749016521d6dff0824447d96d
+#!RemoteAsset:  sha256:abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
@@ -21,6 +21,7 @@ BuildSystem:    rustcrates
 BuildRequires:  rust-rpm-macros
 
 Requires:       crate(displaydoc-0.2) >= 0.2.3
+
 Provides:       crate(%{pkgname}) = %{version}
 Provides:       crate(%{pkgname}/std) = %{version}
 
@@ -31,7 +32,7 @@ Source code for takopackized Rust crate "tinystr"
 Summary:        Small ASCII-only bounded length string representation - feature "alloc" and 1 more
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(serde-core-1/alloc) >= 1.0.220
-Requires:       crate(zerovec-0.11/alloc) >= 0.11.6
+Requires:       crate(zerovec-0.11/alloc) >= 0.11.9
 Provides:       crate(%{pkgname}/alloc) = %{version}
 Provides:       crate(%{pkgname}/default) = %{version}
 
@@ -61,7 +62,7 @@ This metapackage enables feature "serde" for the Rust tinystr crate, by pulling 
 %package     -n %{name}+zerovec
 Summary:        Small ASCII-only bounded length string representation - feature "zerovec"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(zerovec-0.11) >= 0.11.6
+Requires:       crate(zerovec-0.11) >= 0.11.9
 Provides:       crate(%{pkgname}/zerovec) = %{version}
 
 %description -n %{name}+zerovec
