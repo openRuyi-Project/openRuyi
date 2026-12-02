@@ -1,0 +1,192 @@
+From ff35c2e1c735031e08c1571d0a630936a17dd76c Mon Sep 17 00:00:00 2001
+From: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+Date: Thu, 3 Dec 2026 10:27:56 +0800
+Subject: [PATCH] Disable the GPUI desktop UI for CLI-only builds
+
+Remove the unconditional GPUI dependencies, disable the desktop GUI module
+and window launch path so `libra ui` exits cleanly with LBR-UNSUPPORTED-001,
+update the CLI `ui` integration test to match the CLI-only behavior, and
+explicitly enable `serde_json/preserve_order` which upstream implicitly
+relied on via GPUI feature unification for canonical pending-artifact MACs.
+
+Signed-off-by: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+---
+ Cargo.toml               |  7 +----
+ src/command/ui.rs        | 10 +++----
+ src/lib.rs               |  1 -
+ src/main.rs              | 58 ----------------------------------------
+ tests/command/ui_test.rs | 11 ++------
+ 5 files changed, 7 insertions(+), 80 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index c43f53d..2a8a821 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -79,7 +79,7 @@ sea-orm = { version = "2.0.0", features = [
+ ]}
+ semver = "1.0.27"
+ serde = { version = "1.0.228", features = ["derive"] }
+-serde_json = { version = "1.0.149", features = ["raw_value"] }
++serde_json = { version = "1.0.149", features = ["raw_value", "preserve_order"] }
+ sha1 = "0.11.0"
+ sha2 = "0.10"
+ thiserror = "2.0.18"
+@@ -114,11 +114,6 @@ dirs = "6.0.0"
+ axum = "0.8.9"
+ tempfile = "3.27.0"
+ fastcdc = { version = "=3.2.1", optional = true }
+-# Desktop window (`libra ui`). Ely pins this GPUI snapshot; the window is part
+-# of every ordinary build, so these dependencies are not feature-gated.
+-gpui = { package = "gpui-pre", version = "=0.3.10" }
+-gpui_platform = { package = "gpui-pre-platform", version = "=0.3.10", features = ["font-kit", "wayland", "x11"] }
+-ely-gpui-component = { git = "https://github.com/ELY-Open-Source/Ely-GPUI-Components", rev = "dd727f4dc3ff26c5aa0b233ac23cac7b5f41d6f6" }
+ 
+ # Async stream helpers
+ tokio-stream = { version = "0.1.18", features = ["sync"] }
+diff --git a/src/command/ui.rs b/src/command/ui.rs
+index 1b0ec70..5eee552 100644
+--- a/src/command/ui.rs
++++ b/src/command/ui.rs
+@@ -23,10 +23,8 @@ pub struct UiArgs {}
+ /// this runs. Reaching here means the caller is not the process entry point (for
+ /// example `libra::exec`), which cannot hand the main thread to GPUI.
+ pub fn unavailable_error() -> CliError {
+-    CliError::fatal(
+-        "`libra ui` opens its window on the process main thread. Run the `libra` executable directly (`libra ui`). The library dispatcher cannot open it.",
+-    )
+-    .with_stable_code(StableErrorCode::Unsupported)
++    CliError::fatal("This build of Libra does not include the desktop UI.")
++        .with_stable_code(StableErrorCode::Unsupported)
+ }
+ 
+ /// Why `libra ui` cannot open a window because Linux has no display.
+@@ -52,8 +50,8 @@ mod tests {
+         let error = unavailable_error();
+         let message = error.render();
+         assert!(
+-            message.contains("main thread"),
+-            "the dispatcher refusal should say why it cannot open a window, got: {message}"
++            message.contains("desktop UI"),
++            "the CLI-only refusal should say the desktop UI is not included, got: {message}"
+         );
+         assert_eq!(error.stable_code().as_str(), "LBR-UNSUPPORTED-001");
+     }
+diff --git a/src/lib.rs b/src/lib.rs
+index 74887e6..77ba9d6 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -27,7 +27,6 @@ pub mod cli;
+ pub mod command;
+ pub mod common_utils;
+ pub mod git_protocol;
+-pub mod gui;
+ pub mod internal;
+ pub mod lfs_structs;
+ pub mod storage;
+diff --git a/src/main.rs b/src/main.rs
+index 5dcab67..6fac2c4 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -514,51 +514,6 @@ fn run_capture_scope_binding_helper_if_requested() -> Option<i32> {
+     Some(0)
+ }
+ 
+-/// Whether the process can reach a graphical display.
+-///
+-/// GPUI needs Wayland or X11 on Linux. macOS and Windows always have a window
+-/// server, so the check is a no-op there.
+-#[cfg(target_os = "linux")]
+-fn desktop_display_available() -> bool {
+-    let non_empty = |name: &str| {
+-        std::env::var_os(name)
+-            .map(|value| !value.is_empty())
+-            .unwrap_or(false)
+-    };
+-    non_empty("WAYLAND_DISPLAY") || non_empty("DISPLAY")
+-}
+-
+-#[cfg(not(target_os = "linux"))]
+-fn desktop_display_available() -> bool {
+-    true
+-}
+-
+-/// Open the desktop window on the process main thread.
+-///
+-/// GPUI owns the main thread, so this runs before the CLI worker thread
+-/// starts. A window failure exits with code `128` and the standard
+-/// internal-error report hint.
+-fn run_desktop_ui() -> i32 {
+-    if !desktop_display_available() {
+-        let err = libra::command::ui::display_unavailable_error();
+-        let argv: Vec<String> = cli::error_render_argv().unwrap_or_else(|| {
+-            std::env::args_os()
+-                .filter_map(|arg| arg.into_string().ok())
+-                .collect()
+-        });
+-        let output = OutputConfig::resolve_from_argv(&argv);
+-        err.print_for_output(&output);
+-        return err.exit_code();
+-    }
+-    match libra::gui::run() {
+-        Ok(()) => 0,
+-        Err(error) => {
+-            eprintln!("fatal: {error:#}\n\nHint: {INTERNAL_ERROR_REPORT_HINT}");
+-            128
+-        }
+-    }
+-}
+-
+ /// Process entry point.
+ ///
+ /// Functional scope:
+@@ -643,19 +598,6 @@ fn main() {
+     install_broken_pipe_panic_hook();
+     init_tracing();
+ 
+-    // GPUI must run on this thread. `libra ui` (with any global flag on either
+-    // side) never enters the CLI worker below; `--help`, unknown flags and
+-    // extra arguments stay on the clap path.
+-    let argv: Vec<std::ffi::OsString> = std::env::args_os().collect();
+-    if cli::ui_window_launch(&argv) {
+-        let exit_code = run_desktop_ui();
+-        flush_telemetry();
+-        if exit_code != 0 {
+-            std::process::exit(exit_code);
+-        }
+-        return;
+-    }
+-
+     const CLI_STACK_SIZE: usize = 32 * 1024 * 1024;
+     let handle = std::thread::Builder::new()
+         .name("libra-cli".to_string())
+diff --git a/tests/command/ui_test.rs b/tests/command/ui_test.rs
+index b090b28..f7f83ba 100644
+--- a/tests/command/ui_test.rs
++++ b/tests/command/ui_test.rs
+@@ -8,13 +8,6 @@ use tempfile::tempdir;
+ 
+ use super::run_libra_command;
+ 
+-/// Compile-time guard: the desktop module is part of the default build, so a
+-/// future feature gate that removes it fails this test target at compile time.
+-#[test]
+-fn gui_module_is_available_in_default_builds() {
+-    let _run = libra::gui::run;
+-}
+-
+ #[test]
+ fn ui_help_shows_examples() {
+     let dir = tempdir().expect("temp dir");
+@@ -72,7 +65,7 @@ fn ui_without_display_refuses_before_opening_a_window() {
+         "headless `libra ui` should keep its stable error code, got: {stderr}"
+     );
+     assert!(
+-        stderr.contains("graphical display"),
+-        "headless `libra ui` should name the missing display, got: {stderr}"
++        stderr.contains("does not include the desktop UI"),
++        "CLI-only `libra ui` should report that desktop UI is disabled, got: {stderr}"
+     );
+ }
+-- 
+2.54.0
+
