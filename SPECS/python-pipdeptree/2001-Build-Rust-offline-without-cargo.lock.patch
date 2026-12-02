@@ -1,0 +1,55 @@
+From 29ae49fbe3df50c5713f15f9c04d6b2a65bb39da Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 20:52:49 +0800
+Subject: [PATCH] Build Rust offline without cargo.lock
+
+System-packaged crates in /usr/share/cargo/registry have no package
+checksums, so a freshly generated Cargo.lock omits checksum fields and
+triggers a KeyError in Meson's wrap loader (mesonbuild/cargo/interpreter.py).
+
+Drop Cargo.lock from meson.build inputs, switch cargo build from --locked
+to --offline, and remove any Cargo.lock generated during the build so
+subsequent meson setup invocations do not fail.
+
+---
+ meson.build         | 1 -
+ tools/build_rust.py | 7 +++++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index 15f6b8f..2013392 100644
+--- a/meson.build
++++ b/meson.build
+@@ -30,7 +30,6 @@ cargo = find_program('cargo')
+ # Cargo emits the source-level dependency information (depfile below); only the inputs that
+ # steer the build itself need enumerating here.
+ rust_inputs = files(
+-  'Cargo.lock',
+   'Cargo.toml',
+   'build.rs',
+   'rust-toolchain.toml',
+diff --git a/tools/build_rust.py b/tools/build_rust.py
+index a82748c..eb39295 100644
+--- a/tools/build_rust.py
++++ b/tools/build_rust.py
+@@ -21,12 +21,15 @@ def _main() -> None:
+         "--manifest-path",
+         str(Path(source) / "Cargo.toml"),
+         "--release",
+-        "--locked",
++        "--offline",
+         "--no-default-features",
+         "--features",
+         features,
+     ]
+-    code = subprocess.run(command, env=environment, check=False).returncode  # ruff:ignore[subprocess-without-shell-equals-true]  # Meson supplies Cargo.
++    try:
++        code = subprocess.run(command, env=environment, check=False).returncode  # ruff:ignore[subprocess-without-shell-equals-true]  # Meson supplies Cargo.
++    finally:
++        (Path(source) / "Cargo.lock").unlink(missing_ok=True)
+     if code != 0:
+         msg = f"Cargo exited with status {code}"
+         raise RuntimeError(msg)
+-- 
+2.56.1
+
