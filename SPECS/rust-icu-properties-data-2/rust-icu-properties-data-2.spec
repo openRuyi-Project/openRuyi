@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name icu_properties_data
-%global full_version 2.2.0
+%global full_version 2.4.0
 %global pkgname icu-properties-data-2
 
 Name:           rust-icu-properties-data-2
-Version:        2.2.0
+Version:        2.4.0
 Release:        %autorelease
 Summary:        Rust crate "icu_properties_data"
 License:        Unicode-3.0
 URL:            https://icu4x.unicode.org
-#!RemoteAsset:  sha256:8e2bbb201e0c04f7b4b3e14382af113e17ba4f63e2c9d2ee626b720cbce54a14
+#!RemoteAsset:  sha256:b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
