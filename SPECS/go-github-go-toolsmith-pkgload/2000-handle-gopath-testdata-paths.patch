@@ -1,0 +1,24 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: recognize GOPATH testdata import paths
+Upstream: https://github.com/go-toolsmith/pkgload/blob/v1.2.2/pkgload_test.go
+Status: pending
+
+Go deliberately excludes testdata from canonical GOPATH import paths.
+Use the local import-path form in GOPATH mode while retaining every
+fixture and package classification assertion. Module mode is unchanged.
+Reference: https://github.com/golang/go/blob/go1.26.3/src/go/build/build.go
+
+--- a/pkgload_test.go
++++ b/pkgload_test.go
+@@ -73,6 +73,11 @@
+ 		absPath, err := filepath.Abs(tests[i].path)
+ 		if err != nil {
+ 			t.Fatalf("get abs path: %v", err)
++		}
++		// GOPATH mode gives packages beneath testdata a local import path.
++		// See go/build.Import's inTestdata check in the Go toolchain.
++		if os.Getenv("GO111MODULE") == "off" {
++			pkgPath = "_" + filepath.ToSlash(absPath)
+ 		}
+ 		testsMap[pkgPath] = testPackage{
+ 			filePath: absPath,
