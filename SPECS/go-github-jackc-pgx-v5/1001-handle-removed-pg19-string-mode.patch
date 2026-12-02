@@ -1,0 +1,58 @@
+From 0af735c923cdbf20ad3768686df368625250ceeb Mon Sep 17 00:00:00 2001
+From: Jelte Fennema-Nio <github-tech@jeltef.nl>
+Date: Sun, 15 Feb 2026 09:52:53 +0000
+Subject: [PATCH] Skip standard_conforming_strings=off on PG19
+
+For the same security reason why standard_conforming_strings=off is
+disallowed by pgx in combination with the simple query protocol, in PG19
+standard_conforming_strings=off won't be allowed anymore at all.
+
+See: https://github.com/postgres/postgres/commit/45762084545ec14dbbe66ace1d69d7e89f8978ac
+
+Upstream-Status: Backport [https://github.com/jackc/pgx/commit/f8eb0d0596742c92beb1c22e9bad95a4ecb98b09]
+
+(cherry picked from commit f8eb0d0596742c92beb1c22e9bad95a4ecb98b09)
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ pgxtest/pgxtest.go | 18 ++++++++++++++++++
+ query_test.go      |  1 +
+ 2 files changed, 19 insertions(+)
+
+diff --git a/pgxtest/pgxtest.go b/pgxtest/pgxtest.go
+index ece6d91..74e13d9 100644
+--- a/pgxtest/pgxtest.go
++++ b/pgxtest/pgxtest.go
+@@ -171,3 +171,21 @@ func SkipPostgreSQLVersionLessThan(t testing.TB, conn *pgx.Conn, minVersion int6
+ 		t.Skipf("Test requires PostgreSQL v%d+", minVersion)
+ 	}
+ }
++
++func SkipPostgreSQLVersionGreaterThan(t testing.TB, conn *pgx.Conn, maxVersion int64) {
++	serverVersionStr := conn.PgConn().ParameterStatus("server_version")
++	serverVersionStr = regexp.MustCompile(`^[0-9]+`).FindString(serverVersionStr)
++	// if not PostgreSQL do nothing
++	if serverVersionStr == "" {
++		return
++	}
++
++	serverVersion, err := strconv.ParseInt(serverVersionStr, 10, 64)
++	if err != nil {
++		t.Fatalf("postgres version parsed failed: %s", err)
++	}
++
++	if serverVersion > maxVersion {
++		t.Skipf("Test requires PostgreSQL v%d or lower", maxVersion)
++	}
++}
+diff --git a/query_test.go b/query_test.go
+index df044cd..43de7bf 100644
+--- a/query_test.go
++++ b/query_test.go
+@@ -1878,6 +1878,7 @@ func TestConnSimpleProtocolRefusesNonStandardConformingStrings(t *testing.T) {
+ 	defer closeConn(t, conn)
+ 
+ 	pgxtest.SkipCockroachDB(t, conn, "Server does not support standard_conforming_strings = off (https://github.com/cockroachdb/cockroach/issues/36215)")
++	pgxtest.SkipPostgreSQLVersionGreaterThan(t, conn, 18) // PG19 stopped supporting standard_conforming_strings = off
+ 
+ 	mustExec(t, conn, "set standard_conforming_strings to off")
+ 
