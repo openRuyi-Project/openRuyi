@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name num-bigint
-%global full_version 0.4.6
+%global full_version 0.4.8
 %global pkgname num-bigint-0.4
 
 Name:           rust-num-bigint-0.4
-Version:        0.4.6
+Version:        0.4.8
 Release:        %autorelease
 Summary:        Rust crate "num-bigint"
 License:        MIT OR Apache-2.0
 URL:            https://github.com/rust-num/num-bigint
-#!RemoteAsset:  sha256:a5e44f723f1133c9deac646763579fdb3ac745e418f2a7af9cd0c431da1f20b9
+#!RemoteAsset:  sha256:c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
@@ -22,6 +22,7 @@ BuildRequires:  rust-rpm-macros
 
 Requires:       crate(num-integer-0.1/i128) >= 0.1.46
 Requires:       crate(num-traits-0.2/i128) >= 0.2.18
+
 Provides:       crate(%{pkgname}) = %{version}
 
 %description
