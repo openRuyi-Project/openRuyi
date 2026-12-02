@@ -7,12 +7,13 @@
 %global srcname pydantic
 
 Name:           python-%{srcname}
-Version:        2.12.5
+# Sync this package with python-pydantic-core
+Version:        2.14.4
 Release:        %autorelease
 Summary:        Data validation using Python type hints
 License:        MIT
 URL:            https://github.com/pydantic/pydantic
-#!RemoteAsset:  sha256:4d351024c75c0f085a9febbb665ce8c0c6ec5d30e903bdb6394b7ede26aebb49
+#!RemoteAsset:  sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
