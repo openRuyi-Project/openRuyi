@@ -1,0 +1,295 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: make import alias fixtures self-contained
+
+The alias tests only inspect import paths, local names and selector rewrites.
+Replace downloaded SDK fixtures with local example.org test packages, retaining
+all alias patterns, diagnostic assertions, concurrency and suggested-fix cases.
+This removes network-dependent go mod vendor calls without changing production
+code or testing a reduced set of analyzer behaviors.
+
+Upstream: https://github.com/julz/importas/blob/v0.2.0/analyzer_test.go
+Status: Pending; downstream offline test fixtures.
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+diff --git a/analyzer_test.go b/analyzer_test.go
+--- a/analyzer_test.go
++++ b/analyzer_test.go
+@@ -2,9 +2,6 @@
+ 
+ import (
+ 	"fmt"
+-	"os"
+-	"os/exec"
+-	"path/filepath"
+ 	"strconv"
+ 	"sync"
+ 	"testing"
+@@ -48,20 +45,6 @@
+ 		[]string{"os", "stdos"},
+ 	}
+ 	testdata := analysistest.TestData()
+-	dir := filepath.Join(testdata, "src", "b")
+-
+-	if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+-		cmd := exec.Command("go", "mod", "vendor")
+-		cmd.Dir = dir
+-
+-		t.Cleanup(func() {
+-			_ = os.RemoveAll(filepath.Join(testdata, "src", "b", "vendor"))
+-		})
+-
+-		if output, err := cmd.CombinedOutput(); err != nil {
+-			t.Fatal(err, string(output))
+-		}
+-	}
+ 	a := makeAnalyzer()
+ 	flg := a.Flags.Lookup("alias")
+ 	for _, alias := range aliases {
+@@ -125,15 +108,15 @@
+ 			desc: "external libs",
+ 			pkg:  "c",
+ 			aliases: aliasList{
+-				[]string{"knative.dev/serving/pkg/apis/autoscaling/v1alpha1", "autoscalingv1alpha1"},
+-				[]string{"knative.dev/serving/pkg/apis/serving/v1", "servingv1"},
++				[]string{"example.org/importas/pkg/apis/autoscaling/v1alpha1", "autoscalingv1alpha1"},
++				[]string{"example.org/importas/pkg/apis/serving/v1", "servingv1"},
+ 			},
+ 		},
+ 		{
+ 			desc: "regexp",
+ 			pkg:  "d",
+ 			aliases: aliasList{
+-				[]string{"knative.dev/serving/pkg/apis/(\\w+)/(v[\\w\\d]+)", "$1$2"},
++				[]string{"example.org/importas/pkg/apis/(\\w+)/(v[\\w\\d]+)", "$1$2"},
+ 			},
+ 		},
+ 		{
+@@ -155,14 +138,14 @@
+ 			desc: "regexp with non capturing groups",
+ 			pkg:  "g",
+ 			aliases: aliasList{
+-				[]string{"knative.dev/serving/pkg/(?:apis/)?(\\w+)(?:/v[\\w\\d]+)?", "k$1"},
++				[]string{"example.org/importas/pkg/(?:apis/)?(\\w+)(?:/v[\\w\\d]+)?", "k$1"},
+ 			},
+ 		},
+ 		{
+ 			desc: "dot imports should be handled correctly",
+ 			pkg:  "h",
+ 			aliases: aliasList{
+-				[]string{"github.com/onsi/gomega", "."},
++				[]string{"example.org/importas/gomega", "."},
+ 			},
+ 			disallowUnaliased: true,
+ 		},
+@@ -170,8 +153,8 @@
+ 			desc: "conflicting aliases",
+ 			pkg:  "i",
+ 			aliases: aliasList{
+-				[]string{"knative.dev/serving/pkg/apis/serving/v1", "special"}, // this goes first
+-				[]string{"knative.dev/serving/pkg/apis/(\\w+)/(v[\\w\\d]+)", "$1$2"},
++				[]string{"example.org/importas/pkg/apis/serving/v1", "special"}, // this goes first
++				[]string{"example.org/importas/pkg/apis/(\\w+)/(v[\\w\\d]+)", "$1$2"},
+ 			},
+ 		},
+ 	}
+@@ -181,20 +164,6 @@
+ 		t.Run(test.desc, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			dir := filepath.Join(testdata, "src", test.pkg)
+-
+-			if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+-				cmd := exec.Command("go", "mod", "vendor")
+-				cmd.Dir = dir
+-
+-				t.Cleanup(func() {
+-					_ = os.RemoveAll(filepath.Join(testdata, "src", test.pkg, "vendor"))
+-				})
+-
+-				if output, err := cmd.CombinedOutput(); err != nil {
+-					t.Fatal(err, string(output))
+-				}
+-			}
+ 			a := makeAnalyzer()
+ 			flg := a.Flags.Lookup("alias")
+ 			for _, alias := range test.aliases {
+diff --git a/testdata/src/c/c.go b/testdata/src/c/c.go
+--- a/testdata/src/c/c.go
++++ b/testdata/src/c/c.go
+@@ -1,8 +1,8 @@
+ package c
+ 
+ import (
+-	v1alpha1 "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" // want `import "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
+-	v1 "knative.dev/serving/pkg/apis/serving/v1"                 // want `import "knative.dev/serving/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
++	v1alpha1 "example.org/importas/pkg/apis/autoscaling/v1alpha1" // want `import "example.org/importas/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
++	v1 "example.org/importas/pkg/apis/serving/v1"                 // want `import "example.org/importas/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/c/c.go.golden b/testdata/src/c/c.go.golden
+--- a/testdata/src/c/c.go.golden
++++ b/testdata/src/c/c.go.golden
+@@ -1,8 +1,8 @@
+ package c
+ 
+ import (
+-	autoscalingv1alpha1 "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" // want `import "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
+-	servingv1 "knative.dev/serving/pkg/apis/serving/v1"                     // want `import "knative.dev/serving/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
++	autoscalingv1alpha1 "example.org/importas/pkg/apis/autoscaling/v1alpha1" // want `import "example.org/importas/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
++	servingv1 "example.org/importas/pkg/apis/serving/v1"                     // want `import "example.org/importas/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/d/d.go b/testdata/src/d/d.go
+--- a/testdata/src/d/d.go
++++ b/testdata/src/d/d.go
+@@ -1,8 +1,8 @@
+ package d
+ 
+ import (
+-	v1alpha1 "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" // want `import "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
+-	v1 "knative.dev/serving/pkg/apis/serving/v1"                 // want `import "knative.dev/serving/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
++	v1alpha1 "example.org/importas/pkg/apis/autoscaling/v1alpha1" // want `import "example.org/importas/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
++	v1 "example.org/importas/pkg/apis/serving/v1"                 // want `import "example.org/importas/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/d/d.go.golden b/testdata/src/d/d.go.golden
+--- a/testdata/src/d/d.go.golden
++++ b/testdata/src/d/d.go.golden
+@@ -1,8 +1,8 @@
+ package d
+ 
+ import (
+-	autoscalingv1alpha1 "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" // want `import "knative.dev/serving/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
+-	servingv1 "knative.dev/serving/pkg/apis/serving/v1"                     // want `import "knative.dev/serving/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
++	autoscalingv1alpha1 "example.org/importas/pkg/apis/autoscaling/v1alpha1" // want `import "example.org/importas/pkg/apis/autoscaling/v1alpha1" imported as "v1alpha1" but must be "autoscalingv1alpha1" according to config`
++	servingv1 "example.org/importas/pkg/apis/serving/v1"                     // want `import "example.org/importas/pkg/apis/serving/v1" imported as "v1" but must be "servingv1" according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/example.org/importas/gomega/assertion.go b/testdata/src/example.org/importas/gomega/assertion.go
+--- /dev/null
++++ b/testdata/src/example.org/importas/gomega/assertion.go
+@@ -0,0 +1,16 @@
++// Test-only symbols for import alias and suggested-fix checks.
++package gomega
++
++type Assertion struct{ value interface{} }
++type Matcher func(interface{}) bool
++
++func Expect(value interface{}) Assertion { return Assertion{value: value} }
++func (a Assertion) To(m Matcher) {
++	if !m(a.value) {
++		panic("test fixture assertion failed")
++	}
++}
++func BeNil() Matcher { return func(value interface{}) bool { return value == nil } }
++func BeTrue() Matcher {
++	return func(value interface{}) bool { b, ok := value.(bool); return ok && b }
++}
+diff --git a/testdata/src/example.org/importas/pkg/apis/autoscaling/v1alpha1/resource.go b/testdata/src/example.org/importas/pkg/apis/autoscaling/v1alpha1/resource.go
+--- /dev/null
++++ b/testdata/src/example.org/importas/pkg/apis/autoscaling/v1alpha1/resource.go
+@@ -0,0 +1,4 @@
++// Test-only symbols for import alias and suggested-fix checks.
++package v1alpha1
++
++func Resource(name string) string { return name }
+diff --git a/testdata/src/example.org/importas/pkg/apis/serving/v1/resource.go b/testdata/src/example.org/importas/pkg/apis/serving/v1/resource.go
+--- /dev/null
++++ b/testdata/src/example.org/importas/pkg/apis/serving/v1/resource.go
+@@ -0,0 +1,4 @@
++// Test-only symbols for import alias and suggested-fix checks.
++package v1
++
++func Resource(name string) string { return name }
+diff --git a/testdata/src/example.org/importas/pkg/queue/queue.go b/testdata/src/example.org/importas/pkg/queue/queue.go
+--- /dev/null
++++ b/testdata/src/example.org/importas/pkg/queue/queue.go
+@@ -0,0 +1,4 @@
++// Test-only symbols for import alias and suggested-fix checks.
++package queue
++
++const Name = "queue"
+diff --git a/testdata/src/g/g.go b/testdata/src/g/g.go
+--- a/testdata/src/g/g.go
++++ b/testdata/src/g/g.go
+@@ -1,8 +1,8 @@
+ package g
+ 
+ import (
+-	v1 "knative.dev/serving/pkg/apis/serving/v1" // want `import "knative.dev/serving/pkg/apis/serving/v1" imported as "v1" but must be "kserving" according to config`
+-	knative1 "knative.dev/serving/pkg/queue"     // want `import "knative.dev/serving/pkg/queue" imported as "knative1" but must be "kqueue" according to config`
++	v1 "example.org/importas/pkg/apis/serving/v1" // want `import "example.org/importas/pkg/apis/serving/v1" imported as "v1" but must be "kserving" according to config`
++	knative1 "example.org/importas/pkg/queue"     // want `import "example.org/importas/pkg/queue" imported as "knative1" but must be "kqueue" according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/g/g.go.golden b/testdata/src/g/g.go.golden
+--- a/testdata/src/g/g.go.golden
++++ b/testdata/src/g/g.go.golden
+@@ -1,8 +1,8 @@
+ package g
+ 
+ import (
+-	kserving "knative.dev/serving/pkg/apis/serving/v1" // want `import "knative.dev/serving/pkg/apis/serving/v1" imported as "v1" but must be "kserving" according to config`
+-	kqueue "knative.dev/serving/pkg/queue"             // want `import "knative.dev/serving/pkg/queue" imported as "knative1" but must be "kqueue" according to config`
++	kserving "example.org/importas/pkg/apis/serving/v1" // want `import "example.org/importas/pkg/apis/serving/v1" imported as "v1" but must be "kserving" according to config`
++	kqueue "example.org/importas/pkg/queue"             // want `import "example.org/importas/pkg/queue" imported as "knative1" but must be "kqueue" according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/h/h.go b/testdata/src/h/h.go
+--- a/testdata/src/h/h.go
++++ b/testdata/src/h/h.go
+@@ -1,7 +1,7 @@
+ package h
+ 
+ import (
+-	"github.com/onsi/gomega" // want `import "github.com/onsi/gomega" imported without alias but must be with alias "." according to config`
++	"example.org/importas/gomega" // want `import "example.org/importas/gomega" imported without alias but must be with alias "." according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/h/h.go.golden b/testdata/src/h/h.go.golden
+--- a/testdata/src/h/h.go.golden
++++ b/testdata/src/h/h.go.golden
+@@ -1,7 +1,7 @@
+ package h
+ 
+ import (
+-	. "github.com/onsi/gomega" // want `import "github.com/onsi/gomega" imported without alias but must be with alias "." according to config`
++	. "example.org/importas/gomega" // want `import "example.org/importas/gomega" imported without alias but must be with alias "." according to config`
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/i/i.go b/testdata/src/i/i.go
+--- a/testdata/src/i/i.go
++++ b/testdata/src/i/i.go
+@@ -1,8 +1,8 @@
+ package d
+ 
+ import (
+-	autoscalingv1alpha1 "knative.dev/serving/pkg/apis/autoscaling/v1alpha1"
+-	special "knative.dev/serving/pkg/apis/serving/v1"
++	autoscalingv1alpha1 "example.org/importas/pkg/apis/autoscaling/v1alpha1"
++	special "example.org/importas/pkg/apis/serving/v1"
+ )
+ 
+ func foo() {
+diff --git a/testdata/src/i/i.go.golden b/testdata/src/i/i.go.golden
+--- a/testdata/src/i/i.go.golden
++++ b/testdata/src/i/i.go.golden
+@@ -1,8 +1,8 @@
+ package d
+ 
+ import (
+-	autoscalingv1alpha1 "knative.dev/serving/pkg/apis/autoscaling/v1alpha1"
+-	special "knative.dev/serving/pkg/apis/serving/v1"
++	autoscalingv1alpha1 "example.org/importas/pkg/apis/autoscaling/v1alpha1"
++	special "example.org/importas/pkg/apis/serving/v1"
+ )
+ 
+ func foo() {
