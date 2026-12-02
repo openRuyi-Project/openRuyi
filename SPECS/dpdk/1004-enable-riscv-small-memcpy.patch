@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Mon, 30 Nov 2026 00:00:00 +0800
+Subject: [PATCH] config/riscv: enable optimized small memcpy
+
+Benchmarks show significant gains for copies below 64 bytes.
+
+---
+ config/riscv/meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config/riscv/meson.build b/config/riscv/meson.build
+index f93ea3e145..d3d5e4c1a1 100644
+--- a/config/riscv/meson.build
++++ b/config/riscv/meson.build
+@@ -24,7 +24,7 @@
+     # the unit test (memcpy_perf_autotest) to verify performance improvements.
+     # Refer to notes in source file (lib/eal/riscv/include/rte_memcpy.h)
+     # for more details.
+-    ['RTE_ARCH_RISCV_MEMCPY', false],
++    ['RTE_ARCH_RISCV_MEMCPY', true],
+     ['RTE_ARCH_RISCV', true],
+     ['RTE_CACHE_LINE_SIZE', 64],
+     # Manually set wall time clock frequency for the target. If 0, then it is
+-- 
+2.52.0
