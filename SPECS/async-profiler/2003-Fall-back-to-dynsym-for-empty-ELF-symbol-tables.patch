@@ -1,0 +1,106 @@
+From dc0f5926b519be2cf15a3cd494fc9fe5fdc4674b Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Wed, 2 Dec 2026 09:40:06 +0800
+Subject: [PATCH] Fall back to dynamic symbols for unusable ELF symbol tables
+
+---
+ Makefile                    |  3 +++
+ src/symbols_linux.cpp       | 19 ++++++++++++-------
+ test/native/symbolsTest.cpp | 13 +++++++++++++
+ 3 files changed, 28 insertions(+), 7 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index 5f3649b..e2328ea 100644
+--- a/Makefile
++++ b/Makefile
+@@ -248,6 +248,9 @@ build/test/build-test-libs: $(TEST_LIB_SOURCES)
+ 	$(CC) -shared -fPIC $(INCLUDES) -Isrc -o $(TEST_LIB_DIR)/libjninativelocks.$(SOEXT) test/native/libs/jninativelocks.c -lpthread
+ 
+ ifeq ($(OS_TAG),linux)
++	# Leave only a zero-valued placeholder in .symtab.
++	$(OBJCOPY) --strip-all --add-symbol empty_symtab_marker=0,local $(TEST_LIB_DIR)/libreladyn.$(SOEXT) $(TEST_LIB_DIR)/libempty_symtab.$(SOEXT)
++
+ 	$(CC) -c -shared -fPIC -o $(TEST_LIB_DIR)/vaddrdif.o test/native/libs/vaddrdif.c
+ 	$(LD) -N -shared -o $(TEST_LIB_DIR)/libvaddrdif.$(SOEXT) $(TEST_LIB_DIR)/vaddrdif.o -T test/native/libs/vaddrdif.ld
+ 
+diff --git a/src/symbols_linux.cpp b/src/symbols_linux.cpp
+index 1e4771b..517ec42 100644
+--- a/src/symbols_linux.cpp
++++ b/src/symbols_linux.cpp
+@@ -273,7 +273,7 @@ class ElfParser {
+     bool loadSymbolsFromDebuginfodCache(const char* build_id, const int build_id_len);
+     bool loadSymbolsUsingBuildId();
+     bool loadSymbolsUsingDebugLink();
+-    void loadSymbolTable(const char* symbols, size_t total_size, size_t ent_size, const char* strings);
++    bool loadSymbolTable(const char* symbols, size_t total_size, size_t ent_size, const char* strings);
+     void addRelocationSymbols(ElfSection* reltab, const char* plt);
+     const char* getDebuginfodCache();
+ 
+@@ -507,14 +507,16 @@ void ElfParser::loadSymbols(bool use_debug) {
+     if (symtab != NULL) {
+         // Parse debug symbols from the original .so
+         ElfSection* strtab = section(symtab->sh_link);
+-        loadSymbolTable(at(symtab), symtab->sh_size, symtab->sh_entsize, at(strtab));
+-        _cc->setDebugSymbols(true);
+-    } else if (use_debug) {
+-        // Try to load symbols from an external debuginfo library
+-        loadSymbolsUsingBuildId() || loadSymbolsUsingDebugLink();
++        bool loaded = loadSymbolTable(at(symtab), symtab->sh_size, symtab->sh_entsize, at(strtab));
++        _cc->setDebugSymbols(loaded);
+     }
+ 
+     if (use_debug) {
++        if (!_cc->hasDebugSymbols()) {
++            // Try debuginfo even when .symtab exists without any usable symbols.
++            loadSymbolsUsingBuildId() || loadSymbolsUsingDebugLink();
++        }
++
+         // Synthesize names for PLT stubs
+         ElfSection* plt = findSection(SHT_PROGBITS, ".plt");
+         if (plt != NULL) {
+@@ -648,17 +650,20 @@ bool ElfParser::loadSymbolsUsingDebugLink() {
+     return result;
+ }
+ 
+-void ElfParser::loadSymbolTable(const char* symbols, size_t total_size, size_t ent_size, const char* strings) {
++bool ElfParser::loadSymbolTable(const char* symbols, size_t total_size, size_t ent_size, const char* strings) {
+     const char* base = this->base();
++    bool loaded = false;
+     for (const char* symbols_end = symbols + total_size; symbols < symbols_end; symbols += ent_size) {
+         ElfSymbol* sym = (ElfSymbol*)symbols;
+         if (sym->st_name != 0 && sym->st_value != 0) {
+             // Skip special AArch64 mapping symbols: $x and $d
+             if (sym->st_size != 0 || sym->st_info != 0 || strings[sym->st_name] != '$') {
+                 _cc->add(base + sym->st_value, (int)sym->st_size, strings + sym->st_name);
++                loaded = true;
+             }
+         }
+     }
++    return loaded;
+ }
+ 
+ void ElfParser::addRelocationSymbols(ElfSection* reltab, const char* plt) {
+diff --git a/test/native/symbolsTest.cpp b/test/native/symbolsTest.cpp
+index 5568df7..a77cf0f 100644
+--- a/test/native/symbolsTest.cpp
++++ b/test/native/symbolsTest.cpp
+@@ -49,6 +49,19 @@ TEST_CASE(ResolveFromRela_dyn_R_ABS64) {
+     ASSERT_RESOLVE(im_pthread_exit);
+ }
+ 
++TEST_CASE(ResolveDynamicSymbolWithEmptySymtab) {
++    void* handle = dlopen("libempty_symtab" EXT, RTLD_NOW);
++    ASSERT(handle);
++    void* exported = dlsym(handle, "reladyn");
++    ASSERT(exported);
++
++    Profiler* profiler = Profiler::instance();
++    profiler->updateSymbols(false);
++    CodeCache* lib = profiler->findLibraryByName("libempty_symtab");
++    ASSERT(lib);
++    ASSERT_EQ(lib->findSymbol("reladyn"), exported);
++}
++
+ TEST_CASE(VirtAddrDifferentLoadAddr) {
+     const void* sym = resolveSymbol("libvaddrdif" EXT, "vaddrdif_square");
+     ASSERT(sym);
