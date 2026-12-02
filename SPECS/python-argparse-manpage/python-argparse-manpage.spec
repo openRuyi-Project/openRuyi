@@ -7,12 +7,12 @@
 %global srcname argparse-manpage
 
 Name:           python-%{srcname}
-Version:        4.7
+Version:        4.8
 Release:        %autorelease
 Summary:        Build manual page from Python's ArgumentParser object
 License:        Apache-2.0
 URL:            https://github.com/praiskup/argparse-manpage
-#!RemoteAsset:  sha256:1deab76b212ac8753cbb67b9d2d2bc0949bbc338bb1cc3547f0890cb34108b32
+#!RemoteAsset:  sha256:d55ce1c246479ddd82871170a8cc543a6831bb68c87a298e47f0663a9330b74f
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/argparse_manpage-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
