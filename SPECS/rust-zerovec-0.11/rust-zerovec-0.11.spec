@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name zerovec
-%global full_version 0.11.6
+%global full_version 0.11.9
 %global pkgname zerovec-0.11
 
 Name:           rust-zerovec-0.11
-Version:        0.11.6
+Version:        0.11.9
 Release:        %autorelease
 Summary:        Rust crate "zerovec"
 License:        Unicode-3.0
 URL:            https://github.com/unicode-org/icu4x
-#!RemoteAsset:  sha256:90f911cbc359ab6af17377d242225f4d75119aec87ea711a880987b18cd7b239
+#!RemoteAsset:  sha256:f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
@@ -21,6 +21,7 @@ BuildSystem:    rustcrates
 BuildRequires:  rust-rpm-macros
 
 Requires:       crate(zerofrom-0.1) >= 0.1.6
+
 Provides:       crate(%{pkgname}) = %{version}
 Provides:       crate(%{pkgname}/default) = %{version}
 Provides:       crate(%{pkgname}/std) = %{version}
@@ -50,7 +51,7 @@ This metapackage enables feature "databake" for the Rust zerovec crate, by pulli
 %package     -n %{name}+derive
 Summary:        Zero-copy vector backed by a byte array - feature "derive"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(zerovec-derive-0.11) >= 0.11.3
+Requires:       crate(zerovec-derive-0.11) >= 0.11.7
 Provides:       crate(%{pkgname}/derive) = %{version}
 
 %description -n %{name}+derive
@@ -88,7 +89,7 @@ This metapackage enables feature "serde" for the Rust zerovec crate, by pulling 
 %package     -n %{name}+yoke
 Summary:        Zero-copy vector backed by a byte array - feature "yoke"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(yoke-0.8) >= 0.8.2
+Requires:       crate(yoke-0.8) >= 0.8.4
 Provides:       crate(%{pkgname}/yoke) = %{version}
 
 %description -n %{name}+yoke
