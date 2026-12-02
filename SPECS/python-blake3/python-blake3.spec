@@ -7,12 +7,12 @@
 %global srcname blake3
 
 Name:           python-%{srcname}
-Version:        1.0.8
+Version:        1.0.11
 Release:        %autorelease
 Summary:        Python bindings for the Rust blake3 crate
 License:        CC0-1.0 OR Apache-2.0
 URL:            https://github.com/oconnor663/blake3-py
-#!RemoteAsset:  sha256:513cc7f0f5a7c035812604c2c852a0c1468311345573de647e310aca4ab165ba
+#!RemoteAsset:  sha256:d73c0a87304d41045f6753a922113bede3ab09eda2d20371566a5bbe357c3deb
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
@@ -26,13 +26,14 @@ BuildRequires:  python3dist(maturin)
 BuildRequires:  rust
 BuildRequires:  rust-rpm-macros
 
+BuildRequires:  crate(hex-0.4/default) >= 0.4.3
+BuildRequires:  crate(pyo3-0.29/default) >= 0.29.0
+BuildRequires:  crate(pyo3-0.29/extension-module) >= 0.29.0
+BuildRequires:  crate(rayon-1/default) >= 1.11.0
+# Still need these
 BuildRequires:  crate(blake3-1/default) >= 1.5.5
 BuildRequires:  crate(blake3-1/mmap) >= 1.5.5
 BuildRequires:  crate(blake3-1/rayon) >= 1.5.5
-BuildRequires:  crate(hex-0.4/default) >= 0.4.3
-BuildRequires:  crate(pyo3-0.26/default) >= 0.26.0
-BuildRequires:  crate(pyo3-0.26/extension-module) >= 0.26.0
-BuildRequires:  crate(rayon-1/default) >= 1.11.0
 
 Provides:       python3-%{srcname} = %{version}-%{release}
 Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
