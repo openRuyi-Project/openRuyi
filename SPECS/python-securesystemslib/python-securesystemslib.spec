@@ -7,13 +7,13 @@
 %global srcname securesystemslib
 
 Name:           python-%{srcname}
-Version:        1.4.0
+Version:        1.6.0
 Release:        %autorelease
 Summary:        Cryptographic and general-purpose routines for secure systems
 License:        MIT
 URL:            https://github.com/secure-systems-lab/securesystemslib
 VCS:            git:https://github.com/secure-systems-lab/securesystemslib.git
-#!RemoteAsset:  sha256:faea87be0f9c4b4277a5fa1b54bf9bfd807be9a94ab11be6c557dc8b75c43285
+#!RemoteAsset:  sha256:b16e07c32bb41174c2ee2fb18f478ebe0d52e0e7c1fb085ce89c990452a35977
 Source0:        https://files.pythonhosted.org/packages/source/s/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -23,8 +23,8 @@ BuildOption(check):  %{srcname}
 
 BuildRequires:  pyproject-rpm-macros
 BuildRequires:  pkgconfig(python3)
-# Upstream pyproject.toml pins build-system.requires to hatchling==1.29.0.
-BuildRequires:  python3dist(hatchling) = 1.29
+# Upstream pyproject.toml pins build-system.requires to specific version of hatchling
+BuildRequires:  python3dist(hatchling) = 1.32.4
 
 Provides:       python3-%{srcname} = %{version}-%{release}
 %python_provide python3-%{srcname}
