@@ -1,0 +1,28 @@
+From 4682ff1f6d0babc5e1d98c885a7e35cb6334e233 Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 17:12:39 +0800
+Subject: [PATCH] Remove dev-dependencies
+
+---
+ Cargo.toml | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 613bed0..516eef3 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -40,11 +40,6 @@ url = "2.5.8"
+ [target.'cfg(windows)'.dependencies]
+ pyo3 = { version = "0.30.1", features = ["generate-import-lib"] }
+ 
+-[dev-dependencies]
+-mockall = "0.15.0"
+-rstest = "0.29.0"
+-temp-env = "0.3.6"
+-
+ [features]
+ extension-module = ["pyo3/extension-module"]
+ abi3 = ["pyo3/abi3-py311"]
+-- 
+2.56.1
+

@@ -1,0 +1,24 @@
+From 5d460957c5abd85f0730ab28ff17c9f0f0212e8c Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 17:13:43 +0800
+Subject: [PATCH] Remove pinned rust version
+
+---
+ Cargo.toml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 516eef3..e5d4792 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -6,7 +6,6 @@ description = "Display Python package dependency trees"
+ repository = "https://github.com/tox-dev/pipdeptree"
+ license = "MIT"
+ edition = "2024"
+-rust-version = "1.100"
+ 
+ [lib]
+ name = "_pipdeptree"
+-- 
+2.56.1
+

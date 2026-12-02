@@ -1,0 +1,95 @@
+From 99dcef44f6bb8c637f6d5f254827dc026b3d6ffb Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 21:07:32 +0800
+Subject: [PATCH] Replace Vec::from_fn with iterator collect for Rust 1.99
+ compatibility
+
+Vec::from_fn (vec_from_fn) requires Rust 1.100, which is not yet
+available in openRuyi. Replace all usages with equivalent
+(0..n).map(...).collect() calls.
+---
+ rust/src/graph/mod.rs         | 14 ++++++++------
+ rust/src/graph/unique.rs      |  6 +++---
+ rust/src/metadata/editable.rs |  2 +-
+ rust/src/render/text.rs       |  2 +-
+ 4 files changed, 13 insertions(+), 11 deletions(-)
+
+diff --git a/rust/src/graph/mod.rs b/rust/src/graph/mod.rs
+index 0112e03..e2713ad 100644
+--- a/rust/src/graph/mod.rs
++++ b/rust/src/graph/mod.rs
+@@ -743,12 +743,14 @@ impl Graph {
+ 
+     fn expanded_children_cache(&self) -> &[Vec<usize>] {
+         self.expanded.get_or_init(|| {
+-            Vec::from_fn(self.nodes.len(), |index| {
+-                self.requested_extras.get(&index).map_or_else(
+-                    || self.selected_children(index, &BTreeSet::new()),
+-                    |extras| self.selected_children(index, extras),
+-                )
+-            })
++            (0..self.nodes.len())
++                .map(|index| {
++                    self.requested_extras.get(&index).map_or_else(
++                        || self.selected_children(index, &BTreeSet::new()),
++                        |extras| self.selected_children(index, extras),
++                    )
++                })
++                .collect()
+         })
+     }
+ 
+diff --git a/rust/src/graph/unique.rs b/rust/src/graph/unique.rs
+index 4d0604e..a024e7d 100644
+--- a/rust/src/graph/unique.rs
++++ b/rust/src/graph/unique.rs
+@@ -99,9 +99,9 @@ impl UniqueDependencyCache {
+             }
+         }
+         let mut visited = vec![false; count];
+-        let mut groups = Vec::from_fn(count, |_| Group::default());
++        let mut groups: Vec<_> = (0..count).map(|_| Group::default()).collect();
+         // What a finished removal took from packages outside it, kept until a removal contains it.
+-        let mut finished = Vec::from_fn(count, |_| None::<HashMap<usize, usize>>);
++        let mut finished: Vec<_> = (0..count).map(|_| None::<HashMap<usize, usize>>).collect();
+         for start in 0..count {
+             if visited[start] {
+                 continue;
+@@ -167,7 +167,7 @@ impl UniqueDependencyCache {
+         Self {
+             order,
+             spans,
+-            sizes: Vec::from_fn(count, |_| OnceLock::new()),
++            sizes: (0..count).map(|_| OnceLock::new()).collect(),
+         }
+     }
+ 
+diff --git a/rust/src/metadata/editable.rs b/rust/src/metadata/editable.rs
+index c9dfe82..557fe69 100644
+--- a/rust/src/metadata/editable.rs
++++ b/rust/src/metadata/editable.rs
+@@ -13,7 +13,7 @@ pub(super) struct EggLinks(Vec<HashMap<String, PathBuf>>);
+ 
+ impl EggLinks {
+     pub(super) fn new(paths: usize) -> Self {
+-        Self(Vec::from_fn(paths, |_| HashMap::new()))
++        Self((0..paths).map(|_| HashMap::new()).collect())
+     }
+ 
+     pub(super) fn insert(&mut self, search: usize, path: &Path) {
+diff --git a/rust/src/render/text.rs b/rust/src/render/text.rs
+index 62220f4..94cfa8c 100644
+--- a/rust/src/render/text.rs
++++ b/rust/src/render/text.rs
+@@ -34,7 +34,7 @@ pub(super) fn render(
+         unicode: is_unicode(&options.encoding),
+         path: HashSet::new(),
+         expanded: HashMap::new(),
+-        suffixes: Vec::from_fn(graph.nodes.len(), |_| OnceCell::new()),
++        suffixes: (0..graph.nodes.len()).map(|_| OnceCell::new()).collect(),
+         lines: Vec::new(),
+     };
+     if options.reverse && style != TextStyle::Frozen {
+-- 
+2.56.1
+
