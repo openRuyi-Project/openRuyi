@@ -7,12 +7,12 @@
 %global srcname murmurhash
 
 Name:           python-%{srcname}
-Version:        1.0.15
+Version:        1.0.16
 Release:        %autorelease
 Summary:        Cython bindings for MurmurHash2
 License:        MIT
 URL:            https://github.com/explosion/murmurhash
-#!RemoteAsset:  sha256:58e2b27b7847f9e2a6edf10b47a8c8dd70a4705f45dccb7bf76aeadacf56ba01
+#!RemoteAsset:  sha256:09794ace87d87d4adbefe6c614a31ecc5cc65ef815a5c61a02bf3055150bdbbf
 Source0:        https://files.pythonhosted.org/packages/source/m/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
