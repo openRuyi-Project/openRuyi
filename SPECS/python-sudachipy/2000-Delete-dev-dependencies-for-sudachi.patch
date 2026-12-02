@@ -1,0 +1,35 @@
+From 0e809cd365490d7e09522b4b6d5042c9b8cde806 Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 01:08:20 +0800
+Subject: [PATCH] Delete dev dependencies for sudachi
+
+Signed-off-by: misaka00251 <liuxin@iscas.ac.cn>
+---
+ sudachi/Cargo.toml | 11 -----------
+ 1 file changed, 11 deletions(-)
+
+diff --git a/sudachi/Cargo.toml b/sudachi/Cargo.toml
+index 405a681..85fec9d 100644
+--- a/sudachi/Cargo.toml
++++ b/sudachi/Cargo.toml
+@@ -29,17 +29,6 @@ thiserror = "1.0" # MIT/Apache 2.0
+ unicode-normalization = "0.1" # MIT/Apache 2.0
+ yada = "0.5" # MIT/Apache 2.0
+ 
+-[dev-dependencies]
+-claim = "0.5" # MIT/Apache 2.0
+-criterion = "0.5" # MIT/Apache 2.0
+-tempfile = "3" # MIT/Apache 2.0
+-
+-# Plugins for tests
+-default_input_text = { path = "../plugin/input_text/default_input_text" }
+-simple_oov = { path = "../plugin/oov/simple_oov" }
+-join_numeric = { path = "../plugin/path_rewrite/join_numeric" }
+-join_katakana_oov = { path = "../plugin/path_rewrite/join_katakana_oov" }
+-
+ [lib]
+ crate-type = ["rlib"]
+ 
+-- 
+2.56.1
+
