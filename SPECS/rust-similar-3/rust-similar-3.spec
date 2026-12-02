@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name similar
-%global full_version 3.1.1
+%global full_version 3.2.0
 %global pkgname similar-3
 
 Name:           rust-similar-3
-Version:        3.1.1
+Version:        3.2.0
 Release:        %autorelease
 Summary:        Rust crate "similar"
 License:        Apache-2.0
 URL:            https://github.com/mitsuhiko/similar
-#!RemoteAsset:  sha256:e6505efef05804732ed8a3f2d4f279429eb485bd69d5b0cc6b19cc02005cda16
+#!RemoteAsset:  sha256:4f66ca1f7aca2474dc10c942eb22feffc897735f54cd1db90138c2fddb490987
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
