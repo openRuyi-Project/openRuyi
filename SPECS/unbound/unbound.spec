@@ -14,13 +14,13 @@
 %bcond dracut 0
 
 Name:           unbound
-Version:        1.25.1
+Version:        1.26.2
 Release:        %autorelease
 Summary:        Validating, recursive, and caching DNS(SEC) resolver
 License:        BSD-3-Clause
 URL:            https://nlnetlabs.nl/projects/unbound
 VCS:            git:https://github.com/NLnetLabs/unbound
-#!RemoteAsset:  sha256:0fe8b6277b0959cfd17562debac0aa5f71e0b02dc4ffa9c60271c583edab586f
+#!RemoteAsset:  sha256:d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7
 Source0:        https://nlnetlabs.nl/downloads/unbound/unbound-%{version}.tar.gz
 Source2:        unbound.service
 Source3:        unbound.munin
@@ -31,8 +31,8 @@ Source7:        tmpfiles-unbound.conf
 Source8:        example.com.key
 Source9:        example.com.conf
 Source10:       block-example.com.conf
-#!RemoteAsset:  sha256:d4c77eafb8a3bc1d68fb7c171afbd0d2a76870dae81ad18d0c584fa46ecd1eb1
-Source11:       https://data.iana.org/root-anchors/icannbundle.pem
+# NOTE: download from https://data.iana.org/root-anchors/icannbundle.pem
+Source11:       icannbundle.pem
 Source12:       root.anchor
 Source13:       unbound.sysconfig
 Source14:       unbound-anchor.timer
