@@ -7,12 +7,12 @@
 %global srcname libcst
 
 Name:           python-%{srcname}
-Version:        1.8.6
+Version:        1.9.0
 Release:        %autorelease
 Summary:        Concrete syntax tree with AST-like properties for Python
 License:        MIT AND PSF-2.0
 URL:            https://github.com/Instagram/LibCST
-#!RemoteAsset:  sha256:f729c37c9317126da9475bdd06a7208eb52fcbd180a6341648b45a56b4ba708b
+#!RemoteAsset:  sha256:087b58a9afe076bb08e2d726478e1f16cb928d67ffa9092817e033c335de522a
 Source0:        https://files.pythonhosted.org/packages/source/l/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
@@ -22,16 +22,14 @@ BuildOption(install):  -l %{srcname}
 BuildOption(check):  -e "libcst.tests*" -e "libcst.codemod.tests*"
 
 BuildRequires:  crate(annotate-snippets-0.11/default) >= 0.11.5
+BuildRequires:  crate(libcst-derive-1/default) >= 1.9.0
 BuildRequires:  crate(memchr-2/default) >= 2.7.4
 BuildRequires:  crate(paste-1/default) >= 1.0.15
 BuildRequires:  crate(peg-0.8/default) >= 0.8.5
-BuildRequires:  crate(proc-macro2-1/default)
-BuildRequires:  crate(pyo3-0.26/default) >= 0.26.0
-BuildRequires:  crate(pyo3-0.26/extension-module) >= 0.26.0
-BuildRequires:  crate(quote-1/default)
 BuildRequires:  crate(regex-1/default) >= 1.11.2
-BuildRequires:  crate(syn-2/default)
 BuildRequires:  crate(thiserror-2/default) >= 2.0.12
+BuildRequires:  crate(pyo3-0.29/default) >= 0.29.0
+BuildRequires:  crate(pyo3-0.29/extension-module) >= 0.29.0
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  pyproject-rpm-macros
 BuildRequires:  python3dist(pip)
