@@ -1,0 +1,40 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 09:15:00 +0800
+Subject: [PATCH] Use string keys in the string map-key constructor tests
+
+Both string-key tests accidentally duplicate the integer-key fixtures.
+Exercise the intended key type and make their quoted-key diagnostics valid
+under current Go vet. The separate integer-key tests remain unchanged.
+
+Upstream-Status: Pending
+Upstream: https://github.com/deckarep/golang-set/blob/v2.8.0/set_test.go
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/set_test.go
++++ b/set_test.go
+@@ -1317,9 +1317,9 @@
+ }
+ 
+ func Test_NewSetFromMapKey_Strings(t *testing.T) {
+-	m := map[int]int{
+-		5: 5,
+-		2: 3,
++	m := map[string]int{
++		"five": 5,
++		"two":  3,
+ 	}
+ 
+ 	s := NewSetFromMapKeys(m)
+@@ -1355,9 +1355,9 @@
+ }
+ 
+ func Test_NewThreadUnsafeSetFromMapKey_Strings(t *testing.T) {
+-	m := map[int]int{
+-		5: 5,
+-		2: 3,
++	m := map[string]int{
++		"five": 5,
++		"two":  3,
+ 	}
+ 
+ 	s := NewThreadUnsafeSetFromMapKeys(m)
