@@ -147,7 +147,7 @@ sed -i \
 %{python3_sitearch}/PyQt6/QtTest.*
 %{python3_sitearch}/PyQt6/QtWidgets.*
 %{python3_sitearch}/PyQt6/QtXml.*
-%{python3_sitearch}/dbus/mainloop/pyqt6.abi3.so
+%{python3_sitearch}/dbus/mainloop/pyqt6.abi3*.so
 # plugins
 %{_qt6_pluginsdir}/PyQt6/
 %{python3_sitearch}/PyQt6/uic/
