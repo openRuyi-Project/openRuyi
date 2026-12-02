@@ -1,0 +1,26 @@
+From bf282cee8a17dc12f737e2cf000a674270f247f4 Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Wed, 2 Sep 2026 10:23:39 +0800
+Subject: [PATCH] Resolve imports from .rela.dyn on RISC-V
+
+---
+ src/symbols_linux.cpp | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/symbols_linux.cpp b/src/symbols_linux.cpp
+index bc52809..ec46c86 100644
+--- a/src/symbols_linux.cpp
++++ b/src/symbols_linux.cpp
+@@ -193,9 +193,10 @@ typedef Elf32_Dyn  ElfDyn;
+ #  define R_ABS64 -1
+ #elif defined(__riscv) && (__riscv_xlen == 64)
+ // RISC-V does not have GLOB_DAT relocation, use something neutral,
+-// like the impossible relocation number.
++// like the impossible relocation number. Imports that would be GLOB_DAT
++// elsewhere are emitted as R_RISCV_64 here.
+ #  define R_GLOB_DAT -1
+-#  define R_ABS64 -1
++#  define R_ABS64 R_RISCV_64
+ #elif defined(__loongarch_lp64)
+ // LOONGARCH does not have GLOB_DAT relocation, use something neutral,
+ // like the impossible relocation number.
