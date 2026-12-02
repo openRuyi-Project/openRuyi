@@ -622,6 +622,7 @@ Requires:       python3dist(asyncssh)
 Requires:       python3dist(natsort)
 Requires:       python3dist(kubernetes)
 Requires:       python3dist(jsonpatch)
+Requires:       python3dist(routes)
 Requires:       openssh-clients
 Requires:       python3dist(jinja2)
 Requires:       python3dist(cherrypy)
