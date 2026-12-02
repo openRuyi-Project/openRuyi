@@ -9,14 +9,14 @@
 %global srcname dbus-python
 
 Name:           python-dbus-python
-Version:        1.4.0
+Version:        1.5.1
 Release:        %autorelease
 Summary:        D-Bus Python Bindings
 License:        MIT
 URL:            https://www.freedesktop.org/wiki/Software/DBusBindings/
 VCS:            git:https://gitlab.freedesktop.org/dbus/dbus-python.git
-#!RemoteAsset:  sha256:c36b28f10ffcc8f1f798aca973bcc132f91f33eb9b6b8904381b4077766043d5
-Source:         https://dbus.freedesktop.org/releases/dbus-python/dbus-python-%{version}.tar.xz
+#!RemoteAsset:  sha256:57423cf87d09b7d084f420b55b737fe654c33339b06df77945620d97795c6ac4
+Source:         https://dbus.freedesktop.org/releases/dbus-python/dbus_python-%{version}.tar.gz
 # Originally we need the meson BuildSystem
 # But we can't generate python3dist(dbus-python) with meson, so we switch to pyproject BuildSystem - 251
 BuildSystem:    pyproject
@@ -84,7 +84,7 @@ find %{buildroot}%{_prefix}/include -name 'dbus_python' -type d -exec rm -rf {} 
 %{python3_sitearch}/*.so
 
 %files devel
-%doc README ChangeLog doc/API_CHANGES.txt doc/tutorial.txt
+%doc README doc/API_CHANGES.txt doc/tutorial.txt
 %{_includedir}/dbus-1.0/dbus/dbus-python.h
 %{_libdir}/pkgconfig/dbus-python.pc
 
