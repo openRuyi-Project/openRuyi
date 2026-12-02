@@ -1,8 +1,8 @@
 [package]
 name = "ormsgpack"
-version = "1.12.2"
+version = "1.13.1"
 edition = "2021"
-rust-version = "1.81"
+rust-version = "1.88"
 include = [
     "/build.rs",
     "/CHANGELOG.md",
@@ -13,7 +13,6 @@ include = [
     "/README.md",
     "/src",
 ]
-readme = "README.md"
 
 [lib]
 name = "ormsgpack"
@@ -22,25 +21,19 @@ crate-type = ["cdylib"]
 [features]
 default = []
 
-# Use SIMD intrinsics. This requires Rust on the nightly channel.
-unstable-simd = [
-    "bytecount/generic-simd",
-]
-
 [dependencies]
 ahash = { version = "0.8", default-features = false }
-bytecount = { version = "^0.6.9", default-features = false, features = ["runtime-dispatch-simd"] }
-chrono = { version = "0.4.43", default-features = false }
+chrono = { version = "0.4.45", default-features = false }
 half = { version = "2.6.0", default-features = false }
 itoa = { version = "1", default-features = false }
-pyo3 = { version = "^0.27.2", default-features = false, features = ["extension-module"] }
+pyo3 = { version = "^0.30.1", default-features = false, features = ["extension-module", "macros"] }
 serde = { version = "1", default-features = false }
 serde_bytes = { version = "0.11.19", default-features = false, features = ["std"] }
 simdutf8 = { version = "0.1.5", default-features = false, features = ["std"] }
 smallvec = { version = "^1.15", default-features = false, features = ["union", "write"] }
 
 [build-dependencies]
-pyo3-build-config = { version = "^0.27.0" }
+pyo3-build-config = { version = "^0.30.1" }
 
 [profile.release]
 codegen-units = 1
@@ -50,3 +43,8 @@ lto = "thin"
 opt-level = 3
 panic = "abort"
 strip = "symbols"
+
+[profile.benchmark]
+inherits = "release"
+debug = true
+strip = "none"

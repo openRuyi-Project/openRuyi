@@ -8,13 +8,13 @@
 %global srcname ormsgpack
 
 Name:           python-%{srcname}
-Version:        1.12.2
+Version:        1.13.1
 Release:        %autorelease
 Summary:        Fast Python MessagePack library
 License:        Apache-2.0 OR MIT
 URL:            https://github.com/ormsgpack/ormsgpack
 VCS:            git:https://github.com/ormsgpack/ormsgpack.git
-#!RemoteAsset:  sha256:944a2233640273bee67521795a73cf1e959538e0dfb7ac635505010455e53b33
+#!RemoteAsset:  sha256:803143ae0ab68e55baa14967595332e5c372b7f27f1ddf1b5b115329b17ccc41
 Source0:        https://files.pythonhosted.org/packages/source/o/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
@@ -27,15 +27,13 @@ BuildRequires:  rust-rpm-macros
 BuildRequires:  python3dist(maturin)
 BuildRequires:  python3dist(pip)
 BuildRequires:  crate(ahash-0.8) >= 0.8.0
-BuildRequires:  crate(bytecount-0.6/generic-simd) >= 0.6.9
-BuildRequires:  crate(bytecount-0.6/runtime-dispatch-simd) >= 0.6.9
-BuildRequires:  crate(chrono-0.4) >= 0.4.43
+BuildRequires:  crate(chrono-0.4) >= 0.4.45
 BuildRequires:  crate(half-2) >= 2.6.0
 BuildRequires:  crate(itoa-1) >= 1.0.0
-BuildRequires:  crate(pyo3-0.27/extension-module) >= 0.27.2
-BuildRequires:  crate(pyo3-build-config-0.27/default) >= 0.27.0
+BuildRequires:  crate(pyo3-0.30/extension-module) >= 0.30.1
+BuildRequires:  crate(pyo3-0.30/macros) >= 0.30.1
+BuildRequires:  crate(pyo3-build-config-0.30) >= 0.30.1
 BuildRequires:  crate(serde-1) >= 1.0.0
-BuildRequires:  crate(serde-bytes-0.11) >= 0.11.19
 BuildRequires:  crate(serde-bytes-0.11/std) >= 0.11.19
 BuildRequires:  crate(simdutf8-0.1/std) >= 0.1.5
 BuildRequires:  crate(smallvec-1/union) >= 1.15.0
