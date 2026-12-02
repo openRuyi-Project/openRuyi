@@ -18,7 +18,7 @@ Source0:        https://files.pythonhosted.org/packages/source/m/%{srcname}/%{sr
 BuildArch:      noarch
 BuildSystem:    pyproject
 
-BuildOption(install):  -l %{srcname} _multiprocess
+BuildOption(install):  -l %{srcname}
 BuildOption(check):  -e 'multiprocess.tests*' -e multiprocess.popen_spawn_win32
 
 BuildRequires:  pkgconfig(python3)
