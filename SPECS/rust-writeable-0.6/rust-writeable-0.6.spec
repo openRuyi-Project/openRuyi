@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name writeable
-%global full_version 0.6.2
+%global full_version 0.6.4
 %global pkgname writeable-0.6
 
 Name:           rust-writeable-0.6
-Version:        0.6.2
+Version:        0.6.4
 Release:        %autorelease
 Summary:        Rust crate "writeable"
 License:        Unicode-3.0
 URL:            https://github.com/unicode-org/icu4x
-#!RemoteAsset:  sha256:9edde0db4769d2dc68579893f2306b26c6ecfbe0ef499b013d731b7b9247e0b9
+#!RemoteAsset:  sha256:3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
