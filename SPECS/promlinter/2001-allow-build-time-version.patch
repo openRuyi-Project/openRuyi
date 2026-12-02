@@ -1,0 +1,31 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] cmd: allow setting the release version at build time
+
+The v0.3.0 command still reports v0.0.3. Keep the upstream default while
+allowing release builds to inject their actual version through -ldflags.
+
+Upstream: https://github.com/yeya24/promlinter/blob/v0.3.0/cmd/promlinter/main.go
+Status: Pending; downstream release metadata.
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+diff --git a/cmd/promlinter/main.go b/cmd/promlinter/main.go
+--- a/cmd/promlinter/main.go
++++ b/cmd/promlinter/main.go
+@@ -18,6 +18,8 @@
+ 	"github.com/yeya24/promlinter"
+ )
+ 
++var version = "v0.0.3"
++
+ const help = `Prometheus metrics linter for Go code.
+ 
+ This tool can cover most of the patterns of metrics naming issues, but it cannot detect metric values that can only be determined in the runtime.
+@@ -62,7 +64,7 @@
+ func main() {
+ 
+ 	app := kingpin.New(filepath.Base(os.Args[0]), help)
+-	app.Version("v0.0.3")
++	app.Version(version)
+ 	app.HelpFlag.Short('h')
+ 
+ 	listCmd := app.Command("list", "List metrics name.")
