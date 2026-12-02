@@ -38,6 +38,7 @@ byte for byte.
 %files -f %{pyproject_files}
 %doc README.md
 %license LICENSE
+%{_bindir}/python-sbom
 
 %changelog
 %autochangelog
