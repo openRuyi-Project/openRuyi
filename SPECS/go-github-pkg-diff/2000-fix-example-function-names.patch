@@ -1,0 +1,31 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 02 Dec 2026 09:22:23 +0800
+Subject: [PATCH] Associate examples with their exported functions
+
+Use valid Go example names for Slices and Text. Keep both examples and
+all their expected output checks enabled under current Go vet.
+
+Upstream-Status: Pending
+Upstream: https://github.com/pkg/diff/blob/4e6772a4315c211e75d179250699dede5881c54c/example_test.go
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/example_test.go
++++ b/example_test.go
+@@ -6,7 +6,7 @@
+ 	"github.com/pkg/diff"
+ )
+ 
+-func Example_Slices() {
++func ExampleSlices() {
+ 	want := []int{1, 2, 3, 4, 5, 6, 7, 8, 9}
+ 	got := []int{1, 2, 3, 4, 6, 7, 8, 9}
+ 	err := diff.Slices("want", "got", want, got, os.Stdout)
+@@ -26,7 +26,7 @@
+ 	//  8
+ }
+ 
+-func Example_Text() {
++func ExampleText() {
+ 	a := `
+ a
+ b
