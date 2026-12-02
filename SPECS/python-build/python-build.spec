@@ -7,12 +7,12 @@
 %global srcname build
 
 Name:           python-%{srcname}
-Version:        1.3.0
+Version:        1.6.1
 Release:        %autorelease
 Summary:        Simple Python PEP 517 package builder
 License:        MIT
 URL:            https://pypa-build.readthedocs.io/en/latest/
-#!RemoteAsset:  sha256:698edd0ea270bde950f53aed21f3a0135672206f3911e0176261a31e0e07b397
+#!RemoteAsset:  sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
