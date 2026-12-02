@@ -1,0 +1,36 @@
+From d061e5d3255567031366d9e7ffdc991c6077aa5b Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 01:36:29 +0800
+Subject: [PATCH] Use Distribution.read_text() to load pbr.json on Python 3.15
+
+pbr._compat.metadata.get_metadata() looked up 'pbr.json' via
+distribution.metadata['pbr.json'], which only worked by accident on
+Python < 3.15 because missing keys returned None.
+
+On Python 3.15, PackageMetadata.__getitem__() raises KeyError for missing
+keys, breaking `pbr info` / `pbr sha` / `pbr freeze`. Use
+Distribution.read_text('pbr.json') to read the actual metadata file
+safely.
+---
+ pbr/_compat/metadata.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pbr/_compat/metadata.py b/pbr/_compat/metadata.py
+index cb6c24c..6fa181d 100644
+--- a/pbr/_compat/metadata.py
++++ b/pbr/_compat/metadata.py
+@@ -110,9 +110,9 @@ def get_metadata(package_name):
+         import importlib.metadata
+ 
+         try:
+-            data = importlib.metadata.distribution(package_name).metadata[
++            data = importlib.metadata.distribution(package_name).read_text(
+                 'pbr.json'
+-            ]
++            )
+         except importlib.metadata.PackageNotFoundError:
+             raise PackageNotFound(package_name)
+     elif metadata_lib == METADATA_LIB_BACKPORT:
+-- 
+2.56.1
+

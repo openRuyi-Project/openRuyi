@@ -17,6 +17,9 @@ Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{sr
 BuildArch:      noarch
 BuildSystem:    pyproject
 
+# Fix pbr.json metadata lookup on Python 3.15
+Patch2000:      2000-Use-Distribution.read_text-to-load-pbr.json-on-Pytho.patch
+
 BuildOption(install):  -l %{srcname}
 # The bundled test modules require the separate OpenStack test harness.
 BuildOption(check):  -e 'pbr.tests*'
