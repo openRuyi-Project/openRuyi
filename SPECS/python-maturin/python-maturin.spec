@@ -9,12 +9,12 @@
 %global srcname maturin
 
 Name:           python-%{srcname}
-Version:        1.15.0
+Version:        1.16.0
 Release:        %autorelease
 Summary:        Build and publish Rust crates as Python packages
 License:        Apache-2.0 OR MIT
 URL:            https://github.com/PyO3/maturin
-#!RemoteAsset:  sha256:94b26cc8e8aba61a5f2099715fe640e18c5f678e9a500408b38761263954228a
+#!RemoteAsset:  sha256:13e69ca12542999d8c5467131de72a49bb76e4c284b9a45c5783df7c0fcb3a8a
 Source0:        https://files.pythonhosted.org/packages/source/m/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
@@ -25,6 +25,9 @@ BuildOption(install):  %{srcname}
 
 BuildRequires:  pyproject-rpm-macros
 BuildRequires:  pkgconfig(python3)
+BuildRequires:  python3dist(pip)
+BuildRequires:  python3dist(setuptools)
+BuildRequires:  python3dist(setuptools-rust)
 # TakoPack-generated dependencies.
 BuildRequires:  crate(anyhow-1/default) >= 1.0.80
 BuildRequires:  crate(base64-0.22/default) >= 0.22.0
@@ -57,10 +60,10 @@ BuildRequires:  crate(pep440-rs-0.7/tracing) >= 0.7.3
 BuildRequires:  crate(pep508-rs-0.9/default) >= 0.9.2
 BuildRequires:  crate(pep508-rs-0.9/tracing) >= 0.9.2
 BuildRequires:  crate(platform-info-2/default) >= 2.0.2
-BuildRequires:  crate(pyo3-introspection-0.29/default) >= 0.29.0
+BuildRequires:  crate(pyo3-introspection-0.30/default) >= 0.30.0
 BuildRequires:  crate(pyproject-toml-0.13/default) >= 0.13.5
 BuildRequires:  crate(pyproject-toml-0.13/pep639-glob) >= 0.13.5
-BuildRequires:  crate(python-pkginfo-0.6/default) >= 0.6.8
+BuildRequires:  crate(python-pkginfo-0.7/default) >= 0.7.0
 BuildRequires:  crate(reflink-copy-0.1/default) >= 0.1.29
 BuildRequires:  crate(regex-1/default) >= 1.7.0
 BuildRequires:  crate(rustc-version-0.4/default) >= 0.4.0
@@ -84,18 +87,18 @@ BuildRequires:  crate(tracing-subscriber-0.3/default) >= 0.3.20
 BuildRequires:  crate(tracing-subscriber-0.3/env-filter) >= 0.3.20
 BuildRequires:  crate(url-2/default) >= 2.5.0
 BuildRequires:  crate(walkdir-2/default) >= 2.5.0
-BuildRequires:  crate(zip-8/bzip2) >= 8.1.0
-BuildRequires:  crate(zip-8/deflate) >= 8.1.0
-BuildRequires:  crate(zip-8/lzma) >= 8.1.0
-BuildRequires:  crate(zip-8/time) >= 8.1.0
-BuildRequires:  crate(zip-8/zstd) >= 8.1.0
+BuildRequires:  crate(zip-9/bzip2) >= 9.1.3
+BuildRequires:  crate(zip-9/deflate) >= 9.1.3
+BuildRequires:  crate(zip-9/lzma) >= 9.1.3
+BuildRequires:  crate(zip-9/time) >= 9.1.3
+BuildRequires:  crate(zip-9/zstd) >= 9.1.3
 # Additional dependencies required by OBS builds.
 BuildRequires:  rust
 BuildRequires:  crate(arwen-0.0.5/default) >= 0.0.5
 BuildRequires:  crate(bytesize-2/default) >= 2.2.0
 BuildRequires:  crate(cargo-cyclonedx-0.5/default) >= 0.5.9
 BuildRequires:  crate(cargo-xwin-0.23) >= 0.23.1
-BuildRequires:  crate(cargo-zigbuild-0.23) >= 0.23.1
+BuildRequires:  crate(cargo-zigbuild-0.24) >= 0.24.0
 BuildRequires:  crate(clap-complete-command-0.6/default) >= 0.6.1
 BuildRequires:  crate(configparser-3/default) >= 3.0.3
 BuildRequires:  crate(dialoguer-0.12) >= 0.12.0
@@ -110,8 +113,8 @@ BuildRequires:  crate(keyring-3/linux-native) >= 3.6.3
 BuildRequires:  crate(ureq-3/native-tls) >= 3.2.0
 BuildRequires:  crate(ureq-3/multipart) >= 3.2.0
 BuildRequires:  crate(ureq-3/rustls-webpki-roots) >= 3.2.0
-BuildRequires:  crate(jni-sys-0.4/default) >= 0.4.0
 BuildRequires:  crate(unicode-xid-0.2/default) >= 0.2.4
+BuildRequires:  crate(jni-sys-0.4/default) >= 0.4.0
 
 Provides:       python3-%{srcname} = %{version}-%{release}
 Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
