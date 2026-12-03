@@ -8,12 +8,12 @@
 %global pypi_name ansible_core
 
 Name:           python-%{srcname}
-Version:        2.21.4
+Version:        2.22.1
 Release:        %autorelease
 Summary:        Radically simple IT automation
 License:        GPL-3.0-or-later AND Apache-2.0 AND BSD-3-Clause AND MIT AND PSF-2.0
 URL:            https://github.com/ansible/ansible
-#!RemoteAsset:  sha256:81a9329f4f12cfa5008dcab5d1bf23ae69b7effc08c0f00048ab2461147ae95a
+#!RemoteAsset:  sha256:6e6d1a811f23e811b3279ffc18d856a885647402f60d342276885ba9d5e70475
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
