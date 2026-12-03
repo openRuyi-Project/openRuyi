@@ -8,13 +8,15 @@
 %global srcname numba
 
 Name:           python-%{srcname}
-Version:        0.66.0
+# See min_llvmlite_version & max_llvmlite_version in numba/setup.py
+# for the version of python-llvmlite that is compatible with - 251
+Version:        0.68.1
 Release:        %autorelease
 Summary:        NumPy-aware dynamic Python compiler using LLVM
 License:        BSD-2-Clause
 URL:            https://numba.pydata.org/
 VCS:            git:https://github.com/numba/numba.git
-#!RemoteAsset:  sha256:b900e63a0e26c05ea9a6d5a3a5a0a177cb64c5011887bf43edb8c3ed2c38d363
+#!RemoteAsset:  sha256:9de461812470173a14eeb7e0bbd27c897dffe835402a33861166842fc5f6ea57
 Source0:        https://files.pythonhosted.org/packages/source/n/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
