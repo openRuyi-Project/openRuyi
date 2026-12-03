@@ -7,18 +7,14 @@
 %global srcname blis
 
 Name:           python-%{srcname}
-Version:        1.3.3
+Version:        1.3.4
 Release:        %autorelease
 Summary:        The Blis BLAS-like linear algebra library, as a self-contained C-extension.
 License:        BSD-3-Clause
 URL:            https://github.com/explosion/cython-blis
-#!RemoteAsset:  sha256:034d4560ff3cc43e8aa37e188451b0440e3261d989bb8a42ceee865607715ecd
+#!RemoteAsset:  sha256:c125acd77ccf0184f476b6a599f9819727e19ed311904ed3281118a3d06082d9
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
-
-# Upstream has not yet released a new version
-# https://github.com/explosion/cython-blis/commit/1498af063ea924e2e2334a3f5ab49ae1a66a8648
-Patch0:         0001-disable-obsolete-avx512-flags.patch
 
 BuildOption(install):  -l %{srcname}
 # Benchmark is no longer maintained
