@@ -1,0 +1,28 @@
+From f6e6fae221b3dcffa0552eaa214440389b65c9d7 Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 23:33:17 +0800
+Subject: [PATCH] Relax upper bound on meson-python
+
+---
+ pyproject.toml | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 6deb11a..49c56c8 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -17,10 +17,7 @@
+ [build-system]
+ build-backend = 'mesonpy'
+ requires = [
+-    # pre-emptive upper bound on meson-python based on:
+-    # 0.19.0 working at time of writing, chance of breaking
+-    # with 0.20.x/0.21.x low
+-    "meson-python>=0.15.0,<0.22.0",
++    "meson-python>=0.18.0",
+     # for Cython, 3.2.4 works at time of writing; pre-emptive
+     # guard only:
+     "Cython>=3.2.0,<3.3.0",
+-- 
+2.56.1
+

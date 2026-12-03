@@ -10,14 +10,17 @@
 %global _pyproject_wheeldir %{_builddir}/%{name}-%{version}-%{release}/pyproject-wheeldir
 
 Name:           python-%{srcname}
-Version:        1.17.1
+Version:        1.18.1
 Release:        %autorelease
 Summary:        Scientific Tools for Python
 License:        BSD-3-Clause AND LGPL-2.0-or-later AND BSL-1.0
 URL:            https://www.scipy.org
-#!RemoteAsset:  sha256:95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0
+#!RemoteAsset:  sha256:52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307
 Source0:        https://files.pythonhosted.org/packages/source/s/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
+
+# Otherwise whole python stack will be broken
+Patch2000:      2000-Relax-upper-bound-on-meson-python.patch
 
 BuildOption(build):  -Csetup-args=-Dblas=openblas
 BuildOption(build):  -Csetup-args=-Dlapack=openblas
@@ -45,6 +48,7 @@ BuildRequires:  python3dist(pip)
 BuildRequires:  pkgconfig(openblas64)
 # For tests
 BuildRequires:  python3dist(pytest)
+BuildRequires:  python3dist(mpmath)
 
 Provides:       python3-%{srcname} = %{version}-%{release}
 Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
