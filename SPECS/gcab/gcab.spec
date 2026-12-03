@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           gcab
 Version:        1.6
 Release:        %autorelease
@@ -14,6 +16,12 @@ VCS:            git:https://gitlab.gnome.org/GNOME/gcab.git
 #!RemoteAsset:  sha256:cda7b2cbf3967ff9c48e75afb86ee683d98ad8fb2d9a4a966a9e10cfdb349886
 Source0:        https://gitlab.gnome.org/GNOME/gcab/-/archive/v%{version}/gcab-v%{version}.tar.gz
 BuildSystem:    meson
+
+%if %{with tests}
+BuildOption(conf):  -Dinstalled_tests=true
+%else
+BuildOption(conf):  -Dinstalled_tests=false
+%endif
 
 BuildRequires:  gettext
 BuildRequires:  git
@@ -53,6 +61,12 @@ Libraries, includes, etc. to compile with the gcab library.
 %doc COPYING NEWS
 %{_bindir}/gcab
 %{_mandir}/man1/gcab.1*
+%if %{with tests}
+%dir %{_libexecdir}/installed-tests
+%{_libexecdir}/installed-tests/libgcab-1.0/
+%dir %{_datadir}/installed-tests
+%{_datadir}/installed-tests/libgcab-1.0/
+%endif
 
 %files libs
 %doc COPYING NEWS
