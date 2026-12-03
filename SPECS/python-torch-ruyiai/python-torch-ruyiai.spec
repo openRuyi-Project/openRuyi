@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 %global srcname torch
 
 %global commit 6d667e1e03a30da647baea22b06ad3564019d002
@@ -18,6 +20,8 @@
 %global httplib_commit 62d899feac3cf9215a55f2b43da250fdd98d2156
 %global kineto_commit 84e5ca9e8dc1a27abd174f1305bd8e0e400239ea
 %global tensorpipe_commit 2b4cd91092d335a697416b2a3cb398283246849d
+# GoogleTest is required by BUILD_TEST; use the upstream snapshot's gitlink.
+%global googletest_commit 52eb8108c5bdec04579160ae17225d66034bd723
 # TensorPipe's own submodules; it is built with the bundled libuv, and libnop
 # is a header-only dependency.
 %global libuv_commit 5152db2cbfeb5582e9c27c5ea1dba2cd9e10759b
@@ -64,6 +68,8 @@ Source7:        https://github.com/google/libnop/archive/%{libnop_commit}/libnop
 Source8:        https://files.pythonhosted.org/packages/source/s/scikit_build_core/scikit_build_core-%{skbc_version}.tar.gz
 # Functional smoke test for the just-built torch, run by the check stage.
 Source9:        pytorch-smoke-test.py
+#!RemoteAsset:  sha256:745c55415660044610f7fcd3af7a6420d5de16a7dbb9ebfe2e131275676232be
+Source10:       https://github.com/google/googletest/archive/%{googletest_commit}/googletest-%{googletest_commit}.tar.gz
 BuildSystem:    pyproject
 
 BuildOption(prep):  -n pytorch-%{commit}
@@ -124,6 +130,9 @@ BuildRequires:  python3dist(setuptools)
 BuildRequires:  python3dist(sympy)
 BuildRequires:  python3dist(typing-extensions)
 BuildRequires:  python3dist(urllib3)
+%if %{with tests}
+BuildRequires:  pkgconfig(benchmark)
+%endif
 
 Requires:       libomp
 Requires:       python3dist(dill)
@@ -207,11 +216,17 @@ mv miniz-%{miniz_version} third_party
 
 mkdir -p third_party/gloo third_party/flatbuffers third_party/cpp-httplib
 mkdir -p third_party/kineto third_party/tensorpipe
+%if %{with tests}
+mkdir -p third_party/googletest
+%endif
 tar -xf %{_sourcedir}/gloo-%{gloo_commit}.tar.gz -C third_party/gloo --strip-components=1
 tar -xf %{_sourcedir}/flatbuffers-%{flatbuffers_commit}.tar.gz -C third_party/flatbuffers --strip-components=1
 tar -xf %{_sourcedir}/cpp-httplib-%{httplib_commit}.tar.gz -C third_party/cpp-httplib --strip-components=1
 tar -xf %{_sourcedir}/kineto-%{kineto_commit}.tar.gz -C third_party/kineto --strip-components=1
 tar -xf %{_sourcedir}/tensorpipe-%{tensorpipe_commit}.tar.gz -C third_party/tensorpipe --strip-components=1
+%if %{with tests}
+tar -xf %{SOURCE10} -C third_party/googletest --strip-components=1
+%endif
 
 # TensorPipe builds the bundled libuv (PyTorch forces TP_BUILD_LIBUV on) and
 # includes libnop headers; neither is a system package in openRuyi.
@@ -296,7 +311,6 @@ export CMAKE_EXE_LINKER_FLAGS=-pie
 export BUILD_CUSTOM_PROTOBUF=OFF
 export BUILD_NVFUSER=OFF
 export BUILD_SHARED_LIBS=ON
-export BUILD_TEST=OFF
 export CMAKE_BUILD_TYPE=Release
 export CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON
 export CAFFE2_LINK_LOCAL_PROTOBUF=OFF
@@ -348,6 +362,16 @@ export CMAKE_PREFIX_PATH="%{_prefix}:%{_libdir}/cmake:%{python3_sitearch}"
 
 # See 2001-force-cblas-complex-dot-for-openblas.patch
 export PYTORCH_BLAS_USE_CBLAS_DOT=ON
+%if %{with tests}
+export BUILD_TEST=ON
+export INSTALL_TEST=ON
+%else
+export BUILD_TEST=OFF
+export INSTALL_TEST=OFF
+%endif
+%if %{with tests}
+export USE_SYSTEM_BENCHMARK=ON
+%endif
 
 %install -a
 # Development SDK files belong to -devel, not the main package.
@@ -366,6 +390,9 @@ PYTHONDONTWRITEBYTECODE=1 \
 %{__python3} -sP %{SOURCE9}
 
 %files -f %{pyproject_files}
+%if %{with tests}
+%license third_party/googletest/LICENSE
+%endif
 %doc README.md NOTICE
 %{_bindir}/torchfrtrace
 %{_bindir}/torchrun
