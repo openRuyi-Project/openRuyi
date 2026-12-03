@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 %global apiversion   0.3
 %global spaversion   0.2
 
@@ -52,6 +54,11 @@ BuildOption(conf):  -Dlibmysofa=disabled
 BuildOption(conf):  -Dlv2=disabled
 BuildOption(conf):  -Droc=disabled
 BuildOption(conf):  -Dlibffado=disabled
+%if %{with tests}
+BuildOption(conf):  -Dinstalled_tests=enabled
+%else
+BuildOption(conf):  -Dinstalled_tests=disabled
+%endif
 
 BuildRequires:  meson >= 0.59.0
 BuildRequires:  gcc
@@ -92,6 +99,9 @@ BuildRequires:  pkgconfig(libcanberra)
 
 Requires:       systemd
 Requires:       rtkit
+%if %{with tests}
+Requires:       %{name}-jack%{?_isa} = %{version}-%{release}
+%endif
 
 Recommends:     %{name}-jack%{?_isa} = %{version}-%{release}
 
@@ -304,6 +314,12 @@ ln -s ../pipewire.conf.avail/50-raop.conf \
 %{_datadir}/pipewire/pipewire.conf.d/20-upmix.conf
 %{_datadir}/pipewire/client.conf.d/20-upmix.conf
 %{_datadir}/pipewire/pipewire-pulse.conf.d/20-upmix.conf
+%if %{with tests}
+%dir %{_libexecdir}/installed-tests
+%{_libexecdir}/installed-tests/pipewire-%{apiversion}/
+%dir %{_datadir}/installed-tests
+%{_datadir}/installed-tests/pipewire-%{apiversion}/
+%endif
 
 %files jack
 %{_bindir}/pw-jack
