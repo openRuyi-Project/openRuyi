@@ -1,0 +1,29 @@
+Propagate client WatchList capabilities to the lease informer.
+
+The fake client lacks the initial bookmark event. With client-go 0.36,
+the reflector can fall back to ordinary list/watch when informed.
+
+Reference: https://github.com/kubernetes/client-go/blob/v0.36.2/tools/cache/listwatch.go
+Status: Downstream compatibility patch.
+
+diff --git a/pkg/agent/lease_counter.go b/pkg/agent/lease_counter.go
+--- a/pkg/agent/lease_counter.go
++++ b/pkg/agent/lease_counter.go
+@@ -92,7 +92,7 @@
+ 
+ func NewLeaseInformerWithMetrics(client kubernetes.Interface, namespace string, resyncPeriod time.Duration) cache.SharedIndexInformer {
+ 	return cache.NewSharedIndexInformer(
+-		&cache.ListWatch{
++		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
+ 			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+ 				start := time.Now()
+ 				httpCode := 200
+@@ -136,7 +136,7 @@
+ 				metrics.Metrics.ObserveLeaseWatch(200, "")
+ 				return obj, nil
+ 			},
+-		},
++		}, client),
+ 		&coordinationv1api.Lease{},
+ 		resyncPeriod,
+ 		cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc},
