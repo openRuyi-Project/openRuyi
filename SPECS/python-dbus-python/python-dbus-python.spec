@@ -6,7 +6,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 %global srcname dbus-python
+# Pyproject has no configure step. Pass the configuration options to Meson.
+%define buildsystem_pyproject_conf() %meson %*
 
 Name:           python-dbus-python
 Version:        1.5.1
@@ -21,6 +25,12 @@ Source:         https://dbus.freedesktop.org/releases/dbus-python/dbus_python-%{
 # But we can't generate python3dist(dbus-python) with meson, so we switch to pyproject BuildSystem - 251
 BuildSystem:    pyproject
 
+%if %{with tests}
+BuildOption(conf):  -Dtests=enabled
+BuildOption(conf):  -Dinstalled_tests=true
+%else
+BuildOption(conf):  -Dinstalled_tests=false
+%endif
 BuildOption(install):  dbus
 
 BuildRequires:  meson
@@ -34,6 +44,9 @@ BuildRequires:  python3dist(pygobject)
 BuildRequires:  python3dist(meson-python)
 BuildRequires:  python3dist(pip)
 BuildRequires:  python3dist(wheel)
+%if %{with tests}
+BuildRequires:  dbus-tools
+%endif
 
 # For compatibility
 Provides:       dbus-python
@@ -41,6 +54,11 @@ Provides:       dbus-python
 Provides:       python3-dbus-python = %{version}-%{release}
 Provides:       python3-dbus-python%{?_isa} = %{version}-%{release}
 %python_provide python3-dbus-python
+
+%if %{with tests}
+Requires:       dbus-tools
+Requires:       python3dist(pygobject)
+%endif
 
 %description
 D-Bus python bindings for use with python programs.
@@ -62,9 +80,6 @@ sed -i -e "/^ *'ninja'/d" -e "/^ *'patchelf'/d" pyproject.toml
 %generate_buildrequires
 %pyproject_buildrequires -p
 
-%conf -a
-%meson
-
 %build -a
 %meson_build
 
@@ -82,6 +97,11 @@ find %{buildroot}%{_prefix}/include -name 'dbus_python' -type d -exec rm -rf {} 
 %doc NEWS
 %license COPYING
 %{python3_sitearch}/*.so
+%if %{with tests}
+%{python3_sitearch}/dbus/installed-tests/
+%dir %{_datadir}/installed-tests
+%{_datadir}/installed-tests/dbus-python/
+%endif
 
 %files devel
 %doc README doc/API_CHANGES.txt doc/tutorial.txt
