@@ -36,6 +36,8 @@ smart_open is a Python library for efficient streaming of very large files
 from/to storages such as S3, GCS, Azure Blob Storage, HDFS, WebHDFS, HTTP,
 HTTPS, SFTP, or local filesystem.
 
+%pyproject_extras_subpkg -n python-%{srcname} http
+
 %generate_buildrequires
 %pyproject_buildrequires
 
