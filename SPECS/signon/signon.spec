@@ -4,6 +4,14 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
+%if %{with tests}
+%global signon_test_config CONFIG+=install_tests
+%else
+%global signon_test_config CONFIG-=install_tests
+%endif
+
 Name:           signon
 Version:        8.61
 Release:        %autorelease
@@ -32,6 +40,9 @@ BuildRequires:  pkgconfig(Qt6Sql)
 BuildRequires:  qt6-macros
 BuildRequires:  doxygen
 BuildRequires:  graphviz
+%if %{with tests}
+BuildRequires:  pkgconfig(Qt6Test)
+%endif
 
 Requires:       dbus
 
@@ -52,7 +63,7 @@ developing applications that use %{name}.
 # No configure.
 
 %build
-%{qmake6} PREFIX=%{_prefix} LIBDIR=%{_libdir}
+%{qmake6} PREFIX=%{_prefix} LIBDIR=%{_libdir} %{signon_test_config}
 
 %check
 # skip tests in the build env as it needs dbus.
@@ -90,4 +101,4 @@ developing applications that use %{name}.
 %{_docdir}/signon-plugins-dev/
 
 %changelog
-%{?autochangelog}
+%autochangelog
