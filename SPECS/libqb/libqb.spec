@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           libqb
 Version:        2.0.9
 Release:        %autorelease
@@ -15,6 +17,11 @@ Source:         %{url}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
+%if %{with tests}
+BuildOption(conf):  --enable-install-tests
+%else
+BuildOption(conf):  --disable-install-tests
+%endif
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -22,6 +29,9 @@ BuildRequires:  doxygen
 BuildRequires:  libtool
 BuildRequires:  make
 BuildRequires:  pkgconfig(libxml-2.0)
+%if %{with tests}
+BuildRequires:  pkgconfig(check) >= 0.9.4
+%endif
 
 %description
 A "Quite Boring" library that provides high-performance, reusable
@@ -63,6 +73,10 @@ rm -rf %{buildroot}%{_docdir}/%{name}
 %{_sbindir}/qb-blackbox
 %{_libdir}/libqb.so.*
 %{_mandir}/man8/qb-blackbox.8*
+%if %{with tests}
+%dir %{_libdir}/libqb
+%{_libdir}/libqb/tests/
+%endif
 
 %files devel
 %doc README.markdown
