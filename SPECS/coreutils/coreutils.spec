@@ -7,12 +7,12 @@
 
 Summary:        GNU Core Utilities
 Name:           coreutils
-Version:        9.11
+Version:        9.12
 Release:        %autorelease
 License:        GPL-3.0-or-later
 URL:            https://www.gnu.org/software/coreutils/
 VCS:            git:https://github.com/coreutils/coreutils.git
-#!RemoteAsset:  sha256:394024eda0a5955217ceda9cd1201e65dc8fa3aa29c2951135a49521d57c3cc3
+#!RemoteAsset:  sha256:a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210
 Source0:        https://ftpmirror.gnu.org/gnu/coreutils/coreutils-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -46,7 +46,7 @@ the GNU fileutils, sh-utils, and textutils packages.
 %install -a
 %find_lang %{name} --generate-subpackages
 
-%files
+%files -f %{name}.lang
 %doc NEWS README THANKS
 %{_bindir}/*
 %{_libexecdir}/coreutils/libstdbuf.so
