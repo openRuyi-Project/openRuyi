@@ -19,6 +19,9 @@ VCS:            git:https://github.com/pyca/cryptography
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
+# https://github.com/pyca/cryptography/pull/15596
+Patch0001:      0001-Raise-InvalidTag-on-AEAD-finalize-failure-regardless-of-error-queue.patch
+
 BuildOption(install):  %{srcname}
 
 BuildRequires:  rust
