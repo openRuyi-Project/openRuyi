@@ -7,12 +7,12 @@
 %global srcname weasel
 
 Name:           python-%{srcname}
-Version:        1.0.0
+Version:        1.0.1
 Release:        %autorelease
 Summary:        A small and easy workflow system
 License:        MIT
 URL:            https://github.com/explosion/weasel
-#!RemoteAsset:  sha256:7b129b44c90cc543b760532974ca1e4eb30dad2aa2026f57bdce66354ae610fc
+#!RemoteAsset:  sha256:ca5dbfd24002dd85bd8a73a7f02d2471744c1b1a64d25698e05bb587a099a43e
 Source0:        https://files.pythonhosted.org/packages/source/w/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
