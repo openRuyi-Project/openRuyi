@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           glib-networking
 Version:        2.80.1
 Release:        %autorelease
@@ -17,6 +19,11 @@ Source:         https://download.gnome.org/sources/glib-networking/2.80/glib-net
 BuildSystem:    meson
 
 BuildOption(conf):  -Dgnome_proxy=disabled
+%if %{with tests}
+BuildOption(conf):  -Dinstalled_tests=true
+%else
+BuildOption(conf):  -Dinstalled_tests=false
+%endif
 
 BuildRequires:  meson
 BuildRequires:  ca-certificates-mozilla
@@ -54,6 +61,12 @@ TLS (via GnuTLS) and proxy support (via libproxy).
 %{_libdir}/gio/modules/*.so
 %{_libexecdir}/glib-pacrunner
 %{_userunitdir}/glib-pacrunner.service
+%if %{with tests}
+%dir %{_libexecdir}/installed-tests
+%{_libexecdir}/installed-tests/glib-networking/
+%dir %{_datadir}/installed-tests
+%{_datadir}/installed-tests/glib-networking/
+%endif
 
 %changelog
 %autochangelog
