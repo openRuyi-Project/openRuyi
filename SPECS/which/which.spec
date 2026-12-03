@@ -6,21 +6,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           which
-Version:        2.23
+Version:        2.26
 Release:        %autorelease
 Summary:        Displays where a particular program in your path is located
 License:        GPL-3.0-or-later
 URL:            https://savannah.gnu.org/projects/which/
 VCS:            git:https://https.git.savannah.gnu.org/git/which.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2
 Source0:        https://ftpmirror.gnu.org/gnu/which/which-%{version}.tar.gz
-#!RemoteAsset
-Source1:        https://ftpmirror.gnu.org/gnu/which/which-%{version}.tar.gz.sig
-#!RemoteAsset
-Source2:        https://savannah.gnu.org/people/viewgpg.php?user_id=3639#/which.keyring
 BuildSystem:    autotools
-
-Provides:       util-linux:%{_bindir}/which
 
 %description
 The which command shows the full pathname of a specified program, if the
@@ -34,4 +28,4 @@ specified program is in your PATH.
 %{_mandir}/man1/which.1*
 
 %changelog
-%{?autochangelog}
+%autochangelog
