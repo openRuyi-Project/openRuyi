@@ -7,12 +7,13 @@
 %global srcname llvmlite
 
 Name:           python-%{srcname}
-Version:        0.48.0
+# Upgrade with python-numba - 251
+Version:        0.50.0
 Release:        %autorelease
 Summary:        Lightweight LLVM Python binding for writing JIT compilers
 License:        BSD-2-Clause AND Apache-2.0 WITH LLVM-exception
 URL:            https://github.com/numba/llvmlite
-#!RemoteAsset:  sha256:543b19f9ef8f3c7c60d1468191e4ee1b1537bf9f8a3d56f64c0ddd98de92edd2
+#!RemoteAsset:  sha256:f2a2cd6ec9ffcc1b7147dea0d7a49efebf17a2b434e0c2844fe175999d571eb4
 Source0:        https://files.pythonhosted.org/packages/source/l/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
@@ -21,8 +22,8 @@ BuildOption(install):  -l llvmlite
 BuildOption(check):  -e llvmlite.binding.libllvmlite
 
 BuildRequires:  cmake
-BuildRequires:  llvm-devel
-BuildRequires:  llvm-static
+BuildRequires:  llvm22-devel
+BuildRequires:  llvm22-static
 BuildRequires:  pkgconfig(libffi)
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(python3)
@@ -42,6 +43,10 @@ provides a Python API for generating LLVM IR and a C API wrapper around LLVM.
 
 %generate_buildrequires
 %pyproject_buildrequires
+
+%build -p
+export CMAKE_PREFIX_PATH="%{_libdir}/llvm22"
+export CMAKE_ARGS="-DLLVM_DIR=%{_libdir}/llvm22/lib/cmake/llvm"
 
 %check -a
 %ifarch riscv64
