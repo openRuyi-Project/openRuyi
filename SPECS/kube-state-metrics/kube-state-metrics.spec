@@ -58,19 +58,20 @@ objects such as deployments, pods, and nodes.
 %build
 %go_common
 export CGO_ENABLED=0
-client_go_version="$(rpm -q --qf '%%{VERSION}' --whatprovides 'go(k8s.io/client-go)')"
-%{__go} build %{go_build_flags_default} -trimpath -buildvcs=false \
+client_go_version="$(rpm -qf --qf '%%{VERSION}' %{go_sys_gopath}/k8s.io/client-go/kubernetes/clientset.go)"
+# CronJob metrics need named time zones in minimal runtime images.
+%{__go} build %{go_build_flags_default} -tags timetzdata -trimpath -buildvcs=false \
     -ldflags "-X github.com/prometheus/common/version.Version=v%{version} \
     -X github.com/prometheus/common/version.Revision=%{git_commit} \
     -X %{go_import_path}/pkg/app.ClientGoVersion=v${client_go_version}" \
-    -o %{name} .
+    -o %{name} %{go_import_path}
 
 %check
 ./%{name} version
 %go_common
 cd %{_builddir}/go/src/%{go_import_path}
 # End-to-end tests require a running Kubernetes cluster.
-CGO_ENABLED=0 %{__go} test . ./internal/... ./pkg/...
+CGO_ENABLED=0 %{__go} test -tags timetzdata . ./internal/... ./pkg/...
 
 %files
 %doc README.md CHANGELOG.md
