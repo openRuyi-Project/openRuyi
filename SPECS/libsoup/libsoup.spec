@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           libsoup
 Version:        3.7.1
 Release:        %autorelease
@@ -20,6 +22,11 @@ BuildOption(conf):  -Ddocs=enabled
 BuildOption(conf):  -Dautobahn=disabled
 BuildOption(conf):  -Dsysprof=disabled
 BuildOption(conf):  -Dntlm=disabled
+%if %{with tests}
+BuildOption(conf):  -Dinstalled_tests=true
+%else
+BuildOption(conf):  -Dinstalled_tests=false
+%endif
 
 BuildRequires:  gcc
 BuildRequires:  gettext-devel
@@ -39,6 +46,10 @@ BuildRequires:  pkgconfig(sqlite3)
 BuildRequires:  pkgconfig(libzstd)
 
 Recommends:     glib-networking >= 2.70.0
+
+%if %{with tests}
+Requires:       glib-networking >= 2.70.0
+%endif
 
 %description
 Libsoup is an HTTP library implementation in C. It uses the Glib main loop and
@@ -63,6 +74,12 @@ install -m 644 -D tests/libsoup.supp %{buildroot}%{_datadir}/libsoup-3.0/libsoup
 %{_libdir}/libsoup-3.0.so.0*
 %dir %{_libdir}/girepository-1.0
 %{_libdir}/girepository-1.0/Soup-3.0.typelib
+%if %{with tests}
+%dir %{_libexecdir}/installed-tests
+%{_libexecdir}/installed-tests/libsoup-3.0/
+%dir %{_datadir}/installed-tests
+%{_datadir}/installed-tests/libsoup-3.0/
+%endif
 
 %files devel
 %{_includedir}/libsoup-3.0
