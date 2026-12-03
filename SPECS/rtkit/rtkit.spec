@@ -6,6 +6,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           rtkit
 Version:        0.14
 Release:        %autorelease
@@ -19,8 +21,12 @@ Source1:        rtkit.sysusers
 BuildSystem:    meson
 
 BuildOption(conf):  -Dsystemd_systemunitdir=%{_unitdir}
-BuildOption(conf):  -Dinstalled_tests=false
 BuildOption(conf):  -Dlibsystemd=enabled
+%if %{with tests}
+BuildOption(conf):  -Dinstalled_tests=true
+%else
+BuildOption(conf):  -Dinstalled_tests=false
+%endif
 
 BuildRequires:  meson
 BuildRequires:  pkgconfig(dbus-1)
@@ -62,6 +68,10 @@ scheduling mode) on request.
 %{_unitdir}/rtkit-daemon.service
 %{_mandir}/man8/*
 %{_sysusersdir}/rtkit.conf
+%if %{with tests}
+%dir %{_libexecdir}/installed-tests
+%{_libexecdir}/installed-tests/rtkit/
+%endif
 
 %changelog
 %autochangelog
