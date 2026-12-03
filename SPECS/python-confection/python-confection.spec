@@ -7,12 +7,12 @@
 %global srcname confection
 
 Name:           python-%{srcname}
-Version:        1.3.3
+Version:        1.3.4
 Release:        %autorelease
 Summary:        The sweetest config system for Python
 License:        MIT
 URL:            https://github.com/explosion/confection
-#!RemoteAsset:  sha256:f0f6810d567ff73993fe74d218ca5e1ffb6a44fb03f391257fc5d033546cbfaa
+#!RemoteAsset:  sha256:560aebbeabaaeee369c54e21afc97953165b2166909ea81e14e341838f4b260d
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
