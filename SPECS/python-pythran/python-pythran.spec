@@ -8,18 +8,15 @@
 %global srcname pythran
 
 Name:           python-%{srcname}
-Version:        0.18.1
+Version:        0.19.0
 Release:        %autorelease
 Summary:        Scientific Tools for Python
 License:        BSD-3-Clause
 URL:            https://github.com/serge-sans-paille/pythran
-#!RemoteAsset:  sha256:8803ed948bf841a11bbbb10472a8ff6ea24ebd70e67c3f77b77be3db900eccfe
+#!RemoteAsset:  sha256:18a096daa8b4bbe3ace06ce5d7325be5ff57aec4cf67b91834cf1b757b3e5392
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
-
-# Relax generated dependencies for repository-provided gast 0.7 and beniget 0.5.
-Patch2000:         2000-relax-gast-beniget-upper-bounds.patch
 
 BuildOption(install):  -l %{srcname} omp
 
