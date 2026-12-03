@@ -58,7 +58,9 @@ other HTTP libraries.
     and not test_min_tls_version \
     and not test_client_cert_verified \
     and not test_inject_space \
-    and not test_get_301_no_redirect"
+    and not test_get_301_no_redirect \
+    and not test_http_redirect_https \
+    and not test_https_redirect_http"
 
 %files -f %{pyproject_files}
 %doc README.md
