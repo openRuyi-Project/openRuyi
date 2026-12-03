@@ -7,6 +7,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           libdrm
 Version:        2.4.134
 Release:        %autorelease
@@ -23,6 +25,11 @@ BuildOption(conf):  -Dvalgrind=disabled
 BuildOption(conf):  -Dman-pages=disabled
 BuildOption(conf):  -Dtests=true
 BuildOption(conf):  -Dcairo-tests=disabled
+%if %{with tests}
+BuildOption(conf):  -Dinstall-test-programs=true
+%else
+BuildOption(conf):  -Dinstall-test-programs=false
+%endif
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -50,6 +57,27 @@ This package contains the header files and development libraries for libdrm.
 %{_libdir}/lib*.so.*
 %dir %{_datadir}/libdrm
 %{_datadir}/libdrm/*.ids
+%if %{with tests}
+%{_bindir}/amdgpu_stress
+%{_bindir}/drmdevice
+%{_bindir}/etnaviv_2d_test
+%{_bindir}/etnaviv_bo_cache_test
+%{_bindir}/etnaviv_cmd_stream_test
+%{_bindir}/exynos_fimg2d_event
+%{_bindir}/exynos_fimg2d_perf
+%{_bindir}/exynos_fimg2d_test
+%{_bindir}/modeprint
+%{_bindir}/modetest
+%{_bindir}/proptest
+%{_bindir}/tegra-gr2d-fill
+%{_bindir}/tegra-openclose
+%{_bindir}/tegra-syncpt-timeout
+%{_bindir}/tegra-syncpt-wait
+%{_bindir}/tegra-vic-blit
+%{_bindir}/tegra-vic-clear
+%{_bindir}/tegra-vic-flip
+%{_bindir}/vbltest
+%endif
 
 %files devel
 %{_includedir}/*
