@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           createrepo_c
-Version:        1.2.4
+Version:        1.2.6
 Release:        %autorelease
 Summary:        Creates a common metadata repository
 License:        GPL-2.0-or-later
 URL:            https://github.com/rpm-software-management/createrepo_c
-#!RemoteAsset:  sha256:4c980c2b5938694d36ab3117eb286b9ffa7187c768ac66e7805662a3dd22edf1
+#!RemoteAsset:  sha256:21d068aac366052d6de56d7f92aa58322547b5e4adaebdc001d1bb0a8dd260ce
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -21,7 +22,7 @@ BuildOption(conf):  -DENABLE_DRPM=ON
 
 BuildRequires:  cmake
 BuildRequires:  doxygen
-BuildRequires:  libxml2-devel
+BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  xz
 BuildRequires:  bash-completion-devel
 BuildRequires:  zchunk
@@ -64,7 +65,7 @@ These development files are for easy manipulation with a repodata.
 %package     -n python-%{name}
 Summary:        Python bindings for the createrepo_c library
 %{?python_provide:%python_provide python3-%{name}}
-BuildRequires:  python3-devel
+BuildRequires:  pkgconfig(python3)
 BuildRequires:  python3dist(setuptools)
 Requires:       %{name}-libs = %{version}-%{release}
 
@@ -72,8 +73,9 @@ Requires:       %{name}-libs = %{version}-%{release}
 Python bindings for the createrepo_c library.
 
 %build -a
-# Build docs
+# Build docs and upstream test binaries
 %cmake_build -t doc-c
+%cmake_build -t tests
 
 %install -a
 ln -sr %{buildroot}%{_bindir}/createrepo_c %{buildroot}%{_bindir}/createrepo
