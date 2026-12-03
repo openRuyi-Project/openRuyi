@@ -7,23 +7,26 @@
 %global srcname tuf
 
 Name:           python-%{srcname}
-Version:        7.0.0
+Version:        7.0.1
 Release:        %autorelease
 Summary:        Secure updater framework for Python
 License:        Apache-2.0 OR MIT
 URL:            https://www.updateframework.com
 VCS:            git:https://github.com/theupdateframework/python-tuf.git
-#!RemoteAsset:  sha256:9d2e6723538e0d5a3e482b6de805fcfe64481448d5853039ba6b06ba541efd7f
+#!RemoteAsset:  sha256:5ada1db78da3518fa851e28588f4b2249b8662a28ae528f54afa2a1de541fb31
 Source0:        https://files.pythonhosted.org/packages/source/t/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
+
+# Waiting for upstream to release a new version... - 251
+Patch2000:      2000-Relax-hatchling-version-limit.patch
 
 BuildOption(install):  -l %{srcname}
 BuildOption(check):  %{srcname}
 
 BuildRequires:  pyproject-rpm-macros
 BuildRequires:  pkgconfig(python3)
-BuildRequires:  python3dist(hatchling) = 1.29
+BuildRequires:  python3dist(hatchling) >= 1.32
 BuildRequires:  python3dist(requests)
 BuildRequires:  python3dist(securesystemslib) >= 1
 BuildRequires:  python3dist(urllib3) < 3
