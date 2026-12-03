@@ -9,6 +9,7 @@
 # bootstrap may need to disable selinux and systemd.
 %bcond selinux 1
 %bcond systemd 1
+%bcond tests 0
 
 Name:           dbus
 Version:        1.16.6
@@ -44,7 +45,13 @@ BuildOption(conf):  -Dlibaudit=enabled
 BuildOption(conf):  -Dapparmor=disabled
 BuildOption(conf):  -Dkqueue=disabled
 BuildOption(conf):  -Dlaunchd=disabled
+%if %{with tests}
+BuildOption(conf):  -Dmodular_tests=enabled
+BuildOption(conf):  -Dinstalled_tests=true
+%else
 BuildOption(conf):  -Dmodular_tests=disabled
+BuildOption(conf):  -Dinstalled_tests=false
+%endif
 
 BuildRequires:  meson
 BuildRequires:  pkgconfig(audit)
@@ -57,6 +64,12 @@ BuildRequires:  pkgconfig(libsystemd) >= 209
 %if %{with selinux}
 BuildRequires:  pkgconfig(libselinux)
 %endif
+%if %{with tests}
+BuildRequires:  pkgconfig(glib-2.0)
+%endif
+%if %{with tests}
+BuildRequires:  pkgconfig(gio-unix-2.0)
+%endif
 
 Requires(post): update-alternatives
 Requires(preun):update-alternatives
@@ -66,6 +79,9 @@ Requires:       dbus-common
 Requires:       user(messagebus)
 Requires:       dbus-tools
 Requires:       dbus-broker
+%if %{with tests}
+Requires:       %{name}-tools%{?_isa} = %{version}-%{release}
+%endif
 
 %description
 D-Bus is a message bus system, a simple way for applications to talk to one another.
@@ -134,6 +150,12 @@ fi
 %ghost %{_bindir}/dbus-launch
 %{_bindir}/dbus-launch.nox11
 %{_libdir}/libdbus-1.so.*
+%if %{with tests}
+%dir %{_libexecdir}/installed-tests
+%{_libexecdir}/installed-tests/dbus/
+%dir %{_datadir}/installed-tests
+%{_datadir}/installed-tests/dbus/
+%endif
 
 %files common
 %dir %{_localstatedir}/lib/dbus
