@@ -23,6 +23,7 @@ BuildOption(conf):  -Dvalgrind=disabled
 BuildOption(conf):  -Dman-pages=disabled
 BuildOption(conf):  -Dtests=true
 BuildOption(conf):  -Dcairo-tests=disabled
+BuildOption(conf):  -Dinstall-test-programs=false
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -32,6 +33,7 @@ BuildRequires:  pkgconfig
 BuildRequires:  pkgconfig(atomic_ops)
 BuildRequires:  pkgconfig(udev)
 BuildRequires:  pkgconfig(pciaccess)
+BuildRequires:  chrpath
 
 %description
 libdrm provides a user space library for accessing the DRM (Direct Rendering
@@ -46,10 +48,22 @@ Requires:       linux-headers
 %description    devel
 This package contains the header files and development libraries for libdrm.
 
+%install -a
+# Meson's install-test-programs option also installs driver-specific tests.
+install -Dpm0755 -t %{buildroot}%{_bindir} \
+    %{_vpath_builddir}/tests/drmdevice \
+    %{_vpath_builddir}/tests/modeprint/modeprint \
+    %{_vpath_builddir}/tests/modetest/modetest
+# Remove the build-tree search paths normally stripped by meson install.
+chrpath --delete %{buildroot}%{_bindir}/{drmdevice,modeprint,modetest}
+
 %files
 %{_libdir}/lib*.so.*
 %dir %{_datadir}/libdrm
 %{_datadir}/libdrm/*.ids
+%{_bindir}/drmdevice
+%{_bindir}/modeprint
+%{_bindir}/modetest
 
 %files devel
 %{_includedir}/*
