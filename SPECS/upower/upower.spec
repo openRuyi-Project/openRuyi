@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           upower
 Version:        1.91.5
 Release:        %autorelease
@@ -19,6 +21,11 @@ BuildOption(conf):  -Dman=true
 BuildOption(conf):  -Dintrospection=enabled
 BuildOption(conf):  -Didevice=disabled
 BuildOption(conf):  -Dgtk-doc=true
+%if %{with tests}
+BuildOption(conf):  -Dinstalled_tests=true
+%else
+BuildOption(conf):  -Dinstalled_tests=false
+%endif
 
 BuildRequires:  meson
 BuildRequires:  gcc
@@ -30,6 +37,15 @@ BuildRequires:  polkit-devel
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  gtk-doc
+
+%if %{with tests}
+Requires:       python3dist(dbus-python)
+Requires:       python3dist(packaging)
+Requires:       python3dist(pygobject)
+Requires:       python3dist(python-dbusmock)
+Requires:       %{_bindir}/umockdev-wrapper
+Requires:       %{_libdir}/girepository-1.0/UMockdev-1.0.typelib
+%endif
 
 %description
 UPower (formerly DeviceKit-power) provides a daemon, API and command
@@ -43,8 +59,13 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers and libraries for UPower.
 
 %install -a
+%if %{with tests}
 mkdir -p %{buildroot}%{_libexecdir}/installed-tests
 mv %{buildroot}%{_libexecdir}/upower %{buildroot}%{_libexecdir}/installed-tests/
+# Keep the test descriptor consistent with the existing installed-test layout.
+sed -i 's@^Exec=%{_libexecdir}/upower/@Exec=%{_libexecdir}/installed-tests/upower/@' \
+    %{buildroot}%{_datadir}/installed-tests/upower/upower-integration.test
+%endif
 
 %find_lang %{name} --generate-subpackages
 
@@ -82,10 +103,12 @@ mv %{buildroot}%{_libexecdir}/upower %{buildroot}%{_libexecdir}/installed-tests/
 %ghost %dir %{_localstatedir}/lib/upower
 %{_libdir}/libupower-glib.so.3*
 %{_libdir}/girepository-1.0/*.typelib
-%dir %{_datadir}/installed-tests/
-%dir %{_datadir}/installed-tests/upower/
-%{_datadir}/installed-tests/upower/upower-integration.test
+%if %{with tests}
+%dir %{_datadir}/installed-tests
+%{_datadir}/installed-tests/upower/
+%dir %{_libexecdir}/installed-tests
 %{_libexecdir}/installed-tests/upower/
+%endif
 
 %files devel
 %dir %{_includedir}/libupower-glib
