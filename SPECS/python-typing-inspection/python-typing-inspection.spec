@@ -8,12 +8,12 @@
 %global pypi_name typing_inspection
 
 Name:           python-typing-inspection
-Version:        0.4.2
+Version:        0.4.5
 Release:        %autorelease
 Summary:        Runtime typing introspection tools
 License:        MIT
 URL:            https://github.com/pydantic/typing-inspection
-#!RemoteAsset:  sha256:ba561c48a67c5958007083d386c3295464928b01faa735ab8547c5692e87f464
+#!RemoteAsset:  sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7
 Source0:        https://files.pythonhosted.org/packages/source/t/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
