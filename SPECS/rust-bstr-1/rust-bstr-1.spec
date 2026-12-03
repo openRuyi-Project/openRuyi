@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name bstr
-%global full_version 1.13.1
+%global full_version 1.14.0
 %global pkgname bstr-1
 
 Name:           rust-bstr-1
-Version:        1.13.1
+Version:        1.14.0
 Release:        %autorelease
 Summary:        Rust crate "bstr"
 License:        MIT OR Apache-2.0
 URL:            https://github.com/BurntSushi/bstr
-#!RemoteAsset:  sha256:6bb31b46c14244e20ee9984b11bf5c992b91fb6939fea616e3512c8baecdbe5f
+#!RemoteAsset:  sha256:a680398c10c7bc0488067c4612226ea905a85f607134b69f3068d505d58c4214
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
