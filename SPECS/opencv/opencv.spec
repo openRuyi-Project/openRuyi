@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           opencv
 Version:        5.1.0
 Release:        %autorelease
@@ -32,7 +34,6 @@ BuildOption(conf):  -DBUILD_PROTOBUF=OFF
 BuildOption(conf):  -DPROTOBUF_UPDATE_FILES=ON
 # Build options
 BuildOption(conf):  -DBUILD_SHARED_LIBS=ON
-BuildOption(conf):  -DBUILD_TESTS=OFF
 BuildOption(conf):  -DBUILD_PERF_TESTS=OFF
 BuildOption(conf):  -DBUILD_DOCS=OFF
 BuildOption(conf):  -DBUILD_EXAMPLES=OFF
@@ -72,6 +73,13 @@ BuildOption(conf):  -DWITH_AVIF=OFF
 BuildOption(conf):  -DOPENCV_GENERATE_SETUPVARS=OFF
 # Enable Python 3 bindings
 BuildOption(conf):  -DBUILD_opencv_python3=ON
+%if %{with tests}
+BuildOption(conf):  -DBUILD_TESTS=ON
+BuildOption(conf):  -DINSTALL_TESTS=ON
+%else
+BuildOption(conf):  -DBUILD_TESTS=OFF
+BuildOption(conf):  -DINSTALL_TESTS=OFF
+%endif
 
 BuildRequires:  cmake
 BuildRequires:  pkgconfig(python3)
