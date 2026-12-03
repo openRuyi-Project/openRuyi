@@ -18,6 +18,10 @@ Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}
 Patch0:         1000-adapt-webhook-tests-to-packaged-dependencies.patch
 # https://kubernetes.io/docs/concepts/overview/kubernetes-api/#discovery-api
 Patch1:         1001-run-discovery-envtest-offline.patch
+# https://github.com/kubernetes-sigs/controller-runtime/blob/v0.24.1/pkg/envtest/binaries_test.go
+Patch2:         1002-add-riscv64-envtest-download-fixtures.patch
+# https://github.com/kubernetes-sigs/controller-runtime/blob/v0.24.1/pkg/internal/recorder/recorder_integration_test.go
+Patch3:         1003-check-published-events-without-watch-race.patch
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
