@@ -7,12 +7,12 @@
 %global srcname cffi
 
 Name:           python-%{srcname}
-Version:        2.0.0
+Version:        2.1.1
 Release:        %autorelease
 Summary:        Foreign function interface for Python
-License:        MIT
+License:        MIT-0
 URL:            https://cffi.readthedocs.io/
-#!RemoteAsset:  sha256:44d1b5909021139fe36001ae048dbdde8214afa20200eda0f64c068cac5d5529
+#!RemoteAsset:  sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
@@ -34,8 +34,9 @@ Foreign Function Interface for Python calling C code.
 %pyproject_buildrequires
 
 %files -f %{pyproject_files}
-%license LICENSE
 %doc README*
+%license LICENSE
+%{_bindir}/cffi-gen-src
 
 %changelog
 %autochangelog
