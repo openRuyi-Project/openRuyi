@@ -1,0 +1,62 @@
+Match webhook assertions to the packaged dependency behavior.
+
+jsonpatch 2.5 preserves integers as json.Number. Admission tests still
+require the same exact numeric patch value. Conversion tests verify the
+missing type and conversion step without tying the result to the
+build-specific path of the scheme's Go source file.
+
+References:
+https://github.com/gomodules/jsonpatch/tree/v2.5.0
+https://github.com/kubernetes/apimachinery/blob/v0.36.2/pkg/runtime/scheme.go
+Status: Downstream test compatibility patch.
+
+diff --git a/pkg/webhook/admission/defaulter_custom_test.go b/pkg/webhook/admission/defaulter_custom_test.go
+--- a/pkg/webhook/admission/defaulter_custom_test.go
++++ b/pkg/webhook/admission/defaulter_custom_test.go
+@@ -17,6 +17,7 @@
+ import (
+ 	"bytes"
+ 	"context"
++	stdjson "encoding/json"
+ 	"maps"
+ 	"net/http"
+ 	"testing"
+@@ -59,7 +60,7 @@
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "add",
+ 				Path:      "/replica",
+-				Value:     2.0,
++				Value:     stdjson.Number("2"),
+ 			},
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "remove",
+@@ -119,7 +120,7 @@
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "add",
+ 				Path:      "/replica",
+-				Value:     2.0,
++				Value:     stdjson.Number("2"),
+ 			},
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "remove",
+diff --git a/pkg/webhook/conversion/conversion_test.go b/pkg/webhook/conversion/conversion_test.go
+--- a/pkg/webhook/conversion/conversion_test.go
++++ b/pkg/webhook/conversion/conversion_test.go
+@@ -363,7 +363,7 @@
+ 	It("should return error if hub is not registered in the scheme", func() {
+ 		_, err := conversion.NewHubSpokeConverter(&appsv1.Deployment{})(scheme)
+ 		Expect(err).To(HaveOccurred())
+-		Expect(err.Error()).To(Equal("failed to create hub spoke converter: failed to get GroupVersionKind for hub: no kind is registered for the type v1.Deployment in scheme \"pkg/runtime/scheme.go:111\""))
++		Expect(err.Error()).To(HavePrefix("failed to create hub spoke converter: failed to get GroupVersionKind for hub: no kind is registered for the type v1.Deployment in scheme "))
+ 	})
+ 
+ 	It("should return error if spoke is not registered in the scheme", func() {
+@@ -373,7 +373,7 @@
+ 				func(context.Context, *appsv1.Deployment, *jobsv2.ExternalJob) error { return nil }),
+ 		)(scheme)
+ 		Expect(err).To(HaveOccurred())
+-		Expect(err.Error()).To(Equal("failed to create hub spoke converter for ExternalJob: failed to get GroupVersionKind for spoke converter: no kind is registered for the type v1.Deployment in scheme \"pkg/runtime/scheme.go:111\""))
++		Expect(err.Error()).To(HavePrefix("failed to create hub spoke converter for ExternalJob: failed to get GroupVersionKind for spoke converter: no kind is registered for the type v1.Deployment in scheme "))
+ 	})
+ 
+ 	It("should return error if spoke does not have the same GroupKind as the hub", func() {
