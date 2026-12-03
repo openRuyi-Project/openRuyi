@@ -27,7 +27,6 @@ BuildRequires:  python3dist(hatchling)
 
 Provides:       python3-%{srcname} = %{version}-%{release}
 %python_provide python3-%{srcname}
-Requires:       python3dist(beautifulsoup4)
 
 %description
 Soup Sieve is a CSS selector library designed to be used with Beautiful Soup.
