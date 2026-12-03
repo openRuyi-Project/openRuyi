@@ -1,0 +1,217 @@
+From 7102c2952f7fdc0d49b7f08deae8dd723892ef45 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Manuel=20R=C3=BCger?= <manuel@rueg.eu>
+Date: Fri, 22 May 2026 13:48:07 +0200
+Subject: [PATCH 1/2] feat: implement cache.Store Bookmark and
+ LastStoreSyncResourceVersion in MetricsStore
+
+Following the update to k8s.io/client-go 0.36.1, the cache.Store interface
+now requires Bookmark and LastStoreSyncResourceVersion methods.
+
+This change implements these methods in MetricsStore to:
+1. Prevent build failures.
+2. Track the last seen resource version across Add, Update, Delete,
+   Replace, and Bookmark operations.
+3. Share the resource version state across store clones to ensure
+   consistency during header sanitization.
+
+A functional implementation of these methods prevents unnecessary full
+re-lists when a watch connection is interrupted by allowing the
+Reflector to resume from the last known checkpoint.
+
+Added TestMetricsStoreResourceVersion to verify correct tracking.
+
+Backport only the Go source changes because openRuyi uses packaged modules.
+
+diff --git a/pkg/builder/builder_test.go b/pkg/builder/builder_test.go
+index 4ecd59a29e..3a7a1d92a9 100644
+--- a/pkg/builder/builder_test.go
++++ b/pkg/builder/builder_test.go
+@@ -125,3 +125,10 @@ func (s *fakeStore) Replace(_ []interface{}, _ string) error {
+ func (s *fakeStore) Resync() error {
+ 	return nil
+ }
++
++func (s *fakeStore) Bookmark(_ string) {
++}
++
++func (s *fakeStore) LastStoreSyncResourceVersion() string {
++	return ""
++}
+diff --git a/pkg/metrics_store/metrics_store.go b/pkg/metrics_store/metrics_store.go
+index 912ab32779..3ac54070d6 100644
+--- a/pkg/metrics_store/metrics_store.go
++++ b/pkg/metrics_store/metrics_store.go
+@@ -33,6 +33,12 @@ type MetricsStore struct {
+ 	// safely share the same backing storage without copying or mutating it.
+ 	metrics *sync.Map
+ 
++	// lastResourceVersion points to a string containing the last resource version seen.
++	// It's a pointer so cloned stores can safely share the same resource version.
++	lastResourceVersion *string
++	// lastResourceVersionMu points to a mutex protecting lastResourceVersion.
++	lastResourceVersionMu *sync.RWMutex
++
+ 	// generateMetricsFunc generates metrics based on a given Kubernetes object
+ 	// and returns them grouped by metric family.
+ 	generateMetricsFunc func(interface{}) []metric.FamilyInterface
+@@ -44,10 +50,13 @@ type MetricsStore struct {
+ 
+ // NewMetricsStore returns a new MetricsStore
+ func NewMetricsStore(headers []string, generateFunc func(interface{}) []metric.FamilyInterface) *MetricsStore {
++	rv := ""
+ 	return &MetricsStore{
+-		generateMetricsFunc: generateFunc,
+-		headers:             headers,
+-		metrics:             &sync.Map{},
++		generateMetricsFunc:   generateFunc,
++		headers:               headers,
++		metrics:               &sync.Map{},
++		lastResourceVersion:   &rv,
++		lastResourceVersionMu: &sync.RWMutex{},
+ 	}
+ }
+ 
+@@ -61,6 +70,8 @@ func (s *MetricsStore) Add(obj interface{}) error {
+ 		return err
+ 	}
+ 
++	s.setLastResourceVersion(o.GetResourceVersion())
++
+ 	families := s.generateMetricsFunc(obj)
+ 	familyStrings := make([][]byte, len(families))
+ 
+@@ -87,6 +98,8 @@ func (s *MetricsStore) Delete(obj interface{}) error {
+ 		return err
+ 	}
+ 
++	s.setLastResourceVersion(o.GetResourceVersion())
++
+ 	s.metrics.Delete(o.GetUID())
+ 
+ 	return nil
+@@ -112,9 +125,9 @@ func (s *MetricsStore) GetByKey(_ string) (item interface{}, exists bool, err er
+ 	return nil, false, nil
+ }
+ 
+-// Replace will delete the contents of the store, using instead the
+-// given list.
+-func (s *MetricsStore) Replace(list []interface{}, _ string) error {
++// Replace will delete the contents of the store, using instead the given list,
++// and records the provided resourceVersion as the last sync resource version.
++func (s *MetricsStore) Replace(list []interface{}, resourceVersion string) error {
+ 	s.metrics.Clear()
+ 
+ 	for _, o := range list {
+@@ -124,6 +137,8 @@ func (s *MetricsStore) Replace(list []interface{}, _ string) error {
+ 		}
+ 	}
+ 
++	s.setLastResourceVersion(resourceVersion)
++
+ 	return nil
+ }
+ 
+@@ -131,3 +146,21 @@ func (s *MetricsStore) Replace(list []interface{}, _ string) error {
+ func (s *MetricsStore) Resync() error {
+ 	return nil
+ }
++
++// Bookmark implements the Bookmark method of the store interface.
++func (s *MetricsStore) Bookmark(resourceVersion string) {
++	s.setLastResourceVersion(resourceVersion)
++}
++
++// LastStoreSyncResourceVersion implements the LastStoreSyncResourceVersion method of the store interface.
++func (s *MetricsStore) LastStoreSyncResourceVersion() string {
++	s.lastResourceVersionMu.RLock()
++	defer s.lastResourceVersionMu.RUnlock()
++	return *s.lastResourceVersion
++}
++
++func (s *MetricsStore) setLastResourceVersion(rv string) {
++	s.lastResourceVersionMu.Lock()
++	defer s.lastResourceVersionMu.Unlock()
++	*s.lastResourceVersion = rv
++}
+diff --git a/pkg/metrics_store/metrics_store_test.go b/pkg/metrics_store/metrics_store_test.go
+index 1e534ff86b..fd4ad5d087 100644
+--- a/pkg/metrics_store/metrics_store_test.go
++++ b/pkg/metrics_store/metrics_store_test.go
+@@ -83,3 +83,62 @@ func TestObjectsSameNameDifferentNamespaces(t *testing.T) {
+ 		}
+ 	}
+ }
++
++func TestMetricsStoreResourceVersion(t *testing.T) {
++	ms := NewMetricsStore([]string{}, func(_ interface{}) []metric.FamilyInterface { return nil })
++
++	// Test Add
++	s1 := &v1.Service{
++		ObjectMeta: metav1.ObjectMeta{
++			UID:             "uid1",
++			ResourceVersion: "123",
++		},
++	}
++	if err := ms.Add(s1); err != nil {
++		t.Fatal(err)
++	}
++	if rv := ms.LastStoreSyncResourceVersion(); rv != "123" {
++		t.Fatalf("expected resource version 123, got %v", rv)
++	}
++
++	// Test Update
++	s1.ResourceVersion = "124"
++	if err := ms.Update(s1); err != nil {
++		t.Fatal(err)
++	}
++	if rv := ms.LastStoreSyncResourceVersion(); rv != "124" {
++		t.Fatalf("expected resource version 124, got %v", rv)
++	}
++
++	// Test Delete
++	s1.ResourceVersion = "125"
++	if err := ms.Delete(s1); err != nil {
++		t.Fatal(err)
++	}
++	if rv := ms.LastStoreSyncResourceVersion(); rv != "125" {
++		t.Fatalf("expected resource version 125, got %v", rv)
++	}
++
++	// Test Bookmark
++	ms.Bookmark("126")
++	if rv := ms.LastStoreSyncResourceVersion(); rv != "126" {
++		t.Fatalf("expected resource version 126, got %v", rv)
++	}
++
++	// Test Replace
++	if err := ms.Replace([]interface{}{}, "127"); err != nil {
++		t.Fatal(err)
++	}
++	s2 := &v1.Service{
++		ObjectMeta: metav1.ObjectMeta{
++			UID:             "uid2",
++			ResourceVersion: "1",
++		},
++	}
++	if err := ms.Replace([]interface{}{s2}, "127"); err != nil {
++		t.Fatal(err)
++	}
++	if rv := ms.LastStoreSyncResourceVersion(); rv != "127" {
++		t.Fatalf("expected resource version 127, got %v", rv)
++	}
++}
+diff --git a/pkg/metrics_store/metrics_writer.go b/pkg/metrics_store/metrics_writer.go
+index 4db2e418d3..b89cf013bc 100644
+--- a/pkg/metrics_store/metrics_writer.go
++++ b/pkg/metrics_store/metrics_writer.go
+@@ -195,7 +195,9 @@ func SanitizeHeaders(contentType expfmt.Format, writers MetricsWriterList) Metri
+ 		clonedStores := make([]*MetricsStore, 0, len(writer.stores))
+ 		for i, store := range writer.stores {
+ 			clonedStore := &MetricsStore{
+-				metrics: store.metrics,
++				metrics:               store.metrics,
++				lastResourceVersion:   store.lastResourceVersion,
++				lastResourceVersionMu: store.lastResourceVersionMu,
+ 			}
+ 			if i == 0 {
+ 				clonedHeaders := make([]string, len(store.headers))
