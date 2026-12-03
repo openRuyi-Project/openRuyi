@@ -7,12 +7,12 @@
 %global srcname thinc
 
 Name:           python-%{srcname}
-Version:        8.3.13
+Version:        8.3.14
 Release:        %autorelease
 Summary:        A refreshing functional take on deep learning, compatible with your favorite libraries
 License:        MIT
 URL:            https://github.com/explosion/thinc
-#!RemoteAsset:  sha256:68e658549fc1eb3ff92aed5147fcbb9c15d6e9cc0e623b4d0998d16522ffb4f9
+#!RemoteAsset:  sha256:35d26c2d3138f6c08bd7c192f493a01e00513b8439ffaf4ce9d2def9b31e6dfa
 Source0:        https://files.pythonhosted.org/packages/source/t/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
