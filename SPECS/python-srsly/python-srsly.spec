@@ -7,12 +7,13 @@
 %global srcname srsly
 
 Name:           python-%{srcname}
-Version:        2.5.3
+# When upgrading to > 3, check python-spacy first. - 251
+Version:        2.5.6
 Release:        %autorelease
 Summary:        Modern high-performance serialization utilities for Python
 License:        MIT
 URL:            https://github.com/explosion/srsly
-#!RemoteAsset:  sha256:08f98dbecbff3a31466c4ae7c833131f59d3655a0ad8ac749e6e2c149e2b0680
+#!RemoteAsset:  sha256:8f7cbc9b24bf39ca17ee5cd50d9ebfe9adaa5f00b11457358c551730fe165160
 Source0:        https://files.pythonhosted.org/packages/source/s/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
