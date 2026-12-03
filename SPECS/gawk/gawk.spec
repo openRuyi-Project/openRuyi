@@ -6,13 +6,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gawk
-Version:        5.4.0
+Version:        5.4.2
 Release:        %autorelease
 Summary:        Domain-specific language for text processing
 License:        GPL-3.0-or-later
 URL:            https://www.gnu.org/software/gawk/
 VCS:            git:https://https.git.savannah.gnu.org/git/gawk.git
-#!RemoteAsset:  sha256:3dd430f0cd3b4428c6c3f6afc021b9cd3c1f8c93f7a688dc268ca428a90b4ac1
+#!RemoteAsset:  sha256:b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a
 Source:         http://ftpmirror.gnu.org/gnu/gawk/gawk-%{version}.tar.xz
 BuildSystem:    autotools
 
