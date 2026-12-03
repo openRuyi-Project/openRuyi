@@ -7,12 +7,12 @@
 %global srcname spacy
 
 Name:           python-%{srcname}
-Version:        3.8.14
+Version:        3.8.18
 Release:        %autorelease
 Summary:        Industrial-strength Natural Language Processing (NLP) in Python
 License:        MIT
 URL:            https://github.com/explosion/spaCy
-#!RemoteAsset:  sha256:32a269bdfa3a39d671c7b93641abd188abacefb6080e7b4c214c0e91881f86ec
+#!RemoteAsset:  sha256:cbb0a630b30b2c20f96eefc5c7c65f8b2ca264c943050043db0c9315d1cc876d
 Source0:        https://github.com/explosion/spaCy/releases/download/release-v%{version}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
