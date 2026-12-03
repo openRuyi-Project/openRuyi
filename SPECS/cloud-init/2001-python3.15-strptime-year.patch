@@ -1,0 +1,26 @@
+Description: Include the year when parsing the expected timestamp in test_dump
+ Python 3.15 no longer allows parsing a day of month without a year.
+Author: Nico Della Torre <nicoz91@ubuntu.com>
+Bug-Debian: https://bugs.debian.org/1149376
+Forwarded: no
+Last-Update: 2026-11-10
+Index: cloud-init/tests/unittests/analyze/test_dump.py
+===================================================================
+--- cloud-init.orig/tests/unittests/analyze/test_dump.py
++++ cloud-init/tests/unittests/analyze/test_dump.py
+@@ -197,11 +197,11 @@ class TestParseCILogLine:
+         )
+         # Generate the expected value using `datetime`, so that TZ
+         # determination is consistent with the code under test.
+-        timestamp_dt = (
+-            datetime.strptime("Apr 30 19:39:11", "%b %d %H:%M:%S")
+-            .replace(year=datetime.now().year)
+-            .replace(tzinfo=timezone.utc)
++        date = datetime.strptime(
++            "Apr 30 19:39:11 " + str(datetime.now().year), "%b %d %H:%M:%S %Y"
+         )
++
++        timestamp_dt = date.replace(tzinfo=timezone.utc)
+         expected = {
+             "description": "attempting to read from cache [check]",
+             "event_type": "start",

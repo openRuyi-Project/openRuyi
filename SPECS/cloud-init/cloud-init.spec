@@ -18,6 +18,8 @@ BuildSystem:    meson
 # skip some tests not support in build environment
 Patch0:         0001-skip-crate-user-tests.patch
 Patch2000:      2000-Add-openruyi-support.patch
+# https://sources.debian.org/src/cloud-init/26.2-2/debian/patches/python3.15-strptime-year.patch
+Patch2001:      2001-python3.15-strptime-year.patch
 
 BuildOption(conf):  -Dinit_system=systemd
 BuildOption(conf):  -Ddisable_sshd_keygen=true
