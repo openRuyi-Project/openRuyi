@@ -1,0 +1,32 @@
+From 6f262f71e5dcb38dcc60f530518b6f46221ae48d Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 16:54:33 +0800
+Subject: [PATCH] Support Python 3.15
+
+---
+ pyproject.toml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 42ec649..9c47654 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -7,13 +7,13 @@ license = "MIT"
+ readme = "README.md"
+ 
+ [tool.poetry.dependencies]
+-python = "^3.9,<3.15"
++python = "^3.9"
+ requests = "*"
+ aiohttp = "*"
+ tenacity = "*"
+ numpy = [
+     {version = "*", python = ">=3.9,<3.13"},
+-    {version = ">=2.1.0", python = ">=3.13,<3.15"}
++    {version = ">=2.1.0", python = ">=3.13"}
+ ]
+ aiolimiter = "*"
+ pillow = "*"
+-- 
+2.56.1
+

@@ -19,6 +19,8 @@ BuildSystem:    pyproject
 
 # Remove langchain-text-splitters deps to avoid deep dependency chains
 Patch2000:      2000-remove-langchain-deps.patch
+# Relax Python <3.15 upper bound in pyproject.toml
+Patch2001:      2001-Support-Python-3.15.patch
 
 BuildOption(install):  voyageai
 
