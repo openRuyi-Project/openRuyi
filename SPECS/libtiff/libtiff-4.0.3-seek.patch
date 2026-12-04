@@ -1,8 +1,17 @@
-Index: tiff-4.6.0/libtiff/tiffiop.h
-===================================================================
---- tiff-4.6.0.orig/libtiff/tiffiop.h
-+++ tiff-4.6.0/libtiff/tiffiop.h
-@@ -256,7 +256,7 @@ struct TIFFOpenOptions
+From d77d3da304d6a971d24f1fd970438171b0da4204 Mon Sep 17 00:00:00 2001
+From: Lee Howard <faxguy@howardsilvan.com>
+Date: Mon, 22 Apr 2024 11:40:44 -0700
+Subject: [PATCH] Merge tiff-4.0.3-seek.patch from SuSE package
+
+---
+ libtiff/tiffiop.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libtiff/tiffiop.h b/libtiff/tiffiop.h
+index 803ca98ce..d42afbe47 100644
+--- a/libtiff/tiffiop.h
++++ b/libtiff/tiffiop.h
+@@ -261,7 +261,7 @@ struct TIFFOpenOptions
  #define TIFFWriteFile(tif, buf, size)                                          \
      ((*(tif)->tif_writeproc)((tif)->tif_clientdata, (buf), (size)))
  #define TIFFSeekFile(tif, off, whence)                                         \
@@ -11,3 +20,6 @@ Index: tiff-4.6.0/libtiff/tiffiop.h
  #define TIFFCloseFile(tif) ((*(tif)->tif_closeproc)((tif)->tif_clientdata))
  #define TIFFGetFileSize(tif) ((*(tif)->tif_sizeproc)((tif)->tif_clientdata))
  #define TIFFMapFileContents(tif, paddr, psize)                                 \
+-- 
+GitLab
+
