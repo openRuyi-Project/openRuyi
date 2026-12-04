@@ -106,6 +106,9 @@ Requires:       python3dist(triton)
 Requires:       amdsmi
 %else
 Requires:       python3dist(torch)
+# CPU workers run lscpu and compile Inductor kernels against the Torch headers.
+Requires:       python-torch-devel
+Requires:       util-linux
 %endif
 
 %if %{with rocm}
@@ -141,6 +144,7 @@ Conflicts:      python-%{srcname}-rocm
 # Adjust CPU backend for openRuyi's OpenMP path
 2006-CPU-backend-OpenMP-path.patch
 %endif
+2007-allow-building-against-python-3.15.patch
 
 %description
 vLLM is a fast and easy-to-use library for LLM inference and serving, featuring
