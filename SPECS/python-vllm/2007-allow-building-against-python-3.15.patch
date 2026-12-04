@@ -1,0 +1,42 @@
+From 1a3d3affa45b6fc7ce93106e72be969bb46176b9 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 17:20:03 +0800
+Subject: [PATCH] Allow building against Python 3.15
+
+Accept Python 3.15 in pyproject.toml and CMakeLists.txt. Upstream vLLM
+still caps Python at <3.15, while openRuyi ships Python 3.15 with
+PyTorch 2.15 (whose TorchDynamo already supports 3.15).
+
+Drop this patch once upstream supports Python 3.15.
+Link: https://github.com/vllm-project/vllm/issues/60467
+---
+ CMakeLists.txt | 2 +-
+ pyproject.toml | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 54374c2..52f7e53 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -46,7 +46,7 @@ install(CODE "set(CMAKE_INSTALL_LOCAL_ONLY TRUE)" ALL_COMPONENTS)
+ # Supported python versions.  These versions will be searched in order, the
+ # first match will be selected.  These should be kept in sync with setup.py.
+ #
+-set(PYTHON_SUPPORTED_VERSIONS "3.10" "3.11" "3.12" "3.13" "3.14")
++set(PYTHON_SUPPORTED_VERSIONS "3.10" "3.11" "3.12" "3.13" "3.14" "3.15")
+
+ # Supported AMD GPU architectures.
+ set(HIP_SUPPORTED_ARCHS "gfx906;gfx908;gfx90a;gfx942;gfx950;gfx1250;gfx1030;gfx1100;gfx1101;gfx1102;gfx1103;gfx1150;gfx1151;gfx1152;gfx1153;gfx1200;gfx1201")
+diff --git a/pyproject.toml b/pyproject.toml
+index 954df4c..edcbfe2 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -29,7 +29,7 @@ classifiers = [
+     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+     "Topic :: Scientific/Engineering :: Information Analysis",
+ ]
+-requires-python = ">=3.10,<3.15"
++requires-python = ">=3.10,<3.16"
+ dynamic = [ "version", "dependencies", "optional-dependencies"]
+
+ [project.urls]
