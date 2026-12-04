@@ -9,12 +9,12 @@
 %global glib_version 2.56.0
 
 Name:           gdk-pixbuf
-Version:        2.44.6
+Version:        2.44.8
 Release:        %autorelease
 Summary:        An image loading library
 License:        LGPL-2.1-or-later
 URL:            https://gitlab.gnome.org/GNOME/gdk-pixbuf
-#!RemoteAsset:  sha256:140c2d0b899fcf853ee92b26373c9dc228dbcde0820a4246693f4328a27466fa
+#!RemoteAsset:  sha256:919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c
 Source0:        https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -23,12 +23,14 @@ BuildOption(conf):  -Dman=true
 BuildOption(conf):  -Dothers=enabled
 BuildOption(conf):  -Dandroid=disabled
 BuildOption(conf):  -Dglycin=disabled
+BuildOption(conf):  -Dpng=enabled
+BuildOption(conf):  -Djpeg=enabled
+BuildOption(conf):  -Dtiff=enabled
 
 BuildRequires:  docbook-xsl
 BuildRequires:  gettext
 BuildRequires:  pkgconfig(gi-docgen)
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib_version}
-# BuildRequires:  pkgconfig(glycin-2) >= 2.0.1
 BuildRequires:  pkgconfig(libjpeg)
 BuildRequires:  pkgconfig(libpng)
 BuildRequires:  pkgconfig(libtiff-4)
