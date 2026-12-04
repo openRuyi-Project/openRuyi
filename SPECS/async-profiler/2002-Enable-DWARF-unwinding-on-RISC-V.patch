@@ -1,0 +1,61 @@
+From 4356b97fe6f1c70d59498cb41d6618efc435511f Mon Sep 17 00:00:00 2001
+From: Dingli Zhang <dingli@iscas.ac.cn>
+Date: Wed, 2 Sep 2026 11:13:04 +0800
+Subject: [PATCH] Enable DWARF unwinding on RISC-V
+
+---
+ src/dwarf.cpp |  2 +-
+ src/dwarf.h   | 20 +++++++++++++++++++-
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/src/dwarf.cpp b/src/dwarf.cpp
+index 9791d27..58be0d1 100644
+--- a/src/dwarf.cpp
++++ b/src/dwarf.cpp
+@@ -123,7 +123,7 @@ void DwarfParser::parseFde() {
+     u32 range_len = get32();
+     _ptr += getLeb();
+     parseInstructions(range_start, fde_start + fde_len);
+-    addRecord(range_start + range_len, DW_REG_FP, LINKED_FRAME_SIZE, -LINKED_FRAME_SIZE, -LINKED_FRAME_SIZE + DW_STACK_SLOT);
++    addRecord(range_start + range_len, DW_REG_FP, LINKED_FRAME_SIZE, LINKED_FRAME_FP_OFF, LINKED_FRAME_PC_OFF);
+ }
+ 
+ // Unlike .eh_frame, .debug_frame has no sorted index
+diff --git a/src/dwarf.h b/src/dwarf.h
+index f7b45a6..ac19434 100644
+--- a/src/dwarf.h
++++ b/src/dwarf.h
+@@ -52,6 +52,23 @@ const int EMPTY_FRAME_SIZE = 0;
+ const int LINKED_FRAME_SIZE = 0;
+ const int INITIAL_PC_OFFSET = DW_LINK_REGISTER;
+ 
++#elif defined(__riscv) && (__riscv_xlen == 64)
++
++#define DWARF_SUPPORTED true
++
++// The RISC-V psABI maps x0-x31 to DWARF registers 0-31, and uses the link
++// register as the return address column, e.g. glibc emits
++//   Return address column: 1
++//   DW_CFA_def_cfa_register: r2 (sp)
++//   DW_CFA_offset: r1 (ra) at cfa-8
++//   DW_CFA_offset: r8 (s0) at cfa-16
++const int DW_REG_FP = 8;   // s0
++const int DW_REG_SP = 2;   // sp
++const int DW_REG_PC = 1;   // ra
++const int EMPTY_FRAME_SIZE = 0;
++const int LINKED_FRAME_SIZE = 0;
++const int INITIAL_PC_OFFSET = DW_LINK_REGISTER;
++
+ #else
+ 
+ #define DWARF_SUPPORTED false
+@@ -70,7 +87,8 @@ const int INITIAL_PC_OFFSET = DW_LINK_REGISTER;
+ // fp + LINKED_FRAME_SIZE, and the caller's FP and the return address
+ // are stored at these offsets relative to the CFA.
+ #if defined(__riscv) && (__riscv_xlen == 64)
+-// RISC-V keeps the frame link below FP rather than above it, see FRAME_LINK_SLOT
++// RISC-V keeps the frame link below FP rather than above it, see FRAME_LINK_SLOT.
++// This matches what the compiler describes: ra at cfa-8, s0 at cfa-16.
+ const int LINKED_FRAME_FP_OFF = FRAME_LINK_SLOT * (int)sizeof(void*);
+ const int LINKED_FRAME_PC_OFF = FRAME_RA_SLOT * (int)sizeof(void*);
+ #else
