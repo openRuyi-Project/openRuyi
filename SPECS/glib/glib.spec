@@ -24,14 +24,14 @@ Name:           glib-bootstrap
 %else
 Name:           glib
 %endif
-Version:        2.87.1
+Version:        2.90.2
 Release:        %autorelease
 Summary:        A core application building block and utility library
 License:        LGPL-2.1-or-later
 URL:            https://docs.gtk.org/glib/
 VCS:            git:https://gitlab.gnome.org/GNOME/glib.git
-#!RemoteAsset:  sha256:fc2ce0f948ee163f8adc5bdde2f38612b8a3f270022aa1b0d087cb9f1f0ac5c2
-Source0:        https://download.gnome.org/sources/glib/2.87/glib-%{version}.tar.xz
+#!RemoteAsset:  sha256:edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd
+Source0:        https://download.gnome.org/sources/glib/2.90/glib-%{version}.tar.xz
 BuildSystem:    meson
 
 Patch0:         meson.build-Avoid-linking-with-libatomic-when-unneed.patch
@@ -57,17 +57,17 @@ BuildOption(conf):  -Dxattr=true
 
 BuildRequires:  gcc-c++
 BuildRequires:  gettext
-BuildRequires:  meson
+BuildRequires:  meson >= 1.4.0
 BuildRequires:  pkgconfig(libelf)
-BuildRequires:  pkgconfig(libffi)
-BuildRequires:  pkgconfig(libpcre2-8)
-BuildRequires:  pkgconfig(mount)
+BuildRequires:  pkgconfig(libffi) >= 3.0.0
+BuildRequires:  pkgconfig(libpcre2-8) >= 10.32
+BuildRequires:  pkgconfig(mount) >= 2.23
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  pkgconfig(libattr)
 # Conditional dependencies, disabled during bootstrap
 %if %{without bootstrap}
-BuildRequires:  pkgconfig(gobject-introspection-1.0)
+BuildRequires:  pkgconfig(gobject-introspection-1.0) >= 1.80.0
 BuildRequires:  pkgconfig(libselinux)
 %endif
 # Conditional dependencies for documentation
@@ -82,7 +82,7 @@ BuildRequires:  shared-mime-info
 %if %{with man}
 BuildRequires:  python3dist(docutils)
 %endif
-# For %check
+# For tests
 BuildRequires:  systemd
 
 %description
@@ -147,8 +147,7 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 
 %check
-# Avoid fragile tests failure.
-%meson_test --timeout-multiplier 5 || cat %{_build}/meson-logs/testlog.txt
+%meson_test --timeout-multiplier 5 --no-suite flaky --print-errorlogs
 
 %files -f glib20.lang
 %doc NEWS README.md
