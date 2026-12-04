@@ -1,6 +1,6 @@
 Use the packaged concurrentqueue target for PyTorch's public Semaphore header,
-make the exported CMake SDK rediscover it, and link the ROCm backend to
-rocm_smi64 for its RSMI calls. This patch applies after the system fmt patch.
+and make the exported CMake SDK rediscover it. This patch applies after the
+system fmt patch.
 
 diff --git a/c10/CMakeLists.txt b/c10/CMakeLists.txt
 index 107afc6..9e488e1 100644
@@ -35,15 +35,6 @@ diff --git a/cmake/Dependencies.cmake b/cmake/Dependencies.cmake
 index cabef9c..507e81f 100644
 --- a/cmake/Dependencies.cmake
 +++ b/cmake/Dependencies.cmake
-@@ -1097,7 +1097,7 @@ if(USE_ROCM)
-        $<INSTALL_INTERFACE:include> ${Caffe2_HIP_INCLUDE})
-
-     set(Caffe2_PUBLIC_HIP_DEPENDENCY_LIBS
--      hip::host MIOpen hiprtc::hiprtc)
-+      hip::host MIOpen hiprtc::hiprtc rocm_smi64)
-
-     # Math libraries
-     list(APPEND Caffe2_PUBLIC_HIP_DEPENDENCY_LIBS
 @@ -1744,6 +1744,6 @@ target_include_directories(httplib SYSTEM INTERFACE ${PROJECT_SOURCE_DIR}/third_
  add_library(nlohmann INTERFACE IMPORTED)
  include_directories(nlohmann SYSTEM INTERFACE ${PROJECT_SOURCE_DIR}/third_party/nlohmann/include)
