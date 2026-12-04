@@ -104,6 +104,6 @@ index 23aa88d..885f831 100644
    endif()
 -  target_link_libraries(nnapi_backend PRIVATE torch_python pybind::pybind11 fmt::fmt-header-only)
 +  target_link_libraries(nnapi_backend PRIVATE torch_python pybind::pybind11 fmt::fmt)
-   if(MSVC AND TORCH_PYTHON_LINK_FLAGS)
-     set_target_properties(nnapi_backend PROPERTIES LINK_FLAGS "${TORCH_PYTHON_LINK_FLAGS}")
+   if(MSVC AND TORCH_PYTHON_LINK_OPTIONS)
+     target_link_options(nnapi_backend PRIVATE ${TORCH_PYTHON_LINK_OPTIONS})
    endif()
