@@ -7,20 +7,18 @@
 %bcond doc 0
 
 Name:           kea
-Version:        3.1.4
+Version:        3.2.1
 Release:        %autorelease
 Summary:        DHCPv4, DHCPv6 and DDNS server from ISC
 License:        MPL-2.0 AND BSL-1.0
 URL:            http://kea.isc.org
 VCS:            git:https://gitlab.isc.org/isc-projects/kea.git
-#!RemoteAsset:  sha256:a299c976c26b44a51738746fc30584c5ebb174030ef6451aeed0a2d37f9c1dad
+#!RemoteAsset:  sha256:3478220be62b3aa361a2c7f97d5d2989b934f7864e82d4bd17056e1e208b9735
 Source0:        https://downloads.isc.org/isc/kea/%{version}/kea-%{version}.tar.xz
-#!RemoteAsset:  sha256:2478a7259b4eb1899ffc7360bd3c1de4820f543cfebf60087ff95f236adf076b
-Source1:        https://downloads.isc.org/isc/kea/%{version}/kea-%{version}.tar.xz.asc
+#!RemoteAsset:  sha256:52f70eb64435c7092906640ed5d8025e9f1b7ce3b2625f7389bb22a99a7c948f
 Source2:        kea-dhcp4.service
 Source3:        kea-dhcp6.service
 Source4:        kea-dhcp-ddns.service
-Source5:        kea-ctrl-agent.service
 Source6:        kea.sysusers
 Source7:        kea.tmpfiles
 BuildSystem:    meson
@@ -103,7 +101,6 @@ install -m 0640 /dev/null %{buildroot}%{_sysconfdir}/kea/kea-api-password
 install -Dpm 0644 %{SOURCE2} %{buildroot}%{_unitdir}/kea-dhcp4.service
 install -Dpm 0644 %{SOURCE3} %{buildroot}%{_unitdir}/kea-dhcp6.service
 install -Dpm 0644 %{SOURCE4} %{buildroot}%{_unitdir}/kea-dhcp-ddns.service
-install -Dpm 0644 %{SOURCE5} %{buildroot}%{_unitdir}/kea-ctrl-agent.service
 
 # Start empty lease databases
 mkdir -p %{buildroot}%{_sharedstatedir}/kea/
@@ -125,19 +122,13 @@ install -dm 0750 %{buildroot}%{_localstatedir}/log/kea/
 %tmpfiles_create_package %{name} %{SOURCE7}
 
 %post
-# Set a pseudo-random password for default config to secure fresh install and allow CA startup without user intervention
-if [[ ! -s %{_sysconfdir}/kea/kea-api-password &&
-      -n `grep '"password-file": "kea-api-password"' kea-ctrl-agent.conf` ]]; then
-    (umask 0027; head -c 32 /dev/urandom | base64 > kea-api-password)
-    chown root:kea kea-api-password
-fi
-%systemd_post kea-dhcp4.service kea-dhcp6.service kea-dhcp-ddns.service kea-ctrl-agent.service
+%systemd_post kea-dhcp4.service kea-dhcp6.service kea-dhcp-ddns.service
 
 %preun
-%systemd_preun kea-dhcp4.service kea-dhcp6.service kea-dhcp-ddns.service kea-ctrl-agent.service
+%systemd_preun kea-dhcp4.service kea-dhcp6.service kea-dhcp-ddns.service
 
 %postun
-%systemd_postun_with_restart kea-dhcp4.service kea-dhcp6.service kea-dhcp-ddns.service kea-ctrl-agent.service
+%systemd_postun_with_restart kea-dhcp4.service kea-dhcp6.service kea-dhcp-ddns.service
 
 %files
 %license COPYING
