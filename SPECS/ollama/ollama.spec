@@ -90,12 +90,11 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(gopkg.in/yaml.v3)
 %if %{with rocm}
+%global llvm_maj_ver %{?rocmllvm_version}%{!?rocmllvm_version:22}
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(Clang)
 BuildRequires:  cmake(hip)
 BuildRequires:  cmake(hipblas)
 BuildRequires:  cmake(hsa-runtime64)
-BuildRequires:  cmake(LLVM)
 BuildRequires:  cmake(rocblas)
 BuildRequires:  cmake(rocsolver)
 BuildRequires:  pkgconfig(libdrm_amdgpu)
@@ -103,8 +102,10 @@ BuildRequires:  pkgconfig(libelf)
 BuildRequires:  pkgconfig(numa)
 BuildRequires:  rocm-llvm-macros
 BuildRequires:  rocminfo
-BuildRequires:  clang-tools-extra-devel
-BuildRequires:  compiler-rt
+BuildRequires:  clang-devel(major) = %{llvm_maj_ver}
+BuildRequires:  clang%{llvm_maj_ver}-tools-extra-devel
+BuildRequires:  compiler-rt(major) = %{llvm_maj_ver}
+BuildRequires:  llvm-devel(major) = %{llvm_maj_ver}
 BuildRequires:  hipcc
 %endif
 
