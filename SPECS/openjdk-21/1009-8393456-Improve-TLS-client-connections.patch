@@ -1,0 +1,127 @@
+From af444aa47f310331930edf6e397b4391b7a0d893 Mon Sep 17 00:00:00 2001
+From: Aleksei Voitylov <avoitylov@openjdk.org>
+Date: Thu, 12 Nov 2026 11:52:52 +0000
+Subject: [PATCH] 8393456: Improve TLS client connections
+
+Reviewed-by: abakhtin, mbaesken, andrew
+Backport-of: da5f2cd91d3a3547731750872f1ea2785be58b1e
+---
+ .../sun/security/ssl/DHServerKeyExchange.java        | 11 ++++++++++-
+ .../sun/security/ssl/ECDHServerKeyExchange.java      | 11 ++++++++++-
+ .../classes/sun/security/ssl/ServerHelloDone.java    | 11 ++++++++++-
+ .../classes/sun/security/ssl/ServerKeyExchange.java  | 12 ++++++++++--
+ 4 files changed, 40 insertions(+), 5 deletions(-)
+
+diff --git a/src/java.base/share/classes/sun/security/ssl/DHServerKeyExchange.java b/src/java.base/share/classes/sun/security/ssl/DHServerKeyExchange.java
+index 2df62d50fb8..0d1b4d87efa 100644
+--- a/src/java.base/share/classes/sun/security/ssl/DHServerKeyExchange.java
++++ b/src/java.base/share/classes/sun/security/ssl/DHServerKeyExchange.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2015, 2022, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2015, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -201,6 +201,15 @@ class DHServerKeyExchangeMessage extends HandshakeMessage {
+             }
+ 
+             if (x509Credentials == null) {
++                // Only anonymous key exchange is unsigned. For any other
++                // cipher suite the server Certificate message must have been
++                // received before the ServerKeyExchange message.
++                if (!chc.negotiatedCipherSuite.isAnonymous()) {
++                    throw chc.conContext.fatal(Alert.UNEXPECTED_MESSAGE,
++                        "No X.509 credentials negotiated for " +
++                        "DH ServerKeyExchange: missing Certificate");
++                }
++
+                 // anonymous, no authentication, no signature
+                 if (m.hasRemaining()) {
+                     throw chc.conContext.fatal(Alert.HANDSHAKE_FAILURE,
+diff --git a/src/java.base/share/classes/sun/security/ssl/ECDHServerKeyExchange.java b/src/java.base/share/classes/sun/security/ssl/ECDHServerKeyExchange.java
+index b31c0ba9cb9..9e576eb52b7 100644
+--- a/src/java.base/share/classes/sun/security/ssl/ECDHServerKeyExchange.java
++++ b/src/java.base/share/classes/sun/security/ssl/ECDHServerKeyExchange.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2015, 2022, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2015, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -244,6 +244,15 @@ class ECDHServerKeyExchangeMessage extends HandshakeMessage {
+             }
+ 
+             if (x509Credentials == null) {
++                // Only anonymous key exchange is unsigned. For any other
++                // cipher suite the server Certificate message must have been
++                // received before the ServerKeyExchange message.
++                if (!chc.negotiatedCipherSuite.isAnonymous()) {
++                    throw chc.conContext.fatal(Alert.UNEXPECTED_MESSAGE,
++                        "No X.509 credentials negotiated for " +
++                        "ECDH ServerKeyExchange: missing Certificate");
++                }
++
+                 // anonymous, no authentication, no signature
+                 if (m.hasRemaining()) {
+                     throw chc.conContext.fatal(Alert.HANDSHAKE_FAILURE,
+diff --git a/src/java.base/share/classes/sun/security/ssl/ServerHelloDone.java b/src/java.base/share/classes/sun/security/ssl/ServerHelloDone.java
+index 7136b36ffc2..5ae1981a5e7 100644
+--- a/src/java.base/share/classes/sun/security/ssl/ServerHelloDone.java
++++ b/src/java.base/share/classes/sun/security/ssl/ServerHelloDone.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2015, 2019, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2015, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -133,6 +133,15 @@ public void consume(ConnectionContext context,
+             // The consuming happens in client side only.
+             ClientHandshakeContext chc = (ClientHandshakeContext)context;
+ 
++            // Check for an unprocessed server Certificate message. If
++            // that handshake consumer is still present then that expected
++            // message was not sent.
++            if (chc.handshakeConsumers.containsKey(
++                    SSLHandshake.CERTIFICATE.id)) {
++                throw chc.conContext.fatal(Alert.UNEXPECTED_MESSAGE,
++                        "Unexpected ServerHelloDone handshake message.");
++            }
++
+             SSLConsumer certStatCons = chc.handshakeConsumers.remove(
+                     SSLHandshake.CERTIFICATE_STATUS.id);
+             if (certStatCons != null) {
+diff --git a/src/java.base/share/classes/sun/security/ssl/ServerKeyExchange.java b/src/java.base/share/classes/sun/security/ssl/ServerKeyExchange.java
+index be5814acc50..19fa2584ad8 100644
+--- a/src/java.base/share/classes/sun/security/ssl/ServerKeyExchange.java
++++ b/src/java.base/share/classes/sun/security/ssl/ServerKeyExchange.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2018, 2021, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -92,6 +92,15 @@ public void consume(ConnectionContext context,
+             // clean up this consumer
+             chc.handshakeConsumers.remove(SSLHandshake.SERVER_KEY_EXCHANGE.id);
+ 
++            // If the Certificate consumer is still registered, the server
++            // omitted the required Certificate message before sending
++            // ServerKeyExchange.
++            if (chc.handshakeConsumers.containsKey(
++                    SSLHandshake.CERTIFICATE.id)) {
++                throw chc.conContext.fatal(Alert.UNEXPECTED_MESSAGE,
++                        "Unexpected ServerKeyExchange handshake message.");
++            }
++
+             // Any receipt/consumption of the CertificateRequest before
+             // ServerKeyExchange is a state machine violation.  We may not
+             // know for sure if an early CR message is a violation though until
+@@ -131,4 +140,3 @@ public void consume(ConnectionContext context,
+         }
+     }
+ }
+-

@@ -1,0 +1,45 @@
+From 73741523324a9f7b219f510eaf838e2285b4d16c Mon Sep 17 00:00:00 2001
+From: Martin Doerr <mdoerr@openjdk.org>
+Date: Thu, 12 Nov 2026 15:41:29 +0000
+Subject: [PATCH] 8390852: Improve integer compression
+
+Reviewed-by: mbaesken, andrew
+---
+ src/hotspot/share/opto/c2compiler.cpp | 8 ++++----
+ test/hotspot/jtreg/ProblemList.txt    | 2 ++
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/src/hotspot/share/opto/c2compiler.cpp b/src/hotspot/share/opto/c2compiler.cpp
+index 1a43d3edad4..d0173fd37ed 100644
+--- a/src/hotspot/share/opto/c2compiler.cpp
++++ b/src/hotspot/share/opto/c2compiler.cpp
+@@ -241,12 +241,12 @@ bool C2Compiler::is_intrinsic_supported(const methodHandle& method) {
+     break;
+   case vmIntrinsics::_compress_i:
+   case vmIntrinsics::_compress_l:
+-    if (!Matcher::match_rule_supported(Op_CompressBits)) return false;
+-    break;
++    // disable because of JDK-8350896
++    return false;
+   case vmIntrinsics::_expand_i:
+   case vmIntrinsics::_expand_l:
+-    if (!Matcher::match_rule_supported(Op_ExpandBits)) return false;
+-    break;
++    // disable because of JDK-8350896
++    return false;
+   case vmIntrinsics::_numberOfLeadingZeros_i:
+     if (!Matcher::match_rule_supported(Op_CountLeadingZerosI)) return false;
+     break;
+diff --git a/test/hotspot/jtreg/ProblemList.txt b/test/hotspot/jtreg/ProblemList.txt
+index 23e2757fe46..cbc6b6cba00 100644
+--- a/test/hotspot/jtreg/ProblemList.txt
++++ b/test/hotspot/jtreg/ProblemList.txt
+@@ -69,6 +69,8 @@ compiler/c2/irTests/TestDuplicateBackedge.java 8318904 generic-all
+ 
+ compiler/codecache/jmx/PoolsIndependenceTest.java 8264632 macosx-all
+ 
++compiler/intrinsics/TestBitShuffleOpers.java 8350896 generic-all
++
+ compiler/vectorapi/reshape/TestVectorReinterpret.java 8320897 aix-ppc64,linux-ppc64le
+ compiler/vectorapi/VectorLogicalOpIdentityTest.java 8302459 linux-x64,windows-x64
+ 

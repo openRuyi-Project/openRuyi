@@ -1,0 +1,67 @@
+From 709bfb12aadc46e1837f6d50b735c74a2e573a5d Mon Sep 17 00:00:00 2001
+From: Aleksei Voitylov <avoitylov@openjdk.org>
+Date: Thu, 12 Nov 2026 15:28:57 +0000
+Subject: [PATCH] 8387541: Enhance StringBuilder checks
+
+Reviewed-by: abakhtin, andrew
+Backport-of: 0b49e2fcff84041a7443e6cc0590b3b02bba7642
+---
+ .../java/lang/AbstractStringBuilder.java      | 24 ++++++++++++-------
+ 1 file changed, 16 insertions(+), 8 deletions(-)
+
+diff --git a/src/java.base/share/classes/java/lang/AbstractStringBuilder.java b/src/java.base/share/classes/java/lang/AbstractStringBuilder.java
+index dc1afeaa10a..42b01227b20 100644
+--- a/src/java.base/share/classes/java/lang/AbstractStringBuilder.java
++++ b/src/java.base/share/classes/java/lang/AbstractStringBuilder.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2003, 2020, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2003, 2026, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -222,6 +222,9 @@ public void ensureCapacity(int minimumCapacity) {
+      * overflow, this method throws {@code OutOfMemoryError}.
+      */
+     private void ensureCapacityInternal(int minimumCapacity) {
++        if (minimumCapacity < 0) {
++            throwExcessiveLengthError();
++        }
+         // overflow-conscious code
+         int oldCapacity = value.length >> coder;
+         if (minimumCapacity - oldCapacity > 0) {
+@@ -247,17 +250,17 @@ private void ensureCapacityInternal(int minimumCapacity) {
+      * is greater than that.
+      *
+      * @param  minCapacity the desired minimum capacity
+-     * @throws OutOfMemoryError if minCapacity is less than zero or
+-     *         greater than (Integer.MAX_VALUE >> coder)
++     * @throws OutOfMemoryError if {@code minCapacity} is out of bounds
+      */
+     private int newCapacity(int minCapacity) {
++        assert minCapacity >= 0 : "Invalid minimum capacity: " + minCapacity;
+         int oldLength = value.length;
+-        int newLength = minCapacity << coder;
+-        int growth = newLength - oldLength;
+-        int length = ArraysSupport.newLength(oldLength, growth, oldLength + (2 << coder));
+-        if (length == Integer.MAX_VALUE) {
+-            throw new OutOfMemoryError("Required length exceeds implementation limit");
++        long newLength = (long) minCapacity << coder;
++        if (newLength < 0 || newLength >= Integer.MAX_VALUE) {
++            throwExcessiveLengthError();
+         }
++        int growth = (int) newLength - oldLength;
++        int length = ArraysSupport.newLength(oldLength, growth, oldLength + (2 << coder));
+         return length >> coder;
+     }
+ 
+@@ -1811,4 +1814,9 @@ private static void checkRangeSIOOBE(int start, int end, int len) {
+                 "start " + start + ", end " + end + ", length " + len);
+         }
+     }
++
++    private static void throwExcessiveLengthError() {
++        throw new OutOfMemoryError("Required length exceeds implementation limit");
++    }
++
+ }
