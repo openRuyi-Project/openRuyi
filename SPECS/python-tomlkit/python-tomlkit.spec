@@ -6,6 +6,11 @@
 
 %global srcname tomlkit
 
+# python-hatchling needs python-tomlkit since 1.32+
+# But python-pyyaml & python-pytest needs python-hatchling
+# And I'm so done - 251
+%bcond check 0
+
 Name:           python-%{srcname}
 Version:        0.15.0
 Release:        %autorelease
@@ -21,8 +26,10 @@ BuildOption(install):  %{srcname} +auto
 
 BuildRequires:  pyproject-rpm-macros
 BuildRequires:  pkgconfig(python3)
+%if %{with check}
 BuildRequires:  python3dist(pyyaml)
 BuildRequires:  python3dist(pytest)
+%endif
 
 Provides:       python3-%{srcname} = %{version}-%{release}
 %python_provide python3-%{srcname}
@@ -37,8 +44,10 @@ implementation has been adapted, improved, and fixed from Molten.
 %generate_buildrequires
 %pyproject_buildrequires -r
 
+%if %{with check}
 %check -a
 %pytest
+%endif
 
 %files -f %{pyproject_files}
 %doc README.md
