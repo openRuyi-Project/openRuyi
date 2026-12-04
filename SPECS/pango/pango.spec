@@ -6,28 +6,33 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pango
-Version:        1.57.0
+Version:        1.58.2
 Release:        %autorelease
 Summary:        System for layout and rendering of internationalized text
 License:        LGPL-2.0-or-later
 URL:            https://www.pango.org/
 VCS:            git:https://gitlab.gnome.org/GNOME/pango
-#!RemoteAsset:  sha256:890640c841dae77d3ae3d8fe8953784b930fa241b17423e6120c7bfdf8b891e7
-Source0:        https://download.gnome.org/sources/pango/1.57/pango-%{version}.tar.xz
+#!RemoteAsset:  sha256:342385b6ca3b7c73455d7c80a13b7dbe4489e00bc3bd4c5bd6ed4dce421e374a
+Source0:        https://download.gnome.org/sources/pango/1.58/pango-%{version}.tar.xz
 BuildSystem:    meson
 
-BuildRequires:  meson
+BuildOption(conf):  -Dintrospection=enabled
+BuildOption(conf):  -Dlibthai=enabled
+BuildOption(conf):  -Dxft=enabled
+
+BuildRequires:  meson >= 1.2.0
 BuildRequires:  pkgconfig
-BuildRequires:  pkgconfig(cairo)
-BuildRequires:  pkgconfig(fontconfig)
+BuildRequires:  pkgconfig(cairo) >= 1.18.0
+BuildRequires:  pkgconfig(fontconfig) >= 2.17.0
 BuildRequires:  pkgconfig(freetype2)
-BuildRequires:  pkgconfig(fribidi)
-BuildRequires:  pkgconfig(glib-2.0)
-BuildRequires:  pkgconfig(gobject-2.0)
-BuildRequires:  pkgconfig(gobject-introspection-1.0)
-BuildRequires:  pkgconfig(harfbuzz)
-BuildRequires:  pkgconfig(libthai)
-BuildRequires:  pkgconfig(xft)
+BuildRequires:  pkgconfig(fribidi) >= 1.0.6
+BuildRequires:  pkgconfig(gio-2.0) >= 2.88
+BuildRequires:  pkgconfig(glib-2.0) >= 2.88
+BuildRequires:  pkgconfig(gobject-2.0) >= 2.88
+BuildRequires:  pkgconfig(gobject-introspection-1.0) >= 1.83.2
+BuildRequires:  pkgconfig(harfbuzz) >= 11.0.0
+BuildRequires:  pkgconfig(libthai) >= 0.1.9
+BuildRequires:  pkgconfig(xft) >= 2.0.0
 BuildRequires:  pkgconfig(xrender)
 
 %description
@@ -49,12 +54,13 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 %description    devel
 The pango-devel package includes the header files for the pango package.
 
-# TODO: Broken check also no distro is checking it - 251
 %check
+# Run the Unicode and layout primitives independently of the installed fonts.
+%meson_test testboundaries_ucd testscript testmatrix testtabs
 
 %files
-%license COPYING
 %doc NEWS README.md
+%license COPYING
 %{_libdir}/libpango*-*.so.*
 %{_bindir}/pango-list
 %{_bindir}/pango-segmentation
