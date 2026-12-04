@@ -6,13 +6,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           podman
-Version:        5.8.2
+Version:        6.2.0
 Release:        %autorelease
 Summary:        Manage containers, images, pods, and their volumes
 License:        Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0
 URL:            https://podman.io/
 VCS:            git:https://github.com/podman-container-tools/podman
-#!RemoteAsset:  sha256:b20ea65afc5a58ea1cea019bd51a5d84eb9042d25d3eb82c55010c8815732d84
+#!RemoteAsset:  sha256:cb182273c5c5e3ea079f8f88a9a30a574d247f80e0b9dd9c02df1d2e6f6f3705
 Source0:        https://github.com/podman-container-tools/podman/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -32,7 +32,7 @@ BuildOption(install):  ETCDIR=%{_sysconfdir}
 BuildOption(install):  LIBEXECDIR=%{_libexecdir}
 
 BuildRequires:  gcc
-BuildRequires:  go
+BuildRequires:  go >= 1.26.8
 BuildRequires:  groff
 BuildRequires:  make
 BuildRequires:  man
@@ -45,11 +45,14 @@ BuildRequires:  pkgconfig(systemd)
 BuildRequires:  python
 BuildRequires:  systemd-rpm-macros
 
-Requires:       containers-common
+Conflicts:      buildah < 1.44.0
+Conflicts:      skopeo < 1.23.0
+Requires:       aardvark-dns >= 2.0.0
+Requires:       containers-common >= 0.68.0
 Requires:       conmon
 Requires:       crun
+Requires:       netavark >= 2.0.0
 Requires:       passt
-Requires:       netavark
 Requires:       tini
 
 %description
@@ -63,8 +66,9 @@ containers.
 %install -a
 ln -s %{_bindir}/tini %{buildroot}%{_libexecdir}/podman/catatonit
 
-# TODO: enable tests when we have bats
 %check
+./bin/podman --version
+./bin/podman-remote --version
 
 %files
 %doc README.md CONTRIBUTING.md install.md transfer.md
