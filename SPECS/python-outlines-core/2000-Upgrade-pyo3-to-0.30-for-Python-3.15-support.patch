@@ -1,0 +1,68 @@
+From 3bb4b0963baed38f3881e8b2e3a3fb28b171a921 Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 16:17:53 +0800
+Subject: [PATCH] Upgrade pyo3 to 0.30 for Python 3.15 support
+
+---
+ Cargo.toml                 | 5 ++---
+ src/python_bindings/mod.rs | 6 +++---
+ 2 files changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 74aa61a..8b78325 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,9 +10,8 @@ rust-version = "1.85.0"
+ [dependencies]
+ once_cell = "1.20"
+ thiserror = "2.0"
+-pyo3 = { version = "0.27", features = ["extension-module"], optional = true }
++pyo3 = { version = "0.30", features = ["extension-module"], optional = true }
+ regex = "1.10.6"
+-serde-pyobject = { version = "0.8.0", optional = true }
+ serde_json = { version = "1.0", features = ["preserve_order"] }
+ serde = {version = "1.0", features = ["derive"]}
+ bincode = "2.0.1"
+@@ -33,7 +32,7 @@ default-features = false
+ 
+ [features]
+ default = ["hugginface-hub"]
+-python-bindings = ["pyo3", "pyo3/generate-import-lib", "serde-pyobject"]
++python-bindings = ["pyo3", "pyo3/generate-import-lib"]
+ hugginface-hub = ["hf-hub", "tokenizers/http",  "tokenizers/rustls-tls"]
+ 
+ [lib]
+diff --git a/src/python_bindings/mod.rs b/src/python_bindings/mod.rs
+index a7b1e5f..51fbf55 100644
+--- a/src/python_bindings/mod.rs
++++ b/src/python_bindings/mod.rs
+@@ -24,7 +24,7 @@ macro_rules! type_name {
+ }
+ 
+ /// Guide object based on Index.
+-#[pyclass(name = "Guide", module = "outlines_core")]
++#[pyclass(name = "Guide", module = "outlines_core", from_py_object)]
+ #[derive(Clone, Debug, PartialEq, Encode, Decode)]
+ pub struct PyGuide {
+     state: StateId,
+@@ -233,7 +233,7 @@ impl PyGuide {
+ }
+ 
+ /// Index object based on regex and vocabulary.
+-#[pyclass(name = "Index", module = "outlines_core")]
++#[pyclass(name = "Index", module = "outlines_core", from_py_object)]
+ #[derive(Clone, Debug, PartialEq, Encode, Decode)]
+ pub struct PyIndex(Arc<Index>);
+ 
+@@ -321,7 +321,7 @@ impl PyIndex {
+ }
+ 
+ /// LLM vocabulary.
+-#[pyclass(name = "Vocabulary", module = "outlines_core")]
++#[pyclass(name = "Vocabulary", module = "outlines_core", from_py_object)]
+ #[derive(Clone, Debug, Encode, Decode)]
+ pub struct PyVocabulary(Vocabulary);
+ 
+-- 
+2.56.1
+

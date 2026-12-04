@@ -19,6 +19,9 @@ URL:            https://github.com/dottxt-ai/outlines-core
 Source0:        https://files.pythonhosted.org/packages/source/o/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildSystem:    pyproject
 
+# error: the configured Python version (3.15) is newer than PyO3's maximum supported version (3.14
+Patch2000:      2000-Upgrade-pyo3-to-0.30-for-Python-3.15-support.patch
+
 BuildOption(install):  -l %{pypi_name}
 # No module named 'mlx'
 BuildOption(check):  -e outlines_core.kernels.mlx
@@ -37,9 +40,9 @@ BuildRequires:  crate(bincode-2/default) >= 2.0.1
 BuildRequires:  crate(hf-hub-0.4/rustls-tls) >= 0.4.1
 BuildRequires:  crate(hf-hub-0.4/ureq) >= 0.4.1
 BuildRequires:  crate(once-cell-1/default) >= 1.20
-BuildRequires:  crate(pyo3-0.27/default) >= 0.27.0
-BuildRequires:  crate(pyo3-0.27/extension-module) >= 0.27.0
-BuildRequires:  crate(pyo3-0.27/generate-import-lib) >= 0.27.0
+BuildRequires:  crate(pyo3-0.30/default) >= 0.30.1
+BuildRequires:  crate(pyo3-0.30/extension-module) >= 0.30.1
+BuildRequires:  crate(pyo3-0.30/generate-import-lib) >= 0.30.1
 BuildRequires:  crate(regex-1/default) >= 1.10.6
 BuildRequires:  crate(regex-automata-0.4/default) >= 0.4.9
 BuildRequires:  crate(rustc-hash-2/default) >= 2.1.0
