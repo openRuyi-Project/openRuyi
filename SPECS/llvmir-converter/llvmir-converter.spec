@@ -20,6 +20,10 @@ Source0:        https://github.com/openRuyi-Project/llvmir-converter/archive/%{g
 
 BuildRequires:  clang22
 BuildRequires:  llvm22-devel
+BuildRequires:  clang23
+BuildRequires:  llvm23-devel
+BuildRequires:  clang24
+BuildRequires:  llvm24-devel
 BuildRequires:  make
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  systemd-rpm-macros
