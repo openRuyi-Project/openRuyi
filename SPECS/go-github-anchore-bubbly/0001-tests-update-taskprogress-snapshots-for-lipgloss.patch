@@ -1,0 +1,50 @@
+diff -uNr a/bubbles/taskprogress/__snapshots__/model_test.snap b/bubbles/taskprogress/__snapshots__/model_test.snap
+--- a/bubbles/taskprogress/__snapshots__/model_test.snap
++++ b/bubbles/taskprogress/__snapshots__/model_test.snap
+@@ -1,18 +1,18 @@
+ 
+ [TestModel_View/in_progress_without_progress_bar - 1]
+- ⠋ Doing work                                [working]                                     at home
++ ⠋ Doing work                                [working]                                    at home 
+ ---
+ 
+ [TestModel_View/in_progress_with_progress_bar - 1]
+- ⠋ Doing work                                --------------------  [working]               at home
++ ⠋ Doing work                                --------------------  [working]              at home 
+ ---
+ 
+ [TestModel_View/successfully_finished_hides_progress_bar - 1]
+- ✔ Did work                                  [done!]                                       at home
++ ✔ Did work                                  [done!]                                      at home 
+ ---
+ 
+ [TestModel_View/successfully_finished_keeps_progress_bar_shown - 1]
+- ✔ Did work                                  --------------------  [done!]                 at home
++ ✔ Did work                                  --------------------  [done!]                at home 
+ ---
+ 
+ [TestModel_View/no_context - 1]
+@@ -20,19 +20,19 @@
+ ---
+ 
+ [TestModel_View/multiple_hints - 1]
+- ⠋ Doing work                                [working] [info++] [info!++]                  at home
++ ⠋ Doing work                                [working] [info++] [info!++]                 at home 
+ ---
+ 
+ [TestModel_View/error - 1]
+- ✘ Failed at work :(                         [working]                                     at home
++ ✘ Failed at work :(                         [working]                                    at home 
+ ---
+ 
+ [TestModel_View/hide_stage_on_success - 1]
+- ✔ Did work                                                                                at home
++ ✔ Did work                                                                               at home 
+ ---
+ 
+ [TestModel_View/respond_to_title_width - 1]
+- ✔ Did work              [done!]                                                           at home
++ ✔ Did work              [done!]                                                          at home 
+ ---
+ 
+ [TestModel_View/successfully_can_hide_the_entire_line - 1]
