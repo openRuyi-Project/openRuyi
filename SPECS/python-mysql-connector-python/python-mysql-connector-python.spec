@@ -27,6 +27,8 @@ BuildSystem:    pyproject
 
 # Force pure Python wheel when C extension is disabled.
 Patch2000:      2000-pure-python-wheel.patch
+# Use ssl.TLSVersion instead of removed ssl.PROTOCOL_TLSv1* constants on Python 3.15.
+Patch2001:      2001-Use-ssl.TLSVersion-for-Python-3.15.patch
 
 BuildOption(install):  -l mysql
 # Skip OCI auth plugins: Package 'oci' is not installed.
