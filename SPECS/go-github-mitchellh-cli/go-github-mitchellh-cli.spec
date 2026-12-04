@@ -7,10 +7,6 @@
 %define _name           cli
 %define go_import_path  github.com/mitchellh/cli
 
-# Some tests exercise interactive/terminal behaviour and timing, which the
-# isolated build sandbox restricts; run them but tolerate the failures.
-%define go_test_ignore_failure 1
-
 Name:           go-github-mitchellh-cli
 Version:        1.1.5
 Release:        %autorelease
@@ -24,20 +20,19 @@ BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
+BuildRequires:  go(github.com/Masterminds/sprig/v3)
 BuildRequires:  go(github.com/armon/go-radix)
 BuildRequires:  go(github.com/bgentry/speakeasy)
 BuildRequires:  go(github.com/fatih/color)
-BuildRequires:  go(github.com/hashicorp/errwrap)
-BuildRequires:  go(github.com/hashicorp/go-multierror)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/posener/complete)
 
 Provides:       go(github.com/mitchellh/cli) = %{version}
 
+Requires:       go(github.com/Masterminds/sprig/v3)
 Requires:       go(github.com/armon/go-radix)
 Requires:       go(github.com/bgentry/speakeasy)
 Requires:       go(github.com/fatih/color)
-Requires:       go(github.com/hashicorp/go-multierror)
 Requires:       go(github.com/mattn/go-isatty)
 Requires:       go(github.com/posener/complete)
 
@@ -47,8 +42,8 @@ flag parsing, help output and shell autocompletion. It is the CLI framework
 used by the hashicorp/serf agent command.
 
 %files
-%doc README*
-%license LICENSE*
+%doc README.md
+%license LICENSE
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog

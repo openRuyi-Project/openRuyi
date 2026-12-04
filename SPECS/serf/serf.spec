@@ -1,11 +1,16 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: tangyihong <yihong.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           serf
 %define go_import_path  github.com/hashicorp/serf
+
+# Run test packages serially because agents share fixed loopback ports.
+# Skip mDNS discovery, Unix syslog delivery, and two gossip tests that fail in OBS.
+%global go_test_flags_default -v -p 1 -skip '^(TestCommandRun_mDNS|TestSyslogFilter|TestSerf_eventsUser|TestSerf_SnapshotRecovery)$'
 
 Name:           serf
 Version:        0.10.1
@@ -17,12 +22,15 @@ URL:            https://github.com/hashicorp/serf
 Source0:        https://github.com/hashicorp/serf/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildSystem:    golang
 
+# Align the metrics Label type with memberlist and fix Go vet format errors.
+Patch2000:      2000-align-memberlist-metrics-import.patch
+
 BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/armon/circbuf)
-BuildRequires:  go(github.com/armon/go-metrics)
+BuildRequires:  go(github.com/hashicorp/go-metrics)
 BuildRequires:  go(github.com/hashicorp/go-msgpack)
 BuildRequires:  go(github.com/hashicorp/go-syslog)
 BuildRequires:  go(github.com/hashicorp/logutils)
@@ -42,9 +50,15 @@ Summary:        Service orchestration and membership using a gossip protocol (so
 BuildArch:      noarch
 Provides:       go(github.com/hashicorp/serf) = %{version}
 Requires:       go(github.com/armon/circbuf)
-Requires:       go(github.com/armon/go-metrics)
+Requires:       go(github.com/hashicorp/go-metrics)
 Requires:       go(github.com/hashicorp/go-msgpack)
+Requires:       go(github.com/hashicorp/go-syslog)
+Requires:       go(github.com/hashicorp/logutils)
+Requires:       go(github.com/hashicorp/mdns)
 Requires:       go(github.com/hashicorp/memberlist)
+Requires:       go(github.com/mitchellh/cli)
+Requires:       go(github.com/mitchellh/mapstructure)
+Requires:       go(github.com/ryanuber/columnize)
 
 %description -n go-github-hashicorp-serf
 This package contains the source for the github.com/hashicorp/serf Go library
@@ -61,23 +75,18 @@ export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
 install -D -m 0755 %{_builddir}/serf-agent %{buildroot}%{_bindir}/%{_name}
 %buildsystem_golangmodules_install
 
-# The serf agent and some library tests start local servers / probe the
-# network, which the isolated build sandbox restricts. The golang buildsystem's
-# check does not honour go_test_ignore_failure, so run the tests but tolerate
-# the failures explicitly.
 %check
 %{go_common}
 cd %{_builddir}/go/src/%{go_import_path}
-%__go test %{shrink:%{go_test_flags_default}} ./... || :
+%__go test %{shrink:%{go_test_flags_default}} ./...
 
 %files
-%doc README*
-%license LICENSE*
+%doc README.md
+%license LICENSE
 %{_bindir}/%{_name}
 
 %files -n go-github-hashicorp-serf
-%doc README*
-%license LICENSE*
+%license LICENSE
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
