@@ -1,0 +1,33 @@
+From 35030408502d8b64d75103013eae153fd11ebe61 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 18:23:26 +0800
+Subject: [PATCH] [FFI] Add __dict__ and __weakref__ to
+ TVMDerivedObject.__slots__
+
+Backport the runtime/support.py change from
+https://github.com/apache/tvm/commit/de81d8fac7f3e7ab287d75ddebf44749df8f9c0b
+(apache/tvm#18938), with __weakref__ also included.
+
+Once tvm-ffi 0.1.12 enforces __slots__ on base classes, TileLang's derived
+visitors need __dict__ (for _inst) and __weakref__. The other hunks from
+the upstream commit do not apply to this vendored TVM snapshot.
+---
+ 3rdparty/tvm/python/tvm/runtime/support.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/3rdparty/tvm/python/tvm/runtime/support.py b/3rdparty/tvm/python/tvm/runtime/support.py
+index 07145a7..73876c1 100644
+--- a/3rdparty/tvm/python/tvm/runtime/support.py
++++ b/3rdparty/tvm/python/tvm/runtime/support.py
+@@ -151,6 +151,8 @@ def derived_object(cls: Type[T]) -> Type[T]:
+     class TVMDerivedObject(metadata["cls"]):  # type: ignore
+         """The derived object to avoid cyclic dependency."""
+ 
++        __slots__ = ("__dict__", "__weakref__",)
++
+         _cls = cls
+         _type = "TVMDerivedObject"
+ 
+-- 
+2.53.0
+
