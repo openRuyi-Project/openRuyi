@@ -1,17 +1,17 @@
-From c380725c6bf685a66155cb351b26c8e543a65ad9 Mon Sep 17 00:00:00 2001
+From 0aa3f67d6f2764054af960115a19165a91096e3e Mon Sep 17 00:00:00 2001
 From: CHEN Xuan <chenxuan@iscas.ac.cn>
 Date: Thu, 20 Aug 2026 18:49:42 +0800
 Subject: [PATCH] Add HIP version detection
 
 ---
- torchvision/csrc/vision.cpp | 3 +++
+ torchvision/csrc/vision_stable.cpp | 3 +++
  1 file changed, 3 insertions(+)
 
-diff --git a/torchvision/csrc/vision.cpp b/torchvision/csrc/vision.cpp
-index 6cd289d..f834126 100644
---- a/torchvision/csrc/vision.cpp
-+++ b/torchvision/csrc/vision.cpp
-@@ -7,6 +7,7 @@
+diff --git a/torchvision/csrc/vision_stable.cpp b/torchvision/csrc/vision_stable.cpp
+index 9342274..64dedc1 100644
+--- a/torchvision/csrc/vision_stable.cpp
++++ b/torchvision/csrc/vision_stable.cpp
+@@ -16,6 +16,7 @@
  #endif
  #ifdef WITH_HIP
  #include <hip/hip_runtime.h>
@@ -19,7 +19,7 @@ index 6cd289d..f834126 100644
  #endif
  
  // If we are in a Windows environment, we need to define
-@@ -22,6 +23,8 @@ int64_t cuda_version() {
+@@ -31,6 +32,8 @@ int64_t cuda_version() {
  #ifdef WITH_CUDA
    // looks like 12060, 12080, etc.
    return CUDA_VERSION;
