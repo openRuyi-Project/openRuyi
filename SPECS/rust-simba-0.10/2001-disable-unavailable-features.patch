@@ -1,0 +1,44 @@
+Subject: [PATCH] Omit optional integrations unavailable in openRuyi
+
+Distribution-only: do not expose features whose dependencies cannot be
+installed from the distribution repositories.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -46,16 +46,8 @@
+ [features]
+ default = ["std"]
+ libm = ["num-traits/libm"]
+-partial_fixed_point_support = [
+-    "fixed",
+-    "cordic",
+-]
+ portable_simd = ["std"]
+ rkyv-serialize = ["rkyv"]
+-serde_serialize = [
+-    "serde",
+-    "fixed/serde",
+-]
+ std = ["wide/std"]
+ 
+ [lib]
+@@ -65,19 +57,6 @@
+ [dependencies.approx]
+ version = "0.5"
+ default-features = false
+-
+-[dependencies.cordic]
+-version = "0.1"
+-optional = true
+-
+-[dependencies.decimal]
+-version = "2.0"
+-optional = true
+-default-features = false
+-
+-[dependencies.fixed]
+-version = "1"
+-optional = true
+ 
+ [dependencies.libm_force]
+ version = "0.2.15"
