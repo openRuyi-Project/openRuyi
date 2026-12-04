@@ -1,0 +1,35 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: retain offline dependency search paths and build mode
+Upstream: https://github.com/go-critic/go-critic/blob/v0.15.0/checkers/internal/linttest/integration.go
+Status: pending
+
+Integration fixtures use a private GOPATH but also import ruleguard's DSL.
+Preserve the parent search paths after the fixture path and honor an
+explicit GO111MODULE setting. Otherwise go/build searches module metadata
+instead of the installed GOPATH source. Keep every integration case and
+golden comparison unchanged, retaining auto mode when no mode was set.
+
+--- a/checkers/internal/linttest/integration.go
++++ b/checkers/internal/linttest/integration.go
+@@ -76,13 +76,18 @@
+ 			goldenDataCache[goldenFile] = want
+ 		}
+ 
++		// Honor an explicit build mode, as offline GOPATH builds require.
++		moduleMode := os.Getenv("GO111MODULE")
++		if moduleMode == "" {
++			moduleMode = "auto"
++		}
+ 		// Get the actual execution output.
+ 		cmd := exec.Command(gocritic, runParams...)
+ 		cmd.Env = append([]string{}, os.Environ()...) // Copy parent env
+ 		cmd.Env = append(cmd.Env,
+-			// Override GOPATH.
+-			"GOPATH="+gopath,
+-			"GO111MODULE=auto")
++			// Keep fixture imports first, then retain offline dependencies.
++			"GOPATH="+gopath+string(os.PathListSeparator)+os.Getenv("GOPATH"),
++			"GO111MODULE="+moduleMode)
+ 
+ 		out, err := cmd.CombinedOutput()
+ 		out = bytes.TrimSpace(out)
