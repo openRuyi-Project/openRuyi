@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global _test_target test
 
 Name:           zxcvbn-c
-Version:        2.6
+Version:        2.7
 Release:        %autorelease
 Summary:        Password strength estimation library
 License:        MIT
 URL:            https://github.com/tsyrogit/zxcvbn-c
-#!RemoteAsset:  sha256:11e39f6776f9c82c68b2acb94336e32697d4ab6cdb4ac16f9583ccbdd735113a
+#!RemoteAsset:  sha256:0548647d8cda5c0d52e6e00cd6896005f2813869f9ed93c245536129e3bd3f4b
 Source0:        https://github.com/tsyrogit/zxcvbn-c/archive/refs/tags/v%{version}.tar.gz#/zxcvbn-c-%{version}.tar.gz
 BuildSystem:    autotools
 
