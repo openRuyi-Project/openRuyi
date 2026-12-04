@@ -1,53 +1,44 @@
 # Patch purpose:
-# - Preserve system protobuf's required Abseil link dependency when Paddle
-#   reconstructs its own protobuf imported targets.
+# - Preserve system protobuf's full transitive link dependencies (Abseil,
+#   utf8_validity, etc.) via pkg-config when Paddle reconstructs its own
+#   protobuf imported targets.
 # Why this patch exists:
-# - openRuyi protobuf is linked against Abseil. Paddle creates protobuf,
-#   protobuf_lite, and libprotoc imported targets from raw library paths, which
-#   drops the interface dependency normally carried by system CMake targets.
-# - On riscv64 this made eager_generator fail to link with a missing
-#   absl_raw_hash_set DSO.
+# - openRuyi protobuf 36.x links against multiple Abseil libraries (including
+#   libabsl_log_internal_conditions, libabsl_raw_hash_set, etc.). Paddle
+#   creates protobuf, protobuf_lite, and libprotoc imported targets from raw
+#   library paths, dropping those transitive link dependencies.
+# - Querying protobuf.pc / protobuf-lite.pc via PkgConfig avoids colliding
+#   with protobuf::* targets already defined by FindProtobuf.cmake.
 
 diff --git a/cmake/external/protobuf.cmake b/cmake/external/protobuf.cmake
 index 61ebedd..b3c87c3 100755
 --- a/cmake/external/protobuf.cmake
 +++ b/cmake/external/protobuf.cmake
-@@ -99,6 +99,11 @@ macro(PROMPT_PROTOBUF_LIB)
-   message(STATUS "Protobuf version: ${PROTOBUF_VERSION}")
-   include_directories(${PROTOBUF_INCLUDE_DIR})
- 
-+  if(WITH_SYSTEM_THIRD_PARTY)
-+    find_package(absl CONFIG REQUIRED)
-+    set(PROTOBUF_SYSTEM_ABSL_DEPS absl::raw_hash_set)
-+  endif()
-+
-   # Assuming that all the protobuf libraries are of the same type.
-   if(${PROTOBUF_LIBRARY} MATCHES ${CMAKE_STATIC_LIBRARY_SUFFIX})
-     set(protobuf_LIBTYPE STATIC)
-@@ -110,14 +115,26 @@ macro(PROMPT_PROTOBUF_LIB)
- 
-   add_library(protobuf ${protobuf_LIBTYPE} IMPORTED GLOBAL)
-   set_property(TARGET protobuf PROPERTY IMPORTED_LOCATION ${PROTOBUF_LIBRARY})
-+  if(PROTOBUF_SYSTEM_ABSL_DEPS)
-+    set_property(TARGET protobuf PROPERTY INTERFACE_LINK_LIBRARIES
-+                                           ${PROTOBUF_SYSTEM_ABSL_DEPS})
-+  endif()
- 
-   add_library(protobuf_lite ${protobuf_LIBTYPE} IMPORTED GLOBAL)
-   set_property(TARGET protobuf_lite PROPERTY IMPORTED_LOCATION
-                                              ${PROTOBUF_LITE_LIBRARY})
-+  if(PROTOBUF_SYSTEM_ABSL_DEPS)
-+    set_property(TARGET protobuf_lite PROPERTY INTERFACE_LINK_LIBRARIES
-+                                                ${PROTOBUF_SYSTEM_ABSL_DEPS})
-+  endif()
- 
-   add_library(libprotoc ${protobuf_LIBTYPE} IMPORTED GLOBAL)
-   set_property(TARGET libprotoc PROPERTY IMPORTED_LOCATION
-                                              ${PROTOBUF_PROTOC_LIBRARY})
-+  if(PROTOBUF_SYSTEM_ABSL_DEPS)
-+    set_property(TARGET libprotoc PROPERTY INTERFACE_LINK_LIBRARIES
-+                                             ${PROTOBUF_SYSTEM_ABSL_DEPS})
-+  endif()
- 
+@@ -121,6 +121,27 @@ macro(PROMPT_PROTOBUF_LIB)
    add_executable(protoc IMPORTED GLOBAL)
    set_property(TARGET protoc PROPERTY IMPORTED_LOCATION
+                                       ${PROTOBUF_PROTOC_EXECUTABLE})
++
++  if(WITH_SYSTEM_THIRD_PARTY)
++    find_package(PkgConfig REQUIRED)
++    pkg_check_modules(SYSTEM_PROTOBUF REQUIRED protobuf)
++    pkg_check_modules(SYSTEM_PROTOBUF_LITE REQUIRED protobuf-lite)
++    set(PROTOBUF_SYSTEM_LINK_LIBS ${SYSTEM_PROTOBUF_LINK_LIBRARIES})
++    list(REMOVE_ITEM PROTOBUF_SYSTEM_LINK_LIBS ${PROTOBUF_LIBRARY})
++    set(PROTOBUF_LITE_SYSTEM_LINK_LIBS ${SYSTEM_PROTOBUF_LITE_LINK_LIBRARIES})
++    list(REMOVE_ITEM PROTOBUF_LITE_SYSTEM_LINK_LIBS ${PROTOBUF_LITE_LIBRARY})
++    if(PROTOBUF_SYSTEM_LINK_LIBS)
++      set_property(TARGET protobuf PROPERTY INTERFACE_LINK_LIBRARIES
++                                            ${PROTOBUF_SYSTEM_LINK_LIBS})
++      set_property(TARGET libprotoc PROPERTY INTERFACE_LINK_LIBRARIES
++                                             ${PROTOBUF_SYSTEM_LINK_LIBS})
++    endif()
++    if(PROTOBUF_LITE_SYSTEM_LINK_LIBS)
++      set_property(TARGET protobuf_lite PROPERTY INTERFACE_LINK_LIBRARIES
++                                                 ${PROTOBUF_LITE_SYSTEM_LINK_LIBS})
++    endif()
++  endif()
++
+   # FIND_Protobuf.cmake uses `Protobuf_PROTOC_EXECUTABLE`.
+   # make `protobuf_generate_cpp` happy.
+   set(Protobuf_PROTOC_EXECUTABLE ${PROTOBUF_PROTOC_EXECUTABLE})
