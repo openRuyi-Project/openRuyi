@@ -11,7 +11,7 @@
 
 %global maj_ver 23
 %global min_ver 1
-%global patch_ver 5
+%global patch_ver 7
 #global rc_ver rc3
 
 %bcond check 0
@@ -78,7 +78,7 @@ Summary:        The Low Level Virtual Machine (%{maj_ver})
 License:        Apache-2.0 WITH LLVM-exception OR NCSA
 URL:            http://llvm.org
 VCS:            git:https://github.com/llvm/llvm-project.git
-#!RemoteAsset:  sha256:fb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e
+#!RemoteAsset:  sha256:dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c
 Source0:        https://github.com/llvm/llvm-project/releases/download/llvmorg-%{maj_ver}.%{min_ver}.%{patch_ver}%{?rc_ver:-%{rc_ver}}/%{src_tarball_dir}.tar.xz
 
 # please keep the patches in different groups for easier maintenance
