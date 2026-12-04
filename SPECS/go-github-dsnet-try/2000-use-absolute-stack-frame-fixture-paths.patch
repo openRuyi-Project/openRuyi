@@ -1,0 +1,46 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 07:52:00 +0800
+Subject: [PATCH] Use absolute file names in stack-frame fixtures
+
+A relative line directive can resolve against the source directory when
+building in GOPATH mode. Use an absolute synthetic path, as TestF already
+does, and continue checking the exact file name and line number.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/try_test.go
++++ b/try_test.go
+@@ -114,26 +114,26 @@
+ func TestFrame(t *testing.T) {
+ 	t.Run("E", func(t *testing.T) {
+ 		defer try.Recover(func(err error, frame runtime.Frame) {
+-			if frame.File != "x.go" {
+-				t.Errorf("want File=x.go, got %q", frame.File)
++			if frame.File != "/full/path/to/x.go" {
++				t.Errorf("want File=/full/path/to/x.go, got %q", frame.File)
+ 			}
+ 			if frame.Line != 4 {
+ 				t.Errorf("want Line=4, got %d", frame.Line)
+ 			}
+ 		})
+-//line x.go:4
++//line /full/path/to/x.go:4
+ 		try.E(errors.New("crash and burn"))
+ 	})
+ 	t.Run("E3", func(t *testing.T) {
+ 		defer try.Recover(func(err error, frame runtime.Frame) {
+-			if frame.File != "x.go" {
+-				t.Errorf("want File=x.go, got %q", frame.File)
++			if frame.File != "/full/path/to/x.go" {
++				t.Errorf("want File=/full/path/to/x.go, got %q", frame.File)
+ 			}
+ 			if frame.Line != 4 {
+ 				t.Errorf("want Line=4, got %d", frame.Line)
+ 			}
+ 		})
+-//line x.go:4
++//line /full/path/to/x.go:4
+ 		try.E3(failure())
+ 	})
+ }

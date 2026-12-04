@@ -1,0 +1,45 @@
+From 4edbaaba0dbebd4f11521ff65fff46f6983fc75e Mon Sep 17 00:00:00 2001
+From: Jack Christensen <jack@jackchristensen.com>
+Date: Fri, 21 Aug 2026 01:19:13 +0000
+Subject: [PATCH] devcontainer uses Go 1.27 + fix test on Go 1.27
+
+[Backport: Keep only the JSON assertion fix. v5.5.4 has no ScanArgError.FieldName; retain compatibility with Go 1.19 using reflect.TypeOf.]
+
+Upstream-Status: Backport [https://github.com/jackc/pgx/commit/85b35a827aeac67cbcebd8a0262efbb8fb73ec4c]
+
+(cherry picked from commit 85b35a827aeac67cbcebd8a0262efbb8fb73ec4c)
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ values_test.go | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/values_test.go b/values_test.go
+index 5369b83..3dafe0d 100644
+--- a/values_test.go
++++ b/values_test.go
+@@ -3,6 +3,7 @@ package pgx_test
+ import (
+ 	"bytes"
+ 	"context"
++	"encoding/json"
+ 	"net"
+ 	"os"
+ 	"reflect"
+@@ -215,9 +216,14 @@ func testJSONInt16ArrayFailureDueToOverflow(t *testing.T, conn *pgx.Conn, typena
+ 	input := []int{1, 2, 234432}
+ 	var output []int16
+ 	err := conn.QueryRow(context.Background(), "select $1::"+typename, input).Scan(&output)
+-	if err == nil || err.Error() != "can't scan into dest[0]: json: cannot unmarshal number 234432 into Go value of type int16" {
+-		t.Errorf("%s: Expected *json.UnmarkalTypeError, but got %v", typename, err)
+-	}
++	var scanErr pgx.ScanArgError
++	require.ErrorAs(t, err, &scanErr)
++	assert.Equal(t, 0, scanErr.ColumnIndex)
++
++	var jsonErr *json.UnmarshalTypeError
++	require.ErrorAs(t, err, &jsonErr)
++	assert.Equal(t, "number 234432", jsonErr.Value)
++	assert.Equal(t, reflect.TypeOf(int16(0)), jsonErr.Type)
+ }
+ 
+ func testJSONStruct(t *testing.T, conn *pgx.Conn, typename string) {
