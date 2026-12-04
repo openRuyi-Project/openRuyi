@@ -1,0 +1,83 @@
+From 44031ddbbf0f190178adae9e6ef38cd067d78b21 Mon Sep 17 00:00:00 2001
+From: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 18:02:14 +0800
+Subject: [PATCH] Drop optional prerelease sea-orm-arrow dependency
+
+The optional sea-orm-arrow dependency uses prerelease requirement
+2.0.0-rc, which maps to an unresolvable RPM capability key across weak
+feature declarations in default features (with-chrono, with-time,
+with-rust_decimal). Drop the unused optional Arrow integration.
+
+Signed-off-by: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+---
+ Cargo.toml | 15 ---------------
+ 1 file changed, 15 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index c3582ab..2fe5805 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -49,7 +49,6 @@ features = [
+     "postgres-array",
+     "postgres-vector",
+     "with-ipnetwork",
+-    "with-arrow",
+     "stream",
+ ]
+ rustdoc-args = [
+@@ -156,26 +155,19 @@ tests-features = [
+     "postgres-array",
+     "rbac",
+     "schema-sync",
+-    "with-arrow",
+     "with-bigdecimal",
+     "with-ipnetwork",
+ ]
+ tracing-spans = []
+-with-arrow = [
+-    "sea-orm-arrow",
+-    "sea-orm-macros/with-arrow",
+-]
+ with-bigdecimal = [
+     "bigdecimal",
+     "sea-query/with-bigdecimal",
+     "sea-query-sqlx?/with-bigdecimal",
+-    "sea-orm-arrow?/with-bigdecimal",
+ ]
+ with-chrono = [
+     "chrono",
+     "sea-query/with-chrono",
+     "sea-query-sqlx?/with-chrono",
+-    "sea-orm-arrow?/with-chrono",
+ ]
+ with-ipnetwork = [
+     "ipnetwork",
+@@ -205,13 +197,11 @@ with-rust_decimal = [
+     "rust_decimal",
+     "sea-query/with-rust_decimal",
+     "sea-query-sqlx?/with-rust_decimal",
+-    "sea-orm-arrow?/with-rust_decimal",
+ ]
+ with-time = [
+     "time",
+     "sea-query/with-time",
+     "sea-query-sqlx?/with-time",
+-    "sea-orm-arrow?/with-time",
+ ]
+ with-uuid = [
+     "uuid",
+@@ -540,11 +530,6 @@ features = ["std"]
+ optional = true
+ default-features = false
+ 
+-[dependencies.sea-orm-arrow]
+-version = "2.0.0-rc"
+-optional = true
+-default-features = false
+-
+ [dependencies.sea-orm-macros]
+ version = "~2.0.0"
+ features = [
+-- 
+2.54.0
+
