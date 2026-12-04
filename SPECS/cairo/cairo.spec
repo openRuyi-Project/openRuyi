@@ -9,13 +9,13 @@
 %bcond gtk_doc 0
 
 Name:           cairo
-Version:        1.18.4
+Version:        1.18.6
 Release:        %autorelease
 Summary:        A 2D graphics library
 License:        LGPL-2.1-only OR MPL-1.1
 URL:            https://cairographics.org
-VCS:            git:git://anongit.freedesktop.org/git/cairo
-#!RemoteAsset
+VCS:            git:https://gitlab.freedesktop.org/cairo/cairo.git
+#!RemoteAsset:  sha256:1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4
 Source0:        https://cairographics.org/releases/%{name}-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -32,7 +32,7 @@ BuildOption(conf):  -Dtests=disabled
 BuildOption(conf):  -Dxcb=enabled
 BuildOption(conf):  -Dxlib=enabled
 
-BuildRequires:  meson
+BuildRequires:  meson >= 1.3
 %if %{with gtk_doc}
 BuildRequires:  gtk-doc
 %endif
@@ -155,4 +155,4 @@ This package contains tools for working with the cairo graphics library.
 %{_libdir}/cairo/
 
 %changelog
-%{?autochangelog}
+%autochangelog
