@@ -1,0 +1,19 @@
+Subject: [PATCH] Omit optional integrations unavailable in openRuyi
+
+Distribution-only: do not expose features whose dependencies cannot be
+installed from the distribution repositories.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -60,11 +60,6 @@
+ [dependencies.itoa]
+ version = "1.0"
+ 
+-[dependencies.malloc_size_of]
+-version = "0.1"
+-optional = true
+-default-features = false
+-
+ [dependencies.phf]
+ version = "0.13.1"
+ features = ["macros"]
