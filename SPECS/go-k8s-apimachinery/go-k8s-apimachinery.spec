@@ -7,59 +7,35 @@
 
 %define _name           apimachinery
 %define go_import_path  k8s.io/apimachinery
-# managedfields tests expect api/openapi-spec/swagger.json from the full
-# kubernetes repository, but the standalone apimachinery archive lacks it. - HNO3Miracle
-%define go_test_exclude %{shrink:
-    %{go_import_path}/pkg/util/managedfields
-    %{go_import_path}/pkg/util/managedfields/internal
-}
 
 Name:           go-k8s-apimachinery
-Version:        0.36.2
+Version:        0.37.0
 Release:        %autorelease
 Summary:        Shared Kubernetes API machinery for Go
 License:        Apache-2.0
 URL:            https://github.com/kubernetes/apimachinery
-#!RemoteAsset:  sha256:10fe89c116f303013cc123ff5b4f4a40c55a4d4c89d39e30da0278bb3284b674
+#!RemoteAsset:  sha256:b8041a0d3012554193e1334a8df83085d6f294cc8cfc66595e7aecef5c587a54
 Source0:        https://github.com/kubernetes/apimachinery/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
+# Shared OpenAPI test fixture omitted from standalone staging repositories.
+#!RemoteAsset:  sha256:956ddae3b12acc08a715aea0411a168a36d5989b3e7185deeb6bf46b7dac19cf
+Source1:        https://github.com/kubernetes/kubernetes/archive/refs/tags/v1.37.0.tar.gz#/kubernetes-1.37.0.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
-# Tolerate Go 1.27 json/v2 UTF-8 encoding in serializer tests.
-Patch0:         0001-Tolerate-json-v2-invalid-UTF-8-munging-in-unstructured-serialization-tests.patch
-
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-BuildRequires:  go(github.com/armon/go-socks5)
-BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/fxamacker/cbor/v2)
-BuildRequires:  go(github.com/go-logr/logr)
-BuildRequires:  go(github.com/go-openapi/jsonpointer)
-BuildRequires:  go(github.com/go-openapi/jsonreference)
-BuildRequires:  go(github.com/go-openapi/swag)
 BuildRequires:  go(github.com/google/gnostic-models)
 BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/google/uuid)
-BuildRequires:  go(github.com/josharian/intern)
-BuildRequires:  go(github.com/json-iterator/go)
-BuildRequires:  go(github.com/mailru/easyjson)
-BuildRequires:  go(github.com/moby/spdystream)
-BuildRequires:  go(github.com/modern-go/concurrent)
-BuildRequires:  go(github.com/modern-go/reflect2)
 BuildRequires:  go(github.com/mxk/go-flowrate)
 BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/spf13/pflag)
 BuildRequires:  go(github.com/stretchr/testify)
-BuildRequires:  go(github.com/x448/float16)
-BuildRequires:  go(go.yaml.in/yaml/v2)
-BuildRequires:  go(go.yaml.in/yaml/v3)
 BuildRequires:  go(golang.org/x/net)
-BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(golang.org/x/time)
-BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/evanphx/json-patch.v4)
 BuildRequires:  go(gopkg.in/inf.v0)
-BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go(k8s.io/klog/v2)
 BuildRequires:  go(k8s.io/kube-openapi)
 BuildRequires:  go(k8s.io/streaming)
@@ -73,35 +49,16 @@ Provides:       go(k8s.io/apimachinery) = %{version}
 Provides:       go(k8s.io/apimachinery/pkg) = %{version}
 Provides:       go(k8s.io/apimachinery/pkg/version) = %{version}
 
-Requires:       go(github.com/armon/go-socks5)
-Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/fxamacker/cbor/v2)
-Requires:       go(github.com/go-logr/logr)
-Requires:       go(github.com/go-openapi/jsonpointer)
-Requires:       go(github.com/go-openapi/jsonreference)
-Requires:       go(github.com/go-openapi/swag)
 Requires:       go(github.com/google/gnostic-models)
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/google/uuid)
-Requires:       go(github.com/josharian/intern)
-Requires:       go(github.com/json-iterator/go)
-Requires:       go(github.com/mailru/easyjson)
-Requires:       go(github.com/moby/spdystream)
-Requires:       go(github.com/modern-go/concurrent)
-Requires:       go(github.com/modern-go/reflect2)
 Requires:       go(github.com/mxk/go-flowrate)
 Requires:       go(github.com/pmezard/go-difflib)
 Requires:       go(github.com/spf13/pflag)
-Requires:       go(github.com/x448/float16)
-Requires:       go(go.yaml.in/yaml/v2)
-Requires:       go(go.yaml.in/yaml/v3)
 Requires:       go(golang.org/x/net)
-Requires:       go(golang.org/x/text)
-Requires:       go(golang.org/x/time)
-Requires:       go(google.golang.org/protobuf)
 Requires:       go(gopkg.in/evanphx/json-patch.v4)
 Requires:       go(gopkg.in/inf.v0)
-Requires:       go(gopkg.in/yaml.v3)
 Requires:       go(k8s.io/klog/v2)
 Requires:       go(k8s.io/kube-openapi)
 Requires:       go(k8s.io/streaming)
@@ -113,6 +70,12 @@ Requires:       go(sigs.k8s.io/yaml)
 
 %description
 apimachinery provides shared Kubernetes API machinery types and helpers for Go.
+
+%check -p
+install -d %{_builddir}/api/openapi-spec
+tar -xOf %{SOURCE1} kubernetes-1.37.0/api/openapi-spec/swagger.json \
+    > %{_builddir}/api/openapi-spec/swagger.json
+export GODEBUG=asynctimerchan=0,httpmuxgo121=0
 
 %files
 %doc CONTRIBUTING.md

@@ -1,0 +1,82 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 08:56:00 +0800
+Subject: [PATCH] Join test controllers before shutting down their fake sources
+
+FakeControllerSource.Shutdown intentionally keeps its mutex locked. Canceling
+without joining the controller can leave its reflector blocked in Watch,
+which is detected by the package's goroutine leak check. Join the controllers
+before source cleanup in the reset, replace and resource-version tests.
+
+Related upstream cleanup fix for TestStoreResourceVersionWithNonMetaTransform:
+https://github.com/kubernetes/kubernetes/commit/12e33808fe1d9a0da6d0cc456bff95ec03021821
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/tools/cache/controller_test.go
++++ b/tools/cache/controller_test.go
+@@ -1009,7 +1009,11 @@
+ func TestReplaceEvents(t *testing.T) {
+ 	_, ctx := ktesting.NewTestContext(t)
+ 	ctx, cancel := context.WithCancel(ctx)
+-	defer cancel()
++	var controllers wait.Group
++	defer func() {
++		cancel()
++		controllers.Wait()
++	}()
+ 	// Test that both atomic and non-atomic replace have the same behavior
+ 	// in regards to events and store state.
+ 	for _, atomic := range []bool{false, true} {
+@@ -1044,7 +1048,7 @@
+ 			},
+ 		}
+ 		c := New(cfg)
+-		go c.RunWithContext(ctx)
++		controllers.StartWithContext(ctx, c.RunWithContext)
+ 		if !WaitForCacheSync(ctx.Done(), c.HasSynced) {
+ 			t.Fatal("Timed out waiting for cache sync")
+ 		}
+@@ -1141,7 +1145,11 @@
+ 		t.Run("atomic "+strconv.FormatBool(atomic), func(t *testing.T) {
+ 			_, ctx := ktesting.NewTestContext(t)
+ 			ctx, cancel := context.WithCancel(ctx)
+-			defer cancel()
++			var controllers wait.Group
++			defer func() {
++				cancel()
++				controllers.Wait()
++			}()
+ 			source := fcache.NewFakeControllerSource()
+ 			pod := &v1.Pod{
+ 				ObjectMeta: metav1.ObjectMeta{
+@@ -1181,7 +1189,7 @@
+ 				},
+ 			}
+ 			c := New(cfg)
+-			go c.RunWithContext(ctx)
++			controllers.StartWithContext(ctx, c.RunWithContext)
+ 			if !WaitForCacheSync(ctx.Done(), c.HasSynced) {
+ 				t.Fatal("Timed out waiting for cache sync")
+ 			}
+@@ -1241,7 +1249,11 @@
+ func TestStoreResourceVersion(t *testing.T) {
+ 	_, ctx := ktesting.NewTestContext(t)
+ 	ctx, cancel := context.WithCancel(ctx)
+-	defer cancel()
++	var controllers wait.Group
++	defer func() {
++		cancel()
++		controllers.Wait()
++	}()
+ 	source := fcache.NewFakeControllerSource()
+ 	source.Add(&v1.Pod{
+ 		ObjectMeta: metav1.ObjectMeta{
+@@ -1276,7 +1288,7 @@
+ 		},
+ 	}
+ 	c := New(cfg)
+-	go c.RunWithContext(ctx)
++	controllers.StartWithContext(ctx, c.RunWithContext)
+ 	if !WaitForCacheSync(ctx.Done(), c.HasSynced) {
+ 		t.Fatal("Timed out waiting for cache sync")
+ 	}

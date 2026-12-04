@@ -1,0 +1,25 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 17:50:00 +0800
+Subject: [PATCH] mvcc: allow concurrent compaction tests on slower builders
+
+The test runs 101 durable compactions while ten goroutines hash the store.
+On the RISC-V OBS worker the store is still making progress when the fixed
+20-second timer expires. Allow five minutes without reducing the revision
+count, concurrency or hash consistency assertions. The goroutine cleanup
+and the outer go test timeout continue to bound failures.
+
+Reference: https://github.com/etcd-io/etcd/blob/v3.7.2/server/storage/mvcc/kvstore_test.go
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/server/storage/mvcc/kvstore_test.go
++++ b/server/storage/mvcc/kvstore_test.go
+@@ -639,7 +639,7 @@
+ 
+ 	select {
+ 	case <-donec:
+-	case <-time.After(20 * time.Second):
++	case <-time.After(5 * time.Minute):
+ 		close(stopc)
+ 		wg.Wait()
+ 		testutil.FatalStack(t, "timeout")

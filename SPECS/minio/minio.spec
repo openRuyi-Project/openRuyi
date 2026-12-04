@@ -26,6 +26,10 @@ Patch2000:      2000-use-renamed-sio-aes-gcm-identifier.patch
 # Go printf analysis rejects quoting the grid test response structure with %q.
 Patch2001:      2001-fix-grid-response-test-format.patch
 
+# The full multipart/compression suite exceeds Go's ten-minute package timeout
+# on OBS while its individual tests continue to pass.
+BuildOption(check):  -timeout=45m
+
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(aead.dev/mtls)
