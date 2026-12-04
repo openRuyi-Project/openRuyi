@@ -1,0 +1,24 @@
+From: Jingwiw <wangjingwei@iscas.ac.cn>
+Subject: [PATCH] reftests: Disable entry transitions in the size-group test
+
+The test compares widget layout. Its two snapshots can capture different
+frames of the entry focus transition even when the layouts match.
+
+---
+diff --git a/testsuite/reftests/meson.build b/testsuite/reftests/meson.build
+--- a/testsuite/reftests/meson.build
++++ b/testsuite/reftests/meson.build
+@@ -374,6 +374,7 @@
+   'sizegroups-basics.css',
+   'sizegroups-basics.ui',
+   'sizegroups-basics.ref.ui',
++  'sizegroups-evolution-identity-page.css',
+   'sizegroups-evolution-identity-page.ui',
+   'sizegroups-evolution-identity-page.ref.ui',
+   'sizegroups-get-preferred-null.ui',
+diff --git a/testsuite/reftests/sizegroups-evolution-identity-page.css b/testsuite/reftests/sizegroups-evolution-identity-page.css
+new file mode 100644
+--- /dev/null
++++ b/testsuite/reftests/sizegroups-evolution-identity-page.css
+@@ -0,0 +1 @@
++entry { transition: none; }
