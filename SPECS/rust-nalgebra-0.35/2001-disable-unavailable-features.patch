@@ -1,0 +1,61 @@
+Subject: [PATCH] Omit optional integrations unavailable in openRuyi
+
+Distribution-only: do not expose features whose dependencies cannot be
+installed from the distribution repositories.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -60,7 +60,6 @@
+ [features]
+ alloc = []
+ arbitrary = ["quickcheck"]
+-compare = ["matrixcompare-core"]
+ convert-bytemuck = [
+     "bytemuck",
+     "num-complex/bytemuck",
+@@ -154,11 +153,6 @@
+ path = "examples/matrix_construction.rs"
+ 
+ [[example]]
+-name = "matrixcompare"
+-path = "examples/matrixcompare.rs"
+-required-features = ["compare"]
+-
+-[[example]]
+ name = "mvp"
+ path = "examples/mvp.rs"
+ 
+@@ -216,11 +210,6 @@
+ harness = false
+ required-features = ["rand"]
+ 
+-[dependencies.alga]
+-version = "0.9"
+-optional = true
+-default-features = false
+-
+ [dependencies.approx]
+ version = "0.5"
+ default-features = false
+@@ -231,10 +220,6 @@
+ 
+ [dependencies.defmt]
+ version = "1.0.1"
+-optional = true
+-
+-[dependencies.encase]
+-version = "0.12"
+ optional = true
+ 
+ [dependencies.glam030]
+@@ -266,10 +251,6 @@
+ default-features = false
+ package = "glam"
+ 
+-[dependencies.matrixcompare-core]
+-version = "0.1"
+-optional = true
+-
+ [dependencies.matrixmultiply]
+ version = "0.3"
+ optional = true
