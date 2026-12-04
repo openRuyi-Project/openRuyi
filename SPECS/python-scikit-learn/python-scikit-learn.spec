@@ -18,7 +18,7 @@ VCS:            git:https://github.com/scikit-learn/scikit-learn.git
 Source:         https://files.pythonhosted.org/packages/source/s/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildSystem:    pyproject
 
-# Allow repository-provided meson-python 0.19.x.
+# Allow repository-provided meson-python
 Patch2000:         2000-relax-meson-python-upper-bound.patch
 
 BuildOption(install):  -l sklearn
