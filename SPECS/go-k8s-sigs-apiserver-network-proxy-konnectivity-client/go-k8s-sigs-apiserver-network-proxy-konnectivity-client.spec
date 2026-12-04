@@ -5,9 +5,16 @@
 
 %define _name           konnectivity-client
 %define go_import_path  sigs.k8s.io/apiserver-network-proxy
-# Integration tests require a kind cluster, prebuilt images, and unrestricted
-# network behavior that is unavailable in the OBS build environment.
+# Integration tests require a kind cluster, and proxy agent/server trees depend on
+# k8s/controller-runtime/gomock beyond the standalone konnectivity-client module.
+%define go_test_exclude %{shrink:
+    %{go_import_path}/cmd
+    %{go_import_path}/pkg
+}
 %define go_test_exclude_glob %{shrink:
+    %{go_import_path}/cmd/*
+    %{go_import_path}/pkg/*
+    %{go_import_path}/proto/agent/mocks
     %{go_import_path}/e2e*
     %{go_import_path}/tests*
 }
@@ -51,6 +58,10 @@ Requires:       go(k8s.io/klog/v2)
 %description
 This package provides the API server network proxy and the Go client library
 used by Kubernetes components to connect to it.
+
+%prep -a
+# Drop bundled vendor tree so Go compiles against system packages.
+rm -rf vendor
 
 %files
 %{go_sys_gopath}/%{go_import_path}

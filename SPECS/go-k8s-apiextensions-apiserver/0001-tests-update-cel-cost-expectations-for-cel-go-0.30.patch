@@ -1,0 +1,37 @@
+diff -uNr a/pkg/apiserver/schema/cel/celcoststability_test.go b/pkg/apiserver/schema/cel/celcoststability_test.go
+--- a/pkg/apiserver/schema/cel/celcoststability_test.go
++++ b/pkg/apiserver/schema/cel/celcoststability_test.go
+@@ -98,8 +98,8 @@
+ 			schema: schemas(stringType, stringType),
+ 			expectCost: map[string]int64{
+ 				ValsEqualThemselvesAndDataLiteral("self.val1", "self.val2", "'Rook takes 👑'"): 14,
+-				"self.val1.startsWith('Rook')":    4,
+-				"!self.val1.startsWith('knight')": 5,
++				"self.val1.startsWith('Rook')":    3,
++				"!self.val1.startsWith('knight')": 4,
+ 				"self.val1.matches('^[^0-9]*$')":  8,
+ 				"!self.val1.matches('^[0-9]*$')":  7,
+ 				"type(self.val1) == string":       4,
+@@ -438,8 +438,8 @@
+ 				// - without has checks:
+ 
+ 				// all() and exists() macros ignore errors from predicates so long as the condition holds for at least one element
+-				"self.listMap.exists(m, m.v2 == 'z')": 24,
+-				"!self.listMap.all(m, m.v2 != 'z')":   22,
++				"self.listMap.exists(m, m.v2 == 'z')": 22,
++				"!self.listMap.all(m, m.v2 != 'z')":   20,
+ 
+ 				// two variable comprehensions
+ 				"!self.listMap.all(i, m, has(m.v2) && m.v2 != 'z')":                            10,
+diff -uNr a/pkg/apiserver/schema/defaulting/validation_test.go b/pkg/apiserver/schema/defaulting/validation_test.go
+--- a/pkg/apiserver/schema/defaulting/validation_test.go
++++ b/pkg/apiserver/schema/defaulting/validation_test.go
+@@ -142,7 +142,7 @@
+ 			}
+ 
+ 			// cost budget exceeded for the last validation rule
+-			allErrs, err, _ = validate(ctx, field.NewPath("test"), ss, ss, f, false, false, 9)
++			allErrs, err, _ = validate(ctx, field.NewPath("test"), ss, ss, f, false, false, 8)
+ 			meet = 0
+ 			for _, er := range allErrs {
+ 				if er.Type == field.ErrorTypeInvalid && strings.Contains(er.Error(), "validation failed due to running out of cost budget, no further validation rules will be run") {

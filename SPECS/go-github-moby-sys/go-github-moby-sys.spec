@@ -14,6 +14,7 @@
 %define ver_reexec        0.1.0
 %define ver_sequential    0.7.0
 %define ver_signal        0.7.0
+%define ver_symlink       0.3.0
 %define ver_user          0.4.1
 %define ver_userns        0.1.0
 
@@ -23,6 +24,7 @@
 %define dir_reexec        sys-reexec-v%{ver_reexec}
 %define dir_sequential    sys-sequential-v%{ver_sequential}
 %define dir_signal        sys-signal-v%{ver_signal}
+%define dir_symlink       sys-symlink-v%{ver_symlink}
 %define dir_user          sys-user-v%{ver_user}
 %define dir_userns        sys-userns-v%{ver_userns}
 
@@ -50,6 +52,8 @@ Source5:        https://github.com/moby/sys/archive/refs/tags/userns/v%{ver_user
 Source6:        https://github.com/moby/sys/archive/refs/tags/mount/v%{ver_mount}.tar.gz#/%{_name}-mount-%{ver_mount}.tar.gz
 #!RemoteAsset:  sha256:2be34d44e570fd6d1cfba1bee5c9c09d068215756d7dd397ceae33bb2e25867a
 Source7:        https://github.com/moby/sys/archive/refs/tags/reexec/v%{ver_reexec}.tar.gz#/%{_name}-reexec-%{ver_reexec}.tar.gz
+#!RemoteAsset:  sha256:3221f93e830b957526c36468c2dbc3c6ab0575fe015d989ce981aa2a069ef762
+Source8:        https://github.com/moby/sys/archive/refs/tags/symlink/v%{ver_symlink}.tar.gz#/%{_name}-symlink-%{ver_symlink}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
@@ -64,6 +68,7 @@ Provides:       go(github.com/moby/sys/mountinfo) = %{ver_mountinfo}
 Provides:       go(github.com/moby/sys/reexec) = %{ver_reexec}
 Provides:       go(github.com/moby/sys/sequential) = %{ver_sequential}
 Provides:       go(github.com/moby/sys/signal) = %{ver_signal}
+Provides:       go(github.com/moby/sys/symlink) = %{ver_symlink}
 Provides:       go(github.com/moby/sys/user) = %{ver_user}
 Provides:       go(github.com/moby/sys/userns) = %{ver_userns}
 
@@ -71,7 +76,7 @@ Requires:       go(golang.org/x/sys)
 
 %description
 This package bundles the independently tagged atomicwriter, sequential,
-mount, mountinfo, reexec, signal, user, and userns modules from
+mount, mountinfo, reexec, signal, symlink, user, and userns modules from
 github.com/moby/sys.
 
 %prep
@@ -83,13 +88,14 @@ github.com/moby/sys.
 %setup -q -D -T -a 5
 %setup -q -D -T -a 6
 %setup -q -D -T -a 7
+%setup -q -D -T -a 8
 
 %install
 install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}
 install -m 0644 %{dir_atomicwriter}/LICENSE \
     %{buildroot}%{go_sys_gopath}/%{go_import_path}/LICENSE
 
-for module in atomicwriter mount mountinfo reexec sequential signal user userns; do
+for module in atomicwriter mount mountinfo reexec sequential signal symlink user userns; do
     install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/${module}
 done
 cp -a %{dir_atomicwriter}/atomicwriter/. \
@@ -104,6 +110,8 @@ cp -a %{dir_reexec}/reexec/. \
     %{buildroot}%{go_sys_gopath}/%{go_import_path}/reexec/
 cp -a %{dir_signal}/signal/. \
     %{buildroot}%{go_sys_gopath}/%{go_import_path}/signal/
+cp -a %{dir_symlink}/symlink/. \
+    %{buildroot}%{go_sys_gopath}/%{go_import_path}/symlink/
 cp -a %{dir_user}/user/. \
     %{buildroot}%{go_sys_gopath}/%{go_import_path}/user/
 cp -a %{dir_userns}/userns/. \
@@ -115,12 +123,12 @@ export GO111MODULE=off
 export GOPATH=%{_builddir}/go:%{_datadir}/gocode
 rm -rf %{_builddir}/go/src/%{go_import_path}
 install -d %{_builddir}/go/src/%{go_import_path}
-for module in atomicwriter mount mountinfo reexec sequential signal user userns; do
+for module in atomicwriter mount mountinfo reexec sequential signal symlink user userns; do
     cp -a %{buildroot}%{go_sys_gopath}/%{go_import_path}/${module} \
         %{_builddir}/go/src/%{go_import_path}/${module}
 done
 
-for module in atomicwriter mount mountinfo reexec sequential signal user userns; do
+for module in atomicwriter mount mountinfo reexec sequential signal symlink user userns; do
     pushd %{_builddir}/go/src/%{go_import_path}/${module}
     # Compile every package and its tests before skipping environment-only tests.
     go test -vet=off -run '^$' ./...
@@ -139,6 +147,7 @@ done
 %{go_sys_gopath}/%{go_import_path}/reexec
 %{go_sys_gopath}/%{go_import_path}/sequential
 %{go_sys_gopath}/%{go_import_path}/signal
+%{go_sys_gopath}/%{go_import_path}/symlink
 %{go_sys_gopath}/%{go_import_path}/user
 %{go_sys_gopath}/%{go_import_path}/userns
 
