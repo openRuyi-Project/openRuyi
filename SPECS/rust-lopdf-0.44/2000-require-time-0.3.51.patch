@@ -1,0 +1,22 @@
+From 9e851eb9d66e1b06f2685dd8b88e4176070a2a73 Mon Sep 17 00:00:00 2001
+From: Jingwiw <wangjingwei@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 23:24:05 +0800
+Subject: [PATCH] Require time 0.3.51 for PDF dates
+
+The v3 parser rejects [year] without large-dates in time 0.3.49.
+The first fixed release, 0.3.50, was withdrawn.
+
+Link: https://github.com/time-rs/time/blob/4ae4926ee6a6b7a930c56e4e533b4606f34dc619/CHANGELOG.md
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index e8d8ed3..daf3410 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -390,3 +390,3 @@ version = "2.0"
+ [dependencies.time]
+-version = "0.3"
++version = "0.3.51"
+ features = [
