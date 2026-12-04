@@ -1,0 +1,41 @@
+From 72ad76e4562fda40907997ef244debdb46886068 Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 16:52:08 +0800
+Subject: [PATCH] Fix op_translator build with system Abseil log
+
+---
+ paddle/fluid/ir_adaptor/translator/op_translator.cc | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/paddle/fluid/ir_adaptor/translator/op_translator.cc b/paddle/fluid/ir_adaptor/translator/op_translator.cc
+index 4e160e9..545b767 100644
+--- a/paddle/fluid/ir_adaptor/translator/op_translator.cc
++++ b/paddle/fluid/ir_adaptor/translator/op_translator.cc
+@@ -18,6 +18,7 @@
+ #include <cctype>
+ #include <numeric>
+ #include <regex>
++#include <sstream>
+ #include <string>
+ #include <tuple>
+ #include <typeinfo>
+@@ -591,9 +592,13 @@ std::vector<pir::Value> OpTranscriber::GenerateOperationInput(
+         continue;
+       }
+     }
+-    VLOG(10) << "[op:" << op_desc.Type() << "][input]" << info.name << " "
+-             << legacy_input_name << " " << legacy_input_vars.size() << "["
+-             << legacy_input_vars << "]";
++    if (VLOG_IS_ON(10)) {
++      std::ostringstream oss;
++      oss << legacy_input_vars;
++      VLOG(10) << "[op:" << op_desc.Type() << "][input]" << info.name << " "
++               << legacy_input_name << " " << legacy_input_vars.size() << "["
++               << oss.str() << "]";
++    }
+ 
+     if (legacy_input_vars.empty() && mutable_attributes != nullptr &&
+         mutable_attributes->count(info.name) != 0) {
+-- 
+2.56.1
+
