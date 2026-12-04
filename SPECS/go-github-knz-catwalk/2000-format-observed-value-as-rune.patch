@@ -1,0 +1,21 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:45:00 +0800
+Subject: [PATCH] Make the quoted rune in the test model explicit
+
+Go 1.27 vet rejects an integer passed to the quoted-character format.
+The golden fixtures expect Unicode characters, so preserve the output by
+converting the observed integer to rune explicitly.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/catwalk_test.go
++++ b/catwalk_test.go
+@@ -156,6 +156,6 @@
+ 	s.x++
+ 	return s, nil
+ }
+-func (s *structModel) View() string { return fmt.Sprintf("VALUE: %q", s.x) }
++func (s *structModel) View() string { return fmt.Sprintf("VALUE: %q", rune(s.x)) }
+ 
+ func (s *structModel) Debug() string { return "DEBUG SAYS HI" }

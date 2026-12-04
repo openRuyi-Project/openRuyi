@@ -1,0 +1,251 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:08:00 +0800
+Subject: [PATCH] Migrate integration tests to govmtest and mkuimage
+
+Preserve the QEMU integration tests with the current govmtest modifiers
+and mkuimage builders. govmtest retains its unconfigured-QEMU guard.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/fsimpl/composefs/composefs_integration_test.go
++++ b/fsimpl/composefs/composefs_integration_test.go
+@@ -18,9 +18,9 @@
+ 	"github.com/hugelgupf/p9/fsimpl/test/rovmtests"
+ 	"github.com/hugelgupf/p9/fsimpl/test/vmdriver"
+ 	"github.com/hugelgupf/p9/p9"
+-	"github.com/hugelgupf/vmtest"
++	"github.com/hugelgupf/vmtest/govmtest"
+ 	"github.com/hugelgupf/vmtest/qemu"
+-	"github.com/u-root/u-root/pkg/uroot"
++	"github.com/u-root/mkuimage/uimage"
+ 	"github.com/u-root/uio/ulog/ulogtest"
+ )
+ 
+@@ -71,28 +71,27 @@
+ 	s := p9.NewServer(attacher, p9.WithServerLogger(ulogtest.Logger{TB: t}))
+ 
+ 	// Run the read tests from fsimpl/test/rovmtests.
+-	vmtest.RunGoTestsInVM(t, []string{"github.com/hugelgupf/p9/fsimpl/test/rovmtests"}, &vmtest.UrootFSOptions{
+-		BuildOpts: uroot.Opts{
+-			Commands: uroot.BusyBoxCmds(
++	govmtest.Run(t, t.Name(),
++		govmtest.WithPackageToTest("github.com/hugelgupf/p9/fsimpl/test/rovmtests"),
++		govmtest.WithUimage(
++			uimage.WithBusyboxCommands(
+ 				"github.com/u-root/u-root/cmds/core/dhclient",
+ 			),
+-			ExtraFiles: []string{
++			uimage.WithFiles(
+ 				fmt.Sprintf("%s:etc/want.json", filepath.Join(dir, "want.json")),
+-			},
+-		},
+-		VMOptions: vmtest.VMOptions{
+-			QEMUOpts: []qemu.Fn{
+-				qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
+-				// 192.168.0.0/24
+-				vmdriver.HostNetwork(&net.IPNet{
+-					IP:   net.IP{192, 168, 0, 0},
+-					Mask: net.CIDRMask(24, 32),
+-				}),
+-				qemu.WithVMTimeout(30 * time.Second),
+-				qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
+-					return s.ServeContext(ctx, serverSocket)
+-				}),
+-			},
+-		},
+-	})
++			),
++		),
++		govmtest.WithQEMUFn(
++			qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
++			// 192.168.0.0/24
++			vmdriver.HostNetwork(&net.IPNet{
++				IP:   net.IP{192, 168, 0, 0},
++				Mask: net.CIDRMask(24, 32),
++			}),
++			qemu.WithVMTimeout(30*time.Second),
++			qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
++				return s.ServeContext(ctx, serverSocket)
++			}),
++		),
++	)
+ }
+--- a/fsimpl/localfs/localfs_integration_test.go
++++ b/fsimpl/localfs/localfs_integration_test.go
+@@ -14,9 +14,9 @@
+ 
+ 	"github.com/hugelgupf/p9/fsimpl/test/vmdriver"
+ 	"github.com/hugelgupf/p9/p9"
+-	"github.com/hugelgupf/vmtest"
++	"github.com/hugelgupf/vmtest/govmtest"
+ 	"github.com/hugelgupf/vmtest/qemu"
+-	"github.com/u-root/u-root/pkg/uroot"
++	"github.com/u-root/mkuimage/uimage"
+ 	"github.com/u-root/uio/ulog/ulogtest"
+ )
+ 
+@@ -32,31 +32,30 @@
+ 	s := p9.NewServer(Attacher(tempDir), p9.WithServerLogger(ulogtest.Logger{TB: t}))
+ 
+ 	// Run the read-write tests from fsimpl/test/rwvm.
+-	vmtest.RunGoTestsInVM(t, []string{"github.com/hugelgupf/p9/fsimpl/test/rwvmtests"}, &vmtest.UrootFSOptions{
+-		BuildOpts: uroot.Opts{
+-			Commands: uroot.BusyBoxCmds(
++	govmtest.Run(t, t.Name(),
++		govmtest.WithPackageToTest("github.com/hugelgupf/p9/fsimpl/test/rwvmtests"),
++		govmtest.WithUimage(
++			uimage.WithBusyboxCommands(
+ 				"github.com/u-root/u-root/cmds/core/ls",
+ 				"github.com/u-root/u-root/cmds/core/dhclient",
+ 			),
+-			ExtraFiles: []string{
++			uimage.WithFiles(
+ 				"/usr/bin/dd:bin/dd",
+-			},
+-		},
+-		VMOptions: vmtest.VMOptions{
+-			QEMUOpts: []qemu.Fn{
+-				qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
+-				// 192.168.0.0/24
+-				vmdriver.HostNetwork(&net.IPNet{
+-					IP:   net.IP{192, 168, 0, 0},
+-					Mask: net.CIDRMask(24, 32),
+-				}),
+-				qemu.WithVMTimeout(30 * time.Second),
+-				qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
+-					return s.ServeContext(ctx, serverSocket)
+-				}),
+-			},
+-		},
+-	})
++			),
++		),
++		govmtest.WithQEMUFn(
++			qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
++			// 192.168.0.0/24
++			vmdriver.HostNetwork(&net.IPNet{
++				IP:   net.IP{192, 168, 0, 0},
++				Mask: net.CIDRMask(24, 32),
++			}),
++			qemu.WithVMTimeout(30*time.Second),
++			qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
++				return s.ServeContext(ctx, serverSocket)
++			}),
++		),
++	)
+ }
+ 
+ func TestBenchmark(t *testing.T) {
+@@ -77,29 +76,28 @@
+ 	s := p9.NewServer(Attacher(tempDir)) //, p9.WithServerLogger(ulogtest.Logger{TB: t}))
+ 
+ 	// Run the read-write tests from fsimpl/test/rwvm.
+-	vmtest.RunGoTestsInVM(t, []string{"github.com/hugelgupf/p9/fsimpl/test/benchmark"}, &vmtest.UrootFSOptions{
+-		BuildOpts: uroot.Opts{
+-			Commands: uroot.BusyBoxCmds(
++	govmtest.Run(t, t.Name(),
++		govmtest.WithPackageToTest("github.com/hugelgupf/p9/fsimpl/test/benchmark"),
++		govmtest.WithUimage(
++			uimage.WithBusyboxCommands(
+ 				"github.com/u-root/u-root/cmds/core/ls",
+ 				"github.com/u-root/u-root/cmds/core/dhclient",
+ 			),
+-			ExtraFiles: []string{
++			uimage.WithFiles(
+ 				"/usr/bin/dd:bin/dd",
+-			},
+-		},
+-		VMOptions: vmtest.VMOptions{
+-			QEMUOpts: []qemu.Fn{
+-				qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
+-				// 192.168.0.0/24
+-				vmdriver.HostNetwork(&net.IPNet{
+-					IP:   net.IP{192, 168, 0, 0},
+-					Mask: net.CIDRMask(24, 32),
+-				}),
+-				qemu.WithVMTimeout(30 * time.Second),
+-				qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
+-					return s.ServeContext(ctx, serverSocket)
+-				}),
+-			},
+-		},
+-	})
++			),
++		),
++		govmtest.WithQEMUFn(
++			qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
++			// 192.168.0.0/24
++			vmdriver.HostNetwork(&net.IPNet{
++				IP:   net.IP{192, 168, 0, 0},
++				Mask: net.CIDRMask(24, 32),
++			}),
++			qemu.WithVMTimeout(30*time.Second),
++			qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
++				return s.ServeContext(ctx, serverSocket)
++			}),
++		),
++	)
+ }
+--- a/fsimpl/staticfs/staticfs_integration_test.go
++++ b/fsimpl/staticfs/staticfs_integration_test.go
+@@ -17,9 +17,9 @@
+ 	"github.com/hugelgupf/p9/fsimpl/test/rovmtests"
+ 	"github.com/hugelgupf/p9/fsimpl/test/vmdriver"
+ 	"github.com/hugelgupf/p9/p9"
+-	"github.com/hugelgupf/vmtest"
++	"github.com/hugelgupf/vmtest/govmtest"
+ 	"github.com/hugelgupf/vmtest/qemu"
+-	"github.com/u-root/u-root/pkg/uroot"
++	"github.com/u-root/mkuimage/uimage"
+ 	"github.com/u-root/uio/ulog/ulogtest"
+ )
+ 
+@@ -75,28 +75,27 @@
+ 	s := p9.NewServer(attacher, p9.WithServerLogger(ulogtest.Logger{TB: t}))
+ 
+ 	// Run the read tests from fsimpl/test/rovmtests.
+-	vmtest.RunGoTestsInVM(t, []string{"github.com/hugelgupf/p9/fsimpl/test/rovmtests"}, &vmtest.UrootFSOptions{
+-		BuildOpts: uroot.Opts{
+-			Commands: uroot.BusyBoxCmds(
++	govmtest.Run(t, t.Name(),
++		govmtest.WithPackageToTest("github.com/hugelgupf/p9/fsimpl/test/rovmtests"),
++		govmtest.WithUimage(
++			uimage.WithBusyboxCommands(
+ 				"github.com/u-root/u-root/cmds/core/dhclient",
+ 			),
+-			ExtraFiles: []string{
++			uimage.WithFiles(
+ 				fmt.Sprintf("%s:etc/want.json", filepath.Join(dir, "want.json")),
+-			},
+-		},
+-		VMOptions: vmtest.VMOptions{
+-			QEMUOpts: []qemu.Fn{
+-				qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
+-				// 192.168.0.0/24
+-				vmdriver.HostNetwork(&net.IPNet{
+-					IP:   net.IP{192, 168, 0, 0},
+-					Mask: net.CIDRMask(24, 32),
+-				}),
+-				qemu.WithVMTimeout(30 * time.Second),
+-				qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
+-					return s.ServeContext(ctx, serverSocket)
+-				}),
+-			},
+-		},
+-	})
++			),
++		),
++		govmtest.WithQEMUFn(
++			qemu.WithAppendKernel(fmt.Sprintf("P9_PORT=%d P9_TARGET=192.168.0.2", serverPort)),
++			// 192.168.0.0/24
++			vmdriver.HostNetwork(&net.IPNet{
++				IP:   net.IP{192, 168, 0, 0},
++				Mask: net.CIDRMask(24, 32),
++			}),
++			qemu.WithVMTimeout(30*time.Second),
++			qemu.WithTask(func(ctx context.Context, n *qemu.Notifications) error {
++				return s.ServeContext(ctx, serverSocket)
++			}),
++		),
++	)
+ }

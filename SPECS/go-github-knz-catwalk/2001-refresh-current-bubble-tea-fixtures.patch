@@ -1,0 +1,256 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:55:00 +0800
+Subject: [PATCH] Refresh rendering fixtures for current Bubble Tea libraries
+
+Bubbles no longer adds empty help entries and pads viewports to their
+configured dimensions. Bubble Tea key messages also expose the Paste
+field and renumbered navigation keys. Keep the existing model actions
+and compare their complete output, including viewport clipping.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/options_test.go
++++ b/options_test.go
+@@ -67,7 +67,7 @@
+ ----
+ -- view:
+ VALUE: 123␤
+-C-c break 🛇`
++C-c break🛇`
+ 
+ 	RunModelFromString(t, test, hm, WithUpdater(upd1), WithUpdater(upd2), WithUpdater(upd3))
+ }
+--- a/testdata/bindings
++++ b/testdata/bindings
+@@ -5,7 +5,6 @@
+ TEA PRINT: {UNKOWN KEY}
+ -- view:
+ VALUE: 1␤
+-  🛇
+ 
+ # Let's bind MyKey to "c".
+ # After that, typing "c" will be recognized.
+@@ -16,7 +15,7 @@
+ TEA PRINT: {MYKEY RECOGNIZED}
+ -- view:
+ VALUE: 2␤
+-  🛇
++ 🛇
+ 
+ # Let's change the help text and check
+ # the help widget updates accordingly.
+@@ -25,7 +24,7 @@
+ ----
+ -- view:
+ VALUE: 2␤
+-c says hi 🛇
++c says hi🛇
+ 
+ # Let's disable the binding.
+ # The help text becomes hidden.
+@@ -36,7 +35,6 @@
+ TEA PRINT: {UNKOWN KEY}
+ -- view:
+ VALUE: 3␤
+- 🛇
+ 
+ # Let's re-enable the binding.
+ # This shows the help text again.
+@@ -47,7 +45,7 @@
+ TEA PRINT: {MYKEY RECOGNIZED}
+ -- view:
+ VALUE: 4␤
+-c says hi 🛇
++c says hi🛇
+ 
+ # We can also operate on multiple sets of keybindings.
+ run
+@@ -72,4 +70,4 @@
+ TEA PRINT: {UNKOWN KEY}
+ -- view:
+ VALUE: 7␤
+- c says more🛇
++c says more🛇
+--- a/testdata/expansion
++++ b/testdata/expansion
+@@ -38,7 +38,7 @@
+ 🛇
+ -- trace: before "noopcmd"
+ -- trace: processing 1 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false, Paste:false}
+ -- trace: processing 2 cmds
+ -- trace: expanded 3 commands
+ -- trace: expanded 2 commands
+--- a/testdata/observe
++++ b/testdata/observe
+@@ -40,7 +40,7 @@
+ -- cmds:
+ command queue sz: 0
+ -- trace: processing 1 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false, Paste:false}
+ -- trace: at end
+ -- view:
+ VALUE: '႓'🛇
+--- a/testdata/simple
++++ b/testdata/simple
+@@ -18,11 +18,11 @@
+ -- view:
+ MODEL VIEW🛇
+ -- trace: processing 5 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{98}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{32}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{99}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{100}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{98}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{32}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{99}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{100}, Alt:false, Paste:false}
+ -- trace: processing 5 cmds
+ -- trace: translated cmd: tea.enterAltScreenMsg
+ -- trace: translated cmd: tea.printLineMessage
+@@ -55,9 +55,9 @@
+ -- view:
+ MODEL VIEW🛇
+ -- trace: processing 3 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{98}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:13, Runes:[]int32(nil), Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{98}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:13, Runes:[]int32(nil), Alt:false, Paste:false}
+ -- trace: processing 3 cmds
+ -- trace: translated cmd: tea.enterAltScreenMsg
+ -- trace: translated cmd: tea.printLineMessage
+@@ -84,7 +84,7 @@
+ -- view:
+ MODEL VIEW🛇
+ -- trace: processing 1 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97, 32, 98, 10, 99, 32, 100}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97, 32, 98, 10, 99, 32, 100}, Alt:false, Paste:false}
+ -- trace: processing 1 cmds
+ -- trace: translated cmd: tea.printLineMessage
+ -- trace: processing 1 messages
+@@ -104,8 +104,8 @@
+ MODEL VIEW🛇
+ -- trace: before "type cd"
+ -- trace: processing 2 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{98}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{97}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{98}, Alt:false, Paste:false}
+ -- trace: processing 2 cmds
+ -- trace: translated cmd: tea.enterAltScreenMsg
+ -- trace: translated cmd: tea.printLineMessage
+@@ -116,8 +116,8 @@
+ -- view:
+ MODEL VIEW🛇
+ -- trace: processing 4 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{99}, Alt:false}
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{100}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{99}, Alt:false, Paste:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{100}, Alt:false, Paste:false}
+ -- trace: msg tea.enterAltScreenMsg{}
+ TEA ENTER ALT
+ -- trace: msg tea.printLineMessage{messageBody:"MODEL UPDATE"}
+@@ -147,7 +147,7 @@
+ MODEL VIEW🛇
+ -- trace: before "key backspace"
+ -- trace: processing 1 messages
+--- trace: msg tea.KeyMsg{Type:-12, Runes:[]int32{32}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-15, Runes:[]int32{32}, Alt:false, Paste:false}
+ -- trace: processing 1 cmds
+ -- trace: translated cmd: tea.printLineMessage
+ -- trace: after "key"
+@@ -155,7 +155,7 @@
+ MODEL VIEW🛇
+ -- trace: before "key ctrl+c"
+ -- trace: processing 2 messages
+--- trace: msg tea.KeyMsg{Type:127, Runes:[]int32(nil), Alt:false}
++-- trace: msg tea.KeyMsg{Type:127, Runes:[]int32(nil), Alt:false, Paste:false}
+ -- trace: msg tea.printLineMessage{messageBody:"MODEL UPDATE"}
+ TEA PRINT: {MODEL UPDATE}
+ -- trace: processing 1 cmds
+@@ -165,7 +165,7 @@
+ MODEL VIEW🛇
+ -- trace: before "key alt+c"
+ -- trace: processing 2 messages
+--- trace: msg tea.KeyMsg{Type:3, Runes:[]int32(nil), Alt:false}
++-- trace: msg tea.KeyMsg{Type:3, Runes:[]int32(nil), Alt:false, Paste:false}
+ -- trace: msg tea.printLineMessage{messageBody:"MODEL UPDATE"}
+ TEA PRINT: {MODEL UPDATE}
+ -- trace: processing 1 cmds
+@@ -175,7 +175,7 @@
+ MODEL VIEW🛇
+ -- trace: before "key alt+ctrl+down"
+ -- trace: processing 2 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{99}, Alt:true}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{99}, Alt:true, Paste:false}
+ -- trace: msg tea.printLineMessage{messageBody:"MODEL UPDATE"}
+ TEA PRINT: {MODEL UPDATE}
+ -- trace: processing 1 cmds
+@@ -187,7 +187,7 @@
+ -- view:
+ MODEL VIEW🛇
+ -- trace: processing 2 messages
+--- trace: msg tea.KeyMsg{Type:-14, Runes:[]int32(nil), Alt:true}
++-- trace: msg tea.KeyMsg{Type:-17, Runes:[]int32(nil), Alt:true, Paste:false}
+ -- trace: msg tea.enableMouseCellMotionMsg{}
+ TEA ENABLE MOUSE CELL MOTION
+ -- trace: processing 1 cmds
+@@ -244,7 +244,7 @@
+ -- view:
+ MODEL VIEW🛇
+ -- trace: processing 1 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{101}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{101}, Alt:false, Paste:false}
+ -- trace: processing 1 cmds
+ -- trace: translated cmd: <nil>
+ -- trace: at end
+@@ -266,7 +266,7 @@
+ -- view:
+ MODEL VIEW🛇
+ -- trace: processing 1 messages
+--- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{119}, Alt:false}
++-- trace: msg tea.KeyMsg{Type:-1, Runes:[]int32{119}, Alt:false, Paste:false}
+ -- trace: processing 1 cmds
+ -- trace: timeout waiting for command
+ -- trace: translated cmd: <nil>
+--- a/testdata/styles
++++ b/testdata/styles
+@@ -1,8 +1,9 @@
+ run
+ ----
+ -- view:
+-VALUE: 0␤
+-␤
++VALUE: 0  ␤
++          ␤
++          🛇
+ 
+ run
+ restyle view.Style border: normal
+@@ -10,16 +11,12 @@
+ -- view:
+ ┌────────┐␤
+ │VALUE: 0│␤
+-│        │␤
+-│        │␤
+ └────────┘🛇
+ 
+ run
+ restyle model.ValueStyle border: rounded
+ ----
+ -- view:
+-┌──────────┐␤
+-│╭────────╮│␤
+-││VALUE: 0││␤
+-│╰────────╯│␤
+-└──────────┘🛇
++┌────────┐␤
++│╭───────│␤
++└────────┘🛇
