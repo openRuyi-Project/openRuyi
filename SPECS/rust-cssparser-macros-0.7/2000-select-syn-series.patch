@@ -1,0 +1,22 @@
+From 91b060add54e41e4047bae1092ca54fcb49af4a2 Mon Sep 17 00:00:00 2001
+From: Jingwiw <wangjingwei@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 22:56:14 +0800
+Subject: [PATCH] Select the syn series used by librsvg
+
+The upstream constraint spans more than one RPM capability. Use the
+series selected by librsvg 2.63.4 (syn 3.0.9).
+
+Link: https://gitlab.gnome.org/GNOME/librsvg/-/blob/2.63.4/Cargo.lock
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 478c103..cef70e4 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -38,3 +38,3 @@ version = "1.0.29"
+ [dependencies.syn]
+-version = ">=2,<4"
++version = "3.0.0"
+ features = [
