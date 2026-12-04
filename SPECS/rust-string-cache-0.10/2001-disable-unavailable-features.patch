@@ -1,0 +1,19 @@
+Subject: [PATCH] Omit optional integrations unavailable in openRuyi
+
+Distribution-only: do not expose features whose dependencies cannot be
+installed from the distribution repositories.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -44,11 +44,6 @@
+ path = "tests/small-stack.rs"
+ harness = false
+ 
+-[dependencies.malloc_size_of]
+-version = "0.1"
+-optional = true
+-default-features = false
+-
+ [dependencies.new_debug_unreachable]
+ version = "1.0.2"
+ 
