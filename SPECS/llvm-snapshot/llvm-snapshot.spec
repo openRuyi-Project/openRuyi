@@ -12,8 +12,8 @@
 %global maj_ver 24
 %global min_ver 0
 %global patch_ver 0
-%global git_ver git20261109.b1de84e
-%global git_commit b1de84ea1aa8c686639f4c0144e045e4a2a12510
+%global git_ver git20261204.fdcef9b
+%global git_commit fdcef9bc723586cb3463c0fbd7f09d3ed55d9a93
 
 %bcond check 0
 
@@ -79,7 +79,7 @@ Summary:        The Low Level Virtual Machine (%{maj_ver})
 License:        Apache-2.0 WITH LLVM-exception OR NCSA
 URL:            http://llvm.org
 VCS:            git:https://github.com/llvm/llvm-project.git
-#!RemoteAsset:  sha256:84d435841d4227537f27ba89ca7647013264b380050c520b28c74e452e466963
+#!RemoteAsset:  sha256:05644eb862697ca1bf1591ea306aebd1cd9319d5ab58fd9bf9fb82155c62006a
 Source0:        https://github.com/llvm/llvm-project/archive/%{git_commit}.tar.gz
 
 # please keep the patches in different groups for easier maintenance
@@ -988,6 +988,7 @@ rm -rf %{buildroot}/%{install_prefix}/src
     cir-lsp-server
     cir-opt
     cir-translate
+    cir-offload-merge
 }}
 %{install_datadir}/clang/clang-format.py*
 %{install_datadir}/clang/clang-format-diff.py*
