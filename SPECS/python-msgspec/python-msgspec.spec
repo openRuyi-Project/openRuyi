@@ -7,13 +7,13 @@
 %global pypi_name msgspec
 
 Name:           python-%{pypi_name}
-Version:        0.19.0
+Version:        0.23.0
 Release:        %autorelease
 Summary:        Fast serialization and validation library
 License:        BSD-3-Clause
-URL:            https://jcristharif.com/msgspec/
-#!RemoteAsset:  sha256:33961077a37830c54fa3108bd226a9d7a09b91ff82ef7b976a371039b54b6bc7
-Source0:        https://github.com/jcrist/%{pypi_name}/archive/refs/tags/%{version}/%{pypi_name}-%{version}.tar.gz
+URL:            https://msgspec.dev/
+#!RemoteAsset:  sha256:a0d57d3ca7734542eb6861e72d974ab051e6cf73ea6b01b263f77170593362be
+Source0:        https://files.pythonhosted.org/packages/source/m/%{pypi_name}/%{pypi_name}-%{version}.tar.gz
 BuildSystem:    pyproject
 
 BuildOption(install):  %{pypi_name}
@@ -34,7 +34,10 @@ A fast serialization and validation library, with builtin support for
 JSON, MessagePack, YAML, and TOML.
 
 %generate_buildrequires
-%pyproject_buildrequires
+%pyproject_buildrequires -g test-unit
+
+%check -a
+%pytest tests/unit
 
 %files -f %{pyproject_files}
 %doc README.md
