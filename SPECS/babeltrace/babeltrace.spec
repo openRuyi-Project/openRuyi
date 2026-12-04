@@ -63,8 +63,10 @@ autoreconf -fiv
 %install -a
 rm -rf %{buildroot}%{_pkgdocdir}
 
+%ifarch riscv64
 %check
-# skip tests; CTF binary fixtures fail on riscv64.
+# CTF binary fixtures fail on riscv64.
+%endif
 
 %files
 %doc README ChangeLog
