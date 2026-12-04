@@ -7,19 +7,20 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fontconfig
-Version:        2.17.1
+Version:        2.18.4
 Release:        %autorelease
 Summary:        Font configuration and customization library
 License:        HPND AND LicenseRef-openRuyi-Public-Domain AND Unicode-DFS-2016
 URL:            https://www.freedesktop.org/wiki/Software/fontconfig/
 VCS:            git:https://gitlab.freedesktop.org/fontconfig/fontconfig
-#!RemoteAsset
+#!RemoteAsset:  sha256:cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112
 Source:         https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/%{version}/fontconfig-%{version}.tar.gz
 
 BuildSystem:    meson
 
 BuildOption(conf):  -Ddoc-pdf=disabled
 BuildOption(conf):  -Ddoc-txt=disabled
+BuildOption(conf):  -Dtests-external-fonts=disabled
 BuildOption(conf):  -Dxml-backend=libxml2
 BuildOption(conf):  --default-library=shared
 BuildOption(conf):  -Dtemplate-dir=%{_datadir}/%{name}/conf.avail
@@ -30,11 +31,10 @@ BuildOption(conf):  -Dcache-dir=/var/cache/fontconfig
 BuildRequires:  gcc
 BuildRequires:  gperf
 BuildRequires:  make
-BuildRequires:  meson
+BuildRequires:  meson >= 1.11
 BuildRequires:  pkgconfig
-BuildRequires:  python3
+BuildRequires:  pkgconfig(python3)
 BuildRequires:  docbook-utils
-BuildRequires:  pkgconfig(expat)
 BuildRequires:  pkgconfig(freetype2)
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(uuid)
@@ -134,4 +134,4 @@ fi
 %doc %{_docdir}/%{name}/fontconfig-*.html
 
 %changelog
-%{?autochangelog}
+%autochangelog
