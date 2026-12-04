@@ -1,0 +1,34 @@
+From c4af24548c12cdbc2a9e720ec9ed599f295b2667 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:06:24 +0800
+Subject: [PATCH] cmake: Do not fail on GCC -Wfree-nonheap-object in developer
+ mode
+
+GCC 16 emits a -Wfree-nonheap-object warning inside libstdc++'s
+std::vector<std::string> destructor inlining for
+tests/ondemand/ondemand_string_receiver_tests.cpp when built with
+-O2 -D_GLIBCXX_ASSERTIONS. Keep -Werror enabled so negative compile
+tests continue to fail on deprecation/warning diagnostics, while
+relaxing -Wfree-nonheap-object to a non-fatal warning.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ cmake/developer-options.cmake | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cmake/developer-options.cmake b/cmake/developer-options.cmake
+index 57d37e6..b936907 100644
+--- a/cmake/developer-options.cmake
++++ b/cmake/developer-options.cmake
+@@ -170,7 +170,7 @@ else()
+   target_compile_options(
+       simdjson-internal-flags INTERFACE
+       -Werror -Wall -Wextra -Weffc++ -Wsign-compare -Wshadow -Wwrite-strings
+-      -Wpointer-arith -Winit-self -Wconversion -Wno-sign-conversion
++      -Wpointer-arith -Winit-self -Wconversion -Wno-sign-conversion -Wno-error=free-nonheap-object
+   )
+   if(CMAKE_CXX_STANDARD VERSION_GREATER_EQUAL 20)
+     target_compile_options(simdjson-internal-flags INTERFACE -Wctad-maybe-unsupported)
+-- 
+2.47.3
+
