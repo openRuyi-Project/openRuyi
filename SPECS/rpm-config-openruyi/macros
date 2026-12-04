@@ -31,11 +31,13 @@
     %{!?__debug_package:\
     %{?__brp_strip} \
     } \
+    %{?__brp_strip_lto} \
     %{?__brp_remove_la_files} \
 	/usr/lib/rpm/brp-openruyi \
 %{nil}
 
 %run_ldconfig /sbin/ldconfig
+%__brp_strip_lto /usr/lib/rpm/openruyi/brp-strip-lto %{__strip}
 
 # find-supplements.ksyms parses this macro directly out of the spec file:
 %supplements_kernel_module() \

@@ -26,6 +26,7 @@ Requires:       rpm
 
 %sourcelist
 brp-openruyi
+brp-strip-lto
 firmware.attr
 firmware.prov
 macros
@@ -62,6 +63,7 @@ install -p -m 644 -t %{buildroot}%{_rpmconfigdir}/openruyi rpmrc
 mkdir -p %{buildroot}%{_fileattrsdir}
 install -p -m 644 -t %{buildroot}%{_fileattrsdir} *.attr
 install -p -m 755 -t %{buildroot}%{_rpmconfigdir} brp-openruyi
+install -p -m 755 -t %{buildroot}%{_rpmconfigdir}/openruyi brp-strip-lto
 mkdir -p %{buildroot}%{_rpmconfigdir}/macros.d
 install -p -m 755 -t %{buildroot}%{_rpmconfigdir}/ *.prov
 install -p -m 644 -t %{buildroot}%{_rpmconfigdir}/macros.d macros.*
@@ -70,6 +72,7 @@ install -p -m 644 -t %{buildroot}%{_rpmconfigdir}/macros.d macros.*
 %dir %{_rpmconfigdir}/openruyi/
 %{_rpmconfigdir}/openruyi/macros
 %{_rpmconfigdir}/openruyi/rpmrc
+%{_rpmconfigdir}/openruyi/brp-strip-lto
 %{_rpmconfigdir}/macros.d/macros.*
 %{_rpmconfigdir}/fileattrs/*
 %{_rpmconfigdir}/brp-openruyi
