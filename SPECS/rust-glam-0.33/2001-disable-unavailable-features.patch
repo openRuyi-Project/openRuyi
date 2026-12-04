@@ -1,0 +1,63 @@
+Subject: [PATCH] Omit optional integrations unavailable in openRuyi
+
+Distribution-only: do not expose features whose dependencies cannot be
+installed from the distribution repositories.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -67,9 +67,6 @@
+     "std",
+     "all-types",
+ ]
+-encase = ["encase-012"]
+-encase-012 = ["dep:encase-012"]
+-encase-013 = ["dep:encase-013"]
+ f64 = []
+ fast-math = []
+ float-types = ["f64"]
+@@ -103,8 +100,6 @@
+     "isize",
+     "usize",
+ ]
+-speedy = ["speedy-08"]
+-speedy-08 = ["dep:speedy-08"]
+ std = []
+ u16 = []
+ u32 = []
+@@ -312,23 +307,6 @@
+ optional = true
+ default-features = false
+ 
+-[dependencies.encase-012]
+-version = "0.12"
+-optional = true
+-default-features = false
+-package = "encase"
+-
+-[dependencies.encase-013]
+-version = "0.13"
+-optional = true
+-default-features = false
+-package = "encase"
+-
+-[dependencies.float_eq]
+-version = "1"
+-optional = true
+-default-features = false
+-
+ [dependencies.libm]
+ version = "0.2"
+ optional = true
+@@ -356,12 +334,6 @@
+ version = "1"
+ optional = true
+ default-features = false
+-
+-[dependencies.speedy-08]
+-version = "0.8"
+-optional = true
+-default-features = false
+-package = "speedy"
+ 
+ [dependencies.zerocopy-08]
+ version = "0.8"
