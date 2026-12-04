@@ -1,0 +1,22 @@
+From 060ff4d3144b3385de06565adc02eea7e1c6a80b Mon Sep 17 00:00:00 2001
+From: Jingwiw <wangjingwei@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 22:56:14 +0800
+Subject: [PATCH] Select the cfg-expr series used by librsvg
+
+The upstream constraint spans more than one RPM capability. Use the
+series selected by librsvg 2.63.4 (cfg-expr 0.20.8).
+
+Link: https://gitlab.gnome.org/GNOME/librsvg/-/blob/2.63.4/Cargo.lock
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 042d4d4..298ace9 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -57,3 +57,3 @@ path = "src/lib.rs"
+ [dependencies.cfg-expr]
+-version = ">= 0.17, < 0.21"
++version = "0.20.8"
+ features = ["targets"]

@@ -1,0 +1,55 @@
+Subject: [PATCH] Omit optional integrations unavailable in openRuyi
+
+Distribution-only: do not expose features whose dependencies cannot be
+installed from the distribution repositories.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -38,17 +38,7 @@
+ repository = "https://github.com/gdesmott/system-deps"
+ 
+ [features]
+-binary = [
+-    "system-deps-meta/binary",
+-    "dep:which",
+-    "toml/serde",
+-]
+ default = []
+-gz = ["system-deps-meta/gz"]
+-inno = ["system-deps-meta/inno"]
+-pkg = ["system-deps-meta/pkg"]
+-xz = ["system-deps-meta/xz"]
+-zip = ["system-deps-meta/zip"]
+ 
+ [lib]
+ name = "system_deps"
+@@ -64,10 +54,6 @@
+ [dependencies.pkg-config]
+ version = "0.3.34"
+ 
+-[dependencies.system-deps-meta]
+-version = "9.0.1"
+-optional = true
+-
+ [dependencies.toml]
+ version = "1"
+ features = [
+@@ -78,10 +64,6 @@
+ 
+ [dependencies.version-compare]
+ version = "0.2"
+-
+-[dependencies.which]
+-version = "8"
+-optional = true
+ 
+ [dev-dependencies.assert_matches]
+ version = "1.5"
+@@ -95,7 +77,3 @@
+ 
+ [dev-dependencies.tiny_http]
+ version = "0.12"
+-
+-[build-dependencies.system-deps-meta]
+-version = "9.0.1"
+-optional = true
