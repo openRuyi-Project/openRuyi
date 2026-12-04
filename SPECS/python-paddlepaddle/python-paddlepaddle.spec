@@ -136,6 +136,8 @@ Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
 2014-use-system-yaml-cpp-include-in-inference-dist.patch
 # Preserve system protobuf's Abseil link dependency.
 2015-link-system-abseil-from-protobuf-targets.patch
+# Format vector<string> before VLOG to avoid ADL failure with system Abseil log.
+2016-Fix-op_translator-build-with-system-Abseil-log.patch
 
 %description
 PaddlePaddle is a deep learning framework that supports model development,
