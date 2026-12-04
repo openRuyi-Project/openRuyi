@@ -1,0 +1,54 @@
+From 1c930574faf8704dbad04a6ef5759cff3bdfc355 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 18:23:26 +0800
+Subject: [PATCH] [FFI] Fix DictAttrs.__dict__ compatibility with tvm-ffi
+ 0.1.12
+
+Backport the DictAttrs.__dict__ property and its test from
+https://github.com/tile-ai/tvm/commit/8df8ebd61659505dd7005f4820b030e983e2c005
+(tile-ai/tvm#60).
+
+The vendored TVM snapshot (882a774) does not have src/ir/repr.cc or the
+duplicate AccessPath/AccessStep repr registrations, so only the DictAttrs
+hunks are included.
+---
+ 3rdparty/tvm/python/tvm/ir/attrs.py           | 10 ++++++++++
+ 3rdparty/tvm/tests/python/ir/test_ir_attrs.py |  1 +
+ 2 files changed, 11 insertions(+)
+
+diff --git a/3rdparty/tvm/python/tvm/ir/attrs.py b/3rdparty/tvm/python/tvm/ir/attrs.py
+index fb408cd..3a3e036 100644
+--- a/3rdparty/tvm/python/tvm/ir/attrs.py
++++ b/3rdparty/tvm/python/tvm/ir/attrs.py
+@@ -77,6 +77,16 @@ class Attrs(Object):
+ class DictAttrs(Attrs):
+     """Dictionary attributes."""
+ 
++    @property
++    def __dict__(self):
++        """Return the underlying key-value map as a Python dict.
++
++        Defining this property explicitly prevents tvm_ffi from trying to
++        install the reflected C++ field named ``__dict__``.  Python reserves
++        that class attribute, so installing it via ``setattr`` fails.
++        """
++        return dict(self._dict())
++
+     def _dict(self):
+         """Get internal dict"""
+         return _ffi_api.DictAttrsGetDict(self)
+diff --git a/3rdparty/tvm/tests/python/ir/test_ir_attrs.py b/3rdparty/tvm/tests/python/ir/test_ir_attrs.py
+index 9050690..f6b431a 100644
+--- a/3rdparty/tvm/tests/python/ir/test_ir_attrs.py
++++ b/3rdparty/tvm/tests/python/ir/test_ir_attrs.py
+@@ -50,6 +50,7 @@ def test_dict_attrs():
+     assert len(dattr) == 4
+     assert len([x for x in dattr.keys()]) == 4
+     assert len(dattr.items()) == 4
++    assert dattr.__dict__ == {"x": 1, "y": 10, "name": "xyz", "padding": [0, 0]}
+ 
+ 
+ def test_attrs_equal():
+-- 
+2.53.0
+

@@ -1,0 +1,35 @@
+From e84e17cbf6032f5a55e910fe5f3b22f8f5facb10 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Fri, 4 Dec 2026 17:41:14 +0800
+Subject: [PATCH] Use the public forward-ref API on Python 3.15
+
+Python 3.15 requires type_params when calling the private
+typing._eval_type(). Switch to typing.evaluate_forward_ref() instead.
+
+Upstream discussion: https://github.com/tile-ai/tilelang/issues/2202
+---
+ tilelang/language/eager/builder.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tilelang/language/eager/builder.py b/tilelang/language/eager/builder.py
+index c579fd9..e19fa00 100644
+--- a/tilelang/language/eager/builder.py
++++ b/tilelang/language/eager/builder.py
+@@ -827,7 +827,7 @@ def macro(func: Callable[_P, _T] = None) -> Macro[_P, _T]:
+     return impl(func) if func is not None else impl
+
+
+-from typing import _eval_type
++from typing import evaluate_forward_ref
+ import re
+
+
+@@ -887,7 +887,7 @@ def get_type_hints(func):
+                 value = ForwardRef(value, module=func.__module__)
+             else:
+                 value = ForwardRef(value, is_argument=True)
+-            hints[name] = _eval_type(value, globalns=globalns, localns=localns)
++            hints[name] = evaluate_forward_ref(value, owner=func, globals=globalns, locals=localns)
+         else:
+             hints[name] = value
+     return hints

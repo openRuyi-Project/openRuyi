@@ -106,8 +106,14 @@ Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
 %python_provide python3-%{srcname}
 
 %patchlist
-# Allow the apache-tvm-ffi 0.1.10 packaged in openRuyi; upstream pins <0.1.10.
-2001-allow-apache-tvm-ffi-0.1.10.patch
+# Fix DictAttrs.__dict__ compatibility with tvm-ffi 0.1.12.
+# https://github.com/tile-ai/tvm/pull/60
+1000-backport-tvm-dictattrs-ffi-compatibility.patch
+# Add __dict__/__weakref__ to TVMDerivedObject.__slots__ for tvm-ffi 0.1.12.
+# https://github.com/apache/tvm/pull/18938
+1001-backport-tvm-derived-object-slots.patch
+# Use the TVM FFI 0.1.12 series shipped by openRuyi.
+2001-allow-apache-tvm-ffi-0.1.12.patch
 # Drop the patchelf build dependency and the unpackaged torch-c-dlpack-ext
 # helper; openRuyi uses the system z3 and does not ship the helper.
 2002-use-system-build-dependencies.patch
@@ -119,6 +125,8 @@ Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
 # the command-line cache is populated; honor the spec's OFF choice instead of
 # trying to build the missing libbacktrace submodule.
 2005-honor-tvm-ffi-libbacktrace-off.patch
+# Use typing.evaluate_forward_ref instead of private _eval_type for Python 3.15.
+2006-use-public-forward-ref-api.patch
 
 %description
 TileLang is a domain-specific language for writing high-performance kernels.
