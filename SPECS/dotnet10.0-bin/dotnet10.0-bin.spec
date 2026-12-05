@@ -65,9 +65,10 @@ Source3:        https://github.com/software-vendor/dotnet-vendor/releases/downlo
 ExclusiveArch:  riscv64 x86_64
 
 BuildRequires:  bash
-BuildRequires:  icu
-BuildRequires:  tar
 BuildRequires:  gzip
+BuildRequires:  icu
+BuildRequires:  pkgconfig(openssl3)
+BuildRequires:  tar
 
 %description
 !!!  This is the Dotnet SDK intended for build pipelines. If you want
@@ -159,7 +160,7 @@ Requires:       dotnet-sdk-%{dotnet_major}-bin%{?_isa} >= %{sdk_version}-%{relea
 # -lbrotlidec -lz ...`.
 Requires:       brotli-devel%{?_isa}
 Requires:       clang%{?_isa}
-Requires:       pkgconfig(openssl)
+Requires:       pkgconfig(openssl3)
 Requires:       pkgconfig(zlib)
 Provides:       dotnet-sdk-aot-%{dotnet_major} = %{version}
 
