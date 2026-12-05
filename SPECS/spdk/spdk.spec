@@ -71,6 +71,12 @@ applications.
 2003-python-mcp-support-the-mcp-2.0-SDK.patch
 # https://review.spdk.io/c/spdk/spdk/+/29788
 2004-python-mcp-build-the-tools-from-the-rpc-schema.patch
+# https://review.spdk.io/c/spdk/spdk/+/29932
+2005-vhost-use-rte-vhost-user-map-populate-for-dpdk-26.11.patch
+# https://review.spdk.io/c/spdk/spdk/+/29933
+2006-env-add-support-for-dpdk-26.11.patch
+# https://review.spdk.io/c/spdk/spdk/+/29934
+2007-env-adapt-to-dpdk-26.11-api-removals.patch
 
 %package        devel
 Summary:        Storage Performance Development Kit development files

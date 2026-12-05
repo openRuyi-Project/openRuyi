@@ -1,0 +1,41 @@
+From 1a9b5ff84f9bff366e484a8246bbda72dabd251b Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Sat, 5 Dec 2026 08:48:54 -0800
+Subject: [PATCH] env: add support for DPDK 26.11
+
+DPDK 26.11 keeps the 26.07 PCI internal structs, so route it to the
+26.07 table. Move the in-development main branch check to 27.03.
+
+Change-Id: Ibfb7375a584c7a8822d7cc129b48e3bbf8ccdc8a
+Signed-off-by: Sun Yuechi <sunyuechi@iscas.ac.cn>
+---
+ lib/env_dpdk/pci_dpdk.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/lib/env_dpdk/pci_dpdk.c b/lib/env_dpdk/pci_dpdk.c
+index a080fd85a..cdc0cbb7d 100644
+--- a/lib/env_dpdk/pci_dpdk.c
++++ b/lib/env_dpdk/pci_dpdk.c
+@@ -33,7 +33,7 @@ dpdk_pci_init(void)
+ 	 * Only DPDK in development has additional suffix past minor version.
+ 	 */
+ 	if (strlen(release) != 0) {
+-		if (year == 26 && month == 11 && minor == 0) {
++		if (year == 27 && month == 3 && minor == 0) {
+ 			g_dpdk_fn_table = &fn_table_2607;
+ 			SPDK_NOTICELOG("In-development %s is used. There is no support for it in SPDK. "
+ 				       "Enabled only for validation.\n", rte_version());
+@@ -85,8 +85,8 @@ dpdk_pci_init(void)
+ 		/* There were no changes between 22.11 and 25.*, so use the 22.11 implementation. */
+ 		g_dpdk_fn_table = &fn_table_2211;
+ 	} else if (year == 26) {
+-		if (month == 7 && minor == 0) {
+-			/* DPDK 26.07 changed PCI internal structs, need new compat layer. */
++		if ((month == 7 || month == 11) && minor == 0) {
++			/* DPDK 26.11 uses the 26.07 PCI internal structs. */
+ 			g_dpdk_fn_table = &fn_table_2607;
+ 		} else if (month == 3 && minor == 0) {
+ 			g_dpdk_fn_table = &fn_table_2211;
+-- 
+2.56.1
+
