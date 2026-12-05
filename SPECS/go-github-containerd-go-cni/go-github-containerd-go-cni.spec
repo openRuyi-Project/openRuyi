@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -21,12 +22,19 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/containernetworking/cni)
 BuildRequires:  go(github.com/stretchr/testify)
-BuildRequires:  go(go.opentelemetry.io/otel)
 BuildRequires:  go(go.opentelemetry.io/auto/sdk)
+BuildRequires:  go(go.opentelemetry.io/otel)
+BuildRequires:  go(go.opentelemetry.io/otel/attribute)
+BuildRequires:  go(go.opentelemetry.io/otel/codes)
+BuildRequires:  go(go.opentelemetry.io/otel/trace)
 
 Provides:       go(%{go_import_path}) = %{version}
 
 Requires:       go(github.com/containernetworking/cni)
+Requires:       go(go.opentelemetry.io/otel)
+Requires:       go(go.opentelemetry.io/otel/attribute)
+Requires:       go(go.opentelemetry.io/otel/codes)
+Requires:       go(go.opentelemetry.io/otel/trace)
 
 %description
 go-cni provides APIs for loading network configuration and setting up,
