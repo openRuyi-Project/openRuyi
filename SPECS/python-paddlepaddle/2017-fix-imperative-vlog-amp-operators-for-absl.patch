@@ -1,0 +1,52 @@
+From 461d9ab636298a2ff55c792b6252ab7dff736ac4 Mon Sep 17 00:00:00 2001
+From: misaka00251 <liuxin@iscas.ac.cn>
+Date: Sat, 5 Dec 2026 13:49:52 +0800
+Subject: [PATCH] Fix imperative vlog amp operators for absl
+
+---
+ paddle/fluid/pybind/imperative.cc | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/paddle/fluid/pybind/imperative.cc b/paddle/fluid/pybind/imperative.cc
+index a7b09e6..d347c7c 100644
+--- a/paddle/fluid/pybind/imperative.cc
++++ b/paddle/fluid/pybind/imperative.cc
+@@ -24,6 +24,7 @@ limitations under the License. */
+ #include <algorithm>
+ #include <memory>
+ #include <set>
++#include <sstream>
+ #include <string>
+ #include <unordered_map>
+ #include <unordered_set>
+@@ -642,8 +643,11 @@ void BindImperative(py::module *m_ptr) {
+               allow_ops);
+           imperative::AmpOperators::Instance().GetMutableBlockOps()->swap(
+               block_ops);
+-          VLOG(5) << "AMP operators changed, "
+-                  << imperative::AmpOperators::Instance();
++          if (VLOG_IS_ON(5)) {
++            std::ostringstream oss;
++            oss << imperative::AmpOperators::Instance();
++            VLOG(5) << "AMP operators changed, " << oss.str();
++          }
+         });
+   m.def("_get_amp_op_list", []() {
+     return std::make_tuple(
+@@ -761,8 +765,11 @@ void BindImperative(py::module *m_ptr) {
+                  allow_ops);
+              imperative::AmpOperators::Instance().GetMutableBlockOps()->swap(
+                  block_ops);
+-             VLOG(7) << "AMP operators changed, "
+-                     << imperative::AmpOperators::Instance();
++             if (VLOG_IS_ON(7)) {
++               std::ostringstream oss;
++               oss << imperative::AmpOperators::Instance();
++               VLOG(7) << "AMP operators changed, " << oss.str();
++             }
+            })
+       .def("_get_amp_op_list",
+            [](imperative::Tracer &self) {
+-- 
+2.56.1
+

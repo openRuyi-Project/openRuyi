@@ -138,6 +138,8 @@ Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
 2015-link-system-abseil-from-protobuf-targets.patch
 # Format vector<string> before VLOG to avoid ADL failure with system Abseil log.
 2016-Fix-op_translator-build-with-system-Abseil-log.patch
+# Format AmpOperators before VLOG to satisfy Abseil log's const-ref operator<<.
+2017-fix-imperative-vlog-amp-operators-for-absl.patch
 
 %description
 PaddlePaddle is a deep learning framework that supports model development,
