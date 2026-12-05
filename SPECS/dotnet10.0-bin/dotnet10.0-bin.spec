@@ -65,9 +65,10 @@ Source3:        https://github.com/software-vendor/dotnet-vendor/releases/downlo
 ExclusiveArch:  riscv64 x86_64
 
 BuildRequires:  bash
-BuildRequires:  icu
-BuildRequires:  tar
 BuildRequires:  gzip
+BuildRequires:  icu
+BuildRequires:  openssl-3
+BuildRequires:  tar
 
 %description
 !!!  This is the Dotnet SDK intended for build pipelines. If you want
@@ -101,8 +102,10 @@ to install Dotnet for a development environment, you should install
 Version:        %{runtime_version}
 Summary:        .NET %{dotnet_major} runtime
 Requires:       dotnet-hostfxr-%{dotnet_major}-bin%{?_isa} >= %{runtime_version}-%{release}
-# libicu is dlopen()ed
+# libicu and libssl are dlopen()ed
 Requires:       icu
+# Bin package were built using OpenSSL 3.x
+Requires:       openssl-3
 Provides:       dotnet-runtime-%{dotnet_major} = %{version}
 
 %description -n dotnet-runtime-%{dotnet_major}-bin
@@ -159,7 +162,7 @@ Requires:       dotnet-sdk-%{dotnet_major}-bin%{?_isa} >= %{sdk_version}-%{relea
 # -lbrotlidec -lz ...`.
 Requires:       brotli-devel%{?_isa}
 Requires:       clang%{?_isa}
-Requires:       pkgconfig(openssl)
+Requires:       pkgconfig(openssl3)
 Requires:       pkgconfig(zlib)
 Provides:       dotnet-sdk-aot-%{dotnet_major} = %{version}
 
