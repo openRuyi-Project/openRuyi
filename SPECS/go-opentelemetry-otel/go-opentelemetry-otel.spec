@@ -21,29 +21,27 @@
 }
 
 Name:           go-opentelemetry-otel
-Version:        1.46.0
+Version:        1.48.0
 Release:        %autorelease
 Summary:        OpenTelemetry API for Go
 License:        Apache-2.0
 URL:            https://github.com/open-telemetry/opentelemetry-go
-#!RemoteAsset:  sha256:994e4a5ff6dc5f6f22a1aa109fb086e7ff6afefd7319b1ea53b1bd934e955d34
+#!RemoteAsset:  sha256:df8f34427d1334fd717b509e863ce26ac120ce526e77da11c0a6bff4fcd80b51
 Source0:        https://github.com/open-telemetry/opentelemetry-go/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
-BuildRequires:  go(github.com/cespare/xxhash/v2)
-BuildRequires:  go(github.com/davecgh/go-spew)
+BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/go-logr/logr)
 BuildRequires:  go(github.com/go-logr/stdr)
-BuildRequires:  go(github.com/google/go-cmp)
-BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
-BuildRequires:  go(gopkg.in/yaml.v3)
-BuildRequires:  go-rpm-macros
+BuildRequires:  go(github.com/cespare/xxhash/v2)
+BuildRequires:  go(github.com/google/go-cmp)
 
 Provides:       go(go.opentelemetry.io/otel) = %{version}
 Provides:       go(go.opentelemetry.io/otel/attribute) = %{version}
+Provides:       go(go.opentelemetry.io/otel/baggage) = %{version}
 Provides:       go(go.opentelemetry.io/otel/codes) = %{version}
 Provides:       go(go.opentelemetry.io/otel/propagation) = %{version}
 Provides:       go(go.opentelemetry.io/otel/semconv/v1.17.0) = %{version}
