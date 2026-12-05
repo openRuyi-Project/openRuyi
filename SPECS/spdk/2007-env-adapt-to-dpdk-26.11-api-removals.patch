@@ -1,0 +1,302 @@
+From 8ee732df9fbac2ce6cf5a4aedf23ffa6882f00b9 Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Sat, 5 Dec 2026 08:48:56 -0800
+Subject: [PATCH] env: adapt to DPDK 26.11 API removals
+
+DPDK 26.11 removed the public rte_atomic64 and rte_vfio APIs.
+
+Replace rte_atomic64_read() with a volatile load and read the VFIO
+noiommu state from sysfs. Probe the vfio_pci module directly and let
+the container fd scan detect VFIO use. Reject VFIO cdev mode, which
+SPDK cannot map through the legacy container API.
+
+Change-Id: Ia5f370505bdc0b79f44be11bb24d52afe14c2207
+Signed-off-by: Sun Yuechi <sunyuechi@iscas.ac.cn>
+---
+ lib/env_dpdk/env_internal.h             |   4 +
+ lib/env_dpdk/init.c                     |  12 ++-
+ lib/env_dpdk/memory.c                   | 128 +++++++++++++++++++++---
+ test/unit/lib/env_dpdk/init.c/init_ut.c |   2 +-
+ 4 files changed, 127 insertions(+), 19 deletions(-)
+
+diff --git a/lib/env_dpdk/env_internal.h b/lib/env_dpdk/env_internal.h
+index b91dd15fa..92cd1680a 100644
+--- a/lib/env_dpdk/env_internal.h
++++ b/lib/env_dpdk/env_internal.h
+@@ -18,6 +18,10 @@
+ #error RTE_VERSION is too old! Minimum 21.11 is required.
+ #endif
+ 
++#ifdef __linux__
++int vfio_noiommu_enabled(void);
++#endif
++
+ /* x86-64 and ARM userspace virtual addresses use only the low 48 bits [0..47],
+  * which is enough to cover 256 TB.
+  */
+diff --git a/lib/env_dpdk/init.c b/lib/env_dpdk/init.c
+index 6195ee4a2..c60bd65b3 100644
+--- a/lib/env_dpdk/init.c
++++ b/lib/env_dpdk/init.c
+@@ -20,7 +20,6 @@
+ #include <rte_config.h>
+ #include <rte_eal.h>
+ #include <rte_errno.h>
+-#include <rte_vfio.h>
+ 
+ #define SPDK_ENV_DPDK_DEFAULT_NAME		"spdk"
+ #define SPDK_ENV_DPDK_DEFAULT_SHM_ID		-1
+@@ -335,9 +334,15 @@ build_eal_cmdline(const struct spdk_env_opts *opts)
+ 	int argcount = 0;
+ 	char **args;
+ 	bool no_huge;
++#ifdef __linux__
++	int vfio_noiommu;
++#endif
+ 
+ 	args = NULL;
+ 	no_huge = opts->no_huge || (opts->env_context && strstr(opts->env_context, "--no-huge") != NULL);
++#ifdef __linux__
++	vfio_noiommu = 0;
++#endif
+ 
+ 	/* set the program name */
+ 	args = push_arg(args, &argcount, _sprintf_alloc("%s", opts->name));
+@@ -582,7 +587,10 @@ build_eal_cmdline(const struct spdk_env_opts *opts)
+ 		/* When using vfio with enable_unsafe_noiommu_mode=Y, we need iova-mode=pa,
+ 		 * but DPDK guesses it should be iova-mode=va. Add a check and force
+ 		 * iova-mode=pa here. */
+-		if (!no_huge && rte_vfio_noiommu_is_enabled()) {
++		if (!no_huge) {
++			vfio_noiommu = vfio_noiommu_enabled();
++		}
++		if (vfio_noiommu > 0) {
+ 			args = push_arg(args, &argcount, _sprintf_alloc("--iova-mode=pa"));
+ 			if (args == NULL) {
+ 				return -1;
+diff --git a/lib/env_dpdk/memory.c b/lib/env_dpdk/memory.c
+index 754799fe9..e7f5c5d59 100644
+--- a/lib/env_dpdk/memory.c
++++ b/lib/env_dpdk/memory.c
+@@ -26,9 +26,11 @@
+ 
+ #ifdef __linux__
+ #include <linux/version.h>
++#if RTE_VERSION < RTE_VERSION_NUM(26, 11, 0, 0)
++#include <rte_vfio.h>
++#endif
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 6, 0)
+ #include <linux/vfio.h>
+-#include <rte_vfio.h>
+ 
+ struct spdk_vfio_dma_map {
+ 	struct vfio_iommu_type1_dma_map map;
+@@ -1295,7 +1297,7 @@ vtophys_get_paddr_pagemap(uint64_t vaddr)
+ 		 * assigned yet.  Touch the page to ensure a backing page
+ 		 * gets assigned, then try to translate again.
+ 		 */
+-		rte_atomic64_read((rte_atomic64_t *)vaddr);
++		*(volatile uint8_t *)vaddr;
+ 		paddr = rte_mem_virt2iova((void *)vaddr);
+ 	}
+ 	if (paddr == RTE_BAD_IOVA) {
+@@ -1676,12 +1678,98 @@ vtophys_check_contiguous_entries(uint64_t paddr1, uint64_t paddr2)
+ 	return (paddr2 - paddr1 == page_size);
+ }
+ 
++#ifdef __linux__
++/* DPDK 26.11 made the VFIO helpers internal, so read the sysfs attribute directly. */
++int
++vfio_noiommu_enabled(void)
++{
++#if RTE_VERSION >= RTE_VERSION_NUM(26, 11, 0, 0)
++	int fd;
++	ssize_t ret;
++	int err;
++	char value;
++
++	fd = open("/sys/module/vfio/parameters/enable_unsafe_noiommu_mode", O_RDONLY);
++	if (fd < 0) {
++		if (errno != ENOENT) {
++			SPDK_ERRLOG("Cannot open VFIO noiommu file %i (%s), assuming disabled\n",
++				    errno, strerror(errno));
++		}
++		return 0;
++	}
++	ret = read(fd, &value, 1);
++	err = errno;
++	close(fd);
++	if (ret != 1) {
++		if (ret == 0) {
++			err = EIO;
++		}
++		SPDK_ERRLOG("Unable to read VFIO noiommu file %i (%s), assuming disabled\n",
++			    err, strerror(err));
++		return 0;
++	}
++	return value == 'Y';
++#else
++	/* rte_vfio_noiommu_is_enabled() returns a negative errno on failure. */
++	return rte_vfio_noiommu_is_enabled() > 0;
++#endif
++}
++#endif
++
+ #if VFIO_ENABLED
+ 
++#if RTE_VERSION >= RTE_VERSION_NUM(26, 11, 0, 0)
++static bool
++vfio_cdev_enabled(void)
++{
++	const char vfio_cdev_prefix[] = "/dev/vfio/devices/vfio";
++	const char vfio_noiommu_cdev_prefix[] = "/dev/vfio/devices/noiommu-vfio";
++	const char iommufd_path[] = "/dev/iommu";
++	char proc_fd_path[PATH_MAX + 1];
++	char link_path[PATH_MAX + 1];
++	DIR *dir;
++	struct dirent *d;
++	ssize_t link_len;
++
++	dir = opendir("/proc/self/fd");
++	if (dir == NULL) {
++		return false;
++	}
++
++	while ((d = readdir(dir)) != NULL) {
++		if (d->d_type != DT_LNK) {
++			continue;
++		}
++
++		snprintf(proc_fd_path, sizeof(proc_fd_path), "/proc/self/fd/%s", d->d_name);
++		link_len = readlink(proc_fd_path, link_path, sizeof(link_path) - 1);
++		if (link_len < 0) {
++			continue;
++		}
++		link_path[link_len] = '\0';
++		if (strncmp(link_path, vfio_cdev_prefix, sizeof(vfio_cdev_prefix) - 1) == 0 ||
++		    strncmp(link_path, vfio_noiommu_cdev_prefix,
++			    sizeof(vfio_noiommu_cdev_prefix) - 1) == 0 ||
++		    strcmp(link_path, iommufd_path) == 0) {
++			closedir(dir);
++			return true;
++		}
++	}
++
++	closedir(dir);
++	return false;
++}
++#endif
++
+ static bool
+ vfio_enabled(void)
+ {
++#if RTE_VERSION >= RTE_VERSION_NUM(26, 11, 0, 0)
++	/* Helpers are internal since 26.11; probe the module the old helper checked. */
++	return access("/sys/module/vfio_pci", F_OK) == 0;
++#else
+ 	return rte_vfio_is_enabled("vfio_pci");
++#endif
+ }
+ 
+ /* Check if IOMMU is enabled on the system */
+@@ -1704,13 +1792,7 @@ has_iommu_groups(void)
+ 	return count > 2;
+ }
+ 
+-static bool
+-vfio_noiommu_enabled(void)
+-{
+-	return rte_vfio_noiommu_is_enabled();
+-}
+-
+-static void
++static int
+ vtophys_iommu_init(void)
+ {
+ 	char proc_fd_path[PATH_MAX + 1];
+@@ -1719,20 +1801,29 @@ vtophys_iommu_init(void)
+ 	DIR *dir;
+ 	struct dirent *d;
+ 
++#if RTE_VERSION >= RTE_VERSION_NUM(26, 11, 0, 0)
++	if (vfio_cdev_enabled()) {
++		SPDK_ERRLOG("DPDK VFIO cdev mode is not supported by SPDK\n");
++		return -ENOTSUP;
++	}
++#endif
++
+ 	if (!vfio_enabled()) {
+-		return;
++		return 0;
+ 	}
+ 
+-	if (vfio_noiommu_enabled()) {
++	int noiommu = vfio_noiommu_enabled();
++
++	if (noiommu > 0) {
+ 		g_vfio.noiommu_enabled = true;
+ 	} else if (!has_iommu_groups()) {
+-		return;
++		return 0;
+ 	}
+ 
+ 	dir = opendir("/proc/self/fd");
+ 	if (!dir) {
+ 		DEBUG_PRINT("Failed to open /proc/self/fd (%d)\n", errno);
+-		return;
++		return 0;
+ 	}
+ 
+ 	while ((d = readdir(dir)) != NULL) {
+@@ -1755,12 +1846,12 @@ vtophys_iommu_init(void)
+ 
+ 	if (g_vfio.fd < 0) {
+ 		DEBUG_PRINT("Failed to discover DPDK VFIO container fd.\n");
+-		return;
++		return 0;
+ 	}
+ 
+ 	g_vfio.enabled = true;
+ 
+-	return;
++	return 0;
+ }
+ 
+ #endif
+@@ -1883,7 +1974,12 @@ vtophys_init(void)
+ 	};
+ 
+ #if VFIO_ENABLED
+-	vtophys_iommu_init();
++	int rc;
++
++	rc = vtophys_iommu_init();
++	if (rc != 0) {
++		return rc;
++	}
+ #endif
+ 
+ 	g_phys_ref_map = spdk_mem_map_alloc(0, &phys_ref_map_ops, NULL);
+diff --git a/test/unit/lib/env_dpdk/init.c/init_ut.c b/test/unit/lib/env_dpdk/init.c/init_ut.c
+index 775cff2a4..97f3ddf66 100644
+--- a/test/unit/lib/env_dpdk/init.c/init_ut.c
++++ b/test/unit/lib/env_dpdk/init.c/init_ut.c
+@@ -13,7 +13,6 @@
+ /* DPDK stubs */
+ DEFINE_STUB(rte_eal_init, int, (int argc, char **argv), 0);
+ DEFINE_STUB(rte_eal_cleanup, int, (void), 0);
+-DEFINE_STUB(rte_vfio_noiommu_is_enabled, int, (void), 0);
+ DEFINE_STUB(rte_version, const char *, (void), "DPDK test");
+ 
+ __thread int per_lcore__rte_errno;
+@@ -29,6 +28,7 @@ DEFINE_STUB_V(vtophys_fini, (void));
+ DEFINE_STUB_V(mem_disable_huge_pages, (void));
+ DEFINE_STUB_V(mem_disable_vtophys, (void));
+ DEFINE_STUB_V(mem_enforce_numa, (void));
++DEFINE_STUB(vfio_noiommu_enabled, int, (void), 0);
+ 
+ /* OpenSSL stubs */
+ DEFINE_STUB(OPENSSL_INIT_new, OPENSSL_INIT_SETTINGS *, (void), NULL);
+-- 
+2.56.1
+

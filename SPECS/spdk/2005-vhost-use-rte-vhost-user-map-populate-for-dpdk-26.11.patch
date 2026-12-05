@@ -1,0 +1,34 @@
+From 8659593a093312b3b8092d044e0f6e9e3306615d Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Sat, 5 Dec 2026 11:57:46 +0800
+Subject: [PATCH] vhost: use RTE_VHOST_USER_MAP_POPULATE for DPDK 26.11
+
+DPDK 26.11 replaced RTE_VHOST_USER_ASYNC_COPY with
+RTE_VHOST_USER_MAP_POPULATE; both prefault guest pages.
+
+Change-Id: I94895017a1a816f34397a338dc7e03844f8a0212
+Signed-off-by: Sun Yuechi <sunyuechi@iscas.ac.cn>
+---
+ lib/vhost/rte_vhost_user.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/lib/vhost/rte_vhost_user.c b/lib/vhost/rte_vhost_user.c
+index db2573440..10da41f44 100644
+--- a/lib/vhost/rte_vhost_user.c
++++ b/lib/vhost/rte_vhost_user.c
+@@ -1644,7 +1644,12 @@ vhost_register_unix_socket(const char *path, const char *ctrl_name,
+ 		}
+ 	}
+ 
++#if RTE_VERSION >= RTE_VERSION_NUM(26, 11, 0, 0)
++	/* Replaces RTE_VHOST_USER_ASYNC_COPY; both prefault guest pages. */
++	flags = spdk_iommu_is_enabled() ? 0 : RTE_VHOST_USER_MAP_POPULATE;
++#else
+ 	flags = spdk_iommu_is_enabled() ? 0 : RTE_VHOST_USER_ASYNC_COPY;
++#endif
+ 	if (rte_vhost_driver_register(path, flags) != 0) {
+ 		SPDK_ERRLOG("Could not register controller %s with vhost library\n", ctrl_name);
+ 		SPDK_ERRLOG("Check if domain socket %s already exists\n", path);
+-- 
+2.56.1
+
