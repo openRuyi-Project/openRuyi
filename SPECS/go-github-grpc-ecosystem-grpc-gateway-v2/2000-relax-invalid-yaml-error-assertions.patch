@@ -1,0 +1,43 @@
+From b452accc407f8c0142a4e81d09295474ecd7c527 Mon Sep 17 00:00:00 2001
+From: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+Date: Sat, 5 Dec 2026 13:54:42 +0800
+Subject: [PATCH] Relax invalid YAML error assertions for go-yaml v4
+
+---
+ internal/descriptor/grpc_api_configuration_test.go | 4 ++--
+ internal/descriptor/openapi_configuration_test.go  | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/internal/descriptor/grpc_api_configuration_test.go b/internal/descriptor/grpc_api_configuration_test.go
+index 2b8aab9..8199f10 100644
+--- a/internal/descriptor/grpc_api_configuration_test.go
++++ b/internal/descriptor/grpc_api_configuration_test.go
+@@ -67,8 +67,8 @@ http:
+ 		t.Fatal(err)
+ 	}
+ 
+-	if !strings.Contains(err.Error(), "line 8") {
+-		t.Errorf("Expected yaml error to be detected in line 8. Got other error: %v", err)
++	if !strings.Contains(err.Error(), "did not find expected key") {
++		t.Errorf("Expected yaml error for invalid YAML. Got other error: %v", err)
+ 	}
+ 
+ 	if service != nil {
+diff --git a/internal/descriptor/openapi_configuration_test.go b/internal/descriptor/openapi_configuration_test.go
+index ca81eb1..68a5b80 100644
+--- a/internal/descriptor/openapi_configuration_test.go
++++ b/internal/descriptor/openapi_configuration_test.go
+@@ -28,8 +28,8 @@ file:
+ 		t.Fatal(err)
+ 	}
+ 
+-	if !strings.Contains(err.Error(), "line 5") {
+-		t.Errorf("Expected yaml error to be detected in line 5. Got other error: %v", err)
++	if !strings.Contains(err.Error(), "did not find expected key") {
++		t.Errorf("Expected yaml error for invalid YAML. Got other error: %v", err)
+ 	}
+ 
+ 	if config != nil {
+-- 
+2.56.1
+
