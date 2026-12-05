@@ -21,54 +21,31 @@
 }
 
 Name:           go-opentelemetry-otel
-Version:        1.46.0
+Version:        1.48.0
 Release:        %autorelease
 Summary:        OpenTelemetry API for Go
 License:        Apache-2.0
 URL:            https://github.com/open-telemetry/opentelemetry-go
-#!RemoteAsset:  sha256:994e4a5ff6dc5f6f22a1aa109fb086e7ff6afefd7319b1ea53b1bd934e955d34
+#!RemoteAsset:  sha256:df8f34427d1334fd717b509e863ce26ac120ce526e77da11c0a6bff4fcd80b51
 Source0:        https://github.com/open-telemetry/opentelemetry-go/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
+BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/cespare/xxhash/v2)
-BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/go-logr/logr)
 BuildRequires:  go(github.com/go-logr/stdr)
 BuildRequires:  go(github.com/google/go-cmp)
-BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
-BuildRequires:  go(gopkg.in/yaml.v3)
-BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/otel) = %{version}
-Provides:       go(go.opentelemetry.io/otel/attribute) = %{version}
-Provides:       go(go.opentelemetry.io/otel/codes) = %{version}
-Provides:       go(go.opentelemetry.io/otel/propagation) = %{version}
-Provides:       go(go.opentelemetry.io/otel/semconv/v1.17.0) = %{version}
-Provides:       go(go.opentelemetry.io/otel/semconv/v1.43.0) = %{version}
-Provides:       go(go.opentelemetry.io/otel/semconv/v1.43.0/otelconv) = %{version}
-Provides:       go(go.opentelemetry.io/otel/exporters/stdout/stdoutmetric) = %{version}
-Provides:       go(go.opentelemetry.io/otel/exporters/stdout/stdouttrace) = %{version}
-Provides:       go(go.opentelemetry.io/otel/exporters/stdout/stdoutlog) = %{version}
-Provides:       go(go.opentelemetry.io/otel/log) = %{version}
-Provides:       go(go.opentelemetry.io/otel/log/logtest) = %{version}
-Provides:       go(go.opentelemetry.io/otel/metric) = %{version}
-Provides:       go(go.opentelemetry.io/otel/sdk) = %{version}
-Provides:       go(go.opentelemetry.io/otel/sdk/metric) = %{version}
-Provides:       go(go.opentelemetry.io/otel/sdk/metric/metricdata) = %{version}
-Provides:       go(go.opentelemetry.io/otel/sdk/log) = %{version}
-Provides:       go(go.opentelemetry.io/otel/sdk/log/logtest) = %{version}
-Provides:       go(go.opentelemetry.io/otel/trace) = %{version}
-Provides:       go(go.opentelemetry.io/otel/sdk/resource) = %{version}
-Provides:       go(go.opentelemetry.io/otel/semconv/v1.4.0) = %{version}
-Provides:       go(go.opentelemetry.io/otel/semconv/v1.12.0) = %{version}
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/go-logr/logr)
 Requires:       go(github.com/go-logr/stdr)
+Requires:       go(github.com/google/go-cmp/cmp)
+Requires:       go(github.com/google/go-cmp/cmp/cmpopts)
 Requires:       go(github.com/google/uuid)
-Requires:       go(golang.org/x/sys)
+Requires:       go(golang.org/x/sys/unix)
 # Do not add Requires: go(go.opentelemetry.io/auto/sdk) here: auto/sdk
 # imports otel APIs, and OBS expands runtime Requires while resolving
 # BuildRequires, which would make the bootstrap cycle unbuildable.
