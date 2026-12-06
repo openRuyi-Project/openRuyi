@@ -17,13 +17,13 @@
 %global _smp_build_ncpus 16
 
 Name:           dpdk
-Version:        26.07
+Version:        26.11
 Release:        %autorelease
 Summary:        Set of libraries and drivers for fast packet processing
 License:        BSD-3-Clause AND GPL-2.0-only AND LGPL-2.1-only
 URL:            http://dpdk.org
 VCS:            git:https://github.com/DPDK/dpdk
-#!RemoteAsset:  sha256:7141a8b5bad9d7d965483ac0d75317ac0c21dcee1d13d373693c655f9e3fabe6
+#!RemoteAsset:  sha256:392b7be5d830ecd6842ce12f5dbd530f8211c20efebc65e7992dfe15ee32ed33
 Source:         https://fast.dpdk.org/rel/dpdk-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -43,20 +43,19 @@ BuildRequires:  gcc
 BuildRequires:  linux-headers
 BuildRequires:  libpcap-devel
 BuildRequires:  zlib-devel
+BuildRequires:  isa-l-devel
 BuildRequires:  numactl-devel
 BuildRequires:  openssl-devel
 BuildRequires:  rdma-core-devel
 BuildRequires:  pkgconfig(libarchive)
 
 %patchlist
-# https://git.dpdk.org/dpdk/commit/?id=d86c606fe341507071701c16fd56f92db8feca70
-1000-fib-use-scalar-lookup-for-network-byte-order-on-RISC.patch
-# https://git.dpdk.org/dpdk/commit/?id=fb1ba699d679728108a74c08465f064d7c0a6caa
-1001-lpm-group-table-loads-in-scalar-bulk-lookup.patch
-# https://git.dpdk.org/dpdk/commit/?id=a3dc2bed05419a023bad7a108d473a7b6e1f908c
-1002-lpm-use-scalar-bulk-lookup-on-RISC-V.patch
-# https://git.dpdk.org/dpdk/commit/?id=736fa6c1bc14b7db11ec64c985b73e95aae958aa
-1003-fib-gather-entries-at-their-own-width-with-RVV.patch
+# DPDK upstream keeps this optimization disabled by default.
+1004-enable-riscv-small-memcpy.patch
+# https://patchwork.dpdk.org/project/dpdk/list/?series=37433
+1005-riscv-zbc-crc.patch
+# https://patches.dpdk.org/project/dpdk/patch/890bc1ae8c469d644e529a42924ed463bb606df4.1794162421.git.sunyuechi@iscas.ac.cn/
+1006-eal-riscv-add-support-for-zawrs-extension.patch
 
 %description
 The Data Plane Development Kit is a set of libraries and drivers for
@@ -83,6 +82,11 @@ Requires:       python3dist(pyelftools)
 %description    tools
 %{summary}
 
+%conf -p
+# At -O3 GCC inlines the match checks in the RISC-V vector ACL loops.
+export CFLAGS="%{build_cflags} -O3"
+export CXXFLAGS="%{build_cxxflags} -O3"
+
 # Skip. Require environments with hugepages, etc.
 %check
 
@@ -95,6 +99,7 @@ Requires:       python3dist(pyelftools)
 %files devel
 %{_includedir}/
 %{_datadir}/%{name}
+%exclude %{_datadir}/%{name}/telemetry-endpoints
 %{_libdir}/*.so
 %{_libdir}/dpdk/pmds-*/*.so
 %exclude %{_libdir}/*.a
@@ -103,11 +108,15 @@ Requires:       python3dist(pyelftools)
 
 %files tools
 %{_bindir}/dpdk-dumpcap
+%{_bindir}/dpdk-fips_validation
 %{_bindir}/dpdk-pdump
 %{_bindir}/dpdk-graph
 %{_bindir}/dpdk-test
 %{_bindir}/dpdk-test-*
+%{_bindir}/dpdk-validate-bpf
 %{_bindir}/dpdk-*.py
+%dir %{_datadir}/%{name}
+%{_datadir}/%{name}/telemetry-endpoints
 
 %changelog
 %autochangelog

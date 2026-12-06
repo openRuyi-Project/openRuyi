@@ -1,0 +1,859 @@
+From 7e7495138beb83ddd4c6ca06a20897b0d6abdb57 Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:52:19 +0800
+Subject: [PATCH] lib: add RISC-V Zbc CRC acceleration
+
+Use the RISC-V Zbc carry-less multiply extension for DPDK network and
+hash CRC implementations when hwprobe reports it. Compile the Zbc
+sources with a dedicated target so the generic RISC-V package remains
+usable on CPUs without Zbc, and keep the software path as fallback.
+
+Based on the series by Daniel Gregory:
+https://patchwork.dpdk.org/project/dpdk/list/?series=37433
+
+Signed-off-by: Sun Yuechi <sunyuechi@iscas.ac.cn>
+---
+ app/test/test_crc.c                  |  10 ++
+ config/riscv/meson.build             |  40 ++++++
+ lib/eal/riscv/include/rte_cpuflags.h |   2 +
+ lib/eal/riscv/rte_cpuflags.c         | 112 +++++++++++-----
+ lib/hash/meson.build                 |   5 +
+ lib/hash/rte_crc_riscv64.c           |  52 ++++++++
+ lib/hash/rte_crc_riscv64.h           |  64 +++++++++
+ lib/hash/rte_hash_crc.c              |   7 +
+ lib/hash/rte_hash_crc.h              |   3 +
+ lib/meson.build                      |  19 ++-
+ lib/net/meson.build                  |   4 +
+ lib/net/net_crc.h                    |  11 ++
+ lib/net/net_crc_zbc.c                | 191 +++++++++++++++++++++++++++
+ lib/net/rte_net_crc.c                |  39 +++++-
+ lib/net/rte_net_crc.h                |   2 +
+ 15 files changed, 526 insertions(+), 35 deletions(-)
+ create mode 100644 lib/hash/rte_crc_riscv64.c
+ create mode 100644 lib/hash/rte_crc_riscv64.h
+ create mode 100644 lib/net/net_crc_zbc.c
+
+diff --git a/app/test/test_crc.c b/app/test/test_crc.c
+index 11645d323d..e47055d51e 100644
+--- a/app/test/test_crc.c
++++ b/app/test/test_crc.c
+@@ -98,6 +98,16 @@ crc_all_algs(const char *desc, enum rte_net_crc_type type,
+ 	}
+ 	rte_net_crc_free(ctx);
+ 
++	ctx = rte_net_crc_set_alg(RTE_NET_CRC_ZBC, type);
++	TEST_ASSERT_NOT_NULL(ctx, "cannot allocate the CRC context");
++	crc = rte_net_crc_calc(ctx, data, data_len);
++	if (crc != res) {
++		RTE_LOG(ERR, USER1, "TEST FAILED: %s ZBC\n", desc);
++		debug_hexdump(stdout, "ZBC", &crc, 4);
++		ret = TEST_FAILED;
++	}
++	rte_net_crc_free(ctx);
++
+ 	return ret;
+ }
+ 
+diff --git a/config/riscv/meson.build b/config/riscv/meson.build
+index 7f3e3301bb..df97808e54 100644
+--- a/config/riscv/meson.build
++++ b/config/riscv/meson.build
+@@ -153,6 +153,46 @@ if (riscv_extension_macros and
+     endif
+ endif
+ 
++# check if we can do buildtime detection of extensions supported by the target
++riscv_extension_macros = false
++if (cc.get_define('__riscv_arch_test', args: machine_args) == '1')
++  message('Detected architecture extension test macros')
++  riscv_extension_macros = true
++else
++  warning('RISC-V architecture extension test macros not available. Build-time detection of extensions not possible')
++endif
++
++# check if we can use hwprobe interface for runtime extension detection
++riscv_hwprobe = false
++if (cc.check_header('asm/hwprobe.h', args: machine_args))
++  message('Detected hwprobe interface, enabling runtime detection of supported extensions')
++  machine_args += ['-DRTE_RISCV_FEATURE_HWPROBE']
++  riscv_hwprobe = true
++else
++  warning('Hwprobe interface not available (present in Linux v6.4+), instruction extensions won\'t be enabled')
++endif
++
++# detect extensions
++# RISC-V Carry-less multiplication extension (Zbc) for hardware implementations
++# of CRC-32C (lib/hash/rte_crc_riscv64.h) and CRC-32/16 (lib/net/net_crc_zbc.c).
++# Requires intrinsics available in GCC 14.1.0+ and Clang 18.1.0+
++if (riscv_hwprobe and cc.has_argument('-march=rva23u64_zbc'))
++  if ((cc.get_id() == 'gcc' and cc.version().version_compare('>=14.1.0'))
++      or (cc.get_id() == 'clang' and cc.version().version_compare('>=18.1.0')))
++    # determine whether we can detect Zbc extension (this wasn't possible until
++    # Linux kernel v6.8)
++    if (cc.compiles('''#include <asm/hwprobe.h>
++                       int a = RISCV_HWPROBE_EXT_ZBC;''', args: machine_args))
++      message('Compiling with the Zbc extension')
++      machine_args += ['-DRTE_RISCV_FEATURE_ZBC']
++    else
++      warning('Detected Zbc extension but cannot use because runtime detection doesn\'t support it (support present in Linux kernel v6.8+)')
++    endif
++  else
++    warning('Detected Zbc extension but cannot use because intrinsics are not available (present in GCC 14.1.0+ and Clang 18.1.0+)')
++  endif
++endif
++
+ # apply flags
+ foreach flag: dpdk_flags
+     if flag.length() > 0
+diff --git a/lib/eal/riscv/include/rte_cpuflags.h b/lib/eal/riscv/include/rte_cpuflags.h
+index b1bd7953d4..a208c203f3 100644
+--- a/lib/eal/riscv/include/rte_cpuflags.h
++++ b/lib/eal/riscv/include/rte_cpuflags.h
+@@ -38,6 +38,8 @@ enum rte_cpu_flag_t {
+ 	RTE_CPUFLAG_RISCV_ISA_X, /* Non-standard extension present */
+ 	RTE_CPUFLAG_RISCV_ISA_Y, /* Reserved */
+ 	RTE_CPUFLAG_RISCV_ISA_Z, /* Reserved */
++
++	RTE_CPUFLAG_RISCV_EXT_ZBC, /* Carry-less multiplication */
+ };
+ 
+ #include "generic/rte_cpuflags.h"
+diff --git a/lib/eal/riscv/rte_cpuflags.c b/lib/eal/riscv/rte_cpuflags.c
+index 4dec491b0d..e23308323b 100644
+--- a/lib/eal/riscv/rte_cpuflags.c
++++ b/lib/eal/riscv/rte_cpuflags.c
+@@ -12,6 +12,15 @@
+ #include <assert.h>
+ #include <unistd.h>
+ #include <string.h>
++#include <sys/syscall.h>
++
++/*
++ * when hardware probing is not possible, we assume all extensions are missing
++ * at runtime
++ */
++#ifdef RTE_RISCV_FEATURE_HWPROBE
++#include <asm/hwprobe.h>
++#endif
+ 
+ #ifndef AT_HWCAP
+ #define AT_HWCAP 16
+@@ -30,54 +39,90 @@ enum cpu_register_t {
+ 	REG_HWCAP,
+ 	REG_HWCAP2,
+ 	REG_PLATFORM,
+-	REG_MAX
++	REG_HWPROBE_IMA_EXT_0,
++	REG_MAX,
+ };
+ 
+-typedef uint32_t hwcap_registers_t[REG_MAX];
++typedef uint64_t hwcap_registers_t[REG_MAX];
+ 
+ /**
+  * Struct to hold a processor feature entry
+  */
+ struct feature_entry {
+ 	uint32_t reg;
+-	uint32_t bit;
++	uint64_t mask;
+ #define CPU_FLAG_NAME_MAX_LEN 64
+ 	char name[CPU_FLAG_NAME_MAX_LEN];
+ };
+ 
+-#define FEAT_DEF(name, reg, bit) \
+-	[RTE_CPUFLAG_##name] = {reg, bit, #name},
++#define FEAT_DEF(name, reg, mask) \
++	[RTE_CPUFLAG_##name] = {reg, mask, #name},
+ 
+ typedef Elf64_auxv_t _Elfx_auxv_t;
+ 
+ const struct feature_entry rte_cpu_feature_table[] = {
+-	FEAT_DEF(RISCV_ISA_A, REG_HWCAP,    0)
+-	FEAT_DEF(RISCV_ISA_B, REG_HWCAP,    1)
+-	FEAT_DEF(RISCV_ISA_C, REG_HWCAP,    2)
+-	FEAT_DEF(RISCV_ISA_D, REG_HWCAP,    3)
+-	FEAT_DEF(RISCV_ISA_E, REG_HWCAP,    4)
+-	FEAT_DEF(RISCV_ISA_F, REG_HWCAP,    5)
+-	FEAT_DEF(RISCV_ISA_G, REG_HWCAP,    6)
+-	FEAT_DEF(RISCV_ISA_H, REG_HWCAP,    7)
+-	FEAT_DEF(RISCV_ISA_I, REG_HWCAP,    8)
+-	FEAT_DEF(RISCV_ISA_J, REG_HWCAP,    9)
+-	FEAT_DEF(RISCV_ISA_K, REG_HWCAP,   10)
+-	FEAT_DEF(RISCV_ISA_L, REG_HWCAP,   11)
+-	FEAT_DEF(RISCV_ISA_M, REG_HWCAP,   12)
+-	FEAT_DEF(RISCV_ISA_N, REG_HWCAP,   13)
+-	FEAT_DEF(RISCV_ISA_O, REG_HWCAP,   14)
+-	FEAT_DEF(RISCV_ISA_P, REG_HWCAP,   15)
+-	FEAT_DEF(RISCV_ISA_Q, REG_HWCAP,   16)
+-	FEAT_DEF(RISCV_ISA_R, REG_HWCAP,   17)
+-	FEAT_DEF(RISCV_ISA_S, REG_HWCAP,   18)
+-	FEAT_DEF(RISCV_ISA_T, REG_HWCAP,   19)
+-	FEAT_DEF(RISCV_ISA_U, REG_HWCAP,   20)
+-	FEAT_DEF(RISCV_ISA_V, REG_HWCAP,   21)
+-	FEAT_DEF(RISCV_ISA_W, REG_HWCAP,   22)
+-	FEAT_DEF(RISCV_ISA_X, REG_HWCAP,   23)
+-	FEAT_DEF(RISCV_ISA_Y, REG_HWCAP,   24)
+-	FEAT_DEF(RISCV_ISA_Z, REG_HWCAP,   25)
++	FEAT_DEF(RISCV_ISA_A, REG_HWCAP, 1 <<  0)
++	FEAT_DEF(RISCV_ISA_B, REG_HWCAP, 1 <<  1)
++	FEAT_DEF(RISCV_ISA_C, REG_HWCAP, 1 <<  2)
++	FEAT_DEF(RISCV_ISA_D, REG_HWCAP, 1 <<  3)
++	FEAT_DEF(RISCV_ISA_E, REG_HWCAP, 1 <<  4)
++	FEAT_DEF(RISCV_ISA_F, REG_HWCAP, 1 <<  5)
++	FEAT_DEF(RISCV_ISA_G, REG_HWCAP, 1 <<  6)
++	FEAT_DEF(RISCV_ISA_H, REG_HWCAP, 1 <<  7)
++	FEAT_DEF(RISCV_ISA_I, REG_HWCAP, 1 <<  8)
++	FEAT_DEF(RISCV_ISA_J, REG_HWCAP, 1 <<  9)
++	FEAT_DEF(RISCV_ISA_K, REG_HWCAP, 1 << 10)
++	FEAT_DEF(RISCV_ISA_L, REG_HWCAP, 1 << 11)
++	FEAT_DEF(RISCV_ISA_M, REG_HWCAP, 1 << 12)
++	FEAT_DEF(RISCV_ISA_N, REG_HWCAP, 1 << 13)
++	FEAT_DEF(RISCV_ISA_O, REG_HWCAP, 1 << 14)
++	FEAT_DEF(RISCV_ISA_P, REG_HWCAP, 1 << 15)
++	FEAT_DEF(RISCV_ISA_Q, REG_HWCAP, 1 << 16)
++	FEAT_DEF(RISCV_ISA_R, REG_HWCAP, 1 << 17)
++	FEAT_DEF(RISCV_ISA_S, REG_HWCAP, 1 << 18)
++	FEAT_DEF(RISCV_ISA_T, REG_HWCAP, 1 << 19)
++	FEAT_DEF(RISCV_ISA_U, REG_HWCAP, 1 << 20)
++	FEAT_DEF(RISCV_ISA_V, REG_HWCAP, 1 << 21)
++	FEAT_DEF(RISCV_ISA_W, REG_HWCAP, 1 << 22)
++	FEAT_DEF(RISCV_ISA_X, REG_HWCAP, 1 << 23)
++	FEAT_DEF(RISCV_ISA_Y, REG_HWCAP, 1 << 24)
++	FEAT_DEF(RISCV_ISA_Z, REG_HWCAP, 1 << 25)
++
++#ifdef RTE_RISCV_FEATURE_ZBC
++	FEAT_DEF(RISCV_EXT_ZBC, REG_HWPROBE_IMA_EXT_0, RISCV_HWPROBE_EXT_ZBC)
++#else
++	FEAT_DEF(RISCV_EXT_ZBC, REG_HWPROBE_IMA_EXT_0, 0)
++#endif
+ };
++
++#ifdef RTE_RISCV_FEATURE_HWPROBE
++/*
++ * Use kernel interface for probing hardware capabilities to get extensions
++ * present on this machine
++ */
++	static uint64_t
++rte_cpu_hwprobe_ima_ext(void)
++{
++	long ret;
++	struct riscv_hwprobe extensions_pair;
++
++	struct riscv_hwprobe *pairs = &extensions_pair;
++	size_t pair_count = 1;
++	/* empty set of cpus returns extensions present on all cpus */
++	cpu_set_t *cpus = NULL;
++	size_t cpusetsize = 0;
++	unsigned int flags = 0;
++
++	extensions_pair.key = RISCV_HWPROBE_KEY_IMA_EXT_0;
++	ret = syscall(__NR_riscv_hwprobe, pairs, pair_count, cpusetsize, cpus,
++			flags);
++
++	if (ret != 0)
++		return 0;
++	return extensions_pair.value;
++}
++#endif /* RTE_RISCV_FEATURE_HWPROBE */
++
+ /*
+  * Read AUXV software register and get cpu features for ARM
+  */
+@@ -86,6 +131,9 @@ rte_cpu_get_features(hwcap_registers_t out)
+ {
+ 	out[REG_HWCAP] = rte_cpu_getauxval(AT_HWCAP);
+ 	out[REG_HWCAP2] = rte_cpu_getauxval(AT_HWCAP2);
++#ifdef RTE_RISCV_FEATURE_HWPROBE
++	out[REG_HWPROBE_IMA_EXT_0] = rte_cpu_hwprobe_ima_ext();
++#endif
+ }
+ 
+ /*
+@@ -106,7 +154,7 @@ rte_cpu_get_flag_enabled(enum rte_cpu_flag_t feature)
+ 		return -EFAULT;
+ 
+ 	rte_cpu_get_features(regs);
+-	return (regs[feat->reg] >> feat->bit) & 1;
++	return (regs[feat->reg] & feat->mask) != 0;
+ }
+ 
+ RTE_EXPORT_SYMBOL(rte_cpu_get_flag_name)
+diff --git a/lib/hash/meson.build b/lib/hash/meson.build
+index 7ce504ee8b..974d2d4f6c 100644
+--- a/lib/hash/meson.build
++++ b/lib/hash/meson.build
+@@ -26,6 +26,11 @@ sources = files(
+         'rte_thash_gf2_poly_math.c',
+ )
+ 
++if arch_subdir == 'riscv'
++    sources_zbc += files('rte_crc_riscv64.c')
++    cflags_zbc += ['-march=rva23u64_zbc']
++endif
++
+ deps += ['net']
+ deps += ['ring']
+ deps += ['rcu']
+diff --git a/lib/hash/rte_crc_riscv64.c b/lib/hash/rte_crc_riscv64.c
+new file mode 100644
+index 0000000000..7a7ebd36a6
+--- /dev/null
++++ b/lib/hash/rte_crc_riscv64.c
+@@ -0,0 +1,52 @@
++/* SPDX-License-Identifier: BSD-3-Clause */
++
++#include <assert.h>
++#include <stdint.h>
++
++#include <riscv_bitmanip.h>
++
++#include <eal_export.h>
++
++static const uint64_t p = 0x105EC76F1;
++static const uint64_t mu = 0x4869EC38DEA713F1UL;
++
++static inline uint32_t
++crc32c_riscv64(uint64_t data, uint32_t init_val, uint32_t bits)
++{
++	assert((bits == 64) || (bits == 32) || (bits == 16) || (bits == 8));
++	uint64_t crc = (uint64_t)(data ^ init_val) << (64 - bits);
++	crc = __riscv_clmul_64(crc, mu);
++	crc = __riscv_clmulh_64(crc, p);
++	if (bits == 16 || bits == 8)
++		crc ^= init_val >> bits;
++	return crc;
++}
++
++uint32_t
++rte_hash_crc_1byte_zbc(uint8_t data, uint32_t init_val)
++{
++	return crc32c_riscv64(data, init_val, 8);
++}
++
++uint32_t
++rte_hash_crc_2byte_zbc(uint16_t data, uint32_t init_val)
++{
++	return crc32c_riscv64(data, init_val, 16);
++}
++
++uint32_t
++rte_hash_crc_4byte_zbc(uint32_t data, uint32_t init_val)
++{
++	return crc32c_riscv64(data, init_val, 32);
++}
++
++uint32_t
++rte_hash_crc_8byte_zbc(uint64_t data, uint32_t init_val)
++{
++	return crc32c_riscv64(data, init_val, 64);
++}
++
++RTE_EXPORT_SYMBOL(rte_hash_crc_1byte_zbc)
++RTE_EXPORT_SYMBOL(rte_hash_crc_2byte_zbc)
++RTE_EXPORT_SYMBOL(rte_hash_crc_4byte_zbc)
++RTE_EXPORT_SYMBOL(rte_hash_crc_8byte_zbc)
+diff --git a/lib/hash/rte_crc_riscv64.h b/lib/hash/rte_crc_riscv64.h
+new file mode 100644
+index 0000000000..4971c45bed
+--- /dev/null
++++ b/lib/hash/rte_crc_riscv64.h
+@@ -0,0 +1,64 @@
++/* SPDX-License_Identifier: BSD-3-Clause
++ * Copyright(c) ByteDance 2024
++ */
++
++#include <stdint.h>
++
++#ifndef _RTE_CRC_RISCV64_H_
++#define _RTE_CRC_RISCV64_H_
++
++/*
++ * CRC-32C takes a reflected input (bit 7 is the lsb) and produces a reflected
++ * output. As reflecting the value we're checksumming is expensive, we instead
++ * reflect the polynomial P (0x11EDC6F41) and mu and our CRC32 algorithm.
++ *
++ * The mu constant is used for a Barrett reduction. It's 2^96 / P (0x11F91CAF6)
++ * reflected. Picking 2^96 rather than 2^64 means we can calculate a 64-bit crc
++ * using only two multiplications (https://mary.rs/lab/crc32/)
++ */
++uint32_t rte_hash_crc_1byte_zbc(uint8_t data, uint32_t init_val);
++uint32_t rte_hash_crc_2byte_zbc(uint16_t data, uint32_t init_val);
++uint32_t rte_hash_crc_4byte_zbc(uint32_t data, uint32_t init_val);
++uint32_t rte_hash_crc_8byte_zbc(uint64_t data, uint32_t init_val);
++
++/*
++ * Use carryless multiply to perform hash on a value, falling back on the
++ * software in case the Zbc extension is not supported
++ */
++static inline uint32_t
++rte_hash_crc_1byte(uint8_t data, uint32_t init_val)
++{
++	if (likely(rte_hash_crc32_alg & CRC32_RISCV64))
++		return rte_hash_crc_1byte_zbc(data, init_val);
++
++	return crc32c_1byte(data, init_val);
++}
++
++static inline uint32_t
++rte_hash_crc_2byte(uint16_t data, uint32_t init_val)
++{
++	if (likely(rte_hash_crc32_alg & CRC32_RISCV64))
++		return rte_hash_crc_2byte_zbc(data, init_val);
++
++	return crc32c_2bytes(data, init_val);
++}
++
++static inline uint32_t
++rte_hash_crc_4byte(uint32_t data, uint32_t init_val)
++{
++	if (likely(rte_hash_crc32_alg & CRC32_RISCV64))
++		return rte_hash_crc_4byte_zbc(data, init_val);
++
++	return crc32c_1word(data, init_val);
++}
++
++static inline uint32_t
++rte_hash_crc_8byte(uint64_t data, uint32_t init_val)
++{
++	if (likely(rte_hash_crc32_alg & CRC32_RISCV64))
++		return rte_hash_crc_8byte_zbc(data, init_val);
++
++	return crc32c_2words(data, init_val);
++}
++
++#endif /* _RTE_CRC_RISCV64_H_ */
+diff --git a/lib/hash/rte_hash_crc.c b/lib/hash/rte_hash_crc.c
+index 8b70982c4b..8f936ae588 100644
+--- a/lib/hash/rte_hash_crc.c
++++ b/lib/hash/rte_hash_crc.c
+@@ -48,6 +48,11 @@ rte_hash_crc_set_alg(uint8_t alg)
+ 		rte_hash_crc32_alg = CRC32_ARM64;
+ #endif
+ 
++#if defined(RTE_ARCH_RISCV) && defined(RTE_RISCV_FEATURE_ZBC)
++	if (rte_cpu_get_flag_enabled(RTE_CPUFLAG_RISCV_EXT_ZBC))
++		rte_hash_crc32_alg = CRC32_RISCV64;
++#endif
++
+ 	if (rte_hash_crc32_alg == CRC32_SW)
+ 		HASH_CRC_LOG(WARNING,
+ 			"Unsupported CRC32 algorithm requested, using CRC32_SW");
+@@ -60,6 +65,8 @@ RTE_INIT(rte_hash_crc_init_alg)
+ 	rte_hash_crc_set_alg(CRC32_SSE42_x64);
+ #elif defined(RTE_ARCH_ARM64) && defined(__ARM_FEATURE_CRC32)
+ 	rte_hash_crc_set_alg(CRC32_ARM64);
++#elif defined(RTE_ARCH_RISCV) && defined(RTE_RISCV_FEATURE_ZBC)
++	rte_hash_crc_set_alg(CRC32_RISCV64);
+ #else
+ 	rte_hash_crc_set_alg(CRC32_SW);
+ #endif
+diff --git a/lib/hash/rte_hash_crc.h b/lib/hash/rte_hash_crc.h
+index f60f4598d8..df59ae4bfe 100644
+--- a/lib/hash/rte_hash_crc.h
++++ b/lib/hash/rte_hash_crc.h
+@@ -24,6 +24,7 @@
+ #define CRC32_x64           (1U << 2)
+ #define CRC32_SSE42_x64     (CRC32_x64|CRC32_SSE42)
+ #define CRC32_ARM64         (1U << 3)
++#define CRC32_RISCV64       (1U << 4)
+ 
+ extern uint8_t rte_hash_crc32_alg;
+ 
+@@ -31,6 +32,8 @@ extern uint8_t rte_hash_crc32_alg;
+ #include "rte_crc_arm64.h"
+ #elif defined(RTE_ARCH_X86)
+ #include "rte_crc_x86.h"
++#elif defined(RTE_ARCH_RISCV) && defined(RTE_RISCV_FEATURE_ZBC)
++#include "rte_crc_riscv64.h"
+ #else
+ #include "rte_crc_generic.h"
+ #endif
+diff --git a/lib/meson.build b/lib/meson.build
+index 458951054c..9d9df1351f 100644
+--- a/lib/meson.build
++++ b/lib/meson.build
+@@ -121,6 +121,10 @@ foreach l:libraries
+     sources_avx2 = []
+     sources_avx512 = []
+     cflags_avx512 = [] # extra cflags for the avx512 code, e.g. extra avx512 feature flags
++    sources_zbc = []
++    cflags_zbc = [] # extra cflags for RISC-V Zbc sources
++    zbc_objs = []
++    zbc_libs = []
+     headers = []
+     indirect_headers = [] # public headers not directly included by apps
+     driver_sdk_headers = [] # public headers included by drivers
+@@ -263,10 +267,20 @@ foreach l:libraries
+         endif
+     endif
+ 
++    if arch_subdir == 'riscv' and sources_zbc.length() > 0
++        zbc_lib = static_library(libname + '_zbc_lib',
++                sources_zbc,
++                dependencies: static_deps,
++                include_directories: includes,
++                c_args: [cflags, cflags_zbc])
++        zbc_objs += zbc_lib.extract_objects(sources_zbc)
++        zbc_libs += zbc_lib
++    endif
++
+     # build static lib
+     static_lib = static_library(libname,
+             sources,
+-            objects: objs,
++            objects: objs + zbc_objs,
+             c_args: cflags,
+             dependencies: static_deps,
+             include_directories: includes,
+@@ -286,7 +300,7 @@ foreach l:libraries
+             command: [gen_version_map, '--linker', link_mode,
+                       '--abi-version', abi_version_file, '--output', '@OUTPUT@',
+                       '--source', '@INPUT@'],
+-            input: sources,
++            input: sources + sources_zbc,
+             output: '_'.join([name, 'exports.map']))
+     lk_deps = [version_map]
+ 
+@@ -323,6 +337,7 @@ foreach l:libraries
+     shared_lib = shared_library(libname,
+             sources,
+             objects: objs,
++            link_whole: zbc_libs,
+             c_args: cflags,
+             dependencies: shared_deps,
+             include_directories: includes,
+diff --git a/lib/net/meson.build b/lib/net/meson.build
+index 63d13719f3..3b6cdad268 100644
+--- a/lib/net/meson.build
++++ b/lib/net/meson.build
+@@ -58,4 +58,8 @@ elif (dpdk_conf.has('RTE_ARCH_ARM64') and
+         cc.get_define('__ARM_FEATURE_CRYPTO', args: machine_args) != '')
+     sources += files('net_crc_neon.c')
+     cflags += ['-DCC_ARM64_NEON_PMULL_SUPPORT']
++elif (dpdk_conf.has('RTE_ARCH_RISCV') and
++        cc.get_define('RTE_RISCV_FEATURE_ZBC', args: machine_args) != '')
++    sources_zbc += files('net_crc_zbc.c')
++    cflags_zbc += ['-DCC_RISCV64_ZBC_CLMUL_SUPPORT', '-march=rva23u64_zbc']
+ endif
+diff --git a/lib/net/net_crc.h b/lib/net/net_crc.h
+index 320b0edca8..971f38afaa 100644
+--- a/lib/net/net_crc.h
++++ b/lib/net/net_crc.h
+@@ -44,4 +44,15 @@ rte_crc16_ccitt_neon_handler(const uint8_t *data, uint32_t data_len);
+ uint32_t
+ rte_crc32_eth_neon_handler(const uint8_t *data, uint32_t data_len);
+ 
++/* RISCV64 Zbc */
++void
++rte_net_crc_zbc_init(void);
++
++uint32_t
++rte_crc16_ccitt_zbc_handler(const uint8_t *data, uint32_t data_len);
++
++uint32_t
++rte_crc32_eth_zbc_handler(const uint8_t *data, uint32_t data_len);
++
++
+ #endif /* _NET_CRC_H_ */
+diff --git a/lib/net/net_crc_zbc.c b/lib/net/net_crc_zbc.c
+new file mode 100644
+index 0000000000..be416ba52f
+--- /dev/null
++++ b/lib/net/net_crc_zbc.c
+@@ -0,0 +1,191 @@
++/* SPDX-License-Identifier: BSD-3-Clause
++ * Copyright(c) ByteDance 2024
++ */
++
++#include <riscv_bitmanip.h>
++#include <stdint.h>
++
++#include <rte_common.h>
++#include <rte_net_crc.h>
++
++#include "net_crc.h"
++
++/* CLMUL CRC computation context structure */
++struct crc_clmul_ctx {
++	uint64_t Pr;
++	uint64_t mu;
++	uint64_t k3;
++	uint64_t k4;
++	uint64_t k5;
++};
++
++struct crc_clmul_ctx crc32_eth_clmul;
++struct crc_clmul_ctx crc16_ccitt_clmul;
++
++/* Perform Barrett's reduction on 8, 16, 32 or 64-bit value */
++static inline uint32_t
++crc32_barrett_zbc(
++	const uint64_t data,
++	uint32_t crc,
++	uint32_t bits,
++	const struct crc_clmul_ctx *params)
++{
++	assert((bits == 64) || (bits == 32) || (bits == 16) || (bits == 8));
++
++	/* Combine data with the initial value */
++	uint64_t temp = (uint64_t)(data ^ crc) << (64 - bits);
++
++	/*
++	 * Multiply by mu, which is 2^96 / P. Division by 2^96 occurs by taking
++	 * the lower 64 bits of the result (remember we're inverted)
++	 */
++	temp = __riscv_clmul_64(temp, params->mu);
++	/* Multiply by P */
++	temp = __riscv_clmulh_64(temp, params->Pr);
++
++	/* Subtract from original (only needed for smaller sizes) */
++	if (bits == 16 || bits == 8)
++		temp ^= crc >> bits;
++
++	return temp;
++}
++
++/* Repeat Barrett's reduction for short buffer sizes */
++static inline uint32_t
++crc32_repeated_barrett_zbc(
++	const uint8_t *data,
++	uint32_t data_len,
++	uint32_t crc,
++	const struct crc_clmul_ctx *params)
++{
++	while (data_len >= 8) {
++		crc = crc32_barrett_zbc(*(const uint64_t *)data, crc, 64, params);
++		data += 8;
++		data_len -= 8;
++	}
++	if (data_len >= 4) {
++		crc = crc32_barrett_zbc(*(const uint32_t *)data, crc, 32, params);
++		data += 4;
++		data_len -= 4;
++	}
++	if (data_len >= 2) {
++		crc = crc32_barrett_zbc(*(const uint16_t *)data, crc, 16, params);
++		data += 2;
++		data_len -= 2;
++	}
++	if (data_len >= 1)
++		crc = crc32_barrett_zbc(*(const uint8_t *)data, crc, 8, params);
++
++	return crc;
++}
++
++/* Perform a reduction by 1 on a buffer (minimum length 2) */
++static inline void
++crc32_reduce_zbc(const uint64_t *data, uint64_t *high, uint64_t *low,
++		 const struct crc_clmul_ctx *params)
++{
++	uint64_t highh = __riscv_clmulh_64(params->k3, *high);
++	uint64_t highl = __riscv_clmul_64(params->k3, *high);
++	uint64_t lowh = __riscv_clmulh_64(params->k4, *low);
++	uint64_t lowl = __riscv_clmul_64(params->k4, *low);
++
++	*high = highl ^ lowl;
++	*low = highh ^ lowh;
++
++	*high ^= *(data++);
++	*low ^= *(data++);
++}
++
++static inline uint32_t
++crc32_eth_calc_zbc(
++	const uint8_t *data,
++	uint32_t data_len,
++	uint32_t crc,
++	const struct crc_clmul_ctx *params)
++{
++	uint64_t high, low;
++	/* Minimum length we can do reduction-by-1 over */
++	const uint32_t min_len = 16;
++	/* Barrett reduce until buffer aligned to 8-byte word */
++	uint32_t misalign = (size_t)data & 7;
++	if (misalign != 0 && misalign <= data_len) {
++		crc = crc32_repeated_barrett_zbc(data, misalign, crc, params);
++		data += misalign;
++		data_len -= misalign;
++	}
++
++	if (data_len < min_len)
++		return crc32_repeated_barrett_zbc(data, data_len, crc, params);
++
++	/* Fold buffer into two 8-byte words */
++	high = *((const uint64_t *)data) ^ crc;
++	low = *((const uint64_t *)(data + 8));
++	data += 16;
++	data_len -= 16;
++
++	for (; data_len >= 16; data_len -= 16, data += 16)
++		crc32_reduce_zbc((const uint64_t *)data, &high, &low, params);
++
++	/* Fold last 128 bits into 96 */
++	low = __riscv_clmul_64(params->k4, high) ^ low;
++	high = __riscv_clmulh_64(params->k4, high);
++	/* Upper 32 bits of high are now zero */
++	high = (low >> 32) | (high << 32);
++
++	/* Fold last 96 bits into 64 */
++	low = __riscv_clmul_64(low & 0xffffffff, params->k5);
++	low ^= high;
++
++	/*
++	 * Barrett reduction of remaining 64 bits, using high to store initial
++	 * value of low
++	 */
++	high = low;
++	low = __riscv_clmul_64(low, params->mu);
++	low &= 0xffffffff;
++	low = __riscv_clmul_64(low, params->Pr);
++	crc = (high ^ low) >> 32;
++
++	/* Combine crc with any excess */
++	crc = crc32_repeated_barrett_zbc(data, data_len, crc, params);
++
++	return crc;
++}
++
++void
++rte_net_crc_zbc_init(void)
++{
++	/* Initialise CRC32 data */
++	crc32_eth_clmul.Pr = 0x1db710641LL; /* polynomial P reversed */
++	crc32_eth_clmul.mu = 0xb4e5b025f7011641LL; /* (2 ^ 64 / P) reversed */
++	crc32_eth_clmul.k3 = 0x1751997d0LL; /* (x^(128+32) mod P << 32) reversed << 1 */
++	crc32_eth_clmul.k4 = 0x0ccaa009eLL; /* (x^(128-32) mod P << 32) reversed << 1 */
++	crc32_eth_clmul.k5 = 0x163cd6124LL; /* (x^64 mod P << 32) reversed << 1 */
++
++	/* Initialise CRC16 data */
++	/* Same calculations as above, with polynomial << 16 */
++	crc16_ccitt_clmul.Pr = 0x10811LL;
++	crc16_ccitt_clmul.mu = 0x859b040b1c581911LL;
++	crc16_ccitt_clmul.k3 = 0x8e10LL;
++	crc16_ccitt_clmul.k4 = 0x189aeLL;
++	crc16_ccitt_clmul.k5 = 0x114aaLL;
++}
++
++uint32_t
++rte_crc16_ccitt_zbc_handler(const uint8_t *data, uint32_t data_len)
++{
++	/* Negate the crc, which is present in the lower 16-bits */
++	return (uint16_t)~crc32_eth_calc_zbc(data,
++		data_len,
++		0xffff,
++		&crc16_ccitt_clmul);
++}
++
++uint32_t
++rte_crc32_eth_zbc_handler(const uint8_t *data, uint32_t data_len)
++{
++	return ~crc32_eth_calc_zbc(data,
++		data_len,
++		0xffffffffUL,
++		&crc32_eth_clmul);
++}
+diff --git a/lib/net/rte_net_crc.c b/lib/net/rte_net_crc.c
+index 3a589bdd6d..3842737e86 100644
+--- a/lib/net/rte_net_crc.c
++++ b/lib/net/rte_net_crc.c
+@@ -40,7 +40,7 @@ struct rte_net_crc {
+ 
+ static struct {
+ 	rte_net_crc_handler f[RTE_NET_CRC_REQS];
+-} handlers[RTE_NET_CRC_AVX512 + 1];
++} handlers[RTE_NET_CRC_ZBC + 1];
+ 
+ /* Scalar handling */
+ 
+@@ -174,6 +174,19 @@ neon_pmull_init(void)
+ #endif
+ }
+ 
++/* Zbc/CLMUL handling */
++#define ZBC_CLMUL_CPU_SUPPORTED \
++	rte_cpu_get_flag_enabled(RTE_CPUFLAG_RISCV_EXT_ZBC)
++
++static void
++zbc_clmul_init(void)
++{
++#ifdef CC_RISCV64_ZBC_CLMUL_SUPPORT
++	if (ZBC_CLMUL_CPU_SUPPORTED)
++		rte_net_crc_zbc_init();
++#endif
++}
++
+ static void
+ handlers_init(enum rte_net_crc_alg alg)
+ {
+@@ -207,6 +220,14 @@ handlers_init(enum rte_net_crc_alg alg)
+ 		}
+ #endif
+ 		/* fall-through */
++	case RTE_NET_CRC_ZBC:
++#ifdef CC_RISCV64_ZBC_CLMUL_SUPPORT
++		if (ZBC_CLMUL_CPU_SUPPORTED) {
++			handlers[alg].f[RTE_NET_CRC16_CCITT] = rte_crc16_ccitt_zbc_handler;
++			handlers[alg].f[RTE_NET_CRC32_ETH] = rte_crc32_eth_zbc_handler;
++		}
++#endif
++		break;
+ 	case RTE_NET_CRC_SCALAR:
+ 		/* fall-through */
+ 	default:
+@@ -248,7 +269,21 @@ struct rte_net_crc *rte_net_crc_set_alg(enum rte_net_crc_alg alg, enum rte_net_c
+ 			return crc;
+ 		}
+ 		break;
++	case RTE_NET_CRC_ZBC:
++	#ifdef CC_RISCV64_ZBC_CLMUL_SUPPORT
++		if (ZBC_CLMUL_CPU_SUPPORTED) {
++			crc->alg = RTE_NET_CRC_ZBC;
++			return crc;
++		}
++	#endif
++		break;
+ 	case RTE_NET_CRC_SCALAR:
++	#ifdef CC_RISCV64_ZBC_CLMUL_SUPPORT
++		if (ZBC_CLMUL_CPU_SUPPORTED) {
++			crc->alg = RTE_NET_CRC_ZBC;
++			return crc;
++		}
++	#endif
+ 		/* fall-through */
+ 	default:
+ 		break;
+@@ -275,8 +310,10 @@ RTE_INIT(rte_net_crc_init)
+ 	sse42_pclmulqdq_init();
+ 	avx512_vpclmulqdq_init();
+ 	neon_pmull_init();
++	zbc_clmul_init();
+ 	handlers_init(RTE_NET_CRC_SCALAR);
+ 	handlers_init(RTE_NET_CRC_NEON);
+ 	handlers_init(RTE_NET_CRC_SSE42);
+ 	handlers_init(RTE_NET_CRC_AVX512);
++	handlers_init(RTE_NET_CRC_ZBC);
+ }
+diff --git a/lib/net/rte_net_crc.h b/lib/net/rte_net_crc.h
+index 6fb143f533..68647f6fda 100644
+--- a/lib/net/rte_net_crc.h
++++ b/lib/net/rte_net_crc.h
+@@ -25,6 +25,7 @@ enum rte_net_crc_alg {
+ 	RTE_NET_CRC_SSE42,
+ 	RTE_NET_CRC_NEON,
+ 	RTE_NET_CRC_AVX512,
++	RTE_NET_CRC_ZBC,
+ };
+ 
+ /** CRC context (algorithm, type) */
+@@ -51,6 +52,7 @@ rte_net_crc_free(struct rte_net_crc *crc);
+  *   - RTE_NET_CRC_SSE42 (Use 64-bit SSE4.2 intrinsic)
+  *   - RTE_NET_CRC_NEON (Use ARM Neon intrinsic)
+  *   - RTE_NET_CRC_AVX512 (Use 512-bit AVX intrinsic)
++ *   - RTE_NET_CRC_ZBC (Use RISC-V Zbc extension)
+  * @param type
+  *   CRC type (enum rte_net_crc_type)
+  *
+-- 
+2.56.1
+
