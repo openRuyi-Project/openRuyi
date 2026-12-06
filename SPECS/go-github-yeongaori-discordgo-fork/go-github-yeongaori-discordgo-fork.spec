@@ -27,6 +27,8 @@ BuildRequires:  go(github.com/cloudflare/circl)
 BuildRequires:  go(github.com/gorilla/websocket)
 BuildRequires:  go(golang.org/x/crypto)
 
+Provides:       go(github.com/yeongaori/discordgo-fork) = %{version}
+
 # Both packages install different sources under github.com/bwmarrin/discordgo
 Conflicts:      go-github-bwmarrin-discordgo
 
