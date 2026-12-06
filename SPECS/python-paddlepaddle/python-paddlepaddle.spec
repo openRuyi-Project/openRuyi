@@ -52,6 +52,11 @@ BuildOption(check):  -e 'paddle.distributed.transpiler.geo_sgd_transpiler'
 BuildOption(check):  -e 'paddle.libs.libcommon'
 BuildOption(check):  -e 'paddle.libs.libphi'
 BuildOption(check):  -e 'paddle.libs.libphi_core'
+# Paddle 3.3.1 SOT (Symbolic Opcode Translator) does not support Python 3.15+
+# (disabled in paddle/fluid/pybind/sot/macros.h and raises NotImplementedError
+# on import in opcode_info.py).
+BuildOption(check):  -e 'paddle.jit.sot'
+BuildOption(check):  -e 'paddle.jit.sot.*'
 
 BuildRequires:  abseil-cpp-devel
 BuildRequires:  pkgconfig(python3)
