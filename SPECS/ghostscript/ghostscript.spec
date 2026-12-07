@@ -5,14 +5,14 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ghostscript
-Version:        10.07.1
+Version:        10.08.0
 Release:        %autorelease
 Summary:        Interpreter for PostScript and PDF
 License:        AGPL-3.0-or-later AND MIT AND Apache-2.0
 URL:            https://ghostscript.com/
 VCS:            git:https://github.com/ArtifexSoftware/ghostpdl.git
-#!RemoteAsset:  sha256:1cdb766de8db8f1e589c817f09c5855ea5f65dfc8540e465a69ac14c18416025
-Source0:        https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10071/%{name}-%{version}.tar.xz
+#!RemoteAsset:  sha256:c20492bc8ebb96c87fa2e52a0926e1cda8cde95d66145e018ac713fed5da38cf
+Source0:        https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-compile-inits
