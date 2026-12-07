@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           iniparser
-Version:        4.2.6
+Version:        4.3.2
 Release:        %autorelease
 Summary:        C library for parsing "INI-style" files
 License:        MIT
 URL:            https://gitlab.com/iniparser/iniparser
-#!RemoteAsset
+#!RemoteAsset:  sha256:d7382f72f94649afa7a9d61346a7fc31cd3ff9ae389a71f92770133d49f1b22c
 Source0:        https://gitlab.com/iniparser/iniparser/-/archive/v%{version}/iniparser-v%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -46,4 +47,4 @@ Development files for iniparser.
 %{_libdir}/pkgconfig/iniparser.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
