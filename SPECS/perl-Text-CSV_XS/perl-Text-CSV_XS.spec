@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Text-CSV_XS
-Version:        1.62
+Version:        1.65
 Release:        %autorelease
 Summary:        Comma-separated values manipulation routines
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Text-CSV_XS
-#!RemoteAsset:  sha256:1710693eddaefdd56e74da42baa9ed676e7eaed28ebd303ad23c982fef2b1415
+#!RemoteAsset:  sha256:4f0c16457c87def295a994e9c4ba397a8baafad96cefaf2d61483125f90ff974
 Source0:        https://www.cpan.org/authors/id/H/HM/HMBRAND/Text-CSV_XS-%{version}.tgz
 BuildSystem:    perlmaker
 
