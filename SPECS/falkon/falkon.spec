@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: jingyupu <pujingyu@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,13 +9,13 @@
 %define qt6_version 6.9.0
 
 Name:           falkon
-Version:        26.08.1
+Version:        26.08.3
 Release:        %autorelease
 Summary:        Modern web browser
 License:        GPL-3.0-or-later
 URL:            https://apps.kde.org/falkon
 VCS:            git:https://invent.kde.org/network/falkon.git
-#!RemoteAsset:  sha256:74df8eebd3d198392a35e79cee5d554b9f48ed88a5f3e6906caded1b3698257e
+#!RemoteAsset:  sha256:ab2deb9c7dcbfde2769ab67565378a260ffa081df5fbd5e5f7d39d500c251c11
 Source0:        https://download.kde.org/stable/release-service/%{version}/src/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
