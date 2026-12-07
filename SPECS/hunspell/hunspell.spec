@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hunspell
-Version:        1.7.3
+Version:        1.7.6
 Release:        %autorelease
 Summary:        A spell checker and morphological analyzer library
 License:        LGPL-2.1-or-later
 URL:            https://github.com/hunspell/hunspell
-#!RemoteAsset:  sha256:433274dac0619cb00c2e18b43a3dd3a9d50da5b5613fa9b5c21781e35dd76bc1
+#!RemoteAsset:  sha256:9c650ace31d4d8cc1da925a9507c3de1d50f1a54857af2f72429f517d5d53467
 Source0:        %{url}/releases/download/v%{version}/hunspell-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -82,6 +83,8 @@ rm -f %{buildroot}%{_bindir}/example
 #{_libdir}/libhunspell.so
 %{_mandir}/man3/hunspell.3*
 %{_mandir}/man5/hunspell.5*
+%dir %{_mandir}/hu/man5
+%lang(hu) %{_mandir}/hu/man5/hunspell.5*
 %{_includedir}/hunspell
 %{_libdir}/pkgconfig/hunspell.pc
 
