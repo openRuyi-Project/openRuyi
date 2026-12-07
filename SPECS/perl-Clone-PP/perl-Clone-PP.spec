@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Clone-PP
-Version:        1.08
+Version:        1.09
 Release:        %autorelease
 Summary:        Recursively copy Perl datatypes
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Clone-PP
-#!RemoteAsset:  sha256:57203094a5d8574b6a00951e8f2399b666f4e74f9511d9c9fb5b453d5d11f578
+#!RemoteAsset:  sha256:4bb44697ef82105bd8d6204e550796a1eea89ce7108a98e0b7bf3ae4700d1c34
 Source0:        https://www.cpan.org/authors/id/N/NE/NEILB/Clone-PP-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
