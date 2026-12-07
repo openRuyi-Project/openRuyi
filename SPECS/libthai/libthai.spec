@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libthai
-Version:        0.1.29
+Version:        0.1.30
 Release:        %autorelease
 Summary:        Thai language support routines
 License:        LGPL-2.1-or-later
 URL:            https://linux.thai.net/plone/TLWG/libthai/
 VCS:            git:https://github.com/tlwg/libthai
-#!RemoteAsset:  sha256:fc80cc7dcb50e11302b417cebd24f2d30a8b987292e77e003267b9100d0f4bcd
+#!RemoteAsset:  sha256:ddba8b53dfe584c3253766030218a88825488a51a7deef041d096e715af64bdd
 Source0:        http://linux.thai.net/pub/thailinux/software/libthai/libthai-%{version}.tar.xz
 BuildSystem:    autotools
 
