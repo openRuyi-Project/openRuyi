@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-DateTime-Calendar-Julian
-Version:        0.107
+Version:        0.108
 Release:        %autorelease
 Summary:        Dates in the Julian calendar
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/DateTime-Calendar-Julian
-#!RemoteAsset:  sha256:fcb2b424844bb13bcad46b1c7aa239b5a09bab2556f53bd1f27fad90c260d33d
+#!RemoteAsset:  sha256:b4cb46cd9e24aff878813ece2da64d8d2677e104366f5dbd161035f8e1fd302e
 Source0:        https://www.cpan.org/authors/id/W/WY/WYANT/DateTime-Calendar-Julian-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
