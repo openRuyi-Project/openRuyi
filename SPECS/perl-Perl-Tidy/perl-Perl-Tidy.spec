@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Perl-Tidy
-Version:        20260204
+Version:        20260826
 Release:        %autorelease
 Summary:        Parses and beautifies perl source
 License:        GPL-2.0-only
 URL:            https://metacpan.org/dist/Perl-Tidy
-#!RemoteAsset:  sha256:56a1fc2f1f813e49026a0f284b9209a6b2824620993e7598c85b01c444ff0f64
+#!RemoteAsset:  sha256:104e3e5ee5c84524d5e50324d664c7859b1ac422ab97a3e7a248985a4b4f7f64
 Source0:        https://www.cpan.org/authors/id/S/SH/SHANCOCK/Perl-Tidy-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
