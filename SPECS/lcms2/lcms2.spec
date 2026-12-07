@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           lcms2
-Version:        2.17
+Version:        2.20
 Release:        %autorelease
 Summary:        Color Management Engine
 License:        MIT AND GPL-3.0-or-later
 URL:            https://github.com/mm2/Little-CMS
-#!RemoteAsset
+#!RemoteAsset:  sha256:49908a4492fe7fc886517d636474bd953ebe698d38ecd3ee5862dfa308dd43ae
 Source:         https://github.com/mm2/Little-CMS/archive/refs/tags/lcms%{version}.tar.gz
 BuildSystem:    meson
 
@@ -49,4 +50,4 @@ needed to build applications that use LittleCMS.
 %{_libdir}/pkgconfig/lcms2.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
