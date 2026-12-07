@@ -4,16 +4,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name plist
-%global full_version 1.9.0
+%global full_version 1.10.0
 %global pkgname plist-1
 
 Name:           rust-plist-1
-Version:        1.9.0
+Version:        1.10.0
 Release:        %autorelease
 Summary:        Rust crate "plist"
 License:        MIT
 URL:            https://github.com/ebarnard/rust-plist/
-#!RemoteAsset:  sha256:092791278e026273c1b65bbdcfbba3a300f2994c896bd01ab01da613c29c46f1
+#!RemoteAsset:  sha256:7da1d65da6dd5d1e44199ac0f58712d241c0f439f80adea8924d832384087f85
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
@@ -22,10 +22,11 @@ BuildRequires:  rust-rpm-macros
 
 Requires:       crate(base64-0.22/default) >= 0.22.0
 Requires:       crate(indexmap-2/default) >= 2.1.0
-Requires:       crate(quick-xml-0.39/default) >= 0.39.2
+Requires:       crate(quick-xml-0.41/default) >= 0.41.0
 Requires:       crate(time-0.3/default) >= 0.3.47
 Requires:       crate(time-0.3/formatting) >= 0.3.47
 Requires:       crate(time-0.3/parsing) >= 0.3.47
+
 Provides:       crate(%{pkgname}) = %{version}
 Provides:       crate(%{pkgname}/enable-unstable-features-that-may-break-with-minor-version-bumps) = %{version}
 
