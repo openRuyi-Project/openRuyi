@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond asciidoc 0
 
 Name:           libXi
-Version:        1.8.3
+Version:        1.8.4
 Release:        %autorelease
 Summary:        X.Org X11 libXi runtime library
 License:        MIT
 URL:            https://www.x.org/
 VCS:            git:https://gitlab.freedesktop.org/xorg/lib/libxi.git
-#!RemoteAsset:  sha256:7ad60056f01af4f786cfe93b3a7707447711626fc8da2637bec71a90409babe5
+#!RemoteAsset:  sha256:ddd6057b89a91903bc2f884d55c8467440906945e482c36547260dff28661afc
 Source0:        https://xorg.freedesktop.org/archive/individual/lib/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
