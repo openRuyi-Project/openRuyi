@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: laokz <zhangkai@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           iotop
-Version:        1.30
+Version:        1.33
 Release:        %autorelease
 Summary:        Simple top-like I/O monitor (implemented in C)
 License:        GPL-2.0-or-later
 URL:            https://github.com/Tomas-M/iotop
-#!RemoteAsset
+#!RemoteAsset:  sha256:7c697a447f7ee95ccbf71619478a024f43016f8448e8eb4ce683e2baff124d9d
 Source:         https://github.com/Tomas-M/iotop/releases/download/v%{version}/iotop-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -51,4 +52,4 @@ possible.
 %{_mandir}/man8/iotop.8*
 
 %changelog
-%{?autochangelog}
+%autochangelog
