@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           openconnect
-Version:        9.12
+Version:        9.21
 Release:        %autorelease
 Summary:        Open multi-protocol SSL VPN client
 License:        LGPL-2.1-or-later
 URL:            https://gitlab.com/openconnect/openconnect
-#!RemoteAsset:  sha256:a2bedce3aa4dfe75e36e407e48e8e8bc91d46def5335ac9564fbf91bd4b2413e
+#!RemoteAsset:  sha256:5b32369467db6e5f317aa1ed12cfcbb81ed00bdbc765450b6bfcbdc300944a58
 Source0:        https://www.infradead.org/openconnect/download/openconnect-%{version}.tar.gz
 BuildSystem:    autotools
 
