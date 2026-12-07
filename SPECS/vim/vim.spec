@@ -7,7 +7,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define package_version 9.2
-%define patchlevel 1201
+%define patchlevel 1479
 
 %define vimdir vim92
 
@@ -18,7 +18,7 @@ Summary:        A popular VI editor derivative with enhanced functionality
 License:        Vim AND LGPL-2.1-or-later AND MIT AND GPL-1.0-only AND (GPL-2.0-only OR Vim) AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later AND OPUBL-1.0 AND Apache-2.0
 URL:            https://www.vim.org/
 VCS:            git:https://github.com/vim/vim
-#!RemoteAsset:  sha256:b280c2abebc3b32adb5295f3e7f4dd63340a68127cb26300c745024ef8b31af6
+#!RemoteAsset:  sha256:ceaefd0a28dd05b5870c0dd1ed56875b26f1127388887541083146b55b406dd3
 Source0:        https://github.com/vim/vim/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
