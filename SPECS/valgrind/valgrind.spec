@@ -2,12 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025, 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: purofle <yuguo.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global _lto_cflags %{nil}
+
 %ifarch riscv64
+%if "%{?openruyi_riscv_arch}" == "-march=rva20u64"
+%global build_cflags -march=rv64gc
+%else
 %global build_cflags -march=rva23u64
+%endif
 %else
 %global build_cflags %nil
 %endif
