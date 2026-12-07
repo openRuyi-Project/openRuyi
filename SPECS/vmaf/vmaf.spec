@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           vmaf
-Version:        3.0.0
+Version:        3.2.1
 Release:        %autorelease
 Summary:        Video Multi-Method Assessment Fusion
 License:        BSD-2-Clause-Patent
 URL:            https://github.com/netflix/vmaf
-#!RemoteAsset
+#!RemoteAsset:  sha256:5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092
 Source:         https://github.com/Netflix/vmaf/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    meson
 
@@ -66,4 +67,4 @@ cd libvmaf
 %{_libdir}/pkgconfig/libvmaf.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
