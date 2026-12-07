@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Mojo-DOM58
-Version:        3.002
+Version:        3.003
 Release:        %autorelease
 Summary:        Minimalistic HTML/XML DOM parser with CSS selectors
 License:        Artistic-2.0
 URL:            https://metacpan.org/dist/Mojo-DOM58
-#!RemoteAsset:  sha256:1b066035a33553296c9e970d4196b759842a4af1d727b195a60b5db0ac14e338
+#!RemoteAsset:  sha256:0c7d80d5b8954a8e040de7b655a15331d2fa92c66d2e6850b56db0ecbe4f09ed
 Source0:        https://www.cpan.org/authors/id/D/DB/DBOOK/Mojo-DOM58-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
