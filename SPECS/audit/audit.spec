@@ -4,17 +4,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           audit
-Version:        4.2.1
+Version:        4.2.2
 Release:        %autorelease
 Summary:        Linux kernel audit subsystem utilities
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later
 URL:            https://people.redhat.com/sgrubb/audit/
 VCS:            git:https://github.com/linux-audit/audit-userspace
-#!RemoteAsset:  sha256:42876d195ee2ded19e5f72d7664096eee314928aa36ad346719ba5b25818fc84
+#!RemoteAsset:  sha256:b9bd1f374fb9c1413a0f2e8638d7dfb1e4287963ad60edacabcd5dc084248554
 Source:         https://github.com/linux-audit/audit-userspace/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
