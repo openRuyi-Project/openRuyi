@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-IO-Socket-SSL
-Version:        2.098
+Version:        2.099
 Release:        %autorelease
 Summary:        SSL sockets with IO::Socket interface
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/IO-Socket-SSL
-#!RemoteAsset:  sha256:b38473be20256b1a06447dd6769ad162bfad6a258234ed2c7e2e1819c16c4df7
+#!RemoteAsset:  sha256:a0be800ff4852b1567ee5500e772417ad7a360abff80c01b5b875c15d44be832
 Source0:        https://www.cpan.org/authors/id/S/SU/SULLR/IO-Socket-SSL-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
