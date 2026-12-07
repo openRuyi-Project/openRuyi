@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,14 +10,14 @@
 %define dictpath %{dictdir}/pw_dict
 
 Name:           cracklib
-Version:        2.10.3
+Version:        2.10.4
 Release:        %autorelease
 Summary:        A password-checking library
 License:        LGPL-2.1-or-later
 URL:            https://github.com/cracklib/cracklib
-#!RemoteAsset:  sha256:877b823198eb29aa1778b16a70cad05f7b54b164b3bf7ab656fc326c393f4c85
+#!RemoteAsset:  sha256:69db67211c5aca41bf854974d7e97fcae096d06eeac30de7ddb119570c0277af
 Source0:        https://github.com/cracklib/cracklib/releases/download/v%{version}/cracklib-%{version}.tar.gz
-#!RemoteAsset:  sha256:1d9dd4d8eed30520d83c0f331ac8ddad5b0c78b9fe8a4f456edbba7b6f871250
+#!RemoteAsset:  sha256:6c7ea01268fc2d4bad285b7a345fc24ad5d8fdd246efd502ab2797dedfc42d68
 Source1:        https://github.com/cracklib/cracklib/releases/download/v%{version}/cracklib-words-%{version}.gz
 BuildSystem:    autotools
 
