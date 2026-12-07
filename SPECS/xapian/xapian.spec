@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xapian
-Version:        1.4.31
+Version:        1.4.33
 Release:        %autorelease
 Summary:        An Open Source Probabilistic Information Retrieval Library
 License:        GPL-2.0-or-later
 URL:            https://www.xapian.org/
 VCS:            git:https://git.xapian.org/xapian
-#!RemoteAsset:  sha256:fecf609ea2efdc8a64be369715aac733336a11f7480a6545244964ae6bc80811
+#!RemoteAsset:  sha256:615d97f14a598e415047b1337eae9cacaeed4a7601a8d20663b514e01a0ae119
 Source0:        https://oligarchy.co.uk/xapian/%{version}/xapian-core-%{version}.tar.xz
 BuildSystem:    autotools
 
