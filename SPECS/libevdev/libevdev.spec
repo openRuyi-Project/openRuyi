@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: jingyupu <pujingyu@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libevdev
-Version:        1.13.5
+Version:        1.14.0
 Release:        %autorelease
 Summary:        A wrapper library for evdev devices
 License:        MIT
 URL:            https://www.freedesktop.org/wiki/Software/libevdev/
 VCS:            git:https://gitlab.freedesktop.org/libevdev/libevdev
-#!RemoteAsset
+#!RemoteAsset:  sha256:5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332
 Source:         https://www.freedesktop.org/software/%{name}/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -53,4 +54,4 @@ Development files for libevdev.
 %{_libdir}/pkgconfig/libevdev.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
