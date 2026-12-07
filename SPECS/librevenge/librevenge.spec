@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           librevenge
-Version:        0.0.6
+Version:        0.0.7
 Release:        %autorelease
 Summary:        Document interfaces for import filters
 License:        MPL-2.0 AND BSD-3-Clause
 URL:            https://sourceforge.net/p/libwpd/wiki/librevenge/
 VCS:            git:https://git.code.sf.net/p/libwpd/librevenge
-#!RemoteAsset:  sha256:52a65e904d255dbdd97a8b7bb28d6574e14f999eb01416aff004502406d0904d
+#!RemoteAsset:  sha256:53b8a75d40f3161d912406d5f43db3ee0324f8563b1bc37d108c7700e46faaee
 Source0:        https://downloads.sourceforge.net/libwpd/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
