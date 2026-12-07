@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xorgproto
-Version:        2025.1
+Version:        2026.1
 Release:        %autorelease
 Summary:        X.Org X11 Protocol headers
 License:        BSD-2-Clause AND HPND AND HPND-sell-variant AND ICU AND MIT AND MIT-open-group AND SGI-B-2.0 AND SMLNJ AND X11 AND X11-distribute-modifications-variant
 URL:            https://www.x.org
 VCS:            git:https://gitlab.freedesktop.org/xorg/proto/xorgproto.git
-#!RemoteAsset:  sha256:56898c716c0578df8a2d828c9c3e5c528277705c0484381a81960fe1a67668e8
+#!RemoteAsset:  sha256:f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290
 Source0:        https://xorg.freedesktop.org/archive/individual/proto/xorgproto-%{version}.tar.xz
 BuildArch:      noarch
 BuildSystem:    meson
