@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Clone
-Version:        0.50
+Version:        0.51
 Release:        %autorelease
 Summary:        Recursively copy Perl datatypes
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Clone
-#!RemoteAsset:  sha256:f9732a4a857974db30905233589113003301b585b0cecda29a21cfba5bb014f9
+#!RemoteAsset:  sha256:f17f66fec97dacca67ac9585701d2d079cfc80539fe6e8160c201c4e55f67507
 Source0:        https://www.cpan.org/authors/id/A/AT/ATOOMIC/Clone-%{version}.tar.gz
 BuildSystem:    perlmaker
 
