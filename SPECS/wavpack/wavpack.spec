@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           wavpack
-Version:        5.8.1
+Version:        5.9.0
 Release:        %autorelease
 Summary:        Hybrid Lossless Audio Compression Format
 License:        BSD-3-Clause
 URL:            https://www.wavpack.com/
 VCS:            git:https://github.com/dbry/WavPack
-#!RemoteAsset
+#!RemoteAsset:  sha256:2a53e50aefd8c9f04a0828a0e1ef77b6f4c17b0ef6964ad234ab295f313b7d6d
 Source:         https://github.com/dbry/WavPack/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -53,4 +54,4 @@ needed to develop applications that use the WavPack library.
 %{_libdir}/pkgconfig/wavpack.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
