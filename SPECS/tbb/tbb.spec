@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           tbb
 Summary:        The Threading Building Blocks library
-Version:        2022.3.0
+Version:        2023.2.0
 Release:        %autorelease
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://github.com/uxlfoundation/oneTBB
-#!RemoteAsset:  sha256:01598a46c1162c27253a0de0236f520fd8ee8166e9ebb84a4243574f88e6e50a
+#!RemoteAsset:  sha256:80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c
 Source0:        https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v%{version}.tar.gz
 Source1:        tbbmalloc.pc
 Source2:        tbbmalloc_proxy.pc
