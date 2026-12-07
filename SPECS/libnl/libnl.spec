@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Jingwiw <wangjingwei@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond python   0
 
 Name:           libnl
-Version:        3.11.0
+Version:        3.12.0
 Release:        %autorelease
 Summary:        A suite of libraries for interacting with Linux Netlink sockets
 License:        LGPL-2.1-only
 URL:            https://github.com/thom311/libnl
-#!RemoteAsset:  sha256:871d8f9f05b86dab080988bb994748384c1416a5d03de1f9f5e811f265094b04
-Source0:        https://github.com/thom311/libnl/archive/refs/tags/%{name}3_11_0.tar.gz#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:a0dee52ff800a74cffbd02d64950ab7149a1df642dbdb4d601f66727b14ad021
+Source0:        https://github.com/thom311/libnl/archive/refs/tags/%{name}3_12_0.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
@@ -45,7 +46,7 @@ and their specific support libraries for inspecting and manipulating Netlink
 from the shell.
 
 %if %{with python}
-%package -n python-%{name}
+%package     -n python-%{name}
 Summary:        Python bindings for libnl
 Provides:       python3-%{name} = %{version}-%{release}
 %python_provide python3-%{name}
