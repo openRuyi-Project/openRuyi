@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           jansson
-Version:        2.15.0
+Version:        2.15.1
 Release:        %autorelease
 Summary:        A C library for encoding, decoding and manipulating JSON data
 License:        MIT
 URL:            https://www.digip.org/jansson/
 VCS:            git:https://github.com/akheron/jansson
-#!RemoteAsset:  sha256:a7eac7765000373165f9373eb748be039c10b2efc00be9af3467ec92357d8954
+#!RemoteAsset:  sha256:f9aa4b3ec8496fee69db94f06f3d76fd4a26b012ee9bf1e917078c2cd2841881
 Source0:        https://github.com/akheron/jansson/releases/download/v%{version}/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
