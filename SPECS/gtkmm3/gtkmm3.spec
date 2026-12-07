@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gtkmm3
-Version:        3.24.10
+Version:        3.24.11
 Release:        %autorelease
 Summary:        C++ interface for the GTK+ library
 License:        LGPL-2.1-or-later AND GPL-2.0-or-later
 URL:            https://gitlab.gnome.org/GNOME/gtkmm
-#!RemoteAsset:  sha256:7ab7e2266808716e26c39924ace1fb46da86c17ef39d989624c42314b32b5a76
+#!RemoteAsset:  sha256:19e383c82d5dd89db275e00b82864e90414d4c3fb3d100b2f996bcc2338a4cc7
 Source0:        https://download.gnome.org/sources/gtkmm/3.24/gtkmm-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -56,4 +57,4 @@ developing applications that use %{name}.
 %{_libdir}/pkgconfig/gtkmm-3.0.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
