@@ -6,12 +6,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hdf5
-Version:        2.2.0
+Version:        2.3.0
 Release:        %autorelease
 Summary:        A general purpose library and file format for storing scientific data
 License:        BSD-3-Clause
 URL:            https://github.com/HDFGroup/hdf5/
-#!RemoteAsset:  sha256:1a1ab8209b35586fbc1aa279ba76d102130b95badcb20ca329587219112d8c16
+#!RemoteAsset:  sha256:cd462ef0578927ae75f9e010a806b0dd28f19152db2abf6919cb94f9d5b9b8b0
 Source0:        https://github.com/HDFGroup/hdf5/releases/download/%{version}/hdf5-%{version}.tar.gz
 BuildSystem:    cmake
 
