@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Log-Log4perl
-Version:        1.57
+Version:        1.58
 Release:        %autorelease
 Summary:        Log4j implementation for Perl
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Log-Log4perl
-#!RemoteAsset:  sha256:0f8fcb7638a8f3db4c797df94fdbc56013749142f2f94cbc95b43c9fca096a13
-Source0:        https://www.cpan.org/authors/id/E/ET/ETJ/Log-Log4perl-%{version}.tar.gz
+#!RemoteAsset:  sha256:48765ea8efb096fec1418e6b1ef8379845c607506fe7e63561cd1b41dd3efef6
+Source0:        https://www.cpan.org/authors/id/M/MS/MSCHILLI/Log-Log4perl-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
 
