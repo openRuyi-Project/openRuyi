@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Locale-Codes
-Version:        3.90
+Version:        3.92
 Release:        %autorelease
 Summary:        Distribution of modules to handle locale codes
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Locale-Codes
-#!RemoteAsset:  sha256:984cd90bdc99e85316fc9553353e44363cd317dcde9e4d24f4dac45bc6feb46d
+#!RemoteAsset:  sha256:2380d9a329ad5b56c0cf2decf8d0adf9d7b9384336cd276deaf3670e142ffa87
 Source0:        https://www.cpan.org/authors/id/S/SB/SBECK/Locale-Codes-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
