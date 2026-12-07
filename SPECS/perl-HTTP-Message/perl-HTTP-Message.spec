@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-HTTP-Message
-Version:        7.02
+Version:        7.04
 Release:        %autorelease
 Summary:        HTTP style message (base class)
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/HTTP-Message
-#!RemoteAsset:  sha256:78abef1d833146b48d17db219b1b03d53cbbe37a28ccdad0efdcc5833ca5c60c
+#!RemoteAsset:  sha256:699f3350dbb7bd8fdc9f3b013b0c91b7c059783708443e39bc395fa33352f006
 Source0:        https://www.cpan.org/authors/id/O/OA/OALDERS/HTTP-Message-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -70,6 +71,7 @@ Requires:       perl(IO::Uncompress::Brotli)
 Requires:       perl(LWP::MediaTypes) >= 6
 Requires:       perl(MIME::Base64) >= 2.1
 Requires:       perl(URI) >= 1.10
+Requires:       perl(IO::HTML)
 
 %description
 An HTTP::Message object contains some headers and a content body. The
