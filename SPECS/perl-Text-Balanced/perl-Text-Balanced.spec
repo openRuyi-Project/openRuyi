@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Text-Balanced
-Version:        2.07
+Version:        2.08
 Release:        %autorelease
 Summary:        Extract delimited text sequences from strings
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Text-Balanced
-#!RemoteAsset:  sha256:7c5d81bd8d6b2cddbf60cef66d7f9f6af417412e5eb24e87a5a197c311e330cf
+#!RemoteAsset:  sha256:adb4e896c003cd2c7c9a1b08a6d9660f44d12a4058c2746815f215325da3ecb8
 Source0:        https://www.cpan.org/authors/id/S/SH/SHAY/Text-Balanced-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -29,6 +30,7 @@ BuildRequires:  perl(overload)
 BuildRequires:  perl(strict)
 BuildRequires:  perl(Test::More) >= 0.88
 BuildRequires:  perl(vars)
+BuildRequires:  perl(Time::HiRes)
 
 %description
 The various extract_... subroutines may be used to extract a delimited
