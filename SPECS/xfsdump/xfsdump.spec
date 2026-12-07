@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xfsdump
-Version:        3.2.0
+Version:        3.3.0
 Release:        %autorelease
 Summary:        Backup and restore utilities for the XFS filesystem
 License:        GPL-1.0-or-later
 URL:            https://xfs.wiki.kernel.org
 VCS:            git:https://git.kernel.org/pub/scm/fs/xfs/xfsdump-dev.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:9ca3e91055945f8a70bd4d465d5464f631630c65462896eda479d7371fd61db7
 Source0:        http://kernel.org/pub/linux/utils/fs/xfs/%{name}/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -69,4 +70,4 @@ mkdir -p %{buildroot}/%{_sharedstatedir}/xfsdump/inventory
 %{_sharedstatedir}/xfsdump/inventory
 
 %changelog
-%{?autochangelog}
+%autochangelog
