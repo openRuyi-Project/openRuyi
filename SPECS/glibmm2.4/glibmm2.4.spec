@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,13 +10,13 @@
 %global __requires_exclude ^perl\\((DocsParser|Enum|Function|FunctionBase|GtkDefs|Object|Output|Property|Util|WrapParser)\\)
 
 Name:           glibmm2.4
-Version:        2.66.8
+Version:        2.66.10
 Release:        %autorelease
 Summary:        C++ interface for the GLib library
 License:        LGPL-2.1-or-later AND GPL-2.0-or-later
 URL:            https://gitlab.gnome.org/GNOME/glibmm
 VCS:            git:https://gitlab.gnome.org/GNOME/gtkmm.git
-#!RemoteAsset:  sha256:64f11d3b95a24e2a8d4166ecff518730f79ecc27222ef41faf7c7e0340fc9329
+#!RemoteAsset:  sha256:2b61780203aed98e701d3ea57c8f353e7c8ada9706a79be782f6c5153dd035c0
 Source0:        https://download.gnome.org/sources/glibmm/2.66/glibmm-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -63,4 +64,4 @@ chmod +x %{buildroot}%{_libdir}/glibmm-*/proc/gmmproc
 %{_libdir}/pkgconfig/glibmm-2.4.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
