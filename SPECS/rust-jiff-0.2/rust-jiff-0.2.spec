@@ -4,23 +4,24 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name jiff
-%global full_version 0.2.27
+%global full_version 0.2.46
 %global pkgname jiff-0.2
 
 Name:           rust-jiff-0.2
-Version:        0.2.27
+Version:        0.2.46
 Release:        %autorelease
 Summary:        Rust crate "jiff"
 License:        Unlicense OR MIT
 URL:            https://github.com/BurntSushi/jiff
-#!RemoteAsset:  sha256:392c70591e8749fe235ddaf513e6f58b26bce3dcc16524cecc8936f75afa161e
+#!RemoteAsset:  sha256:175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
 
 BuildRequires:  rust-rpm-macros
 
-Requires:       crate(jiff-static-0.2/default) >= 0.2.27
+Requires:       crate(jiff-core-0.1) >= 0.1.8
+Requires:       crate(jiff-static-0.2/default) >= 0.2.46
 Requires:       crate(portable-atomic-1) >= 1.10.0
 Requires:       crate(portable-atomic-util-0.2) >= 0.2.4
 
@@ -34,6 +35,7 @@ Source code for takopackized Rust crate "jiff"
 %package     -n %{name}+alloc
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "alloc"
 Requires:       crate(%{pkgname}) = %{version}
+Requires:       crate(jiff-core-0.1/alloc) >= 0.1.8
 Requires:       crate(portable-atomic-util-0.2/alloc) >= 0.2.4
 Requires:       crate(serde-core-1/alloc) >= 1.0.221
 Provides:       crate(%{pkgname}/alloc) = %{version}
@@ -41,6 +43,19 @@ Provides:       crate(%{pkgname}/alloc) = %{version}
 %description -n %{name}+alloc
 This library is heavily inspired by the Temporal project.
 This metapackage enables feature "alloc" for the Rust jiff crate, by pulling in any additional dependencies needed by that feature.
+
+%package     -n %{name}+arbitrary
+Summary:        Date-time library that encourages you to jump into the pit of success - feature "arbitrary"
+Requires:       crate(%{pkgname}) = %{version}
+Requires:       crate(%{pkgname}/std) = %{version}
+Requires:       crate(arbitrary-1/default) >= 1.4.2
+Requires:       crate(arbitrary-1/derive) >= 1.4.2
+Requires:       crate(jiff-core-0.1/arbitrary) >= 0.1.8
+Provides:       crate(%{pkgname}/arbitrary) = %{version}
+
+%description -n %{name}+arbitrary
+This library is heavily inspired by the Temporal project.
+This metapackage enables feature "arbitrary" for the Rust jiff crate, by pulling in any additional dependencies needed by that feature.
 
 %package     -n %{name}+default
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "default"
@@ -58,6 +73,17 @@ Provides:       crate(%{pkgname}/default) = %{version}
 This library is heavily inspired by the Temporal project.
 This metapackage enables feature "default" for the Rust jiff crate, by pulling in any additional dependencies needed by that feature.
 
+%package     -n %{name}+defmt
+Summary:        Date-time library that encourages you to jump into the pit of success - feature "defmt"
+Requires:       crate(%{pkgname}) = %{version}
+Requires:       crate(defmt-1/default) >= 1.0.0
+Requires:       crate(jiff-core-0.1/defmt) >= 0.1.8
+Provides:       crate(%{pkgname}/defmt) = %{version}
+
+%description -n %{name}+defmt
+This library is heavily inspired by the Temporal project.
+This metapackage enables feature "defmt" for the Rust jiff crate, by pulling in any additional dependencies needed by that feature.
+
 %package     -n %{name}+js
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "js"
 Requires:       crate(%{pkgname}) = %{version}
@@ -72,6 +98,7 @@ This metapackage enables feature "js" for the Rust jiff crate, by pulling in any
 %package     -n %{name}+logging
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "logging"
 Requires:       crate(%{pkgname}) = %{version}
+Requires:       crate(jiff-core-0.1/logging) >= 0.1.8
 Requires:       crate(log-0.4) >= 0.4.21
 Provides:       crate(%{pkgname}/logging) = %{version}
 
@@ -93,7 +120,7 @@ This metapackage enables feature "serde" for the Rust jiff crate, by pulling in 
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "static"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/static-tz) = %{version}
-Requires:       crate(jiff-static-0.2/tzdb) >= 0.2.27
+Requires:       crate(jiff-static-0.2/tzdb) >= 0.2.46
 Provides:       crate(%{pkgname}/static) = %{version}
 
 %description -n %{name}+static
@@ -103,7 +130,7 @@ This metapackage enables feature "static" for the Rust jiff crate, by pulling in
 %package     -n %{name}+static-tz
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "static-tz"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(jiff-static-0.2/default) >= 0.2.27
+Requires:       crate(jiff-static-0.2/default) >= 0.2.46
 Provides:       crate(%{pkgname}/static-tz) = %{version}
 
 %description -n %{name}+static-tz
@@ -114,6 +141,7 @@ This metapackage enables feature "static-tz" for the Rust jiff crate, by pulling
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "std" and 2 more
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/alloc) = %{version}
+Requires:       crate(jiff-core-0.1/std) >= 0.1.8
 Requires:       crate(log-0.4/std) >= 0.4.21
 Requires:       crate(serde-core-1/std) >= 1.0.221
 Provides:       crate(%{pkgname}/std) = %{version}
@@ -129,7 +157,8 @@ Additionally, this package also provides the "tzdb-concatenated", and "tzdb-zone
 %package     -n %{name}+tz-fat
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "tz-fat"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(jiff-static-0.2/tz-fat) >= 0.2.27
+Requires:       crate(jiff-core-0.1/tz-fat) >= 0.1.8
+Requires:       crate(jiff-static-0.2/tz-fat) >= 0.2.46
 Provides:       crate(%{pkgname}/tz-fat) = %{version}
 
 %description -n %{name}+tz-fat
@@ -151,7 +180,7 @@ This metapackage enables feature "tz-system" for the Rust jiff crate, by pulling
 Summary:        Date-time library that encourages you to jump into the pit of success - feature "tzdb-bundle-always"
 Requires:       crate(%{pkgname}) = %{version}
 Requires:       crate(%{pkgname}/alloc) = %{version}
-Requires:       crate(jiff-tzdb-0.1/default) >= 0.1.6
+Requires:       crate(jiff-tzdb-0.1/default) >= 0.1.10
 Provides:       crate(%{pkgname}/tzdb-bundle-always) = %{version}
 
 %description -n %{name}+tzdb-bundle-always
@@ -170,9 +199,6 @@ This library is heavily inspired by the Temporal project.
 This metapackage enables feature "tzdb-bundle-platform" for the Rust jiff crate, by pulling in any additional dependencies needed by that feature.
 
 %files
-%license COPYING
-%license LICENSE-MIT
-%license UNLICENSE
 %{_datadir}/cargo/registry/%{crate_name}-%{version}/
 
 %changelog
