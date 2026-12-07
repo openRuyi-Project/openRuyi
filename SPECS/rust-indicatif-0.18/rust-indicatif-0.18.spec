@@ -4,26 +4,27 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name indicatif
-%global full_version 0.18.4
+%global full_version 0.18.6
 %global pkgname indicatif-0.18
 
 Name:           rust-indicatif-0.18
-Version:        0.18.4
+Version:        0.18.6
 Release:        %autorelease
 Summary:        Rust crate "indicatif"
 License:        MIT
 URL:            https://github.com/console-rs/indicatif
-#!RemoteAsset:  sha256:25470f23803092da7d239834776d653104d551bc4d7eacaf31e6837854b8e9eb
+#!RemoteAsset:  sha256:9433806cd6b4ec1aba79c021c7e4c58fb4c3b9977c085062e611ac929998fb0c
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
 
 BuildRequires:  rust-rpm-macros
 
-Requires:       crate(console-0.16/ansi-parsing) >= 0.16.0
-Requires:       crate(console-0.16/std) >= 0.16.0
+Requires:       crate(console-0.16/ansi-parsing) >= 0.16.4
+Requires:       crate(console-0.16/std) >= 0.16.4
 Requires:       crate(portable-atomic-1/default) >= 1.12.0
 Requires:       crate(unit-prefix-0.5/default) >= 0.5.1
+
 Provides:       crate(%{pkgname}) = %{version}
 
 %description
@@ -89,9 +90,9 @@ This metapackage enables feature "unicode-segmentation" for the Rust indicatif c
 %package     -n %{name}+unicode-width
 Summary:        Progress bar and cli reporting library for Rust - feature "unicode-width"
 Requires:       crate(%{pkgname}) = %{version}
-Requires:       crate(console-0.16/ansi-parsing) >= 0.16.0
-Requires:       crate(console-0.16/std) >= 0.16.0
-Requires:       crate(console-0.16/unicode-width) >= 0.16.0
+Requires:       crate(console-0.16/ansi-parsing) >= 0.16.4
+Requires:       crate(console-0.16/std) >= 0.16.4
+Requires:       crate(console-0.16/unicode-width) >= 0.16.4
 Requires:       crate(unicode-width-0.2/default) >= 0.2.0
 Provides:       crate(%{pkgname}/unicode-width) = %{version}
 
