@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: ayostl <yao_xp@yeah.net>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,12 +11,12 @@
 %global         gtestflag 0
 
 Name:           draco
-Version:        1.5.7
+Version:        1.5.9
 Release:        %autorelease
 Summary:        A library for compressing and decompressing 3D geometric meshes and point clouds
 License:        Apache-2.0
 URL:            https://github.com/google/draco
-#!RemoteAsset
+#!RemoteAsset:  sha256:5b84e0e212ccc7b03ace681760a65a66fe2481a5f54df65154cfc8f0cbb87148
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -82,8 +83,8 @@ LD_LIBRARY_PATH=%{buildroot}%{_libdir} help2man -N --version-string=%{version} \
 %{_bindir}/draco_decoder-%{version}
 %{_bindir}/draco_encoder
 %{_bindir}/draco_encoder-%{version}
-%{_libdir}/libdraco.so.9
-%{_libdir}/libdraco.so.9.0.0
+%{_libdir}/libdraco.so.11
+%{_libdir}/libdraco.so.11.0.0
 %{_mandir}/man1/draco_decoder-%{version}.1*
 %{_mandir}/man1/draco_encoder-%{version}.1*
 
@@ -97,4 +98,4 @@ LD_LIBRARY_PATH=%{buildroot}%{_libdir} help2man -N --version-string=%{version} \
 %{_libdir}/libdraco.a
 
 %changelog
-%{?autochangelog}
+%autochangelog
