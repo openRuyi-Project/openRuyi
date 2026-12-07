@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-JSON-XS
-Version:        4.04
+Version:        4.06
 Release:        %autorelease
 Summary:        JSON serialising/deserialising, done correctly and fast
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/JSON-XS
-#!RemoteAsset:  sha256:8eff1e9f304c5625b59ab7b42258415f6d3e3681c1ddab6b725518a018a7f5e0
+#!RemoteAsset:  sha256:07f09b369f64575cb269a7d6572fb253fe747de8fab1dd9c1ba46e5ae19cd2a0
 Source0:        https://www.cpan.org/authors/id/M/ML/MLEHMANN/JSON-XS-%{version}.tar.gz
 BuildSystem:    perlmaker
 
@@ -26,6 +27,9 @@ BuildRequires:  perl(common::sense)
 BuildRequires:  perl(ExtUtils::MakeMaker)
 BuildRequires:  perl(Types::Serialiser)
 BuildRequires:  perl(Canary::Stability)
+
+Requires:       perl(Types::Serialiser)
+Requires:       perl(common::sense)
 
 %description
 This module converts Perl data structures to JSON and vice versa. Its
