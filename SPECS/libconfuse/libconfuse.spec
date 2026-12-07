@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libconfuse
-Version:        3.3
+Version:        3.4
 Release:        %autorelease
 Summary:        A configuration file parser library
 License:        ISC
 URL:            https://github.com/martinh/libconfuse
-#!RemoteAsset
+#!RemoteAsset:  sha256:d98a793f4cafc1b3c18e2509ba54f6cb9ac6291b181bcda152dc987cb78f43ec
 Source0:        https://github.com/martinh/libconfuse/releases/download/v%{version}/confuse-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -50,7 +51,7 @@ rm -rf %{buildroot}%{_datadir}/doc/confuse
 
 %files
 %license LICENSE
-%doc %{_docdir}/%{name}
+%doc %{_docdir}/libconfuse
 %doc doc/html
 %{_libdir}/libconfuse.so.2*
 %{_mandir}/man?/*.*
@@ -62,4 +63,4 @@ rm -rf %{buildroot}%{_datadir}/doc/confuse
 %{_libdir}/pkgconfig/libconfuse.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
