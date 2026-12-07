@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           opus
-Version:        1.5.2
+Version:        1.6.1
 Release:        %autorelease
 Summary:        An audio codec for use in low-delay speech and audio communication
 License:        BSD-3-Clause AND BSD-2-Clause
 URL:            https://www.opus-codec.org/
 VCS:            git:https://github.com/xiph/opus
-#!RemoteAsset
+#!RemoteAsset:  sha256:6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
 Source0:        https://ftp.osuosl.org/pub/xiph/releases/opus/opus-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -57,4 +58,4 @@ autoreconf -ivf
 %{_mandir}/man3/opus_*.3*
 
 %changelog
-%{?autochangelog}
+%autochangelog
