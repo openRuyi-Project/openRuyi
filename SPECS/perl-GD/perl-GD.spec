@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-GD
-Version:        2.85
+Version:        2.92
 Release:        %autorelease
 Summary:        GD Perl module
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/GD
-#!RemoteAsset:  sha256:d897560cf138b04987dc016f662d9240f86c8241dc9c894aec0c8476013b1dbc
+#!RemoteAsset:  sha256:9ad14a13b8e99cc1c63ed9eec46954f53704f96e513de3934df1cd8fb83684a4
 Source0:        https://www.cpan.org/authors/id/R/RU/RURBAN/GD-%{version}.tar.gz
 BuildSystem:    perlmaker
 
