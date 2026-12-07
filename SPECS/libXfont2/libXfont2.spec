@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libXfont2
-Version:        2.0.7
+Version:        2.0.10
 Release:        %autorelease
 Summary:        X font handling library for server and utilities
 License:        MIT
 URL:            https://www.x.org/wiki/
 VCS:            git:https://gitlab.freedesktop.org/xorg/lib/libxfont
-#!RemoteAsset
+#!RemoteAsset:  sha256:cef1f4ad9cd69f439bb1ac484bdc8f9d7f8e70215b92d8ca86b96e31513e5f9c
 Source0:        http://xorg.freedesktop.org/releases/individual/lib/%{name}-%{version}.tar.xz
-#!RemoteAsset
+#!RemoteAsset:  sha256:9954627565e6b1e99081827fa30a21e452e698ec6997a6bb6723f05bab7b64e4
 Source1:        http://xorg.freedesktop.org/releases/individual/lib/%{name}-%{version}.tar.xz.sig
 BuildSystem:    autotools
 
@@ -66,4 +67,4 @@ autoreconf -fiv
 %{_libdir}/pkgconfig/xfont2.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
