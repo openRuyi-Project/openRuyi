@@ -3,16 +3,17 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           rpcbind
-Version:        1.2.8
+Version:        1.3.1
 Release:        %autorelease
 Summary:        Transport independent RPC portmapper
 License:        BSD-3-Clause
 URL:            http://rpcbind.sourceforge.net
-#!RemoteAsset:  sha256:964132c389918e8964d7334936b6dd10ef025b300c6b29e693ba0f29550e3de5
+#!RemoteAsset:  sha256:8e551b445f5172f8ef218845af342fb2a2d741b57ce8c777c781a01ea92f92a5
 Source0:        https://downloads.sourceforge.net/sourceforge/rpcbind/rpcbind-%{version}.tar.bz2
 Source1:        rpc-user.sysusers
 BuildSystem:    autotools
