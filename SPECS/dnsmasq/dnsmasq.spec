@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global _copts -DHAVE_DBUS -DHAVE_LIBIDN2 -DHAVE_DNSSEC -DHAVE_CONNTRACK -DHAVE_NFTSET
 
 Name:           dnsmasq
-Version:        2.92
+Version:        2.93
 Release:        %autorelease
 Summary:        A lightweight DHCP/caching DNS server
 License:        GPL-2.0-only OR GPL-3.0-only
 URL:            https://thekelleys.org.uk/dnsmasq/
 VCS:            git:http://thekelleys.org.uk/git/dnsmasq.git
-#!RemoteAsset:  sha256:4bf50c2c1018f9fbc26037df51b90ecea0cb73d46162846763b92df0d6c3a458
+#!RemoteAsset:  sha256:0c00d4e5c97c8306e5fb932b348b34269c9c29a0e7df0e8e82958b407092bc19
 Source0:        https://thekelleys.org.uk/dnsmasq/dnsmasq-%{version}.tar.xz
 Source2:        dnsmasq.service
 Source3:        dnsmasq.sysusers
