@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-URI
-Version:        5.34
+Version:        5.40
 Release:        %autorelease
 Summary:        Uniform Resource Identifiers (absolute and relative)
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/URI
-#!RemoteAsset:  sha256:de64c779a212ff1821896c5ca2bb69e74767d2674cee411e777deea7a22604a8
+#!RemoteAsset:  sha256:ef5d2ef099a1a24a6e83ffe543de73337805d3d39c00b84fa205d725ad1a1b63
 Source0:        https://www.cpan.org/authors/id/O/OA/OALDERS/URI-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -47,14 +48,21 @@ BuildRequires:  perl(Test::Needs)
 BuildRequires:  perl(Test::Warnings)
 BuildRequires:  perl(utf8)
 BuildRequires:  perl(warnings)
+BuildRequires:  perl(Unicode::Normalize)
 
 Requires:       perl(Exporter) >= 5.57
 Requires:       perl(MIME::Base64) >= 2
+Requires:       perl(MIME::Base32)
 
 %description
 This module implements the URI class. Objects of this class represent
 "Uniform Resource Identifier references" as specified in RFC 2396 (and
 updated by RFC 2732).
+
+# URI-5.40 tarball lists URI-5.40/t before URI-5.40, breaking rpmuncompress -C
+# single-root detection; override %prep to extract without -C.
+%prep
+%autosetup -n URI-%{version}
 
 %files -f %{name}.files
 %doc Changes CONTRIBUTING.md perlimports.toml README uri-test
