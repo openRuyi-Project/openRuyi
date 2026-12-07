@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-HTML-Parser
-Version:        3.85
+Version:        3.87
 Release:        %autorelease
 Summary:        HTML parser class
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/HTML-Parser
-#!RemoteAsset:  sha256:fd42ba6abe07241cf0ad57be246c3980065f683e4465e59b46af9efebc8e0c71
+#!RemoteAsset:  sha256:04342b30b3b1675041b28cfecb693a3d3a0c051587cc40b746a7f9a72a7e3b8a
 Source0:        https://www.cpan.org/authors/id/O/OA/OALDERS/HTML-Parser-%{version}.tar.gz
 BuildSystem:    perlmaker
 
@@ -37,6 +38,11 @@ BuildRequires:  perl(URI)
 BuildRequires:  perl(URI::URL)
 BuildRequires:  perl(XSLoader)
 BuildRequires:  perl-devel
+
+Requires:       perl(HTML::Tagset)
+Requires:       perl(HTTP::Headers)
+Requires:       perl(URI)
+Requires:       perl(URI::URL)
 
 %description
 Objects of the HTML::Parser class will recognize markup and separate it
