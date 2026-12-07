@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Suyun114 <ziyu.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libpng
-Version:        1.6.58
+Version:        1.6.59
 Release:        %autorelease
 Summary:        A library of functions for manipulating PNG image format files
 License:        zlib
 URL:            http://www.libpng.org/pub/png/
 VCS:            git:https://github.com/glennrp/libpng
-#!RemoteAsset:  sha256:a9d4df463d36a6e5f9c29bd6f4967312d17e996c1854f3511f833924eb1993cf
+#!RemoteAsset:  sha256:2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5
 Source0:        https://github.com/glennrp/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
