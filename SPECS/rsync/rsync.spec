@@ -9,13 +9,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           rsync
-Version:        3.5.1
+Version:        3.5.2
 Release:        %autorelease
 Summary:        Fast and versatile file copying tool for remote and local files
 License:        GPL-3.0-or-later
 URL:            https://rsync.samba.org/
 VCS:            git:https://github.com/RsyncProject/rsync.git
-#!RemoteAsset:  sha256:c55f9c9dc10fb8bec397b399a0fdded53cc9a2d8e30891bb0d63724d25c37bef
+#!RemoteAsset:  sha256:a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
 Source0:        https://rsync.samba.org/ftp/rsync/src/rsync-%{version}.tar.gz
 Source1:        rsyncd.conf
 BuildSystem:    autotools
