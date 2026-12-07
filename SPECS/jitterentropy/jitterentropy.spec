@@ -3,20 +3,23 @@
 # SPDX-FileContributor: Jingwiw <wangjingwei@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-Name:          jitterentropy
-Version:       3.6.3
-Release:       %autorelease
-Summary:       A library for hardware RNG based on CPU timing jitter
-License:       BSD-3-Clause OR GPL-2.0-only
-URL:           https://www.chronox.de/jent/
-VCS:           git:https://github.com/smuellerDD/jitterentropy-library
-#!RemoteAsset
-Source0:       https://www.chronox.de/jent/releases/%{version}/%{name}-library-%{version}.tar.xz
-BuildSystem:   autotools
+Name:           jitterentropy
+Version:        3.7.0
+Release:        %autorelease
+Summary:        A library for hardware RNG based on CPU timing jitter
+License:        BSD-3-Clause OR GPL-2.0-only
+URL:            https://www.chronox.de/jent/
+VCS:            git:https://github.com/smuellerDD/jitterentropy-library
+#!RemoteAsset:  sha256:b726b0a4cec4f9aa9c32a7556ac80e84a0e8b9ffe2d06ce81f8fdf8266bb375d
+Source0:        https://www.chronox.de/jent/releases/%{version}/%{name}-library-%{version}.tar.xz
+BuildSystem:    autotools
 
+# Expose POSIX clock_gettime/CLOCK_REALTIME under upstream -std=c11 on non-x86/aarch64 (riscv64).
+BuildOption(build):  CPPFLAGS="-D_POSIX_C_SOURCE=200809L"
 BuildOption(build):  LDFLAGS="-lpthread"
 BuildOption(install):  PREFIX=%{_prefix}
 BuildOption(install):  LIBDIR=%{_lib}
@@ -57,4 +60,4 @@ sed -e 's/$(INSTALL_STRIP)/install/' -i Makefile
 %{_mandir}/man3/*
 
 %changelog
-%{?autochangelog}
+%autochangelog
