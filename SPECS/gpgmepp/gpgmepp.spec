@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gpgmepp
-Version:        2.0.0
+Version:        2.2.0
 Release:        %autorelease
 Summary:        C++ bindings/wrapper for GPGME
 License:        LGPL-2.1-or-later
 URL:            https://gnupg.org/software/gpgme/index.html
 VCS:            git:https://dev.gnupg.org/source/gnupg.git
-#!RemoteAsset:  sha256:d4796049c06708a26f3096f748ef095347e1a3c1e570561701fe952c3f565382
+#!RemoteAsset:  sha256:6651c5f7f801543d5b676719df9fec8053b0a6f5aba40b98ca0d2bee11136f30
 Source0:        https://gnupg.org/ftp/gcrypt/gpgmepp/gpgmepp-%{version}.tar.xz
 BuildSystem:    cmake
 
@@ -43,4 +44,4 @@ Development files for GPGME++.
 %{_libdir}/cmake/Gpgmepp/
 
 %changelog
-%{?autochangelog}
+%autochangelog
