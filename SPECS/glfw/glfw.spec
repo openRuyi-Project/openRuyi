@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           glfw
-Version:        3.4
+Version:        3.5.1
 Release:        %autorelease
 Summary:        A cross-platform multimedia library
 License:        Zlib
 URL:            https://github.com/glfw/glfw
-#!RemoteAsset:  sha256:c038d34200234d071fae9345bc455e4a8f2f544ab60150765d7704e08f3dac01
+#!RemoteAsset:  sha256:5234f4f29473e9a06bc7847d8371858dd135d38466eeeaa652fdc9f8f9ff0c20
 Source0:        https://github.com/glfw/glfw/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    cmake
 
