@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Devel-CallChecker
-Version:        0.009
+Version:        0.010
 Release:        %autorelease
 Summary:        Custom op checking attached to subroutines
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Devel-CallChecker
-#!RemoteAsset:  sha256:7a46caef9c48908f00fe8985dcecc4ec55f42e6c4efaafce9dbdaf9d45a37bc4
-Source0:        https://www.cpan.org/authors/id/Z/ZE/ZEFRAM/Devel-CallChecker-%{version}.tar.gz
+#!RemoteAsset:  sha256:66de557a97a88609f82a0aad9ad3597d1d3333b68e732c9100839e06914dcbe4
+Source0:        https://www.cpan.org/authors/id/S/SH/SHINGO/Devel-CallChecker-%{version}.tar.gz
 BuildSystem:    perlbuild
 
 BuildOption(build):  --installdirs=vendor optimize="%{optflags}"
