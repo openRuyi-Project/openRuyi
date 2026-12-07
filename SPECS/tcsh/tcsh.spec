@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: ayostl <yao_xp@yeah.net>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           tcsh
-Version:        6.24.15
+Version:        6.24.16
 Release:        %autorelease
 Summary:        C shell with file name completion and command line editing
 License:        BSD-3-Clause
 URL:            http://www.tcsh.org/
 VCS:            git:https://github.com/tcsh-org/tcsh.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:4208cf4630fb64d91d81987f854f9570a5a0e8a001a92827def37d0ed8f37364
 Source0:        https://astron.com/pub/%{name}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -88,4 +89,4 @@ fi
 %{_mandir}/man1/*.1*
 
 %changelog
-%{?autochangelog}
+%autochangelog
