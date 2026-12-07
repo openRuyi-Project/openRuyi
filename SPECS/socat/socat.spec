@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           socat
-Version:        1.8.1.1
+Version:        1.8.1.3
 Release:        %autorelease
 Summary:        Bidirectional data relay between two data channels
 License:        GPL-2.0-only
 URL:            http://www.dest-unreach.org/socat/
 VCS:            git:https://repo.or.cz/socat.git
-#!RemoteAsset:  sha256:f68b602c80e94b4b7498d74ec408785536fe33534b39467977a82ab2f7f01ddb
+#!RemoteAsset:  sha256:06602ffd591e98c75b3dc1d66f0f19136cc666b0b2d95caad987d6ab2cb28097
 Source:         http://www.dest-unreach.org/socat/download/socat-%{version}.tar.gz
 BuildSystem:    autotools
 
