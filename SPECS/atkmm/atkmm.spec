@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           atkmm
-Version:        2.28.4
+Version:        2.28.5
 Release:        %autorelease
 Summary:        C++ interface for the ATK library
 License:        LGPL-2.1-or-later
 URL:            https://gitlab.gnome.org/GNOME/atkmm
-#!RemoteAsset:  sha256:0a142a8128f83c001efb8014ee463e9a766054ef84686af953135e04d28fdab3
+#!RemoteAsset:  sha256:ae449192a582a2582a95e0602b15d792bbd639e836339b81ef916aa87540ac5c
 Source0:        https://download.gnome.org/sources/atkmm/2.28/atkmm-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -44,4 +45,4 @@ developing applications that use %{name}.
 %{_libdir}/atkmm-*/
 
 %changelog
-%{?autochangelog}
+%autochangelog
