@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: avrovadonz2026 <jinyuan.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           skalibs
-Version:        2.14.5.1
+Version:        2.16.0.0
 Release:        %autorelease
 Summary:        skarnet.org C library for system programming
 License:        ISC
 URL:            https://skarnet.org/software/skalibs/
 VCS:            git:https://github.com/skarnet/skalibs
-#!RemoteAsset:  sha256:fa359c70439b480400a0a2ef68026a2736b315025a9d95df69d34601fb938f0f
+#!RemoteAsset:  sha256:90a3deda94a40d7d6a4495fe6feaf91c0185e0428d59cbd150a1a468741269aa
 Source0:        https://skarnet.org/software/skalibs/skalibs-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -55,4 +56,4 @@ and sysdeps data needed to build software against skalibs.
 %{_libdir}/skalibs/sysdeps/*
 
 %changelog
-%{?autochangelog}
+%autochangelog
