@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: ayostl <yao_xp@yeah.net>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           utf8proc
-Version:        2.10.0
+Version:        2.12.0
 Release:        %autorelease
 Summary:        Library for processing UTF-8 encoded Unicode strings
 License:        MIT AND Unicode-DFS-2015
 URL:            https://julialang.org/utf8proc/
 VCS:            git:https://github.com/JuliaLang/utf8proc
-#!RemoteAsset
+#!RemoteAsset:  sha256:f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111
 Source0:        https://github.com/JuliaLang/utf8proc/archive/v%{version}.tar.gz#/%{name}-v%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -68,4 +69,4 @@ rm -f %{buildroot}%{_libdir}/*.a
 %{_libdir}/pkgconfig/libutf8proc.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
