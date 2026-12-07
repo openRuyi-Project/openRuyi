@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: gns <wangbingzhen.riscv@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           lttng-ust
-Version:        2.14.0
+Version:        2.16.0
 Release:        %autorelease
 Summary:        Userspace Tracing (profiling) library
 License:        LGPL-2.1-only AND MIT AND GPL-2.0-only AND BSD-3-Clause AND BSD-2-Clause
 URL:            https://lttng.org/
 VCS:            git:https://github.com/lttng/lttng-ust.git
-#!RemoteAsset:  sha256:82cdfd304bbb2b2b7d17cc951a6756b37a9f73868ec0ba7db448a0d5ca51b763
+#!RemoteAsset:  sha256:1e84e02fa1fc1261eb6cf3d14d64006506a29f7c605ac85de02180318c6aa38a
 Source:         https://lttng.org/files/lttng-ust/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
