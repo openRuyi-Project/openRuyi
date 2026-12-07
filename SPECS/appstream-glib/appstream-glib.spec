@@ -2,22 +2,20 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: jingyupu <pujingyu@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           appstream-glib
-Version:        0.8.3
+Version:        0.8.4
 Release:        %autorelease
 Summary:        Library for AppStream metadata
 License:        LGPL-2.1-or-later
 URL:            http://people.freedesktop.org/~hughsient/appstream-glib/
 VCS:            git:https://github.com/hughsie/appstream-glib
-#!RemoteAsset:  sha256:84754064c560fca6e1ab151dc64354fc235a5798f016b91b38c9617253a8cf11
+#!RemoteAsset:  sha256:132575f3ef2712cd0fc8a7f0c9287ff5c4264d75921953220dd2089911272946
 Source0:        http://people.freedesktop.org/~hughsient/appstream-glib/releases/appstream-glib-%{version}.tar.xz
 BuildSystem:    meson
-
-# https://github.com/hughsie/appstream-glib/pull/501
-Patch0:         0001-Use-memmove-for-update_contact-demunging-to-fix-risc-v-test-failure.patch
 
 BuildOption(conf):  -Ddep11=false
 BuildOption(conf):  -Dgtk-doc=false
