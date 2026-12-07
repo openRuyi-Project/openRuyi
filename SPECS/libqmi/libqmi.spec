@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libqmi
-Version:        1.36.0
+Version:        1.38.0
 Release:        %autorelease
 Summary:        Qualcomm MSM Interface (QMI) modem protocol helper library
 License:        LGPL-2.1-or-later
 URL:            https://gitlab.gnome.org/mobile-broadband/libqmi/
-#!RemoteAsset
+#!RemoteAsset:  sha256:8ee3b3a9002f2b45c825deade85710db006e01674f5f9359d351c192cc926015
 Source0:        https://gitlab.freedesktop.org/mobile-broadband/libqmi/-/archive/%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    meson
 
@@ -61,4 +62,4 @@ applications using QMI functionality.
 %{_datadir}/gir-1.0/Qmi-1.0.gir
 
 %changelog
-%{?autochangelog}
+%autochangelog
