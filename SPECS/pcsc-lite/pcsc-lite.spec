@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pcsc-lite
-Version:        2.5.1
+Version:        2.5.5
 Release:        %autorelease
 Summary:        Middleware to access a smart card using SCard API (PC/SC)
 License:        BSD-3-Clause
 URL:            https://pcsclite.apdu.fr/
 VCS:            git:https://github.com/LudovicRousseau/PCSC.git
-#!RemoteAsset:  sha256:bfcfe38a20afc49849c6bf55325e38f449fc4b26d3923fdc32b969ae41a8741b
+#!RemoteAsset:  sha256:388142b5908763afacbe8fff25f50f025c30a45697e1314e0a113f2e7e6eee4d
 Source:         https://pcsclite.apdu.fr/files/pcsc-lite-%{version}.tar.xz
 BuildSystem:    meson
 
