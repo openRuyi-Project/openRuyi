@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: jingyupu <pujingyu@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,13 +10,13 @@
 %define qt6_version 6.9.0
 
 Name:           kio-extras
-Version:        26.08.1
+Version:        26.08.3
 Release:        %autorelease
 Summary:        Additional KIO slaves for KDE applications
 License:        GPL-2.0-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/utilities/kio-extras.git
-#!RemoteAsset:  sha256:8050c3dd33fed06a60dda8205f4e0134d3aac95f0647b1d9c05419845341397c
+#!RemoteAsset:  sha256:5ff1e1091b162cd02c226880a6af93e6908ab32993b420fbe8fc10718e168780
 Source0:        https://download.kde.org/stable/release-service/%{version}/src/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
