@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           whois
-Version:        5.6.4
+Version:        5.6.6
 Release:        %autorelease
 Summary:        Improved WHOIS client
 License:        GPL-2.0-or-later
 URL:            https://github.com/rfc1036/whois
-#!RemoteAsset
+#!RemoteAsset:  sha256:43d3b3cc64c75e8bd10aee6feff3906e9488ed335076d206e70f3b25bf644969
 Source0:        https://github.com/rfc1036/whois/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -65,4 +66,4 @@ mv %{buildroot}%{_sysconfdir}/bash_completion.d/{mkpasswd,whois} %{buildroot}%{_
 %{_datadir}/bash-completion/completions/mkpasswd
 
 %changelog
-%{?autochangelog}
+%autochangelog
