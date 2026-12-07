@@ -2,19 +2,20 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond doc 0
 
 Name:           seatd
-Version:        0.9.1
+Version:        0.9.3
 Release:        %autorelease
 Summary:        Minimal seat management daemon
 License:        MIT
 URL:            https://sr.ht/~kennylevinsen/seatd/
 VCS:            git:https://git.sr.ht/~kennylevinsen/seatd
-#!RemoteAsset
+#!RemoteAsset:  sha256:302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96
 Source0:        https://git.sr.ht/~kennylevinsen/seatd/archive/%{version}.tar.gz
 Source1:        seatd.sysusers
 BuildSystem:    meson
@@ -100,4 +101,4 @@ install -D -m 0644 -pv %{SOURCE1} \
 %{_libdir}/libseat.so.*
 
 %changelog
-%{?autochangelog}
+%autochangelog
