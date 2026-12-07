@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           upower
-Version:        1.91.1
+Version:        1.91.5
 Release:        %autorelease
 Summary:        Power Management Service
 License:        GPL-2.0-or-later
 URL:            https://gitlab.freedesktop.org/upower/upower
-#!RemoteAsset:  sha256:d568638d670a63a1886335b7b136f4888cb38a3b28f3f4bcdeaffcca0b0f6df8
+#!RemoteAsset:  sha256:c465a1c7fc05d00ac2bc7321c19b9b7e479410d8392bd7eb3e714275729629fd
 Source0:        https://gitlab.freedesktop.org/upower/upower/-/archive/v%{version}/upower-v%{version}.tar.bz2
 BuildSystem:    meson
 
@@ -70,6 +71,7 @@ mv %{buildroot}%{_libexecdir}/upower %{buildroot}%{_libexecdir}/installed-tests/
 %{_datadir}/dbus-1/system.d/*.conf
 %{_datadir}/dbus-1/system-services/*.service
 %{_datadir}/polkit-1/actions/org.freedesktop.upower.policy
+%{_datadir}/polkit-1/rules.d/org.freedesktop.upower.rules
 %{_datadir}/zsh/
 %{_udevrulesdir}/*.rules
 %{_udevhwdbdir}/*.hwdb
