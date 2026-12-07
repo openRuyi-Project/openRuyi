@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Encode
-Version:        3.24
+Version:        3.25
 Release:        %autorelease
 Summary:        Character encodings in Perl
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Encode
-#!RemoteAsset:  sha256:e4ff0be00ef14c42754c9db2fee41a053e9d4613db6405e98cd0e0e5be740362
+#!RemoteAsset:  sha256:28a83ef0e6a9740326e9a3e4cc523b1f1129d7692e580a2005a6117c646dfca7
 Source0:        https://www.cpan.org/authors/id/D/DA/DANKOGAI/Encode-%{version}.tar.gz
 BuildSystem:    perlmaker
 
