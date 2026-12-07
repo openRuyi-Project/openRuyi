@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           librdkafka
-Version:        2.14.1
+Version:        2.16.0
 Release:        %autorelease
 Summary:        Apache Kafka C/C++ client library
 License:        BSD-2-Clause AND BSD-3-Clause AND MIT AND Zlib AND Apache-2.0
 URL:            https://github.com/confluentinc/librdkafka
-#!RemoteAsset:  sha256:bb246e754dee3560e9b42bf4e844dc05de4b146a3cae937e36301ffacdc456e7
+#!RemoteAsset:  sha256:e6b61de61d3282879a88e4ee3d9f634a8b05bf78a9198dfc25c4820c0c9ed231
 Source:         %{url}/archive/refs/tags/v%{version}.tar.gz#/librdkafka-%{version}.tar.gz
 BuildSystem:    cmake
 
