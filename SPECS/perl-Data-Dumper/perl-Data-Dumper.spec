@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Data-Dumper
-Version:        2.183
+Version:        2.193
 Release:        %autorelease
 Summary:        Stringified perl data structures, suitable for both printing and eval
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Data-Dumper
-#!RemoteAsset:  sha256:e42736890b7dae1b37818d9c5efa1f1fdc52dec04f446a33a4819bf1d4ab5ad3
-Source0:        https://www.cpan.org/authors/id/N/NW/NWCLARK/Data-Dumper-%{version}.tar.gz
+#!RemoteAsset:  sha256:11b00171efe79ae0a8b97db67626b0bbccdbdef28f3bd743a45625e84fe76cc9
+Source0:        https://www.cpan.org/authors/id/Y/YV/YVES/Data-Dumper-%{version}.tar.gz
 BuildSystem:    perlmaker
 
 BuildOption(build):  INSTALLDIRS=vendor OPTIMIZE="%{optflags}"
