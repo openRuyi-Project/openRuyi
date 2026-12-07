@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libpcap
-Version:        1.10.7
+Version:        1.11.1
 Release:        %autorelease
 Summary:        A system-independent interface for user-level packet capture
 License:        BSD-3-Clause
 URL:            https://www.tcpdump.org
 VCS:            git:https://github.com/the-tcpdump-group/libpcap
-#!RemoteAsset:  sha256:68fa62cffb974f4275641ce14c2e2d75739251f30e00e6a0900903b247d76a03
+#!RemoteAsset:  sha256:ac3b1ee6c6b3a52f77d530b4b54d08f8adcb9929c2c47ac5bfd3db70e73df6da
 Source:         https://www.tcpdump.org/release/libpcap-%{version}.tar.xz
 BuildSystem:    autotools
 
