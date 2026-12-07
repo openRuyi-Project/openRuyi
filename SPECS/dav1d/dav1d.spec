@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dav1d
-Version:        1.5.3
+Version:        1.5.5
 Release:        %autorelease
 Summary:        A fast and small AV1 decoder
 License:        BSD-2-Clause
 URL:            https://code.videolan.org/videolan/dav1d
-#!RemoteAsset:  sha256:cbe212b02faf8c6eed5b6d55ef8a6e363aaab83f15112e960701a9c3df813686
+#!RemoteAsset:  sha256:76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9
 Source:         https://github.com/videolan/dav1d/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    meson
 
@@ -46,4 +47,4 @@ applications that use the dav1d AV1 decoder library.
 %{_libdir}/pkgconfig/dav1d.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
