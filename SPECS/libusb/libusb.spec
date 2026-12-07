@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libusb
-Version:        1.0.29
+Version:        1.0.30
 Release:        %autorelease
 Summary:        Public client interface library for NIS(YP) and NIS+
 License:        BSD-3-Clause AND LGPL-2.1-or-later
 URL:            http://libusb.info
 VCS:            git:https://github.com/libusb/libusb
-#!RemoteAsset:  sha256:5977fc950f8d1395ccea9bd48c06b3f808fd3c2c961b44b0c2e6e29fc3a70a85
+#!RemoteAsset:  sha256:fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf
 Source0:        https://github.com/libusb/libusb/releases/download/v%{version}/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
