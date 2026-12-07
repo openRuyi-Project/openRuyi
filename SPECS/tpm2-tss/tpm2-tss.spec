@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           tpm2-tss
-Version:        4.2.2
+Version:        4.2.3
 Release:        %autorelease
 Summary:        TPM2.0 Software Stack
 License:        BSD-2-Clause
 URL:            https://github.com/tpm2-software/tpm2-tss
-#!RemoteAsset:  sha256:bd4efc89ee01aca8ff771cae268d84333b7594c2d4afee50bb13b859f1113c3f
+#!RemoteAsset:  sha256:8c383fca3ccc1c37c4103ecc7b10e8bfad5663bd4968237d02e9fd8367c8dae5
 Source0:        %{url}/releases/download/%{version}/tpm2-tss-%{version}.tar.gz
 BuildSystem:    autotools
 
