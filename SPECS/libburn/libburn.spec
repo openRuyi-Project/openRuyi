@@ -3,33 +3,32 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-Name:            libburn
-Version:         1.5.6
-Release:         %autorelease
-Summary:         Library for reading, mastering and writing optical discs
-License:         GPL-2.0-or-later
-URL:             https://libburnia-project.org/
-VCS:             git:https://dev.lovelyhq.com/libburnia/libburn.git
-#!RemoteAsset
-Source:          https://files.libburnia-project.org/releases/libburn-%{version}.tar.gz
-BuildSystem:     autotools
-
-Patch:           0001-libburn-1.5.6-c23.patch
+Name:           libburn
+Version:        1.5.8
+Release:        %autorelease
+Summary:        Library for reading, mastering and writing optical discs
+License:        GPL-2.0-or-later
+URL:            https://libburnia-project.org/
+VCS:            git:https://dev.lovelyhq.com/libburnia/libburn.git
+#!RemoteAsset:  sha256:8e24dd99f5b7cafbecf0116d61b619ee89098e20263e6f47c793aaf4a98d6473
+Source:         https://files.libburnia-project.org/releases/libburn-%{version}.tar.gz
+BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --disable-doxygen-docs
 BuildOption(build):  CFLAGS="%{optflags} -Wno-error=format-overflow"
 
-BuildRequires:   gcc
-BuildRequires:   make
-BuildRequires:   intltool
-BuildRequires:   gettext
-BuildRequires:   autoconf
-BuildRequires:   automake
-BuildRequires:   libtool
+BuildRequires:  gcc
+BuildRequires:  make
+BuildRequires:  intltool
+BuildRequires:  gettext
+BuildRequires:  autoconf
+BuildRequires:  automake
+BuildRequires:  libtool
 
 Requires(post):  update-alternatives
 Requires(preun): update-alternatives
@@ -38,12 +37,12 @@ Requires(preun): update-alternatives
 Libburn is a library for writing and reading data to/from optical media like
 CD, DVD, and Blu-Ray discs.
 
-%package         devel
-Summary:         Development files for %{name}
-Requires:        %{name}%{?_isa} = %{version}-%{release}
-Requires:        pkgconfig
+%package        devel
+Summary:        Development files for %{name}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       pkgconfig
 
-%description     devel
+%description    devel
 This package contains the libraries, header files, API documentation, and
 tools needed to develop applications that use libburn.
 
@@ -78,4 +77,4 @@ fi
 %{_libdir}/pkgconfig/libburn-1.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
