@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libetonyek
-Version:        0.1.13
+Version:        0.1.15
 Release:        %autorelease
 Summary:        Import library for Apple iWork documents
 License:        MPL-2.0
 URL:            https://wiki.documentfoundation.org/DLP/Libraries/libetonyek
 VCS:            git:https://git.libreoffice.org/libetonyek
-#!RemoteAsset:  sha256:032b71cb597edd92a0b270b916188281bc35be55296b263f6817b29adbcb1709
+#!RemoteAsset:  sha256:ba81a37e1be25dcaf73035c4a3cc4787a1e053b3272b2383ed3dec899c6a884f
 Source0:        https://dev-www.libreoffice.org/src/%{name}/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
