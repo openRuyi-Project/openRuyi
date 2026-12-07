@@ -1,15 +1,16 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-XS-Parse-Keyword
-Version:        0.49
+Version:        0.51
 Release:        %autorelease
 Summary:        XS functions to assist in parsing keyword syntax
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/XS-Parse-Keyword
-#!RemoteAsset:  sha256:76c5ed142abba1f1df2335849681c83d83cc0842fe854af71081d2c411efb0bb
+#!RemoteAsset:  sha256:9dcfdf4ca357caa6557c04bf6e215c1ef4784d5711ab246c5400b49863a3f61b
 Source0:        https://www.cpan.org/authors/id/P/PE/PEVANS/XS-Parse-Keyword-%{version}.tar.gz
 BuildSystem:    perlbuild
 
