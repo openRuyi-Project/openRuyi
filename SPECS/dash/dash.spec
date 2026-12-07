@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dash
-Version:        0.5.13.4
+Version:        0.5.13.6
 Release:        %autorelease
 Summary:        POSIX-compliant implementation of /bin/sh
 License:        BSD-3-Clause AND GPL-2.0-or-later
 URL:            http://gondor.apana.org.au/~herbert/dash/
 VCS:            git:https://git.kernel.org/pub/scm/utils/dash/dash.git
-#!RemoteAsset:  sha256:d10dfd41cda59165560db39ca915c2c4a7636fff04281d8d2df77ad92c753e2b
+#!RemoteAsset:  sha256:26aac476f476cef391c600cb064417d82a5465d8fc7c4fd56158c276e86538c1
 Source0:        http://gondor.apana.org.au/~herbert/dash/files/dash-%{version}.tar.gz
 BuildSystem:    autotools
 
