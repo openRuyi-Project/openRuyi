@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xmlrpc-c
-Version:        1.64.03
+Version:        1.64.04
 Release:        %autorelease
 Summary:        A lightweight RPC library based on XML and HTTP
 License:        BSD-3-Clause AND MIT
 URL:            https://xmlrpc-c.sourceforge.io
 # VCS: No VCS link available
-#!RemoteAsset:  sha256:74729d364edbedbe42e782822da1e076f3f45c65c4278a3cfba5f2342d7cedbe
-Source0:        http://downloads.sourceforge.net/xmlrpc-c/xmlrpc-%{version}.tgz#/%{name}-%{version}.tgz
+#!RemoteAsset:  sha256:509c3a3bffb77c81e2c364175ac70b95b799e5b695cc37d4bf833ec28fdfe0b6
+Source0:        https://downloads.sourceforge.net/xmlrpc-c/xmlrpc-c-%{version}.tgz
 BuildSystem:    autotools
 
 # Serial build required: upstream's recursive makefiles miss a dependency
