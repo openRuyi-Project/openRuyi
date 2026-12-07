@@ -3,18 +3,19 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond static 0
 
 Name:           SDL3
-Version:        3.4.2
+Version:        3.4.22
 Release:        %autorelease
 Summary:        Cross-platform multimedia library
 License:        Zlib AND MIT AND Apache-2.0 AND (Apache-2.0 OR MIT)
 URL:            https://github.com/libsdl-org/SDL
-#!RemoteAsset:  sha256:ef39a2e3f9a8a78296c40da701967dd1b0d0d6e267e483863ce70f8a03b4050c
+#!RemoteAsset:  sha256:60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
 Source0:        https://www.libsdl.org/release/SDL3-%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -87,4 +88,4 @@ sed -e 's/\r//g' -i README.md WhatsNew.txt BUGS.txt LICENSE.txt CREDITS.md
 %endif
 
 %changelog
-%{?autochangelog}
+%autochangelog
