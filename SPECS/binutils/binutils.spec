@@ -99,7 +99,8 @@ cd build-dir
       --enable-threads \
       --enable-compressed-debug-sections=gas \
       --enable-new-dtags \
-      --enable-default-hash-style=both \
+      --enable-default-hash-style=gnu \
+      --enable-deterministic-archives \
     --enable-compressed-debug-sections=all \
       --enable-shared \
       --enable-lto \
