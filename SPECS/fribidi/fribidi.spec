@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fribidi
-Version:        1.0.16
+Version:        1.0.18
 Release:        %autorelease
 Summary:        Library implementing the Unicode Bidirectional Algorithm
 License:        LGPL-2.1-or-later
 URL:            https://github.com/fribidi/fribidi
-#!RemoteAsset
+#!RemoteAsset:  sha256:1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f
 Source0:        %{url}/releases/download/v%{version}/%{name}-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -37,6 +38,7 @@ FriBidi.
 %license COPYING
 %{_bindir}/fribidi
 %{_libdir}/libfribidi.so.0*
+%{_mandir}/man1/fribidi.1*
 
 %files devel
 %{_includedir}/fribidi
@@ -44,4 +46,4 @@ FriBidi.
 %{_libdir}/pkgconfig/fribidi.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
