@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libXmu
-Version:        1.2.1
+Version:        1.3.1
 Release:        %autorelease
 Summary:        X.Org X11 libXmu/libXmuu runtime libraries
 License:        MIT-open-group AND SMLNJ AND X11 AND ISC
 URL:            http://www.x.org
 VCS:            git:https://gitlab.freedesktop.org/xorg/lib/libxmu
-#!RemoteAsset
+#!RemoteAsset:  sha256:a38bff41f609e2ea887c05fb4a31e926a03ba1d69ddda9423682e198839f2355
 Source0:        https://gitlab.freedesktop.org/xorg/lib/libxmu/-/archive/libXmu-%{version}/libxmu-libXmu-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -55,4 +56,4 @@ autoreconf -fiv
 %doc %{_docdir}/libXmu
 
 %changelog
-%{?autochangelog}
+%autochangelog
