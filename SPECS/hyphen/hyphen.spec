@@ -2,18 +2,19 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hyphen
-Version:        2.8.8
+Version:        2.8.10
 Release:        %autorelease
 Summary:        A text hyphenation library
 License:        GPL-2.0-only OR LGPL-2.1-or-later OR MPL-1.1
 URL:            http://hunspell.sf.net
 VCS:            git:https://github.com/hunspell/hyphen
-#!RemoteAsset
-Source0:        https://sourceforge.net/projects/hunspell/files/Hyphen/2.8/hyphen-%{version}.tar.gz
+#!RemoteAsset:  sha256:a51c876e588108695e88450310d9b3ea9d94d30bcd455c9a2bad2ffed09c1160
+Source0:        https://github.com/hunspell/hyphen/releases/download/v%{version}/hyphen-%{version}.tar.gz
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
@@ -61,7 +62,8 @@ popd
 %files devel
 %{_includedir}/hyphen.h
 %{_libdir}/*.so
+%{_libdir}/pkgconfig/hyphen.pc
 %{_bindir}/substrings.pl
 
 %changelog
-%{?autochangelog}
+%autochangelog
