@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Sun Yuechi <sunyuechi@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -21,12 +22,12 @@
 %define systemd_svcs zfs-import-cache.service zfs-import-scan.service zfs-mount.service zfs-mount@.service zfs-share.service zfs-zed.service zfs.target zfs-import.target zfs-volume-wait.service zfs-volumes.target
 
 Name:           zfs
-Version:        2.4.1
+Version:        2.4.5
 Release:        %autorelease
 Summary:        Commands to control the kernel modules and libraries
 License:        CDDL
 URL:            https://github.com/openzfs/zfs
-#!RemoteAsset
+#!RemoteAsset:  sha256:d67b9492c4457e0825fe9265e5a5fd4d7563b0d0a75ca91e5bcf9674f1d3dfec
 Source0:        https://github.com/openzfs/zfs/releases/download/zfs-%{version}/zfs-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -101,7 +102,7 @@ applications against the ZFS libraries.
 
 %package        test
 Summary:        Test infrastructure
-BuildRequires:  libaio-devel
+BuildRequires:  pkgconfig(libaio)
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       parted
 Requires:       lsscsi
@@ -236,7 +237,6 @@ exit 0
 %config(noreplace) %{_sysconfdir}/zfs/zed.d/*
 %config(noreplace) %{_sysconfdir}/zfs/zpool.d/*
 %config(noreplace) %{_sysconfdir}/zfs/vdev_id.conf.*.example
-%attr(440, root, root) %config(noreplace) %{_sysconfdir}/sudoers.d/*
 
 %config(noreplace) %{_bashcompletiondir}/zfs
 %config(noreplace) %{_bashcompletiondir}/zpool
@@ -271,4 +271,4 @@ exit 0
 %exclude /usr/share/initramfs-tools
 
 %changelog
-%{?autochangelog}
+%autochangelog
