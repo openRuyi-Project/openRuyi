@@ -11,9 +11,9 @@
 
 [package]
 edition = "2018"
-rust-version = "1.80.0"
+rust-version = "1.85.0"
 name = "inquire"
-version = "0.9.2"
+version = "0.9.5"
 authors = ["Mikael Mello <git@mikaelmello.com>"]
 build = false
 include = [
@@ -42,7 +42,7 @@ categories = [
 ]
 license = "MIT"
 repository = "https://github.com/mikaelmello/inquire"
-resolver = "2"
+resolver = "3"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -60,6 +60,7 @@ default = [
     "fuzzy",
 ]
 editor = ["tempfile"]
+experimental-multiline-input = []
 fuzzy = ["fuzzy-matcher"]
 macros = []
 one-liners = []
@@ -111,4 +112,4 @@ version = "0.2"
 version = "0.4"
 
 [dev-dependencies.rstest]
-version = "0.26.1"
+version = "0.28.0"
