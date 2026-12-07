@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,12 +10,12 @@
 %global tar_name libintl-perl
 
 Name:           perl-libintl-perl
-Version:        1.35
+Version:        1.37
 Release:        %autorelease
 Summary:        Internationalization library for Perl, compatible with gettext
 License:        GPL-3.0-or-later AND LGPL-2.0-or-later
 URL:            https://metacpan.org/release/libintl-perl
-#!RemoteAsset
+#!RemoteAsset:  sha256:a49b08d56813789e5f03289a3f949459eafe9e40a1a9fc066c42c90009a322cf
 Source0:        https://cpan.metacpan.org/authors/id/G/GU/GUIDO/%{tar_name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -84,4 +85,4 @@ rm MANIFEST
 %license COPYING
 
 %changelog
-%{?autochangelog}
+%autochangelog
