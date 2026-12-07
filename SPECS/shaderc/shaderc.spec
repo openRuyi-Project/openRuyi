@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           shaderc
-Version:        2026.1
+Version:        2026.5
 Release:        %autorelease
 Summary:        Collection of tools, libraries, and tests for Vulkan shader compilation
 License:        Apache-2.0
 URL:            https://github.com/google/shaderc
-#!RemoteAsset:  sha256:245002feccbe7f8361b223545a5654cea69780745886872d7efff50a38d96c66
+#!RemoteAsset:  sha256:3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b
 Source0:        https://github.com/google/shaderc/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
