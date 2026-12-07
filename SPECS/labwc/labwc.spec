@@ -2,22 +2,19 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           labwc
-Version:        0.20.1
+Version:        0.20.3
 Release:        %autorelease
 Summary:        A Wayland window-stacking compositor
 License:        GPL-2.0-only
 URL:            https://github.com/labwc/labwc
-#!RemoteAsset:  sha256:2c95d8c19cc50ce0dd5cf3e412932ebb4d3353bc4a5d11e2405d124e6c77dcd2
+#!RemoteAsset:  sha256:1e70a5b74f149c5b47da76063dbdf967c44b2d7b6e94d3fdf65f70fc252f65c9
 Source0:        https://github.com/labwc/labwc/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    meson
-
-# Backport of upstream PR labwc/labwc#3656
-# It can be removed in the next release, as it has been accepted upstream.
-Patch0:         0001-output-force-initial-modeset-commit-on-new-output.patch
 
 BuildOption(conf):  -Dxwayland=disabled
 
@@ -57,6 +54,7 @@ windows well and rendering some window decorations.
 %{_bindir}/labnag
 %{_mandir}/man1/*.1*
 %{_mandir}/man5/*.5*
+%{_mandir}/man7/*.7*
 %{_datadir}/xdg-desktop-portal/labwc-portals.conf
 %{_datadir}/wayland-sessions/labwc.desktop
 %{_datadir}/icons/hicolor/*/*/labwc*.svg
