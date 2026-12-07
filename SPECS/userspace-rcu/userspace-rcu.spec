@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           userspace-rcu
-Version:        0.15.3
+Version:        0.15.7
 Release:        %autorelease
 Summary:        Userspace RCU (read-copy-update) library
 License:        LGPL-2.1-or-later
 URL:            https://liburcu.org/
 VCS:            git:https://git.liburcu.org/userspace-rcu.git
-#!RemoteAsset:  sha256:26687ec84e3e114759454c884a08abeaf79dec09b041895ddf4c45ec150acb6d
+#!RemoteAsset:  sha256:2556b83adc0f9b3ac8024e613e17d014d04c4c49110604ce55fcb14eae32edd3
 Source:         https://lttng.org/files/urcu/userspace-rcu-%{version}.tar.bz2
 BuildSystem:    autotools
 
@@ -45,7 +46,7 @@ autoreconf -vif
 %{_libdir}/lib*.so.*
 
 %files devel
-%doc %{_docdir}/%{name}/
+%doc %{_docdir}/userspace-rcu/
 %{_includedir}/urcu*
 %{_libdir}/lib*.so
 %{_libdir}/lib*.a
