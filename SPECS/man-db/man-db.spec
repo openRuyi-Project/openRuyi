@@ -2,20 +2,19 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           man-db
-Version:        2.13.1
+Version:        2.13.3
 Release:        %autorelease
 Summary:        Tools for searching and reading man pages
 License:        GPL-2.0-or-later
 URL:            https://savannah.nongnu.org/projects/man-db
 VCS:            git:https://git.savannah.nongnu.org/git/man-db.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:7c10ac705433c740af91264fc29eee471090ead63a408541ab9736284a8c9deb
 Source0:        https://download.savannah.gnu.org/releases/%{name}/%{name}-%{version}.tar.xz
-#!RemoteAsset
-Source1:        https://download.savannah.gnu.org/releases/%{name}/%{name}-%{version}.tar.xz.asc
 BuildSystem:    autotools
 
 BuildOption(conf):  --with-sections="1 1p 8 2 3 3p 3pm 4 5 6 7 9 0p n l p o 1x 2x 3x 4x 5x 6x 7x 8x"
@@ -161,4 +160,4 @@ export LANG=C
 %lang(it) %{_datadir}/man/it/man*/*
 
 %changelog
-%{?autochangelog}
+%autochangelog
