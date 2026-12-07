@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Suyun <ziyu.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xcb-imdkit
-Version:        1.0.9
+Version:        1.0.11
 Release:        %autorelease
 Summary:        Input method development support for xcb
 License:        LGPL-2.1-only AND MIT
 URL:            https://github.com/fcitx/xcb-imdkit
-#!RemoteAsset:  sha256:74283bacef4d53655d3ddd6e3b969a787f77ee9d66b6ef256a2012a6ba2d1104
+#!RemoteAsset:  sha256:f11871d2cad60c48a002ba4f4b8f43f665b226017f30321c846086ff06f644f4
 Source0:        https://download.fcitx-im.org/fcitx5/xcb-imdkit/xcb-imdkit-%{version}.tar.zst
 BuildSystem:    cmake
 
