@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           haveged
-Version:        1.9.20
+Version:        1.9.27
 Release:        %autorelease
 Summary:        A Linux entropy source using the HAVEGE algorithm
 License:        GPL-3.0-or-later
 URL:            https://github.com/jirka-h/haveged
-#!RemoteAsset:  sha256:215d64f98e84ad30795dcf3b58a10c8a821589f8967057c570da0b5e83de2c52
+#!RemoteAsset:  sha256:098ec77c32bbb185f81eeabec93d67139c50573fe671286cba8a3d9dc865f310
 Source0:        https://github.com/jirka-h/haveged/archive/refs/tags/v%{version}.tar.gz
 Source1:        haveged.service
 Source2:        90-haveged.rules
