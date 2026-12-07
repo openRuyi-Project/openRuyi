@@ -1,0 +1,30 @@
+From b270150c6ecc1f7534f1ea209b8e514ba056e643 Mon Sep 17 00:00:00 2001
+From: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+Date: Mon, 7 Dec 2026 15:42:35 +0800
+Subject: [PATCH] test: replace undefined SKIP_TEST with GTEST_SKIP
+
+When building without FLAC support (DWARFS_HAVE_FLAC undefined),
+sparse_file_with_non_byte_granularity calls the undefined SKIP_TEST()
+macro instead of GoogleTest's GTEST_SKIP() used across the test suite.
+
+Signed-off-by: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+---
+ test/tool_mkdwarfs_main_sparse_test.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/tool_mkdwarfs_main_sparse_test.cpp b/test/tool_mkdwarfs_main_sparse_test.cpp
+index 012b35e..266e770 100644
+--- a/test/tool_mkdwarfs_main_sparse_test.cpp
++++ b/test/tool_mkdwarfs_main_sparse_test.cpp
+@@ -759,7 +759,7 @@ TEST(mkdwarfs_test, hollow_filesystem) {
+ 
+ TEST(mkdwarfs_test, sparse_file_with_non_byte_granularity) {
+ #ifndef DWARFS_HAVE_FLAC
+-  SKIP_TEST() << "FLAC support is required for this test";
++  GTEST_SKIP() << "FLAC support is required for this test";
+ #else
+   std::string const image_file = "test.dwarfs";
+   std::mt19937_64 rng{42};
+-- 
+2.54.0
+
