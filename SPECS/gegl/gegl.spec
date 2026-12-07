@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: purofle <yuguo.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gegl
-Version:        0.4.68
+Version:        0.4.72
 Release:        %autorelease
 Summary:        Graph based image processing framework
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later
 URL:            https://www.gegl.org
 VCS:            git:https://gitlab.gnome.org/GNOME/gegl.git
-#!RemoteAsset:  sha256:5002309b9a701260658e8b3a61540fd5673887cef998338e1992524a33b23ae3
+#!RemoteAsset:  sha256:ccbb8cdd1db56ecd4ece5dbabae0118ab2c46b5b3439c94f3cec467798ce956d
 Source0:        https://download.gimp.org/gegl/0.4/gegl-%{version}.tar.xz
 BuildSystem:    meson
 
