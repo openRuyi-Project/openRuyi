@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gflags
-Version:        2.3.0
+Version:        2.3.1
 Release:        %autorelease
 Summary:        Library for commandline flag processing
 License:        BSD-3-Clause
 URL:            https://gflags.github.io/gflags/
 VCS:            git:https://github.com/gflags/gflags
-#!RemoteAsset:  sha256:f619a51371f41c0ad6837b2a98af9d4643b3371015d873887f7e8d3237320b2f
+#!RemoteAsset:  sha256:1b5e0648d7b94021895086e65479b4eaca7935eecfffd7dd9512eb576181c53d
 Source0:        https://github.com/gflags/gflags/archive/v%{version}/gflags-%{version}.tar.gz
 BuildSystem:    cmake
 
