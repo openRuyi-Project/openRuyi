@@ -7,13 +7,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           socket_wrapper
-Version:        1.5.2
+Version:        1.5.3
 Release:        %autorelease
 Summary:        A library passing all socket communications through Unix sockets
 License:        BSD-3-Clause
 URL:            http://cwrap.org/
 VCS:            git:https://git.samba.org/socket_wrapper.git
-#!RemoteAsset:  sha256:8b0f4d6c2ae7f5f0f475f03fad5496cadb8cb57914a811616599092cd830b56e
+#!RemoteAsset:  sha256:c28e091b8804fa3668c7408ef81120656e45809d28de1da6f4d87e08e6a6df55
 Source0:        https://ftp.samba.org/pub/cwrap/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
