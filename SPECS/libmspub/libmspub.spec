@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libmspub
-Version:        0.1.5
+Version:        0.1.6
 Release:        %autorelease
 Summary:        Microsoft Publisher document import library
 License:        MPL-2.0
 URL:            https://wiki.documentfoundation.org/DLP/Libraries/libmspub
 VCS:            git:https://git.libreoffice.org/libmspub
-#!RemoteAsset:  sha256:3671095f5a10bee8a755052a30576952c5b16d8b0f2ba9f2fb998338c18cb119
+#!RemoteAsset:  sha256:408eb742b172a0ccbd128a0ff6402eee495839cd905198ce2b3f2607bba617f4
 Source0:        https://dev-www.libreoffice.org/src/%{name}/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
