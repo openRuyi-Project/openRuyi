@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libqalculate
-Version:        5.9.0
+Version:        5.13.2
 Release:        %autorelease
 Summary:        Multi-purpose calculator library
 License:        GPL-2.0-or-later
 URL:            https://github.com/Qalculate/libqalculate
-#!RemoteAsset:  sha256:63bcd5a4a32bc7811d0c60865fa35caa2e32aa0a09493b3760d913013bcd2be6
+#!RemoteAsset:  sha256:354ddd2ced6dc04f9c8d8d022da94a5efd4d58a8d4af604479ec6346c5acf22f
 Source0:        https://github.com/Qalculate/libqalculate/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
 
