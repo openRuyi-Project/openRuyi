@@ -5,19 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libwps
-Version:        0.4.14
+Version:        0.4.15
 Release:        %autorelease
 Summary:        Microsoft Works document import library
 License:        MPL-2.0 AND LGPL-2.1-or-later AND BSD-3-Clause
 URL:            https://libwps.sourceforge.net/
 VCS:            git:https://git.code.sf.net/p/libwps/code
-#!RemoteAsset:  sha256:365b968e270e85a8469c6b160aa6af5619a4e6c995dbb04c1ecc1b4dd13e80de
+#!RemoteAsset:  sha256:5b29f1ccd5a0f0737d0f8ff49a1f1c01f5988833c028e7882525136c40674ccc
 Source0:        https://downloads.sourceforge.net/libwps/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
-
-# Upstream backport. Decode escaped control characters in Lotus 1-2-3 cell text.
-# https://sourceforge.net/p/libwps/code/ci/2e1d8e8b8ee0ff54d5c8448b6ead95aaf12f1e52/
-Patch1000:      1000-decode-lotus-control-characters.patch
 
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --enable-tools
