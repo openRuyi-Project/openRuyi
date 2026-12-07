@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dropbear
-Version:        2026.91
+Version:        2026.94
 Release:        %autorelease
 Summary:        A lightweight SSH server and client
 License:        MIT
 URL:            https://matt.ucc.asn.au/dropbear/dropbear.html
 VCS:            git:https://github.com/mkj/dropbear
-#!RemoteAsset:  sha256:defa924475abf6bc1e74abc00173e46bfdc804bd47caafa14f5a4ef0cc76da34
+#!RemoteAsset:  sha256:e098034a843699200c8c977a991fff73159735bf795d5f72ef672c41a6b1ae81
 Source0:        https://matt.ucc.asn.au/dropbear/releases/dropbear-%{version}.tar.bz2
 Source1:        dropbear.service
 Source2:        dropbear-keygen.service
