@@ -1,0 +1,29 @@
+From 4c5bf2e6e147aa45356df7a71d62162a0ffaa1e4 Mon Sep 17 00:00:00 2001
+From: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+Date: Tue, 8 Dec 2026 01:39:33 +0800
+Subject: [PATCH] Relax numpy upper version constraint in pyproject.toml
+
+Allow building and running MindAct against newer NumPy 2.x releases
+provided by openRuyi (such as NumPy 2.4).
+
+Signed-off-by: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 64e151e..3fe7293 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -30,7 +30,7 @@ classifiers = [
+     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+ ]
+ dependencies = [
+-    "numpy>=2.0,<2.3",
++    "numpy>=2.0",
+     "pyyaml>=6.0",
+ ]
+ 
+-- 
+2.54.0
+
