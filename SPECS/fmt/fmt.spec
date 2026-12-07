@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fmt
-Version:        12.1.0
+Version:        12.2.1
 Release:        %autorelease
 Summary:        Small, safe and fast formatting library for C++
 License:        MIT
 URL:            https://github.com/fmtlib/fmt
-#!RemoteAsset:  sha256:ea7de4299689e12b6dddd392f9896f08fb0777ac7168897a244a6d6085043fea
+#!RemoteAsset:  sha256:449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e
 Source0:        https://github.com/fmtlib/fmt/archive/%{version}/fmt-%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -43,6 +44,7 @@ for developing applications that use the fmt library.
 %files devel
 %{_includedir}/fmt/
 %{_libdir}/libfmt.so
+%{_libdir}/libfmt-c.a
 %{_libdir}/cmake/fmt/
 %{_libdir}/pkgconfig/fmt.pc
 
