@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           vid.stab
-Version:        1.1.1
+Version:        1.1.2
 Release:        %autorelease
 Summary:        Video stabilization library
 License:        GPL-2.0-or-later
 URL:            https://github.com/georgmartius/vid.stab
-#!RemoteAsset
+#!RemoteAsset:  sha256:96db34d48a9e3aa13736a48744b56dfb76731ac9bb5193c716de8534c9fd709d
 Source:         https://github.com/georgmartius/vid.stab/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -48,4 +49,4 @@ sed -i 's|return units_failed==0;|return units_failed>0;|' tests/testframework.c
 %{_libdir}/pkgconfig/vidstab.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
