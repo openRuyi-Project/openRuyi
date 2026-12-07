@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pangomm
-Version:        2.46.4
+Version:        2.46.5
 Release:        %autorelease
 Summary:        C++ interface for Pango
 License:        LGPL-2.1-or-later AND GPL-2.0-only
 URL:            https://gitlab.gnome.org/GNOME/pangomm
-#!RemoteAsset:  sha256:b92016661526424de4b9377f1512f59781f41fb16c9c0267d6133ba1cd68db22
+#!RemoteAsset:  sha256:38ca0b050b065de4e3da0c182df657437757063bbf0c4b6c9567ddba019b1d68
 Source0:        https://download.gnome.org/sources/pangomm/2.46/pangomm-%{version}.tar.xz
 BuildSystem:    meson
 
