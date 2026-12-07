@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           p11-kit
-Version:        0.26.5
+Version:        0.26.6
 Release:        %autorelease
 Summary:        Library and tools for working with PKCS#11 modules
 License:        BSD-3-Clause
 URL:            https://p11-glue.freedesktop.org/p11-kit.html
 VCS:            git:https://github.com/p11-glue/p11-kit
-#!RemoteAsset:  sha256:f2cc09111e44bf3fea58f023180b33acea90aa82d042d6fbb623fbc5ba033bb7
+#!RemoteAsset:  sha256:5fda95dc89964af32dbd8e01b139c166717cf96c4fee3d601bcd60bdb23d23c6
 Source:         https://github.com/p11-glue/p11-kit/releases/download/%{version}/p11-kit-%{version}.tar.xz
 BuildSystem:    meson
 
