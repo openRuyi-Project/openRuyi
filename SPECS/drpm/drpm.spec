@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           drpm
-Version:        0.5.2
+Version:        0.5.3
 Release:        %autorelease
 Summary:        Delta RPM library
 License:        LGPL-2.1-or-later BSD-3-Clause
 URL:            https://github.com/rpm-software-management/drpm
-#!RemoteAsset
-Source:         https://github.com/rpm-software-management/drpm/releases/download/%{version}/drpm-%{version}.tar.bz2
+#!RemoteAsset:  sha256:33b6337a07af2874835321d802c62cca0e6bd8ae18c4534ce1fe68f7bcf762bc
+Source:         https://github.com/rpm-software-management/drpm/archive/refs/tags/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
@@ -51,5 +52,6 @@ applications that want to make use of drpm.
 %{_libdir}/libdrpm.so
 %{_includedir}/drpm.h
 %{_libdir}/pkgconfig/drpm.pc
+
 %changelog
-%{?autochangelog}
+%autochangelog
