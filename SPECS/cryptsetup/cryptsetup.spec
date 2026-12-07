@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -12,12 +13,12 @@
 %global upstream_main_version 2.8
 
 Name:           cryptsetup
-Version:        %{upstream_main_version}.6
+Version:        %{upstream_main_version}.9
 Release:        %autorelease
 Summary:        Utility for setting up encrypted disks
 License:        GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception AND LGPL-2.1-or-later WITH cryptsetup-OpenSSL-exception
 URL:            https://gitlab.com/cryptsetup/cryptsetup
-#!RemoteAsset:  sha256:8004265fd993885d08f7b633dbe056851de1a210307613a4ebddc743fccefe5a
+#!RemoteAsset:  sha256:8667085a4f59174928948b501b4a2a68f7f1cce1cfe46170b8f40fa6534742b3
 Source0:        https://cdn.kernel.org/pub/linux/utils/cryptsetup/v%{upstream_main_version}/cryptsetup-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -43,7 +44,7 @@ BuildRequires:  pkgconfig(pwquality)
 BuildRequires:  libblkid
 BuildRequires:  pkgconfig(libssh)
 BuildRequires:  make
-BuildRequires:  device-mapper-devel
+BuildRequires:  pkgconfig(devmapper)
 %if %{with asciidoc}
 BuildRequires:  asciidoctor
 %endif
