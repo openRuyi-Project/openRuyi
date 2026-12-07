@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libfastjson
-Version:        1.2304.0
+Version:        1.2609.0
 Release:        %autorelease
 Summary:        Fast JSON library for C
 License:        MIT
 URL:            https://github.com/rsyslog/libfastjson
-#!RemoteAsset
+#!RemoteAsset:  sha256:7cd6f78c1c07f4140f6976a9a0e0048bcaa7292329c6ac2c0e070383d83d8edd
 Source0:        https://download.rsyslog.com/libfastjson/libfastjson-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -40,4 +41,4 @@ Provide development files for libfastjson
 %{_libdir}/pkgconfig/libfastjson.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
