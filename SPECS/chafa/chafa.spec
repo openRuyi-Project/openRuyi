@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           chafa
-Version:        1.18.2
+Version:        1.18.3
 Release:        %autorelease
 Summary:        Image-to-text converter for terminal
 License:        LGPL-3.0-or-later
 URL:            https://hpjansson.org/chafa/
 VCS:            git:https://github.com/hpjansson/chafa
-#!RemoteAsset:  sha256:0b8d9ba9f347e8b6c0c71878217c9b0e478b4a42aa4babea0bf20840567239c2
+#!RemoteAsset:  sha256:fb995ef21dce6c73dd0dd454ba3e0f7fac08e053ea16060a2e5ce69a3746ee27
 Source0:        https://github.com/hpjansson/chafa/releases/download/%{version}/chafa-%{version}.tar.xz
 BuildSystem:    autotools
 
