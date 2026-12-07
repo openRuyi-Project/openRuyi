@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-HTTP-Tiny
-Version:        0.094
+Version:        0.096
 Release:        %autorelease
 Summary:        Small, simple, correct HTTP/1.1 client
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/HTTP-Tiny
-#!RemoteAsset:  sha256:a6841e99fc1b55d15de95947ccbd7b767becc51c7102197fa8f044df7ddc0743
+#!RemoteAsset:  sha256:1df1a8caecbf97a2cbe002a655e0fe21d4cd5bbee9e40656a3a602423f98eaef
 Source0:        https://www.cpan.org/authors/id/H/HA/HAARG/HTTP-Tiny-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
