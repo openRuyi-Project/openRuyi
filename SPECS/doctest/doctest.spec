@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           doctest
-Version:        2.5.2
+Version:        2.5.3
 Release:        %autorelease
 Summary:        C++ test framework
 License:        MIT
 URL:            https://github.com/doctest/doctest
-#!RemoteAsset:  sha256:9189960c2bbbc4f3382ce0773b2bb5f13e3afd8fed47f55f193e11e85a4f9854
+#!RemoteAsset:  sha256:174ebc4e769928959614789c5b4e9c3d0a0f81a62bb608756b127bfebfb21331
 Source0:        https://github.com/doctest/doctest/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
