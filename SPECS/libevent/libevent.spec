@@ -2,19 +2,20 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libevent
-Version:        2.1.12
+Version:        2.1.13
 Release:        %autorelease
 Summary:        An event notification library
 License:        BSD-3-Clause
 URL:            http://libevent.org/
 VCS:            git:https://github.com/libevent/libevent
-#!RemoteAsset
+#!RemoteAsset:  sha256:f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c
 Source0:        https://github.com/libevent/libevent/releases/download/release-%{version}-stable/libevent-%{version}-stable.tar.gz
-#!RemoteAsset
+#!RemoteAsset:  sha256:d875a6a702adbd0bb28e99e0add5cd9558514d4167068374a3d1676fa9fb31e0
 Source1:        https://github.com/libevent/libevent/releases/download/release-%{version}-stable/libevent-%{version}-stable.tar.gz.asc
 BuildSystem:    autotools
 
@@ -109,4 +110,4 @@ export ac_cv_func_select=no
 %{_libdir}/%{name}_pthreads.a
 
 %changelog
-%{?autochangelog}
+%autochangelog
