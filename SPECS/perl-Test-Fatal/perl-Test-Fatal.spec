@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Test-Fatal
-Version:        0.018
+Version:        0.019
 Release:        %autorelease
 Summary:        Incredibly simple helpers for testing code with exceptions
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Test-Fatal
-#!RemoteAsset:  sha256:b8d2cccf9ee467271bc478f9cf7eba49545452be9302ae359bc538b8bf687cd6
+#!RemoteAsset:  sha256:d8f6b6c87bb399a7d60c295a94a4b741a85b23889cfd6b72f1ff62f0c55cf70b
 Source0:        https://www.cpan.org/authors/id/R/RJ/RJBS/Test-Fatal-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
