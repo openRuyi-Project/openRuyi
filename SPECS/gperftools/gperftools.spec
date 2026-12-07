@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gperftools
-Version:        2.18.1
+Version:        2.19.3
 Release:        %autorelease
 Summary:        Very fast malloc and performance analysis tools
 License:        BSD-3-Clause
 URL:            https://github.com/gperftools/gperftools
-#!RemoteAsset:  sha256:d18d919175f9e4d740ace6b52f0f4f91284160c454e91b36ffd6456282a02206
+#!RemoteAsset:  sha256:7c8112efa6f7afb51d3ef0f4d5f307f16e8acd670bc63a88abf8260775d3eead
 Source:         %{url}/releases/download/gperftools-%{version}/gperftools-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -53,14 +54,14 @@ rm -f %{buildroot}%{_docdir}/%{name}/ChangeLog.old
 %endif
 
 %files
-%doc %{_docdir}/%{name}/AUTHORS
-%doc %{_docdir}/%{name}/NEWS
-%doc %{_docdir}/%{name}/README
-%doc %{_docdir}/%{name}/*.adoc
-%doc %{_docdir}/%{name}/*.dot
-%doc %{_docdir}/%{name}/*.gif
-%doc %{_docdir}/%{name}/*.png
-%license %{_docdir}/%{name}/COPYING
+%doc %{_docdir}/gperftools/AUTHORS
+%doc %{_docdir}/gperftools/NEWS
+%doc %{_docdir}/gperftools/README
+%doc %{_docdir}/gperftools/*.adoc
+%doc %{_docdir}/gperftools/*.dot
+%doc %{_docdir}/gperftools/*.gif
+%doc %{_docdir}/gperftools/*.png
+%license %{_docdir}/gperftools/COPYING
 %{_libdir}/libprofiler.so.*
 %{_libdir}/libtcmalloc.so.*
 %{_libdir}/libtcmalloc_and_profiler.so.*
