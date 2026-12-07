@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libimobiledevice-glue
-Version:        1.3.2
+Version:        1.3.3
 Release:        %autorelease
 Summary:        Library with common code among libimobiledevice projects
 License:        LGPL-2.1-or-later
 URL:            https://github.com/libimobiledevice/libimobiledevice-glue
-#!RemoteAsset:  sha256:1f780f40797e84ee60840a47d828f390071a0fb30501cb9ea092c2e8be6a874d
+#!RemoteAsset:  sha256:fbcc4a17363b9d048699d2445645be7dbe3d33b02c10f13d4f865c7d402ebdb3
 Source0:        https://github.com/libimobiledevice/libimobiledevice-glue/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -52,4 +53,4 @@ echo "%{version}" > .tarball-version
 %{_libdir}/pkgconfig/libimobiledevice-glue-1.0.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
