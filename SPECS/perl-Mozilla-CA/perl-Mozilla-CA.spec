@@ -2,22 +2,23 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Mozilla-CA
-Version:        20261020
+Version:        20261204
 Release:        %autorelease
 Summary:        Mozilla's CA cert bundle in PEM format
 License:        MPL-2.0
 URL:            https://metacpan.org/dist/Mozilla-CA
-#!RemoteAsset:  sha256:1aeed97a463389e582e085e82de03ae0bffae74d46cf8ee4c511341e5508c21d
+#!RemoteAsset:  sha256:f945bd61c5188c36587981d89884f3c4d0e77f5eba759372da405eae71755966
 Source0:        https://www.cpan.org/authors/id/L/LW/LWP/Mozilla-CA-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
 
 # Use a CA bundle from ca-certificates-mozilla package
-Patch2000:      2000-Mozilla-CA-20261020-Redirect-to-ca-certificates-bundle.patch
+Patch2000:      2000-Mozilla-CA-20261204-Redirect-to-ca-certificates-bundle.patch
 
 BuildOption(build):  INSTALLDIRS=vendor
 
