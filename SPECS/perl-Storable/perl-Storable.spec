@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Storable
-Version:        3.25
+Version:        3.41
 Release:        %autorelease
 Summary:        Persistence for Perl data structures
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Storable
-#!RemoteAsset:  sha256:e1e96b24a076792fde52154789fe4b76034b9ad39c8a1a819ead77d50d5f1817
-Source0:        https://www.cpan.org/authors/id/N/NW/NWCLARK/Storable-%{version}.tar.gz
+#!RemoteAsset:  sha256:d95613e62dac79dc77df23a4a91990f4d44e0aba0d1d31f81cb966f776af8510
+Source0:        https://www.cpan.org/authors/id/H/HA/HAARG/Storable-%{version}.tar.gz
 BuildSystem:    perlmaker
 
 BuildOption(build):  INSTALLDIRS=vendor OPTIMIZE="%{optflags}"
@@ -24,6 +25,7 @@ BuildRequires:  perl(ExtUtils::MakeMaker)
 BuildRequires:  perl(Test::More) >= 0.41
 BuildRequires:  perl(XSLoader)
 BuildRequires:  perl-devel
+BuildRequires:  perl(File::Temp)
 
 %description
 The Storable package brings persistence to your Perl data structures
