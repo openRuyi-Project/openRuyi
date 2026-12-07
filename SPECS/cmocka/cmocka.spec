@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global _lto_cflags %{nil}
 
 Name:           cmocka
-Version:        2.0.2
+Version:        2.0.4
 Release:        %autorelease
 Summary:        Lightweight library to simplify and generalize unit tests for C
 License:        Apache-2.0
 URL:            https://cmocka.org
 VCS:            git:https://git.cryptomilk.org/projects/cmocka.git
-#!RemoteAsset:  sha256:39f92f366bdf3f1a02af4da75b4a5c52df6c9f7e736c7d65de13283f9f0ef416
+#!RemoteAsset:  sha256:3791c0dbdb3f685a6f199c1f80b75a02b3eb5f43c807163eb7e684f2342a6565
 Source0:        https://cmocka.org/files/2.0/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
