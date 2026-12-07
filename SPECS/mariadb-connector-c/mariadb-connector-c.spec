@@ -2,19 +2,20 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           mariadb-connector-c
-Version:        3.4.8
+Version:        3.4.11
 Release:        %autorelease
 Summary:        The MariaDB Native Client library (C driver)
 License:        LGPL-2.1-or-later
 URL:            http://mariadb.org/
 VCS:            git:https://github.com/mariadb-corporation/mariadb-connector-c.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:521c0712e9291fa96558df9e2ff431376a3a79329f13751896b694cae12765b4
 Source0:        https://archive.mariadb.org/connector-c-%{version}/mariadb-connector-c-%{version}-src.tar.gz
-#!RemoteAsset
+#!RemoteAsset:  sha256:6b20303af0a0334f0872981ebfe91ba50584ab25691f9135316f14f02a574a77
 Source1:        https://archive.mariadb.org/connector-c-%{version}/mariadb-connector-c-%{version}-src.tar.gz.asc
 BuildSystem:    cmake
 
@@ -79,4 +80,4 @@ ln -s mariadb_version.h %{buildroot}%{_includedir}/mysql/mysql_version.h
 %{_mandir}/man3/{mariadb,mysql}_*.3*
 
 %changelog
-%{?autochangelog}
+%autochangelog
