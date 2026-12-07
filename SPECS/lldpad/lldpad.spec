@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           lldpad
-Version:        1.1.0
+Version:        1.1.1
 Release:        %autorelease
 Summary:        Intel LLDP Agent for Data Center Bridging
 License:        GPL-2.0-only
 URL:            http://open-lldp.org/
 VCS:            git:https://github.com/openSUSE/lldpad
-#!RemoteAsset
+#!RemoteAsset:  sha256:a6a68253b0b48ad1dd67304dc5fcc4d3af81f1ca99b75b4ac48abe7bc27dfcbd
 Source:         https://github.com/openSUSE/lldpad/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -83,4 +84,4 @@ mkdir -p %{buildroot}%{_sharedstatedir}/%{name}
 %{_libdir}/liblldp_clif.so
 
 %changelog
-%{?autochangelog}
+%autochangelog
