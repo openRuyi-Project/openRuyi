@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           swayidle
-Version:        1.9.0
+Version:        1.9.1
 Release:        %autorelease
 Summary:        Idle management daemon for Wayland compositors
 License:        MIT
 URL:            https://github.com/swaywm/swayidle
 VCS:            git:https://github.com/swaywm/swayidle.git
-#!RemoteAsset:  sha256:6c1b769038b60250c88e47380cbb021cfa57a65f872bf4d6c340b5e3057096ac
+#!RemoteAsset:  sha256:6e1655ecba30db14de3df1652ef9dd1db72784946fa65cb222404a87ac825d57
 Source0:        https://github.com/swaywm/swayidle/releases/download/v%{version}/swayidle-%{version}.tar.gz
 BuildSystem:    meson
 
