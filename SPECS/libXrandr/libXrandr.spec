@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libXrandr
-Version:        1.5.4
+Version:        1.5.5
 Release:        %autorelease
 Summary:        X.Org X11 libXrandr runtime library
 License:        MIT
 URL:            https://www.x.org
 VCS:            git:https://gitlab.freedesktop.org/xorg/lib/libxrandr.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:23faedab4675890ba579b8103399132a139527306b18b500c6fe28e090e2a056
 Source0:        https://xorg.freedesktop.org/archive/individual/lib/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -50,4 +51,4 @@ X.Org X11 libXrandr development package
 %{_mandir}/man3/*.3*
 
 %changelog
-%{?autochangelog}
+%autochangelog
