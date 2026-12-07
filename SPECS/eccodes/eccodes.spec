@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           eccodes
-Version:        2.48.0
+Version:        2.50.2
 Release:        %autorelease
 Summary:        Library for decoding and encoding GRIB and BUFR messages
 License:        Apache-2.0
 URL:            https://github.com/ecmwf/eccodes
-#!RemoteAsset:  sha256:c7552ce91ebd868f65e43f1f4dacfd9d3a642e257b5132eb304679d1f168b960
+#!RemoteAsset:  sha256:5e95d3d55b09a6a79d3e85437984a5d658adbdd94f47ba9fe046db9a39869849
 Source0:        %{url}/archive/refs/tags/%{version}/%{version}.tar.gz
 BuildSystem:    cmake
 
