@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Authen-SASL
-Version:        2.2000
+Version:        2.2100
 Release:        %autorelease
 Summary:        SASL Authentication framework
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Authen-SASL
-#!RemoteAsset:  sha256:8cdf5a7f185448b614471675dae5b26f8c6e330b62264c3ff5d91172d6889b99
+#!RemoteAsset:  sha256:4f0f100aeed34b52977a94b7df973e7f0b8f92d167b09f2b249bab81e8590e57
 Source0:        https://www.cpan.org/authors/id/E/EH/EHUELS/Authen-SASL-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -30,6 +31,9 @@ BuildRequires:  perl(Pod::Coverage::TrustPod)
 BuildRequires:  perl(Test::More)
 BuildRequires:  perl(Test::Pod)
 BuildRequires:  perl(Test::Pod::Coverage)
+
+Requires:       perl(Crypt::URandom)
+Requires:       perl(Digest::HMAC_MD5)
 
 %description
 SASL is a generic mechanism for authentication used by several network
