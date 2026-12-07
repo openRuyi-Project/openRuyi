@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           swaylock
-Version:        1.8.5
+Version:        1.8.6
 Release:        %autorelease
 Summary:        Screen locker for Wayland compositors
 License:        MIT
 URL:            https://github.com/swaywm/swaylock
 VCS:            git:https://github.com/swaywm/swaylock.git
-#!RemoteAsset:  sha256:ebd02c3c6a755d63102779c2c2430a4aab32d22bed0d73d6353974c1e5ad18a8
+#!RemoteAsset:  sha256:a15154348fef852fdb224112d137c393c826478b777f63479beb15e8d3812eaf
 Source0:        https://github.com/swaywm/swaylock/releases/download/v%{version}/swaylock-%{version}.tar.gz
 BuildSystem:    meson
 
