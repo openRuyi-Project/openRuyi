@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gdal
-Version:        3.13.1
+Version:        3.13.3
 Release:        %autorelease
 Summary:        Geospatial data abstraction library
 License:        MIT
 URL:            https://github.com/OSGeo/gdal
-#!RemoteAsset:  sha256:8023c9a6e08f151f4723f08982cc73d2bc95095df65e5c1ea563cafafb864ec6
+#!RemoteAsset:  sha256:645472bdff3453a2ebbf057edfa3932a7a4577ac61c45b74cc6063880e7e450d
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
