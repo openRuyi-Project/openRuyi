@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libfontenc
-Version:        1.1.8
+Version:        1.1.10
 Release:        %autorelease
 Summary:        X11 font encoding library
 License:        MIT
 URL:            https://www.x.org/wiki/
 VCS:            git:https://gitlab.freedesktop.org/xorg/lib/libfontenc
-#!RemoteAsset
+#!RemoteAsset:  sha256:daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6
 Source0:        https://xorg.freedesktop.org/archive/individual/lib/%{name}-%{version}.tar.xz
-#!RemoteAsset
+#!RemoteAsset:  sha256:edadcbff0deb3fdc89372946de864bf5e918bbc03db6391d6c1920b146c5443c
 Source1:        https://xorg.freedesktop.org/archive/individual/lib/%{name}-%{version}.tar.xz.sig
 BuildSystem:    autotools
 
@@ -53,4 +54,4 @@ autoreconf -fiv
 %{_libdir}/pkgconfig/fontenc.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
