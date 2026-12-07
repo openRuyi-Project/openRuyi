@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pulseaudio-qt
 Summary:        Qt bindings for PulseAudio
-Version:        1.8.1
+Version:        1.9.0
 Release:        %autorelease
 License:        CC0-1.0 AND LGPL-2.1-only AND LGPL-3.0-only
 URL:            https://invent.kde.org/libraries/pulseaudio-qt
-#!RemoteAsset:  sha256:79619c55b94808aa7d307fb234ad39a1096d088f21f806be0e788be79a76b3c9
+#!RemoteAsset:  sha256:c2aace3ac1a9c8c9b9c57ba0ffc99a3d310737cc004db0491802e03536e27c69
 Source:         https://download.kde.org/stable/pulseaudio-qt/pulseaudio-qt-%{version}.tar.xz
 BuildSystem:    cmake
 
@@ -45,6 +46,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 %{_kf6_libdir}/libKF6PulseAudioQt.so
 %{_kf6_libdir}/cmake/KF6PulseAudioQt/
 %{_kf6_libdir}/pkgconfig/KF6PulseAudioQt.pc
+%{_kf6_libdir}/qt6/metatypes/qt6kf6pulseaudioqt_metatypes.json
 
 %changelog
-%{?autochangelog}
+%autochangelog
