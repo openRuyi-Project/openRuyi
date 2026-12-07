@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           kdsoap
-Version:        2.2.0
+Version:        2.3.0
 Release:        %autorelease
 Summary:        A Qt-based client-side and server-side SOAP component
 License:        MIT
 URL:            https://github.com/KDAB/KDSoap
-#!RemoteAsset:  sha256:d9ef11948442197c9fa44bd6fbadc842b7280a60dfc40577af66fded637af356
+#!RemoteAsset:  sha256:d2184951145cb768cc30376a10701be13869a164c1272d09f831ba2d195f02de
 Source0:        https://github.com/KDAB/KDSoap/releases/download/kdsoap-%{version}/kdsoap-%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -60,4 +61,4 @@ develop programs which need to access web services using the SOAP protocol.
 %{_includedir}/KDSoapServer-Qt6/
 
 %changelog
-%{?autochangelog}
+%autochangelog
