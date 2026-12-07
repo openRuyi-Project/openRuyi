@@ -4,15 +4,15 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global commit 904aa67e1e2d1dec92959df63e700b166d5c1022
+%global commit 31c1ad37456438565541f4919958214b6e762fb4
 
 Name:           stb
-Version:        0+git20260313.904aa67
+Version:        0+git20260415.31c1ad3
 Release:        %autorelease
 Summary:        stb single-file public domain libraries for C/C++
 License:        MIT OR Unlicense
 URL:            https://github.com/nothings/stb
-#!RemoteAsset:  sha256:877d81c75a9360825e2e6d94b793d7a9affe97e2dbee97c83fc85663c25f0c27
+#!RemoteAsset:  sha256:e4e3bba9c572a4a4148373a914d88ea0f0d11de8cc2c66739926e7eca0223319
 Source:         https://github.com/nothings/stb/archive/%{commit}/stb-%{commit}.tar.gz
 BuildArch:      noarch
 
@@ -53,4 +53,4 @@ cp -p stb.pc %{buildroot}%{_datadir}/pkgconfig/
 %{_datadir}/pkgconfig/stb.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
