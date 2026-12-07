@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           oath-toolkit
-Version:        2.6.14
+Version:        2.6.15
 Release:        %autorelease
 Summary:        One-time password components
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later
 URL:            https://www.nongnu.org/oath-toolkit/
 VCS:            git:https://git.savannah.nongnu.org/git/oath-toolkit.git
-#!RemoteAsset:  sha256:8b1da365759f1249be57a82aec6e107f7b57dc77d813f96dc0aaf81624f28971
+#!RemoteAsset:  sha256:8ad24aa9ff13c0edf3efc2573d90e85cf8b5ce7e82c08042574c1591f9d91eaa
 Source0:        https://download.savannah.nongnu.org/releases/%{name}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
