@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           lerc
-Version:        4.1.1
+Version:        4.3.0
 Release:        %autorelease
 Summary:        Limited Error Raster Compression library
 License:        Apache-2.0
 URL:            https://github.com/Esri/lerc
-#!RemoteAsset:  sha256:fe2860e10635166cd9f2144e429ec6b870d471e9957f5812ba2da0973770b022
+#!RemoteAsset:  sha256:28d74992e0bc0f13ecdda1dd9ca3b40b1a87009369b9ec5a599853f6f311fee7
 Source0:        %{url}/archive/refs/tags/v%{version}/%{version}.tar.gz
 BuildSystem:    cmake
 
