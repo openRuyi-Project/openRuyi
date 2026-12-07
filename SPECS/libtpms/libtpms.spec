@@ -2,21 +2,19 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libtpms
-Version:        0.10.2
+Version:        0.10.3
 Release:        %autorelease
 Summary:        Library providing Trusted Platform Module (TPM) functionality
 License:        BSD-3-Clause
 URL:            https://github.com/stefanberger/libtpms
-#!RemoteAsset:  sha256:edac03680f8a4a1c5c1d609a10e3f41e1a129e38ff5158f0c8deaedc719fb127
+#!RemoteAsset:  sha256:624b1bb12f0c491c1bcad7ea5255997a3b2620a05daae3d6ad0f803891cb4723
 Source:         https://github.com/stefanberger/libtpms/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
-
-# Fix const-qualifier build failure with newer GCC/glibc toolchains.
-Patch2000:      2000-fix-const-qualifier-build-error.patch
 
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --with-tpm2
@@ -39,7 +37,7 @@ into Qemu.
 Summary:        Development files for libtpms
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 
-%description   devel
+%description    devel
 Libtpms header files and documentation.
 
 %conf -p
