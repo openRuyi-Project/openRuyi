@@ -5,19 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libepubgen
-Version:        0.1.1
+Version:        0.1.2
 Release:        %autorelease
 Summary:        EPUB generator for document converters
 License:        MPL-2.0
 URL:            https://sourceforge.net/p/libepubgen/
 VCS:            git:https://git.code.sf.net/p/libepubgen/code
-#!RemoteAsset:  sha256:03e084b994cbeffc8c3dd13303b2cb805f44d8f2c3b79f7690d7e3fc7f6215ad
+#!RemoteAsset:  sha256:196c4bf9380463a3b40eb82c7dbf8a8b6a954987b4abbefe55467c215996eb7e
 Source0:        https://downloads.sourceforge.net/libepubgen/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
-
-# Upstream backport. Remove the redundant Content-Type element from generated XHTML.
-# https://sourceforge.net/p/libepubgen/code/ci/92760e4b0b8da126029c5ff858ebec27df4acfa8/
-Patch1000:      1000-omit-obsolete-epub-content-type-meta.patch
 
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --without-docs
