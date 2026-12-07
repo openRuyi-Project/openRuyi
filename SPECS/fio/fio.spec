@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global _test_target test
 
 Name:           fio
-Version:        3.42
+Version:        3.43
 Release:        %autorelease
 Summary:        Multithreaded IO generation tool
 License:        GPL-2.0-only
 URL:            https://fio.readthedocs.io/
 VCS:            git:https://git.kernel.org/pub/scm/linux/kernel/git/axboe/fio.git
-#!RemoteAsset:  sha256:ac126c69fde515a3da3f71817562715df9001e79f2008ed98a17eac340cd3f66
+#!RemoteAsset:  sha256:5e74e333f47fd4f311599b57c7c846b3a9f4f6b00411cbe7103791ad7e484c23
 Source0:        http://brick.kernel.dk/snaps/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
@@ -55,7 +56,7 @@ sed -e 's,/usr/local/lib/,%{_libdir}/,g' -i os/os-linux.h
 %files
 %doc COPYING REPORTING-BUGS examples MORAL-LICENSE GFIO-TODO SERVER-TODO STEADYSTATE-TODO
 %{_bindir}/*
-%{_datadir}/%{name}
+%{_datadir}/fio
 %{_mandir}/man1/*
 
 %changelog
