@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Jingwiw <wangjingwei@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: corestudy <wtest108@gmail.com>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           Catch2
-Version:        3.14.0
+Version:        3.16.1
 Release:        %autorelease
 Summary:        A modern, C++-native test framework for TDD and BDD
 License:        BSL-1.0
 URL:            https://github.com/catchorg/Catch2
-#!RemoteAsset:  sha256:ba2a939efead3c833c499cf487e185762f419a71d30158cd1b43c6079c586490
+#!RemoteAsset:  sha256:d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d
 Source0:        https://github.com/catchorg/Catch2/archive/refs/tags/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
