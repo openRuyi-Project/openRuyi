@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define pkg_version 20250104-3.1
+%define pkg_version 20260512-3.1
 
 Name:           libedit
-Version:        20250104.3.1
+Version:        20260512.3.1
 Release:        %autorelease
 Summary:        Command Line Editing and History Library
 License:        BSD-3-Clause
 URL:            https://www.thrysoee.dk/editline/
 # VCS: No VCS link available
-#!RemoteAsset
+#!RemoteAsset:  sha256:432d5e7ea8b0116dd39f2eca7bc11d0eed77faa6b77ea526ace89907c23ea4a0
 Source0:        https://www.thrysoee.dk/editline/libedit-%{pkg_version}.tar.gz
 BuildSystem:    autotools
 
@@ -55,4 +56,4 @@ needed to develop applications that use the libedit library.
 %doc examples/*c THANKS
 
 %changelog
-%{?autochangelog}
+%autochangelog
