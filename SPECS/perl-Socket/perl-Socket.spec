@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Socket
-Version:        2.041
+Version:        2.043
 Release:        %autorelease
 Summary:        Networking constants and support functions
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Socket
-#!RemoteAsset:  sha256:91f57ca9e5fcc5c7ce08e52e73841afafc56a688514d9d8b815cabe14a95b556
+#!RemoteAsset:  sha256:236aab8262e928d05be0bb0a68fae9e829913f9d3fa4bb6aebba9e30edb189ad
 Source0:        https://www.cpan.org/authors/id/P/PE/PEVANS/Socket-%{version}.tar.gz
 BuildSystem:    perlmaker
 
