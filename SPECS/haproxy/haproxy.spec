@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           haproxy
-Version:        3.4.8
+Version:        3.5.0
 Release:        %autorelease
 Summary:        The Reliable, High Performance TCP/HTTP Load Balancer
 License:        GPL-2.0-or-later
 URL:            https://www.haproxy.org/
 VCS:            git:https://github.com/haproxy/haproxy
-#!RemoteAsset:  sha256:024bd521a6cbbe32b426853147e6bbd6a89b107c5a34144846193fee5b7c6ed1
-Source0:        https://www.haproxy.org/download/3.4/src/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:0b020ef39f9dc4eaa1e27bbb66c857666bbf0564530153fe4adf66fd62924d6c
+Source0:        https://www.haproxy.org/download/3.5/src/%{name}-%{version}.tar.gz
 Source1:        %{name}.cfg
 Source2:        %{name}.logrotate
 Source3:        %{name}.sysconfig
