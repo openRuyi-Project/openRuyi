@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,13 +11,13 @@
 %bcond libstemmer 0
 
 Name:           tinysparql
-Version:        3.10.1
+Version:        3.12.0
 Release:        %autorelease
 Summary:        Desktop-neutral metadata database and search tool
 License:        GPL-2.0-or-later
 URL:            https://gitlab.gnome.org/GNOME/tinysparql
-#!RemoteAsset:  sha256:5a7f3e789db6671a550ed6280ed4f60a60bea77368da92be68dc7d8d7e230265
-Source0:        https://download.gnome.org/sources/tinysparql/3.10/tinysparql-%{version}.tar.xz
+#!RemoteAsset:  sha256:40e3e3ae9811ae07a94ac7dfe8259f218679ebb1c9bc98d7ab345b2405926b57
+Source0:        https://download.gnome.org/sources/tinysparql/3.12/tinysparql-%{version}.tar.xz
 BuildSystem:    meson
 
 BuildOption(conf):  -Dunicode_support=icu
