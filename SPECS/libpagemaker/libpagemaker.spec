@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libpagemaker
-Version:        0.0.4
+Version:        0.0.5
 Release:        %autorelease
 Summary:        Adobe PageMaker document import library
 License:        MPL-2.0
 URL:            https://wiki.documentfoundation.org/DLP/Libraries/libpagemaker
 VCS:            git:https://git.libreoffice.org/libpagemaker
-#!RemoteAsset:  sha256:66adacd705a7d19895e08eac46d1e851332adf2e736c566bef1164e7a442519d
+#!RemoteAsset:  sha256:6411553abd9fc717a2ef3c62ac2e44b53eb3de59d2e86cd76fe1fea1185e7d84
 Source0:        https://dev-www.libreoffice.org/src/%{name}/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
