@@ -1,0 +1,27 @@
+From eaa84de1fb9a89405f90db3612cd8797f2efa97b Mon Sep 17 00:00:00 2001
+From: Bruno Pitrus <brunopitrus@hotmail.com>
+Date: Sun, 5 May 2024 19:35:03 +0000
+Subject: [PATCH] Respect distro CFLAGS in test-tools target
+
+---
+ Makefile | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index d05d7c5..6e83140 100644
+--- a/Makefile
++++ b/Makefile
+@@ -539,8 +539,8 @@ test-all: test test32 test-unicode clangtest gcc-og-test cxxtest usan test-inlin
+ 
+ .PHONY: test-tools
+ test-tools: check-version
+-	CFLAGS=-Werror $(MAKE) -C tests/bench
+-	CFLAGS=-Werror $(MAKE) -C tests/collisions check
++	$(MAKE) -C tests/bench
++	$(MAKE) -C tests/collisions check
+ 
+ .PHONY: test-xxh-nnn-sums
+ test-xxh-nnn-sums: xxhsum_and_links
+-- 
+2.54.0
+

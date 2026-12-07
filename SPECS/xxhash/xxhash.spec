@@ -3,26 +3,26 @@
 # SPDX-FileContributor: Jingwiw <wangjingwei@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global sover 0
 
 Name:           xxhash
-Version:        0.8.3
+Version:        0.8.4
 Release:        %autorelease
 Summary:        Extremely fast non-cryptographic hash algorithm
 License:        BSD-2-Clause AND GPL-2.0-only
 URL:            https://cyan4973.github.io/xxHash/
 VCS:            git:https://github.com/Cyan4973/xxHash
-#!RemoteAsset
+#!RemoteAsset:  sha256:5738270935e7c3d38a79b3adf7c9692566ce7895a25f67de43ad52ab504acd32
 Source0:        https://github.com/Cyan4973/xxHash/archive/v%{version}/%{name}-v%{version}.tar.gz
 BuildSystem:    autotools
 
-# Patch0: Fix build failures on non-x86 arches with DISPATCH=1 enabled
-Patch0:         xxhash-fix-non-x86-dispatch.patch
-# Patch1: Ensure test suite respects distro CFLAGS for security hardening
-Patch1:         xxhash-test-respect-cflags.patch
+# Ensure test-tools target respects distro CFLAGS instead of overriding with CFLAGS=-Werror
+# Context adapted for 0.8.4 from Bruno Pitrus's downstream patch
+Patch2000:      2000-test-respect-cflags.patch
 
 BuildOption(build):  DISPATCH=1
 BuildOption(install):  PREFIX=%{_prefix}
@@ -69,4 +69,4 @@ rm -f %{buildroot}%{_libdir}/libxxhash.a
 %{_libdir}/pkgconfig/libxxhash.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
