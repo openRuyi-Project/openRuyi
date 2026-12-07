@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dlpack
-Version:        1.3
+Version:        1.4
 Release:        %autorelease
 Summary:        DLPack: Open In Memory Tensor Structure
 License:        Apache-2.0
 URL:            https://github.com/dmlc/dlpack
-#!RemoteAsset:  sha256:f3d567f885f6c142183afc91a58873b31d0e0b36faa2e45c232b98c74596404f
+#!RemoteAsset:  sha256:5886003d8558ebe94d94b2f72a191f9843164412ee1d06f2e410d042ea2bb88e
 Source0:        https://github.com/dmlc/dlpack/archive/v%{version}.tar.gz
 BuildSystem:    cmake
 
