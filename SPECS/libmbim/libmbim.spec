@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libmbim
-Version:        1.32.0
+Version:        1.34.0
 Release:        %autorelease
 Summary:        Mobile Broadband Interface Model protocol
 License:        LGPL-2.1-or-later
 URL:            https://gitlab.gnome.org/mobile-broadband/libmbim/
-#!RemoteAsset
+#!RemoteAsset:  sha256:55bb88df358f8a36b6e01e63877500d7c6420f5907d2d3101812b4912eabe08f
 Source0:        https://gitlab.freedesktop.org/mobile-broadband/libmbim/-/archive/%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    meson
 
@@ -56,4 +57,4 @@ applications using MBIM functionality.
 %{_datadir}/gir-1.0/Mbim-1.0.gir
 
 %changelog
-%{?autochangelog}
+%autochangelog
