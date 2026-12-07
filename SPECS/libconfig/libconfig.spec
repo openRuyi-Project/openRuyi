@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libconfig
-Version:        1.8.1
+Version:        1.8.3
 Release:        %autorelease
 Summary:        C/C++ configuration file library
 License:        LGPL-2.1-or-later AND GPL-3.0-or-later WITH Bison-exception-2.2
 URL:            https://hyperrealm.github.io/libconfig/
 VCS:            git:https://github.com/hyperrealm/libconfig
-#!RemoteAsset
+#!RemoteAsset:  sha256:683f723d647befcdb36e1a4a61a83ae8c89dc7959ca872a7407b6c8152104162
 Source:         https://github.com/hyperrealm/libconfig/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -52,4 +53,4 @@ Development libraries and headers for developing software against libconfig.
 %{_libdir}/pkgconfig/libconfig.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
