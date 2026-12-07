@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-CPAN-Requirements-Dynamic
-Version:        0.002
+Version:        0.003
 Release:        %autorelease
 Summary:        Dynamic prerequisites in meta files
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/CPAN-Requirements-Dynamic
-#!RemoteAsset:  sha256:9e290179fd1ab8574f7a2297baf015ea4fef3703a99d48798f61ec9347b4905b
+#!RemoteAsset:  sha256:0731694542ec57aead9f20259ba678f74e5602e655b1833eef3e9336f47298e8
 Source0:        https://www.cpan.org/authors/id/L/LE/LEONT/CPAN-Requirements-Dynamic-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -35,6 +36,9 @@ BuildRequires:  perl(Perl::OSType)
 BuildRequires:  perl(strict)
 BuildRequires:  perl(Test::More)
 BuildRequires:  perl(warnings)
+
+Requires:       perl(ExtUtils::Config)
+Requires:       perl(ExtUtils::HasCompiler)
 
 %description
 This module implements a format for describing dynamic prerequisites of a
