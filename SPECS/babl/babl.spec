@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: purofle <yuguo.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           babl
-Version:        0.1.124
+Version:        0.1.128
 Release:        %autorelease
 Summary:        A dynamic, any to any, pixel format conversion library
 License:        LGPL-3.0-or-later AND GPL-3.0-or-later
 URL:            https://www.gimp.org
 VCS:            git:https://gitlab.gnome.org/GNOME/babl.git
-#!RemoteAsset:  sha256:1b0d544ab6f409f2b1b5f677226272d1e8c6d373f2f453ee870bfc7e5dd4f1b1
+#!RemoteAsset:  sha256:e676507b421d414d49db8627415dc1eadbd787536baa7d6fe94a1f1971cbe73e
 Source0:        https://download.gimp.org/babl/0.1/babl-%{version}.tar.xz
 BuildSystem:    meson
 
