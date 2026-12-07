@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -15,13 +16,13 @@
 %bcond debug 1
 
 Name:           keepalived
-Version:        2.2.8
+Version:        2.4.3
 Release:        %autorelease
 Summary:        High Availability monitor for LVS and VRRP
 License:        GPL-2.0-or-later
 URL:            http://www.keepalived.org/
 VCS:            git:https://github.com/acassen/keepalived
-#!RemoteAsset:  sha256:85882eb62974f395d4c631be990a41a839594a7e62fbfebcb5649a937a7a1bb6
+#!RemoteAsset:  sha256:a0faef8e401c143487b131b526df7541c1e33d9b8814642fa9dfe8bb250a9632
 Source0:        http://www.keepalived.org/software/keepalived-%{version}.tar.gz
 Source1:        keepalived.service
 BuildSystem:    autotools
@@ -97,7 +98,7 @@ mkdir -p %{buildroot}%{_libexecdir}/keepalived
 %files
 %license COPYING
 %doc AUTHOR ChangeLog CONTRIBUTORS TODO
-%{_docdir}/%{name}/README
+%{_docdir}/keepalived/README
 %doc doc/keepalived.conf.SYNOPSIS doc/samples/keepalived.conf.*
 %attr(0755,root,root) %{_sbindir}/keepalived
 %config(noreplace) %attr(0644,root,root) %{_sysconfdir}/sysconfig/keepalived
