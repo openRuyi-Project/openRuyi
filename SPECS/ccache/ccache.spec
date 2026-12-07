@@ -4,19 +4,20 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: corestudy <2760018909@qq.com>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond test 0
 
 Name:           ccache
-Version:        4.13.6
+Version:        4.14.4
 Release:        %autorelease
 Summary:        A Fast C/C++ Compiler Cache
 License:        GPL-3.0-or-later
 URL:            https://ccache.dev/
 VCS:            git:https://github.com/ccache/ccache
-#!RemoteAsset:  sha256:b0688da07593d481ed1901ec39739a770469090c8feff32522256d48077aaf9b
+#!RemoteAsset:  sha256:48fae9e7d0bffbf58ed7995527875578d30d7f4c54784c9357ac669577bdb6d3
 Source:         https://github.com/ccache/ccache/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
