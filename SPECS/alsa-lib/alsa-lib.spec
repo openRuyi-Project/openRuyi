@@ -4,16 +4,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: corestudy <2760018909@qq.com>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           alsa-lib
-Version:        1.2.15.3
+Version:        1.2.16.1
 Release:        %autorelease
 Summary:        The Advanced Linux Sound Architecture (ALSA) library
 License:        LGPL-2.1-or-later
 URL:            http://www.alsa-project.org/
-#!RemoteAsset:  sha256:7b079d614d582cade7ab8db2364e65271d0877a37df8757ac4ac0c8970be861e
+#!RemoteAsset:  sha256:f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e
 Source0:        https://www.alsa-project.org/files/pub/lib/%{name}-%{version}.tar.bz2
 Source1:        asound.conf
 Source2:        modprobe-dist-alsa.conf
