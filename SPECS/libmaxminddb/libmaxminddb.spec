@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libmaxminddb
-Version:        1.12.2
+Version:        1.14.1
 Release:        %autorelease
 Summary:        C library for reading MaxMind DB files
 License:        Apache-2.0 AND BSD-3-Clause
 URL:            https://github.com/maxmind/libmaxminddb
-#!RemoteAsset
+#!RemoteAsset:  sha256:ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d
 Source0:        https://github.com/maxmind/libmaxminddb/releases/download/%{version}/libmaxminddb-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -52,4 +53,4 @@ developing applications that use %{name}.
 %{_mandir}/man3/MMDB_*.3*
 
 %changelog
-%{?autochangelog}
+%autochangelog
