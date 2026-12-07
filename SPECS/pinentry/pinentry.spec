@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -15,13 +16,13 @@
 %bcond libsecret 0
 
 Name:           pinentry
-Version:        1.3.2
+Version:        1.3.3
 Release:        %autorelease
 Summary:        Collection of simple PIN or passphrase entry dialogs
 License:        GPL-2.0-or-later
 URL:            https://gnupg.org/
 VCS:            git:https://git.gnupg.org/pinentry.git
-#!RemoteAsset:  sha256:8e986ed88561b4da6e9efe0c54fa4ca8923035c99264df0b0464497c5fb94e9e
+#!RemoteAsset:  sha256:c2970f16d6afb66ecddfca767d743936c86239bff936eed7fd7597a678414b63
 Source0:        %{url}/ftp/gcrypt/%{name}/%{name}-%{version}.tar.bz2
 # We need this wrapper
 Source1:        pinentry
