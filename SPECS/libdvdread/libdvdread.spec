@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libdvdread
-Version:        7.0.1
+Version:        7.1.1
 Release:        %autorelease
 Summary:        Library for Reading DVD Video Images
 License:        GPL-2.0-or-later
 URL:            https://code.videolan.org/videolan/libdvdread
-#!RemoteAsset
+#!RemoteAsset:  sha256:a0d47876548bec806774bbf8dbf20bb19ba139464383156b32eb8e59915b90a9
 Source:         https://download.videolan.org/videolan/libdvdread/%{version}/libdvdread-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -37,7 +38,7 @@ applications that use the libdvdread library.
 
 %files
 %license COPYING
-%doc AUTHORS NEWS README.md COPYING TODO
+%doc AUTHORS NEWS README.md COPYING
 %{_libdir}/libdvdread.so.8*
 
 %files devel
@@ -46,4 +47,4 @@ applications that use the libdvdread library.
 %{_libdir}/pkgconfig/dvdread.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
