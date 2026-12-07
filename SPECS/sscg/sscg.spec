@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           sscg
-Version:        4.0.3
+Version:        4.0.4
 Release:        %autorelease
 Summary:        Simple Signed Certificate Generator
 License:        GPL-3.0-or-later WITH cryptsetup-OpenSSL-exception
 URL:            https://github.com/sgallagher/sscg
-#!RemoteAsset
+#!RemoteAsset:  sha256:e14004354d5654d48ca04957ea54037d372b9f54916135da988a9c8baa68d026
 Source0:        https://github.com/sgallagher/sscg/archive/refs/tags/sscg-%{version}.tar.gz
 BuildSystem:    meson
 
@@ -38,4 +39,4 @@ the machine to a risk of false signatures from the service certificate.
 %{_mandir}/man8/sscg.8*
 
 %changelog
-%{?autochangelog}
+%autochangelog
