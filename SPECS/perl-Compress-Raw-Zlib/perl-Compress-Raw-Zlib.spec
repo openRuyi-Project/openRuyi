@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Compress-Raw-Zlib
-Version:        2.222
+Version:        2.226
 Release:        %autorelease
 Summary:        Low-Level Interface to zlib or zlib-ng compression library
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Compress-Raw-Zlib
-#!RemoteAsset:  sha256:1dfd7d511a655627c81815d30d3babc28fa5b88455ff03f8b04099dcb51286b8
+#!RemoteAsset:  sha256:80dc104a733976eba40dbe9272cd32ebf183195204e0bdd30e214a37d2ac42cb
 Source0:        https://www.cpan.org/authors/id/P/PM/PMQS/Compress-Raw-Zlib-%{version}.tar.gz
 BuildSystem:    perlmaker
 
