@@ -1,21 +1,21 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# last updated: 2021.
-%global libargparse_commit  ee74d1b53bd680748af14e737378de57e2a0a954
+%global libargparse_commit  81998ffafb9c2ac8cf488d31e536a2e6fd6b3fdf
 
 Name:           libavif
-Version:        1.4.0
+Version:        1.4.2
 Release:        %autorelease
 Summary:        Library for encoding and decoding .avif files
 License:        BSD-2-Clause AND IJG AND Apache-2.0 AND BSD-3-Clause
 URL:            https://github.com/AOMediaCodec/libavif
-#!RemoteAsset:  sha256:713e2b998ca0bf5473fe4624afdbc7fa9f6e4799dd414020fe67d56f6997bf4e
+#!RemoteAsset:  sha256:2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d
 Source0:        https://github.com/AOMediaCodec/libavif/archive/refs/tags/v%{version}.tar.gz
-#!RemoteAsset:  sha256:7727b0498851e5b6a6fcd734eb667a8a231897e2c86a357aec51cc0664813060
+#!RemoteAsset:  sha256:c26a772ba2cb52829759db4636c67ca318e1dd95c19254488353ed9021f366cc
 Source1:        https://github.com/maryla-uc/libargparse/archive/%{libargparse_commit}/libargparse-%{libargparse_commit}.tar.gz
 BuildSystem:    cmake
 
@@ -63,4 +63,4 @@ tar --strip-components=1 -xvf %{SOURCE1} -C ext/libargparse
 %{_libdir}/pkgconfig/libavif.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
