@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-DBD-CSV
-Version:        0.62
+Version:        0.64
 Release:        %autorelease
 Summary:        DBI driver for CSV files
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/DBD-CSV
-#!RemoteAsset:  sha256:d3f1150fe2067c0e3d14958765ea8d419583498f963136b0402daa930bc930e3
+#!RemoteAsset:  sha256:7d4d8e54957c75fb374ab27d4e8729affe62e2e13da0c347e9a9088f39c735ae
 Source0:        https://www.cpan.org/authors/id/H/HM/HMBRAND/DBD-CSV-%{version}.tgz
 BuildArch:      noarch
 BuildSystem:    perlmaker
