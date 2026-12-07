@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,13 +11,13 @@
 %define __requires_exclude ^/dev/null$
 
 Name:           slibtool
-Version:        0.7.3
+Version:        0.7.4
 Release:        %autorelease
 Summary:        A skinny libtool implementation, written in C
 License:        MIT
 URL:            http://git.midipix.org/cgit.cgi/slibtool
 VCS:            git:https://git.midipix.org/slibtool
-#!RemoteAsset
+#!RemoteAsset:  sha256:2e7a4ae528c49c82743ae91260d3fa24bee3d91d9a87066e3491a24ba745a948
 Source0:        https://midipix.org/dl/slibtool/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -69,4 +70,4 @@ that use functionality provided by slibtool.
 %{_datadir}/slibtool/
 
 %changelog
-%{?autochangelog}
+%autochangelog
