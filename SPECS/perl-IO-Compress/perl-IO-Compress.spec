@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-IO-Compress
-Version:        2.220
+Version:        2.225
 Release:        %autorelease
 Summary:        Read/write compressed data in multiple formats
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/IO-Compress
-#!RemoteAsset:  sha256:9d96ea291f2c54ef367c7396b857d93ba1ac1c4b2f1bce13ed8a3e5f3eebb627
+#!RemoteAsset:  sha256:5244279bc5aa29637e4c77f45b5e54d9bc8c29e2f07d22180783cc7b06e58b5f
 Source0:        https://www.cpan.org/authors/id/P/PM/PMQS/IO-Compress-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -21,15 +22,15 @@ BuildRequires:  make
 BuildRequires:  perl-rpm-packaging
 BuildRequires:  perl-rpm-macros
 BuildRequires:  perl-macros
-BuildRequires:  perl(Compress::Raw::Bzip2) >= 2.218
-BuildRequires:  perl(Compress::Raw::Zlib) >= 2.218
+BuildRequires:  perl(Compress::Raw::Bzip2) >= 2.225
+BuildRequires:  perl(Compress::Raw::Zlib) >= 2.225
 BuildRequires:  perl(Encode)
 BuildRequires:  perl(ExtUtils::MakeMaker)
 BuildRequires:  perl(Scalar::Util)
 BuildRequires:  perl(Time::Local)
 
-Requires:       perl(Compress::Raw::Bzip2) >= 2.218
-Requires:       perl(Compress::Raw::Zlib) >= 2.218
+Requires:       perl(Compress::Raw::Bzip2) >= 2.225
+Requires:       perl(Compress::Raw::Zlib) >= 2.225
 
 # don't use cpan2spec's description.
 %description
