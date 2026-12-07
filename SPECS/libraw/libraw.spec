@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libraw
-Version:        0.22.1
+Version:        0.22.3
 Release:        %autorelease
 Summary:        LibRaw is a library for reading RAW files from digital cameras
 License:        BSD-3-Clause and (CDDL-1.0 or LGPL-2.1-only)
 URL:            https://www.libraw.org
 VCS:            git:https://github.com/LibRaw/LibRaw
-#!RemoteAsset:  sha256:a789dc4e2409e2901d93793a4e0b80c7b49d0d97cf6ad71c850eb7616acfd786
+#!RemoteAsset:  sha256:789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4
 Source:         https://www.libraw.org/data/LibRaw-%{version}.tar.gz
 BuildSystem:    autotools
 
