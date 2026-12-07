@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global default_terminfo foot
 
 Name:           foot
-Version:        1.26.1
+Version:        1.28.0
 Release:        %autorelease
 Summary:        Fast, lightweight and minimalistic Wayland terminal emulator
 License:        MIT AND CC-BY-SA-4.0
 URL:            https://codeberg.org/dnkl/foot
-#!RemoteAsset:  sha256:4beb43f2d80719f53eb427f2185d43fe65bb82a763e25b3b1fe088d8947c2d73
+#!RemoteAsset:  sha256:ee73c292a4b457004b38c2df178eac025ab0b849fdd9e13253c1f8b5cf110710
 Source0:        https://codeberg.org/dnkl/foot/releases/download/%{version}/foot-%{version}.tar.gz
 BuildSystem:    meson
 
@@ -71,4 +72,4 @@ Fast, lightweight and minimalistic Wayland terminal emulator.
 %{_datadir}/terminfo/f/%{foot_terminfo}-direct
 
 %changelog
-%{?autochangelog}
+%autochangelog
