@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-PPIx-QuoteLike
-Version:        0.023
+Version:        0.024
 Release:        %autorelease
 Summary:        Parse Perl string literals and string-literal-like things
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/PPIx-QuoteLike
-#!RemoteAsset:  sha256:3576a3149d2c53e07e9737b7892be5cfb84a499a6ef1df090b713b0544234d21
+#!RemoteAsset:  sha256:b71da7748be3a0ab7c19fe8a3ddf7fec480180342c8e76654d28582281152e07
 Source0:        https://www.cpan.org/authors/id/W/WY/WYANT/PPIx-QuoteLike-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlbuild
@@ -44,6 +45,7 @@ BuildRequires:  perl(YAML::PP)
 
 Requires:       perl(PPI::Document) >= 1.238
 Requires:       perl(PPI::Dumper) >= 1.238
+Requires:       perl(Readonly)
 
 %description
 This Perl class parses Perl string literals and things that are reasonably
@@ -51,7 +53,8 @@ like string literals. Its real reason for being is to find interpolated
 variables for Perl::Critic policies and similar code.
 
 %files -f %{name}.files
-%doc Changes CONTRIBUTING eg LICENSES README xt
+%doc Changes CONTRIBUTING eg README xt
+%license LICENSE-Artistic LICENSE-GPL
 
 %changelog
 %autochangelog
