@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aspell
-Version:        0.60.8.2
+Version:        0.60.8.3
 Release:        %autorelease
 Summary:        Spell checker
 License:        LGPL-2.0-or-later AND LGPL-2.1-only AND GPL-2.0-or-later AND BSD-2-Clause
 URL:            https://github.com/GNUAspell/aspell
-#!RemoteAsset:  sha256:57fe4863eae6048f72245a8575b44b718fb85ca14b9f8c0afc41b254dfd76919
+#!RemoteAsset:  sha256:0534eae11132405120d11e46bf595bd5dd189bc124ba77a5dd6aae861b48a162
 Source:         https://ftpmirror.gnu.org/aspell/aspell-%{version}.tar.gz
 BuildSystem:    autotools
 
