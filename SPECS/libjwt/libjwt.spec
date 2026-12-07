@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libjwt
-Version:        3.6.1
+Version:        3.8.0
 Release:        %autorelease
 Summary:        A Javascript Web Token library in C
 License:        MPL-2.0
 URL:            https://github.com/benmcollins/libjwt
-#!RemoteAsset:  sha256:4bfa88be3b396f8ba9315c5ed82f6ae4a60b29e9775524a1a8024a618201c1f1
+#!RemoteAsset:  sha256:47997a95451017efc17fe7ae1b348fc1afda125eb228bbb6d1c2ee8248ec8c28
 Source:         https://github.com/benmcollins/libjwt/releases/download/v%{version}/libjwt-%{version}.tar.xz
 BuildSystem:    cmake
 
