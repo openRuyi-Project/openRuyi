@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Alien-Build
-Version:        2.84
+Version:        2.88
 Release:        %autorelease
 Summary:        Build external dependencies for use in CPAN
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Alien-Build
-#!RemoteAsset:  sha256:8e891fd3acbac39dd8fdc01376b9abff931e625be41e0910ca30ad59363b4477
+#!RemoteAsset:  sha256:c14346bace2b50cae62f1ee70a907f4c7383fabf90b034272ee52a5b1345fbba
 Source0:        https://www.cpan.org/authors/id/P/PL/PLICEASE/Alien-Build-%{version}.tar.gz
 BuildSystem:    perlmaker
 
@@ -48,6 +49,7 @@ Requires:       perl(List::Util) >= 1.33
 Requires:       perl(Path::Tiny) >= 0.077
 Requires:       perl(Test2::API) >= 1.302096
 Requires:       perl(Text::ParseWords) >= 3.26
+Requires:       perl(File::chdir)
 
 %description
 This module provides tools for building external (non-CPAN) dependencies
