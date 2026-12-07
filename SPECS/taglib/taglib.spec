@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,11 +11,11 @@
 
 Name:           taglib
 Summary:        Audio Meta-Data Library
-Version:        2.1.1
+Version:        2.3.2
 Release:        %autorelease
 License:        LGPL-2.1-only OR MPL-1.1
 URL:            https://github.com/taglib/taglib
-#!RemoteAsset
+#!RemoteAsset:  sha256:cda2d6dac7f12a84e46fbb0907bb1a1ec0679e4722b5237576be5563e295244e
 Source0:        https://github.com/taglib/taglib/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -86,4 +87,4 @@ cp -a %{_vpath_builddir}/doc/html/* %{buildroot}%{_docdir}/%{name}/html/
 %{_libdir}/pkgconfig/taglib_c.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
