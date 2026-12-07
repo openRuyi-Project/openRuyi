@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Module-Pluggable
-Version:        6.3
+Version:        6.4
 Release:        %autorelease
 Summary:        Automatically give your module the ability to have plugins
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Module-Pluggable
-#!RemoteAsset:  sha256:58512bb9c654746d0937770b98b559b30872d85ac24073485e5830890dd1b2a0
+#!RemoteAsset:  sha256:970fd13accd3d538e637db080ebbd9898020c8b5591837c8493a39edd737922d
 Source0:        https://www.cpan.org/authors/id/S/SI/SIMONW/Module-Pluggable-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -42,6 +43,7 @@ BuildRequires:  perl(Scalar::Util)
 BuildRequires:  perl(strict)
 BuildRequires:  perl(Test::More)
 BuildRequires:  perl(warnings)
+BuildRequires:  perl(parent)
 
 Requires:       perl(Exporter) >= 5.57
 Requires:       perl(File::Spec) >= 3.00
