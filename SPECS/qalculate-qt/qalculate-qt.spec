@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           qalculate-qt
-Version:        5.9.0.1
+Version:        5.13.0
 Release:        %autorelease
 Summary:        Powerful and easy to use calculator
 License:        GPL-2.0-or-later AND CC0-1.0
 URL:            https://qalculate.github.io/
 VCS:            git:https://github.com/Qalculate/qalculate-qt
-#!RemoteAsset:  sha256:e4efb8c4df594e65781bd60add020ab154c62e07422530907792aecaad4cf646
+#!RemoteAsset:  sha256:362d8dfd82dca5038b2524c3dca2b4fb441c9e9bf21bcb5a101b8516fd8e8c06
 Source0:        https://github.com/Qalculate/qalculate-qt/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -53,4 +54,4 @@ math packages.
 %dir %{_datadir}/qalculate-qt/translations
 
 %changelog
-%{?autochangelog}
+%autochangelog
