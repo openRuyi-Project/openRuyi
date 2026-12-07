@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ffnvcodec
-Version:        13.0.19.0
+Version:        13.1.15.0
 Release:        %autorelease
 Summary:        FFmpeg version of NVIDIA codec API headers
 License:        MIT
 URL:            https://github.com/FFmpeg/nv-codec-headers
-#!RemoteAsset
+#!RemoteAsset:  sha256:2255bc74d038b95aa4be30f5f66322c2176acbdb90ada1851db6993536fbeaf7
 Source:         https://github.com/FFmpeg/nv-codec-headers/archive/refs/tags/n%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -42,4 +43,4 @@ FFmpeg to interface with NVIDIA codec APIs.
 %{_libdir}/pkgconfig/ffnvcodec.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
