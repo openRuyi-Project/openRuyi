@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Test-Inter
-Version:        1.12
+Version:        1.13
 Release:        %autorelease
 Summary:        Framework for more readable interactive test scripts
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Test-Inter
-#!RemoteAsset:  sha256:f2b1987ecef9f6c9223e8fba2e8e48854333896650aabea81bdc30e0c9656b63
+#!RemoteAsset:  sha256:f51f0a8ba140d8722851416206677f2f3e87c207abc8c1193e691e2eeb2eb0ea
 Source0:        https://www.cpan.org/authors/id/S/SB/SBECK/Test-Inter-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
