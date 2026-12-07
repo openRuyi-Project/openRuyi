@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           sdbus-cpp
-Version:        2.1.0
+Version:        2.4.0
 Release:        %autorelease
 Summary:        A C++ D-Bus library for Linux
 License:        LGPL-2.1-or-later WITH LGPL-3.0-linking-exception
 URL:            https://github.com/Kistler-Group/sdbus-cpp
-#!RemoteAsset
+#!RemoteAsset:  sha256:83aa631f6a51646ef3e7b12bb0d2705ae2059ae96c593d493621f27da46338ec
 Source0:        https://github.com/Kistler-Group/sdbus-cpp/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -54,4 +55,4 @@ files needed to develop applications that use the sdbus-cpp library.
 %{_libdir}/cmake/sdbus-c++/*
 
 %changelog
-%{?autochangelog}
+%autochangelog
