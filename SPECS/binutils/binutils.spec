@@ -17,10 +17,10 @@
 %bcond bootstrap 1
 
 Name:           binutils
-Summary:        GNU Binutils
-License:        GFDL-1.3-only AND GPL-3.0-or-later
 Version:        2.47+git20261210.ff656a7c4936
 Release:        %autorelease
+Summary:        GNU Binutils
+License:        GFDL-1.3-only AND GPL-3.0-or-later
 URL:            https://www.gnu.org/software/binutils/
 VCS:            git:https://forge.sourceware.org/binutils-gdb/binutils-gdb-mirror.git
 #!RemoteAsset:  sha256:6b32709373a17566280a1a39842f518812ce878e573a284c2af58075124484ad
@@ -42,7 +42,7 @@ BuildRequires:  zlib-ng-compat-static
 BuildRequires:  perl(Pod::Man)
 BuildRequires:  pkgconfig(libzstd)
 
-Requires(post):  update-alternatives
+Requires(post):   update-alternatives
 Requires(preun):  update-alternatives
 
 %patchlist
@@ -75,10 +75,10 @@ to compile a program or kernel.
 %package        devel
 Summary:        GNU binutils (BFD development files)
 License:        GPL-3.0-or-later
+Provides:       binutils:%{_includedir}/bfd.h
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       pkgconfig(zlib)
 Requires:       pkgconfig(libzstd)
-Provides:       binutils:%{_includedir}/bfd.h
 
 %description    devel
 This package includes header files and static libraries necessary to
@@ -101,7 +101,7 @@ cd build-dir
       --enable-new-dtags \
       --enable-default-hash-style=gnu \
       --enable-deterministic-archives \
-    --enable-compressed-debug-sections=all \
+      --enable-compressed-debug-sections=all \
       --enable-shared \
       --enable-lto \
 %if %{with bootstrap} && 0%{?do_profiling}
@@ -113,7 +113,6 @@ cd build-dir
       --enable-colored-disassembly \
       --disable-werror
 %undefine _configure
-
 
 %install
 cd build-dir
@@ -160,12 +159,12 @@ make RUNTESTFLAGS='TEST_TIMEOUT=600' check || {
 
 %post
 if [ "$1" = 1 ]; then
-update-alternatives --install %{_bindir}/ld ld %{_bindir}/ld.bfd 2
+  update-alternatives --install %{_bindir}/ld ld %{_bindir}/ld.bfd 2
 fi
 
 %preun
 if [ "$1" = 0 ]; then
-     update-alternatives --remove ld %{_bindir}/ld.bfd
+  update-alternatives --remove ld %{_bindir}/ld.bfd
 fi;
 
 %files
