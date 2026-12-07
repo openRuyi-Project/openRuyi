@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libe-book
-Version:        0.1.4
+Version:        0.1.5
 Release:        %autorelease
 Summary:        Import library for legacy e-book formats
 License:        MPL-2.0
 URL:            https://wiki.documentfoundation.org/DLP/Libraries/libe-book
 VCS:            git:https://git.code.sf.net/p/libebook/code
-#!RemoteAsset:  sha256:104b7e791b6632745898e9b6a0037b7540235771a4d8c3bde2c764466ad912f1
+#!RemoteAsset:  sha256:ca91df988c43a6742f0f5bd5c70b293b54d570f5b9b7eca7fa0d3bc76308f6f8
 Source0:        https://downloads.sourceforge.net/libebook/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
