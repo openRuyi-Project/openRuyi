@@ -1,21 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: purofle <yuguo.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ibus
-Version:        1.5.33
+Version:        1.5.35
 Release:        %autorelease
 Summary:        Intelligent Input Bus for Linux OS
 License:        LGPL-2.1-or-later
 URL:            https://github.com/ibus/ibus
-#!RemoteAsset:  sha256:58941c9b8285891c776b67fb2039eebe0d61d63a51578519febfc5481b91e831
+#!RemoteAsset:  sha256:a4fe45deae5d751a3587a81deebe59e17962286f71af41675894fa2ab96f59f4
 Source:         https://github.com/ibus/ibus/releases/download/%{version}/ibus-%{version}.tar.gz
 BuildSystem:    autotools
-
-# https://github.com/ibus/ibus/pull/2860
-Patch0:         0001-fix-only-building-gtk3.patch
 
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --disable-python2
