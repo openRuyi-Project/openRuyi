@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-HTTP-Cookies
-Version:        6.11
+Version:        6.12
 Release:        %autorelease
 Summary:        HTTP cookie jars
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/HTTP-Cookies
-#!RemoteAsset:  sha256:8c9a541a4a39f6c0c7e3d0b700b05dfdb830bd490a1b1942a7dedd1b50d9a8c8
+#!RemoteAsset:  sha256:4e460c4bae76285bfc726f641349402fc9038fcd9ca0f33346bec036d73876b8
 Source0:        https://www.cpan.org/authors/id/O/OA/OALDERS/HTTP-Cookies-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -38,6 +39,7 @@ BuildRequires:  perl(warnings)
 
 Requires:       perl(HTTP::Date) >= 6
 Requires:       perl(HTTP::Headers::Util) >= 6
+Requires:       perl(HTTP::Request)
 
 %description
 This class is for objects that represent a "cookie jar" -- that is, a
@@ -45,7 +47,7 @@ database of all the HTTP cookies that a given LWP::UserAgent object
 knows about.
 
 %files -f %{name}.files
-%doc Changes CONTRIBUTORS perlcriticrc perlimports.toml perltidyrc README.md
+%doc Changes CONTRIBUTORS perlcriticrc perlimports.toml README.md
 
 %changelog
 %autochangelog
