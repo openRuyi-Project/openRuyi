@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libvisio
-Version:        0.1.11
+Version:        0.1.12
 Release:        %autorelease
 Summary:        Microsoft Visio drawing import library
 License:        MPL-2.0
 URL:            https://wiki.documentfoundation.org/DLP/Libraries/libvisio
 VCS:            git:https://git.libreoffice.org/libvisio
-#!RemoteAsset:  sha256:2a6efd40b6d9dbcb70fba3be53112366882ba97b57151df3698dfa478c8d8dd3
+#!RemoteAsset:  sha256:f59fa2e3baf95475256fe84ea0aa1214f43940bae94424f4026b2d633933df01
 Source0:        https://dev-www.libreoffice.org/src/%{name}/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
