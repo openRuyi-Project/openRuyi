@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-LWP-Protocol-https
-Version:        6.15
+Version:        6.17
 Release:        %autorelease
 Summary:        Provide https support for LWP::UserAgent
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/LWP-Protocol-https
-#!RemoteAsset:  sha256:44eec2da147ba0511090871b0ca82f69794376bc31e8c76d1040961ba57f59b8
+#!RemoteAsset:  sha256:361c7c1eee8cf66812958f975f26ef2e2272a0c6221d2043477cb9c22b8d1c23
 Source0:        https://www.cpan.org/authors/id/O/OA/OALDERS/LWP-Protocol-https-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -44,6 +45,7 @@ BuildRequires:  perl(Try::Tiny)
 Requires:       perl(IO::Socket::SSL) >= 1.970
 Requires:       perl(LWP::UserAgent) >= 6.06
 Requires:       perl(Net::HTTPS) >= 6
+Requires:       perl(LWP::Protocol::http)
 
 %description
 The LWP::Protocol::https module provides support for using https schemed
