@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Data-Dump
-Version:        1.25
+Version:        1.28
 Release:        %autorelease
 Summary:        Pretty printing of data structures
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Data-Dump
-#!RemoteAsset:  sha256:a4aa6e0ddbf39d5ad49bddfe0f89d9da864e3bc00f627125d1bc580472f53fbd
+#!RemoteAsset:  sha256:2ce73373892b9b70170678530dac192ec3dfe9148bb06fec7becba536fc040df
 Source0:        https://www.cpan.org/authors/id/G/GA/GARU/Data-Dump-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
