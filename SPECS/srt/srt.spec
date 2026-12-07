@@ -2,21 +2,20 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           srt
-Version:        1.5.4
+Version:        1.5.7
 Release:        %autorelease
 Summary:        Secure Reliable Transport protocol tools
 License:        MPL-2.0
 URL:            https://www.srtalliance.org
 VCS:            git:https://github.com/Haivision/srt
-#!RemoteAsset
+#!RemoteAsset:  sha256:017cd1e437ef2073a4dd10ddf7b55e86bc3d6ebac0393d13bd22f6a57055d32b
 Source:         https://github.com/Haivision/srt/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
-
-Patch0:         0001-build-Update-for-compatibility-with-CMake-4.x-3167.patch
 
 BuildOption(conf):  -DENABLE_STATIC=OFF
 BuildOption(conf):  -DENABLE_UNITTESTS=ON
@@ -68,4 +67,4 @@ rm -f %{buildroot}/%{_libdir}/pkgconfig/haisrt.pc
 %{_libdir}/pkgconfig/srt.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
