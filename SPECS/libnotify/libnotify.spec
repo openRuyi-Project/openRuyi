@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libnotify
-Version:        0.8.7
+Version:        0.8.9
 Release:        %autorelease
 Summary:        Desktop notification library
 License:        LGPL-2.1-or-later
 URL:            https://gitlab.gnome.org/GNOME/libnotify
-#!RemoteAsset
+#!RemoteAsset:  sha256:c906bb084027ea512f94a60fbfc0cc8d4f17e4b4d525bed370d07a6d8714c923
 Source:         https://download.gnome.org/sources/libnotify/0.8/libnotify-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -56,4 +57,4 @@ development of programs using libnotify.
 %{_datadir}/gir-1.0/Notify-0.7.gir
 
 %changelog
-%{?autochangelog}
+%autochangelog
