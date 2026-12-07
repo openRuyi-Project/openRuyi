@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           proj
-Version:        9.8.1
+Version:        9.9.0
 Release:        %autorelease
 Summary:        Cartographic projection and coordinate transformation library
 License:        MIT
 URL:            https://proj.org/
 VCS:            git:https://github.com/OSGeo/PROJ.git
-#!RemoteAsset:  sha256:af5b731c145c1d13c4e3b4eeb7d167e94e845e440f71e3496b4ed8dae0291960
+#!RemoteAsset:  sha256:791a0610547eeabb17006cfd49cdbd2034f3240f47ed5e88a1031811f4e2bcf3
 Source0:        https://download.osgeo.org/proj/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
