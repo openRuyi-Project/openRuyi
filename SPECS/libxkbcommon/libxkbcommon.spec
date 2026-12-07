@@ -2,19 +2,20 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond x11 1
 
 Name:           libxkbcommon
-Version:        1.13.0
+Version:        1.13.2
 Release:        %autorelease
 Summary:        Keymap handling library for toolkits and window systems
 License:        MIT AND X11 AND MIT-CMU
 URL:            https://xkbcommon.org/
 VCS:            git:https://github.com/xkbcommon/libxkbcommon
-#!RemoteAsset
+#!RemoteAsset:  sha256:acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528
 Source0:        https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-%{version}.tar.gz
 BuildSystem:    meson
 
@@ -35,6 +36,7 @@ BuildRequires:  bison
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-protocols)
+BuildRequires:  pkgconfig(xkeyboard-config)
 %if %{with x11}
 BuildRequires:  pkgconfig(x11)
 BuildRequires:  pkgconfig(xcb-xkb) >= 1.10
@@ -99,12 +101,14 @@ Development files for %{name}-x11.
 %{_libexecdir}/xkbcommon/xkbcli-compile-compose
 %{_libexecdir}/xkbcommon/xkbcli-compile-keymap
 %{_libexecdir}/xkbcommon/xkbcli-how-to-type
+%{_libexecdir}/xkbcommon/xkbcli-info
 %{_libexecdir}/xkbcommon/xkbcli-interactive
 %{_libexecdir}/xkbcommon/xkbcli-interactive-evdev
 %{_libexecdir}/xkbcommon/xkbcli-list
 %{_mandir}/man1/xkbcli-compile-compose.1*
 %{_mandir}/man1/xkbcli-compile-keymap.1*
 %{_mandir}/man1/xkbcli-how-to-type.1*
+%{_mandir}/man1/xkbcli-info.1*
 %{_mandir}/man1/xkbcli-interactive-evdev.1*
 %{_mandir}/man1/xkbcli-list.1*
 %{_mandir}/man1/xkbcli.1*
@@ -130,4 +134,4 @@ Development files for %{name}-x11.
 %endif
 
 %changelog
-%{?autochangelog}
+%autochangelog
