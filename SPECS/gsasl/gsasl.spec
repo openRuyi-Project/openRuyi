@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           gsasl
-Version:        2.2.2
+Version:        2.2.4
 Release:        %autorelease
 Summary:        GNU SASL library
 License:        LGPL-2.1-or-later
 URL:            https://www.gnu.org/software/gsasl/
 VCS:            git:https://gitlab.com/gsasl/gsasl
-#!RemoteAsset
+#!RemoteAsset:  sha256:d32be15efd3a04cb19b232f721bdca02cc6ad7ab415df7d79fb2dd2c0da3e0be
 Source0:        https://ftpmirror.gnu.org/gnu/gsasl/%{name}-%{version}.tar.gz
-#!RemoteAsset
+#!RemoteAsset:  sha256:7803c8256ae303a4cd1c196f1986a43c707919389b1e475dfdedc90549ed69ca
 Source1:        https://ftpmirror.gnu.org/gnu/gsasl/%{name}-%{version}.tar.gz.sig
 BuildSystem:    autotools
 
@@ -62,4 +63,4 @@ that use the GNU SASL library.
 %{_mandir}/man3/gsasl*.3*
 
 %changelog
-%{?autochangelog}
+%autochangelog
