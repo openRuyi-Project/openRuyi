@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-HTTP-Date
-Version:        6.06
+Version:        6.08
 Release:        %autorelease
 Summary:        HTTP::Date - date conversion routines
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/HTTP-Date
-#!RemoteAsset:  sha256:7b685191c6acc3e773d1fc02c95ee1f9fae94f77783175f5e78c181cc92d2b52
+#!RemoteAsset:  sha256:b57d80ca6d821c6949ca48b27467d45aba7a9c77346562306facca781a003e44
 Source0:        https://www.cpan.org/authors/id/O/OA/OALDERS/HTTP-Date-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -33,8 +34,10 @@ BuildRequires:  perl(Test::More)
 BuildRequires:  perl(Time::Local) >= 1.28
 BuildRequires:  perl(Time::Zone)
 BuildRequires:  perl(warnings)
+BuildRequires:  perl(Time::HiRes)
 
 Requires:       perl(Time::Local) >= 1.28
+Requires:       perl(Time::Zone)
 
 %description
 This module provides functions that deal the date formats used by the HTTP
