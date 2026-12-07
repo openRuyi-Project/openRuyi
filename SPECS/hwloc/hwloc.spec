@@ -3,12 +3,13 @@
 # SPDX-FileContributor: Bo YU <yubo@iscas.ac.cn>
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global major_version 2
-%global minor_version 12
-%global patch_version 2
+%global minor_version 16
+%global patch_version 0
 
 Name:           hwloc
 Summary:        Portable Hardware Locality - portable abstraction of hierarchical architectures
@@ -17,7 +18,7 @@ Release:        %autorelease
 License:        BSD-2-Clause
 URL:            http://www.open-mpi.org/projects/hwloc/
 VCS:            git:https://github.com/open-mpi/ompi
-#!RemoteAsset:  sha256:ff7d309fdff7ceddfe15c1e79eaff25f3126a134f29f44d4e85571f187a6bab8
+#!RemoteAsset:  sha256:8afabbec61f25ec0e36a4905803b94aa8e893337bf01195878bdc661729bc928
 Source0:        https://download.open-mpi.org/release/hwloc/v%{major_version}.%{minor_version}/hwloc-%{version}.tar.gz
 BuildSystem:    autotools
 
