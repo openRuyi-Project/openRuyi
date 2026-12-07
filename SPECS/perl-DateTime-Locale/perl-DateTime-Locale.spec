@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-DateTime-Locale
-Version:        1.45
+Version:        1.47
 Release:        %autorelease
 Summary:        Localization support for DateTime.pm
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/DateTime-Locale
-#!RemoteAsset:  sha256:1bc56dc2ff4b3152612e1d474ca65071ae2c00912e3fa4bc6f5a99e5e7a1da68
+#!RemoteAsset:  sha256:c0b25e1cdb2825d4469b96c7bbd1d7f20c5fc5fc5ae7f5e2bf6e69e08bfb9ecd
 Source0:        https://www.cpan.org/authors/id/D/DR/DROLSKY/DateTime-Locale-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
@@ -60,11 +61,15 @@ BuildRequires:  perl(Clone)
 BuildRequires:  perl(Exception::Class)
 BuildRequires:  perl(File::Copy::Recursive)
 BuildRequires:  perl(File::ShareDir::Install)
+BuildRequires:  perl(Test::File::ShareDir)
 
 Requires:       perl(Dist::CheckConflicts) >= 0.02
 Requires:       perl(List::Util) >= 1.45
 Requires:       perl(namespace::autoclean) >= 0.19
 Requires:       perl(Params::ValidationCompiler) >= 0.13
+Requires:       perl(File::ShareDir)
+Requires:       perl(Specio::Declare)
+Requires:       perl(Specio::Library::String)
 
 %description
 DateTime::Locale is primarily a factory for the various locale subclasses.
