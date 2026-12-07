@@ -3,21 +3,23 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libisoburn
-Version:        1.5.6
+Version:        1.5.8.pl02
 Release:        %autorelease
 Summary:        Library for creating and expanding ISO-9660 filesystems
 License:        GPL-2.0-or-later
 URL:            https://libburnia-project.org/
 VCS:            git:https://dev.lovelyhq.com/libburnia/libisoburn.git
-#!RemoteAsset:  sha256:2b80a6f73dd633a5d243facbe97a15e5c9a07644a5e1a242c219b9375a45f71b
+#!RemoteAsset:  sha256:a977b03dc3686d9fdca600458b1578f9cac2b875609bd5ec21f5ada55f20ec50
 Source0:        https://files.libburnia-project.org/releases/libisoburn-%{version}.tar.gz
 Source1:        xorriso_extract_iso_image.desktop
 BuildSystem:    autotools
 
+BuildOption(prep):  -n %{name}-1.5.8
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --disable-doxygen-docs
 
@@ -27,8 +29,8 @@ BuildRequires:  make
 BuildRequires:  pkgconfig(readline)
 BuildRequires:  pkgconfig(libacl)
 BuildRequires:  pkgconfig(zlib)
-BuildRequires:  pkgconfig(libburn-1) >= %{version}
-BuildRequires:  pkgconfig(libisofs-1) >= %{version}
+BuildRequires:  pkgconfig(libburn-1) >= 1.5.8
+BuildRequires:  pkgconfig(libisofs-1) >= 1.5.8
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool
