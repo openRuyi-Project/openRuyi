@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: jingyupu <pujingyu@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           wofi
-Version:        1.5.2
+Version:        1.5.3
 Release:        %autorelease
 Summary:        A launcher/menu program for wlroots based wayland compositors
 License:        GPL-3.0-only
 URL:            https://hg.sr.ht/~scoopta/wofi
-#!RemoteAsset:  sha256:fa8a1e2937a94de2801bed2fe9c66225116be6d2f9dee8a237d7d76fa8ac1018
+#!RemoteAsset:  sha256:f7418201ba1fcda22a42e7b41ed3babb7a3ae9aba1182d1948dc3ddc844223bd
 Source0:        https://hg.sr.ht/~scoopta/wofi/archive/v%{version}.tar.gz
 BuildSystem:    meson
 
@@ -47,4 +48,4 @@ Files for development with %{name}.
 %{_mandir}/man3/wofi*.3*
 
 %changelog
-%{?autochangelog}
+%autochangelog
