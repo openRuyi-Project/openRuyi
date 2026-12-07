@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           msmtp
-Version:        1.8.32
+Version:        1.8.34
 Release:        %autorelease
 Summary:        msmtp is an SMTP client
 License:        GPL-3.0-or-later
 URL:            https://marlam.de/msmtp/
 VCS:            git:https://git.marlam.de/gitweb/?p=msmtp.git
-#!RemoteAsset:  sha256:20cd58b58dd007acf7b937fa1a1e21f3afb3e9ef5bbcfb8b4f5650deadc64db4
+#!RemoteAsset:  sha256:84e8fe2a5a80a1ee7802013b3fbdb846a3f27a4163cf37a1c6d7c7f888873ead
 Source0:        https://marlam.de/msmtp/releases/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
 
