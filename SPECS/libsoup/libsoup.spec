@@ -2,18 +2,19 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libsoup
-Version:        3.7.1
+Version:        3.8.1
 Release:        %autorelease
 Summary:        An HTTP library implementation in C
 License:        LGPL-2.0-or-later AND LGPL-2.1-or-later
 URL:            https://wiki.gnome.org/Projects/libsoup
 VCS:            git:https://gitlab.gnome.org/GNOME/libsoup
-#!RemoteAsset:  sha256:9c96e11bb91641fe21948013499ca716393c9e9336562f9ff849c41d4edab80e
-Source:         https://download.gnome.org/sources/libsoup/3.7/libsoup-%{version}.tar.xz
+#!RemoteAsset:  sha256:5013dcef9136f6f861e6529fca578af50c1f52a39219027fb5aff652d1371a04
+Source:         https://download.gnome.org/sources/libsoup/3.8/libsoup-%{version}.tar.xz
 BuildSystem:    meson
 
 BuildOption(conf):  -Ddocs=enabled
