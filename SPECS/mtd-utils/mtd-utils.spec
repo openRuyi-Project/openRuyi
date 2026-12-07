@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           mtd-utils
-Version:        2.3.0
+Version:        2.3.1
 Release:        %autorelease
 Summary:        Utilities for dealing with MTD (flash) devices
 License:        GPL-2.0-or-later
 URL:            http://www.linux-mtd.infradead.org/
 VCS:            git:git://git.infradead.org/mtd-utils.git
-#!RemoteAsset:  sha256:2db102908b232406ccb20719c0f43b61196aef4534493419fbf98a273c598c10
+#!RemoteAsset:  sha256:03d9dc58ad10ea3549d9528f6b17a44d8944e18e96c0f31474f9f977078b83dc
 Source:         https://infraroot.at/pub/mtd/mtd-utils-%{version}.tar.bz2
 BuildSystem:    autotools
 
