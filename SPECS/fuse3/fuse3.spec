@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           fuse3
-Version:        3.18.2
+Version:        3.18.3
 Release:        %autorelease
 Summary:        File System in Userspace (FUSE) v3 utilities
 License:        GPL-1.0-or-later
 URL:            http://fuse.sf.net
 VCS:            git:https://github.com/libfuse/libfuse
-#!RemoteAsset:  sha256:f01de85717e20adf5f98aff324acd85dd73d61a5ca3834d573dcf0bd6e54a298
+#!RemoteAsset:  sha256:bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee
 Source0:        https://github.com/libfuse/libfuse/releases/download/fuse-%{version}/fuse-%{version}.tar.gz
 # Our little stupid config file
 Source2:        fuse.conf
@@ -21,7 +22,7 @@ BuildSystem:    meson
 BuildOption(conf):  -D udevrulesdir=%{_udevrulesdir}
 BuildOption(conf):  -D useroot=false
 
-BuildRequires:  libselinux-devel
+BuildRequires:  pkgconfig(libselinux)
 BuildRequires:  ninja
 BuildRequires:  meson
 
