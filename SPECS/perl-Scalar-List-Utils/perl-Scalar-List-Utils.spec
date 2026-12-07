@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Scalar-List-Utils
-Version:        1.70
+Version:        1.71
 Release:        %autorelease
 Summary:        Distribution of general-utility subroutines
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Scalar-List-Utils
-#!RemoteAsset:  sha256:e0cc03f9fe3565cdf4d6102654f87bba3bca2d8ff989da38307e857d0ae3c886
+#!RemoteAsset:  sha256:62e4fb2e1d9d34de013a024804273c22a0dcc95bb47f8e0a7109a4027ea6eda6
 Source0:        https://www.cpan.org/authors/id/P/PE/PEVANS/Scalar-List-Utils-%{version}.tar.gz
 BuildSystem:    perlmaker
 
