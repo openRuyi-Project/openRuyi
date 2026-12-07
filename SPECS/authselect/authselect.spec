@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           authselect
-Version:        1.6.1
+Version:        1.8.0
 Release:        %autorelease
 Summary:        A tool to select system authentication and identity sources
 License:        GPL-3.0-or-later
 URL:            https://github.com/authselect/authselect
-#!RemoteAsset:  sha256:514eff30f1e2dcfde979b56a1d9700a09f1dfd9e90a2518a995726d86657495e
+#!RemoteAsset:  sha256:2219a37cb3cd9ab5ae271c7a03c5dc0d2458ffb922f67def5b89a3a065662697
 Source0:        https://github.com/authselect/authselect/archive/%{version}/authselect-%{version}.tar.gz
 Source1:        openruyi-local-README
 Source2:        openruyi-local-REQUIREMENTS
@@ -41,6 +42,7 @@ BuildRequires:  m4
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  pkgconfig(libselinux)
 BuildRequires:  chrpath
+BuildRequires:  systemd-rpm-macros
 
 Requires:       grep
 Requires:       sed
@@ -52,14 +54,14 @@ Requires:       findutils
 Authselect is a tool to configure system authentication and identity sources
 from a list of supported profiles. It replaces the legacy authconfig tool.
 
-%package        -n openruyi-authselect-profiles
+%package     -n openruyi-authselect-profiles
 Summary:        openRuyi vendor authselect profiles
 Requires:       authselect = %{version}-%{release}
 Requires:       libpwquality
 Requires:       systemd-pam
 BuildArch:      noarch
 
-%description    -n openruyi-authselect-profiles
+%description -n openruyi-authselect-profiles
 This package ships the vendor-owned authselect profiles used by openRuyi.
 It provides the openruyi-local base profile under
 /usr/share/authselect/vendor and keeps the distro authentication policy
@@ -171,9 +173,12 @@ exit 0
 %dir %{_datadir}/authselect/vendor
 %dir %{_datadir}/authselect/default
 %{_datadir}/authselect/default/*
+%{_datadir}/authselect/checksum
 %{_bindir}/authselect
 %{_libdir}/libauthselect.so.*
-%{bash_completions_dir}/authselect-completion.sh
+%{_unitdir}/authselect-apply-changes.service
+%{_unitdir}/authselect-first-boot.service
+%{bash_completions_dir}/authselect.bash
 
 %files -n openruyi-authselect-profiles
 %dir %{_datadir}/authselect/vendor/openruyi-local
