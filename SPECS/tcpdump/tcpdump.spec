@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           tcpdump
-Version:        4.99.5
+Version:        4.99.7
 Release:        %autorelease
 Summary:        A network traffic monitoring tool
 License:        BSD-3-Clause AND ISC
 URL:            https://www.tcpdump.org
 VCS:            git:https://github.com/the-tcpdump-group/tcpdump.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:39675dfa06fb0e99be8da5d4a1784acbaab58ae0870231d956ff7870cb99eec1
 Source0:        https://www.tcpdump.org/release/tcpdump-%{version}.tar.xz
 Source1:        tcpdump-sysusers.conf
 BuildSystem:    autotools
@@ -46,4 +47,4 @@ install -p -D -m 0644 %{SOURCE1} %{buildroot}%{_sysusersdir}/tcpdump.conf
 %{_mandir}/man1/
 
 %changelog
-%{?autochangelog}
+%autochangelog
