@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libksba
-Version:        1.8.1
+Version:        1.9.1
 Release:        %autorelease
 Summary:        A X.509 Library
 License:        (GPL-2.0-or-later OR LGPL-3.0-or-later) AND GPL-3.0-or-later AND MIT
 URL:            https://www.gnupg.org
 VCS:            git:https://git.gnupg.org/libksba.git
-#!RemoteAsset:  sha256:c2f84393011827219ae117131dba8e7684c2bed0961eed11b0642c2acba440b5
+#!RemoteAsset:  sha256:9afdd398b4a076735e1e7fd29c7f6e7670b6c382aee2d3a55aa937b283f43e5b
 Source:         https://gnupg.org/ftp/gcrypt/libksba/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
