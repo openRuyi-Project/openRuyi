@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           obs-build
-Version:        20260623
+Version:        20261204
 Release:        %autorelease
 Summary:        A Script to Build Linux RPMs
 License:        GPL-2.0-only OR GPL-3.0-only
 URL:            https://github.com/openSUSE/obs-build
-#!RemoteAsset:  sha256:2c3c070e35d886f087dbffa2a9a45a5d86d9bc32d0127da59d91248479e74493
+#!RemoteAsset:  sha256:51ff796701c3f94ff71d17fb1dde598e719fd138a94509235d1f157af1444d4e
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
