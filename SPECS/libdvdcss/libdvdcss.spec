@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libdvdcss
-Version:        1.5.0
+Version:        1.6.0
 Release:        %autorelease
 Summary:        Library for Reading DVD Video Images
 License:        GPL-2.0-or-later
 URL:            https://code.videolan.org/videolan/libdvdcss
-#!RemoteAsset
+#!RemoteAsset:  sha256:7ea556c846b7bfc32d47b41cae56d1863a6b6d5f706bb162778d6f298490977c
 Source:         http://download.videolan.org/videolan/libdvdcss/%{version}/libdvdcss-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -44,4 +45,4 @@ applications that use the libdvdcss library.
 %{_libdir}/pkgconfig/libdvdcss.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
