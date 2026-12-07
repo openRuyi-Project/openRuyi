@@ -1,0 +1,39 @@
+Subject: [PATCH] binutils: quote source paths in addr2line tests
+
+RPM build directories for snapshots include a plus sign in the version.
+Treat the source path as literal text when checking the file and line
+returned by addr2line.
+
+Upstream-Status: Not submitted
+---
+diff --git a/binutils/testsuite/binutils-all/addr2line.exp b/binutils/testsuite/binutils-all/addr2line.exp
+--- a/binutils/testsuite/binutils-all/addr2line.exp
++++ b/binutils/testsuite/binutils-all/addr2line.exp
+@@ -32,6 +32,9 @@
+     return
+ }
+ 
++# Quote regexp metacharacters in the source path.
++set testprog_re [regsub -all {[][\\.^$*+?()|{}]} "$srcdir/$subdir/testprog.c" {\\&}]
++
+ #testcase for default option.
+ #Run nm command and input the main symbol address to addr2line.
+ set output [binutils_run $NM "$opts tmpdir/testprog$exe"]
+@@ -40,7 +43,7 @@
+ } else {
+     set list [regexp -inline -all -- {\S+} $contents]
+     set got [binutils_run $ADDR2LINE "-e tmpdir/testprog$exe [lindex $list 0]"]
+-    set want "$srcdir/$subdir/testprog.c:\[0-9\]+"
++    set want "$testprog_re:\[0-9\]+"
+     if ![regexp $want $got] then {
+ 	fail "$testname $got\n"
+     } else {
+@@ -55,7 +58,7 @@
+ } else {
+     set list [regexp -inline -all -- {\S+} $contents]
+     set got [binutils_run $ADDR2LINE "-f -e tmpdir/testprog$exe [lindex $list 0]"]
+-    set want "fn\n$srcdir/$subdir/testprog.c:\[0-9\]+"
++    set want "fn\n$testprog_re:\[0-9\]+"
+     if ![regexp $want $got] then {
+ 	fail "$testname -f option $got\n"
+     } else {
