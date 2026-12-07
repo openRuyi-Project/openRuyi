@@ -3,25 +3,27 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: laokz <zhangkai@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libtiff
-Version:        4.7.0
+Version:        4.7.2
 Release:        %autorelease
 Summary:        Tools for Converting from and to the Tagged Image File Format
 License:        HPND
 URL:            https://libtiff.gitlab.io/libtiff/
 VCS:            git:https://gitlab.com/libtiff/libtiff
-#!RemoteAsset
+#!RemoteAsset:  sha256:4996f0c4f93094719b1ca5c6279b20e588773ba8a247533e486416fb662ddb88
 Source:         https://download.osgeo.org/libtiff/tiff-%{version}.tar.xz
 BuildSystem:    cmake
 
 Patch0:         libtiff-4.0.3-seek.patch
-Patch1:         libtiff-4.7.0-test_directory.patch
 
 # tools are not enabled for now due to test failure `FAIL: tiffcp-32bpp-None-jpeg.sh`
 BuildOption(conf):  -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+# Use FindJPEG rather than libjpeg-turboConfig.cmake, which requires the separate turbojpeg package.
+BuildOption(conf):  -Djpeg-prefer-standard=ON
 
 BuildRequires:  cmake >= 3.5
 BuildRequires:  gcc-c++
@@ -79,4 +81,4 @@ CFLAGS="%{optflags} -fPIC"
 %{_datadir}/doc/tiff
 
 %changelog
-%{?autochangelog}
+%autochangelog
