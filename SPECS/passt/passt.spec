@@ -4,15 +4,15 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global commit ec96f0124282338cd2b2e65ff1aa3def8882ae23
+%global commit a39d958da8eb1ca6b582648f328408623f0a04e4
 
 Name:           passt
-Version:        0+git20260424.ec96f01
+Version:        0+git20261204.a39d958
 Release:        %autorelease
 Summary:        Plug A Simple Socket Transport
 License:        GPL-2.0-or-later AND BSD-3-Clause
 URL:            https://passt.top/passt
-#!RemoteAsset:  sha256:416094ef9ad15ab5696e9988c8f06c0e2954ed847abbcb2004d12e1491409bb2
+#!RemoteAsset:  sha256:156080a3260005ca99f428caa800c52e7e326d49ef55d9d8783992a01715eff3
 Source:         https://passt.top/passt/snapshot/passt-%{commit}.tar.xz
 BuildSystem:    autotools
 
@@ -38,10 +38,10 @@ Plug A Simple Socket Transport.
 %license LICENSES/BSD-3-Clause.txt
 %{_mandir}/man1/passt*
 %{_mandir}/man1/pasta*
-%{_mandir}/man1/qrap.1*
+%{_mandir}/man1/pesto.1*
 %{_bindir}/passt*
 %{_bindir}/pasta*
-%{_bindir}/qrap
+%{_bindir}/pesto
 
 %changelog
 %autochangelog
