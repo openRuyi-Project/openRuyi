@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libarchive
-Version:        3.8.9
+Version:        3.8.11
 Release:        %autorelease
 Summary:        Utility and C library to create and read several streaming archive formats
 License:        BSD-2-Clause
 URL:            https://www.libarchive.org/
 VCS:            git:https://github.com/libarchive/libarchive
-#!RemoteAsset:  sha256:888c934f9d95648ecb9163dc8e23ab80a476ecb81a8f1154704a227b5b676dde
+#!RemoteAsset:  sha256:a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2
 Source0:        https://github.com/libarchive/libarchive/releases/download/v%{version}/libarchive-%{version}.tar.xz
 BuildSystem:    autotools
 
