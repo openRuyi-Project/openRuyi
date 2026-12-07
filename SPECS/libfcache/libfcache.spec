@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libfcache
-Version:        20260520
+Version:        20261128
 Release:        %autorelease
 Summary:        Library to provide generic file data cache functions
 License:        LGPL-3.0-or-later
 URL:            https://github.com/libyal/libfcache
-#!RemoteAsset:  sha256:290056f6bea437c7b9718845a5f9b6cd7c24a5710bd9e7d23809aebb4845e76d
+#!RemoteAsset:  sha256:4222de05975ab69090fd4ead1c4629e5514beeb61d4fb6a062645f87077477da
 Source0:        %{url}/releases/download/%{version}/libfcache-alpha-%{version}.tar.gz
 BuildSystem:    autotools
 
