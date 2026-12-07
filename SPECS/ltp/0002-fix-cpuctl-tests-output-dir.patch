@@ -1,4 +1,4 @@
-From 1b7db9cddc4346172e21688c60ed4e706bb34c71 Mon Sep 17 00:00:00 2001
+From 80de3d3e3f730ef95ebef61f67f0401f25cd1cac Mon Sep 17 00:00:00 2001
 From: Jiri Benc <jbenc@suse.cz>
 Date: Fri, 31 Jan 2025 11:38:34 +0100
 Subject: [PATCH] fix output dir for cpuctl_* tests
@@ -34,7 +34,7 @@ Signed-off-by: Petr Vorel <pvorel@suse.cz>
  1 file changed, 29 insertions(+), 22 deletions(-)
 
 diff --git a/testcases/kernel/controllers/cpuctl/run_cpuctl_stress_test.sh b/testcases/kernel/controllers/cpuctl/run_cpuctl_stress_test.sh
-index 5b53544cf0..4a757443fe 100755
+index b443451..62de6ce 100755
 --- a/testcases/kernel/controllers/cpuctl/run_cpuctl_stress_test.sh
 +++ b/testcases/kernel/controllers/cpuctl/run_cpuctl_stress_test.sh
 @@ -71,6 +71,13 @@ M=10;			# Default total num of tasks in a group
@@ -184,7 +184,7 @@ index 5b53544cf0..4a757443fe 100755
 +	echo "Please review the results in $resdir/cpuctl_results_$FILE.txt"
  	cleanup;
  	cd $PWD
- 	exit 0;		#to let PAN reprt success of test
+ 	exit 0;
 -- 
-2.47.2
+2.54.0
 

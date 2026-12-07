@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Jingkun Zheng <zhengjingkun@iscas.ac.cn>
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: purofle <yuguo.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define ltp_prefix /opt/ltp
 
 Name:           ltp
-Version:        20260529
+Version:        20260930
 Release:        %autorelease
 Summary:        The Linux Test Project
 License:        GPL-2.0-or-later
 URL:            http://linux-test-project.github.io
 VCS:            git:https://github.com/linux-test-project/ltp
-#!RemoteAsset:  sha256:685d83c6e370ac09201fb79593412f868fe031ee2890e204b5727fedcf51fb47
+#!RemoteAsset:  sha256:b9837481134fa6eabce91c2fba57d96695f81360468f83e11e6982584ad4d29d
 Source0:        https://github.com/linux-test-project/ltp/releases/download/%{version}/%{name}-full-%{version}.tar.xz
 BuildSystem:    autotools
 
