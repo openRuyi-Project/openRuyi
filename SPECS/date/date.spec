@@ -1,24 +1,22 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           date
-Version:        3.0.4
+Version:        3.0.6
 Release:        %autorelease
 Summary:        Date and time library based on the C++11/14/17 <chrono> header
 License:        MIT
 URL:            https://github.com/HowardHinnant/date
-#!RemoteAsset
+#!RemoteAsset:  sha256:19f393877190e346ecbded5df4bbbb9bbfcc5aa57008becafeaacf5ea32d210b
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
-# add pkg-config support to make the package compatible with meson
-# https://github.com/HowardHinnant/date/pull/538
-Patch0:         0001-output-date-pc-for-pkg-config.patch
 # Adjust default value of USE_OS_TZDB macro to match build.
-Patch1:         0002-date-macro.patch
+Patch0:         0001-date-macro.patch
 
 BuildOption(conf):  -DBUILD_TZ_LIB=ON
 BuildOption(conf):  -DUSE_SYSTEM_TZ_DB=ON
@@ -70,10 +68,10 @@ export CTEST_OUTPUT_ON_FAILURE=ON
 %files devel
 %license LICENSE.txt
 %doc README.md
-%{_includedir}/%{name}/
+%{_includedir}/date/
 %{_libdir}/libdate-tz.so
-%{_libdir}/cmake/%{name}/
-%{_libdir}/pkgconfig/%{name}.pc
+%{_libdir}/cmake/date/
+%{_libdir}/pkgconfig/date.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
