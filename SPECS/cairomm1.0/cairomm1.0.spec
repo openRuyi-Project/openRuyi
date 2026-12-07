@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           cairomm1.0
-Version:        1.14.5
+Version:        1.14.6
 Release:        %autorelease
 Summary:        C++ API for the cairo graphics library
 License:        LGPL-2.0-or-later
 URL:            https://gitlab.freedesktop.org/cairo/cairomm
-#!RemoteAsset:  sha256:70136203540c884e89ce1c9edfb6369b9953937f6cd596d97c78c9758a5d48db
+#!RemoteAsset:  sha256:7e0d5c7f29175d573a03ab5c45aef63f48dd91a5caf335a404cd763e4b7cea4a
 Source0:        https://www.cairographics.org/releases/cairomm-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -52,4 +53,4 @@ applications that use cairomm.
 %{_libdir}/cairomm-*/
 
 %changelog
-%{?autochangelog}
+%autochangelog
