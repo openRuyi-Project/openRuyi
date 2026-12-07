@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-PPIx-Regexp
-Version:        0.091
+Version:        0.092
 Release:        %autorelease
 Summary:        Represent a regular expression of some sort
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/PPIx-Regexp
-#!RemoteAsset:  sha256:e72ec79eff640297b087227d6a7708fca871c6de09997149585a98fe65ed942f
+#!RemoteAsset:  sha256:e9c669c01d7c951f9bfee899c147fc8c8ddd98d3f32329f94000c7b02f53366b
 Source0:        https://www.cpan.org/authors/id/W/WY/WYANT/PPIx-Regexp-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlbuild
