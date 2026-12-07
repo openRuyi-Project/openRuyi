@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libmd
-Version:        1.1.0
+Version:        1.3.0
 Release:        %autorelease
 Summary:        Message digest functions from BSD systems
 License:        BSD-2-Clause OR BSD-3-Clause OR ISC OR LicenseRef-openRuyi-Public-Domain
 URL:            https://www.hadrons.org/software/libmd/
 VCS:            git:https://git.hadrons.org/git/libmd.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:fc0f1eb6b6766470326f2c014693809190e67dba84274a6fbae9d4912d066706
 Source0:        https://archive.hadrons.org/software/libmd/libmd-%{version}.tar.xz
-#!RemoteAsset
+#!RemoteAsset:  sha256:b6b3f40991ec85500b4294cabe58b971ff5b37b6adbe153cbd382e914b664065
 Source1:        https://archive.hadrons.org/software/libmd/libmd-%{version}.tar.xz.asc
 Source2:        %{name}.keyring
 BuildSystem:    autotools
@@ -55,4 +56,4 @@ Digests supported: MD2/4/5, RIPEMD160, SHA1, SHA2-256/384/512.
 %{_mandir}/man7/libmd.7*
 
 %changelog
-%{?autochangelog}
+%autochangelog
