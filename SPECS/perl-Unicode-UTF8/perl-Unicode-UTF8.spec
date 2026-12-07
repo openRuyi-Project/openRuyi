@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Unicode-UTF8
-Version:        0.70
+Version:        0.75
 Release:        %autorelease
 Summary:        Encoding and decoding of UTF-8 encoding form
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Unicode-UTF8
-#!RemoteAsset:  sha256:4ed46cdd3b6196e3f803ce3d01fa94fba9834ab86a0b1d3978e547fe60cd2e26
+#!RemoteAsset:  sha256:55a990d3f939dca56e38d7070c53b413b513f701bff36ded0dd32f9840ccad53
 Source0:        https://www.cpan.org/authors/id/C/CH/CHANSEN/Unicode-UTF8-%{version}.tar.gz
 BuildSystem:    perlmaker
 
@@ -31,6 +32,8 @@ BuildRequires:  perl(Test::Fatal) >= 0.006
 BuildRequires:  perl(Test::More) >= 0.47
 BuildRequires:  perl(XSLoader)
 BuildRequires:  perl(Devel::AssertC99)
+BuildRequires:  perl(Devel::PPPort)
+BuildRequires:  perl(ExtUtils::CBuilder)
 
 %description
 This module provides functions to encode and decode UTF-8 encoding form as
