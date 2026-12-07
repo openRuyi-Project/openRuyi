@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Summary:        Lexer generator for C/C++
 Name:           re2c
-Version:        4.3
+Version:        4.6
 Release:        %autorelease
 License:        LicenseRef-openRuyi-Public-Domain
 URL:            https://re2c.org/
 VCS:            git:https://github.com/skvadrik/re2c
-#!RemoteAsset
+#!RemoteAsset:  sha256:75bf2696445e831d0d44e0d9f2909eeffc18c09757f222b2fb025f7e59fe130b
 Source:         https://github.com/skvadrik/re2c/releases/download/%{version}/re2c-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -45,4 +46,4 @@ quality.
 %{_mandir}/man1/*.1.*
 
 %changelog
-%{?autochangelog}
+%autochangelog
