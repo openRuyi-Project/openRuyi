@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Hangfan Li <lihangfan@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           u-boot-tools
-Version:        2026.07
+Version:        2026.10
 Release:        %autorelease
 Summary:        Companion tools for Das U-Boot bootloader
 License:        GPL-2.0-only
