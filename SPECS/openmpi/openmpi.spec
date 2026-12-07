@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           openmpi
-Version:        5.0.10
+Version:        5.0.11
 Release:        %autorelease
 Summary:        Open Message Passing Interface implementation
 License:        BSD-3-Clause-Open-MPI AND mpich2 AND BSD-3-Clause AND BSD-4-Clause-UC
 URL:            https://www.open-mpi.org/
 VCS:            git:https://github.com/open-mpi/ompi.git
-#!RemoteAsset:  sha256:0acecc4fc218e5debdbcb8a41d182c6b0f1d29393015ed763b2a91d5d7374cc6
+#!RemoteAsset:  sha256:e668a3c4acd50c41dc204c8a6dd98a611e0f26af89cf677577fa9be8a2698003
 Source0:        https://download.open-mpi.org/release/open-mpi/v5.0/openmpi-%{version}.tar.bz2
 BuildSystem:    autotools
 
