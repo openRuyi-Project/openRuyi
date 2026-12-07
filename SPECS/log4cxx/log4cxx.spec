@@ -2,19 +2,20 @@
 # SPDX-FileCopyrightText: (C) 2025, 2026 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global sover 15
 
 Name:           log4cxx
-Version:        1.6.1
+Version:        1.8.0
 Release:        %autorelease
 Summary:        A port to C++ of the Log4j project
 License:        Apache-2.0
 URL:            https://logging.apache.org/log4cxx/index.html
 VCS:            git:https://github.com/apache/logging-log4cxx.git
-#!RemoteAsset:  sha256:187c85836f5b2f27fb1e8d77c7f1f2939725f1f6498b742b0dd569ba30965fd2
+#!RemoteAsset:  sha256:6a2e40dfa6b81a9a814ef2083d181b254f88324efff678368e5e61188a58fd3d
 Source:         https://www.apache.org/dist/logging/log4cxx/%{version}/apache-log4cxx-%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -52,4 +53,4 @@ configuration files needed to develop applications using Log4cxx.
 %{_libdir}/cmake/log4cxx
 
 %changelog
-%{?autochangelog}
+%autochangelog
