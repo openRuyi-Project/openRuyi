@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ed
-Version:        1.22.5
+Version:        1.22.6
 Release:        %autorelease
 Summary:        A line-oriented text editor
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later
 URL:            https://www.gnu.org/software/ed/
 # VCS: TODO: How to write https://savannah.gnu.org/cvs/?group=ed
-#!RemoteAsset:  sha256:56e107ddc2f29dad6690376c15bf9751509e1ee3b8241710e44edbe5c3a158cc
+#!RemoteAsset:  sha256:3f33b22135219c39c3c695f7b7171c2567d3e2a17c798c0a90607320cbb268f2
 Source:         https://ftpmirror.gnu.org/ed/ed-%{version}.tar.lz
 Buildsystem:    autotools
 
@@ -30,11 +31,11 @@ superseded by full-screen editors such as GNU Emacs or GNU Moe.
 %files
 %license COPYING
 %doc AUTHORS ChangeLog NEWS README
-%{_bindir}/%{name}
-%{_bindir}/r%{name}
-%{_infodir}/%{name}.info%{?ext_info}
-%{_mandir}/man1/%{name}.1%{?ext_man}
-%{_mandir}/man1/r%{name}.1%{?ext_man}
+%{_bindir}/ed
+%{_bindir}/red
+%{_infodir}/ed.info%{?ext_info}
+%{_mandir}/man1/ed.1%{?ext_man}
+%{_mandir}/man1/red.1%{?ext_man}
 
 %changelog
 %autochangelog
