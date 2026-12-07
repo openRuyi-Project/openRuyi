@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Jvle <keke.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -14,13 +15,13 @@
 %global srcname Aflplusplus
 
 Name:           %{srcname}
-Version:        5.02c
+Version:        5.03c
 Release:        %autorelease
 Summary:        Practical, instrumentation-driven fuzzer for binary formats
 License:        Apache-2.0
 URL:            https://aflplus.plus/
 VCS:            git:https://github.com/AFLplusplus/AFLplusplus
-#!RemoteAsset:  sha256:118415843e5d289d63bd6d8f2252c18212978f15ac9e86acbbc75766cd45acde
+#!RemoteAsset:  sha256:07f089e8591209862898c770a569d8e2b74b459fe967db323fc6a3924dcc82b5
 Source0:        https://github.com/AFLplusplus/AFLplusplus/archive/refs/tags/v%{version}.tar.gz
 # For running the tests:
 Source1:        hello.c
@@ -179,6 +180,7 @@ test -n '%{clang_major_version}'
 %{_bindir}/afl-g++-fast
 %{_bindir}/afl-gotcpu
 %{_bindir}/afl-health
+%{_bindir}/afl-merge
 %{_bindir}/afl-persistent-config
 %{_bindir}/afl-plot
 %{_bindir}/afl-showmap
@@ -211,6 +213,7 @@ test -n '%{clang_major_version}'
 %{_mandir}/man8/afl-g++-fast.8*
 %{_mandir}/man8/afl-gotcpu.8*
 %{_mandir}/man8/afl-health.8*
+%{_mandir}/man8/afl-merge.8*
 %{_mandir}/man8/afl-plot.8*
 %{_mandir}/man8/afl-persistent-config.8*
 %{_mandir}/man8/afl-showmap.8*
@@ -236,7 +239,6 @@ test -n '%{clang_major_version}'
 %{afl_helper_path}/afl-c11-pass.so
 %{afl_helper_path}/afl-llvm-bug-pass.so
 %{afl_helper_path}/afl-llvm-lto-instrumentlist.so
-%{afl_helper_path}/afl-llvm-pass.so
 %if 0%{?__isa_bits} == 32
 %{afl_helper_path}/afl-llvm-rt-lto-32.o
 %else
