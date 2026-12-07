@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           wpa_supplicant
-Version:        2.12
+Version:        2.12.1
 Release:        %autorelease
 Summary:        WPA/WPA2/IEEE 802.1X Supplicant
 License:        BSD-3-Clause
 URL:            http://w1.fi/wpa_supplicant/
 VCS:            git:https://git.w1.fi/cgit/hostap/
-#!RemoteAsset:  sha256:08e23937e16d0155e55cab2b51f51fbe10d80a1aa91c4e15442645059b737ef6
+#!RemoteAsset:  sha256:0685fa6cdc89e22e0c90d94f6ae90b12c8f52dbfc41178d61336950e3c8d23da
 Source0:        http://w1.fi/releases/wpa_supplicant-%{version}.tar.gz
 Source1:        wpa_supplicant.conf
 Source2:        wpa_supplicant.service
