@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libtatsu
-Version:        1.0.5
+Version:        1.1.1
 Release:        %autorelease
 Summary:        Library handling the communication with Apple's TSS
 License:        LGPL-2.1-only
 URL:            https://github.com/libimobiledevice/libtatsu
-#!RemoteAsset:  sha256:d98e973747b3a03c1befb1875fa43b1a109b1b332ae2252d8d471b4cfb91df6d
+#!RemoteAsset:  sha256:19476edf90cbca03d91dfe84ab98681540c97c72507a70282fd7debd304c6a82
 Source0:        https://github.com/libimobiledevice/libtatsu/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -53,4 +54,4 @@ echo "%{version}" > .tarball-version
 %{_libdir}/pkgconfig/libtatsu-1.0.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
