@@ -3,16 +3,17 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           mokutil
-Version:        0.7.2
+Version:        0.7.3
 Release:        %autorelease
 Summary:        Tools for manipulating machine owner keys
 License:        GPL-3.0-or-later
 URL:            https://github.com/lcp/mokutil
-#!RemoteAsset:  sha256:839d677c4fc9805f1565703ca32863e4652692c53da66a88ae9b9e30676f9e17
+#!RemoteAsset:  sha256:c741db1ffe48f59ce31ce49186886422957c57bef69b5b0e2c18a80406d946da
 Source0:        https://github.com/lcp/mokutil/archive/refs/tags/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
