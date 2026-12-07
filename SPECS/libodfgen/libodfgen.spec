@@ -5,19 +5,15 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libodfgen
-Version:        0.1.8
+Version:        0.1.9
 Release:        %autorelease
 Summary:        OpenDocument generator for document converters
 License:        MPL-2.0 OR LGPL-2.1-or-later
 URL:            https://sourceforge.net/p/libwpd/wiki/libodfgen/
 VCS:            git:https://git.code.sf.net/p/libwpd/libodfgen
-#!RemoteAsset:  sha256:55200027fd46623b9bdddd38d275e7452d1b0ff8aeddcad6f9ae6dc25f610625
+#!RemoteAsset:  sha256:b68ec10c23b8ac7abed8dfeb181b8592714c1e5bd33997ced0ee8bd6c4612bc5
 Source0:        https://downloads.sourceforge.net/libwpd/%{name}-%{version}.tar.xz
 BuildSystem:    autotools
-
-# Upstream commit for the 0.1.8 series.
-# https://sourceforge.net/p/libwpd/libodfgen/ci/4da0b148def5b40ee60d4cd79762c0f158d64cc7/
-Patch0:         0001-include-cstdint.patch
 
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --without-docs
