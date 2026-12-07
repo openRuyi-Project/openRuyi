@@ -2,10 +2,11 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global dialogsubversion 20251001
+%global dialogsubversion 20260721
 
 Name:           dialog
 Version:        1.3
@@ -14,7 +15,7 @@ Summary:        A utility for creating TTY dialog boxes
 License:        LGPL-2.1-only
 URL:            https://invisible-island.net/dialog/dialog.html
 VCS:            git:https://github.com/ThomasDickey/dialog-snapshots
-#!RemoteAsset:  sha256:bee47347a983312facc4dbcccd7fcc86608d684e1f119d9049c4692213db96c3
+#!RemoteAsset:  sha256:62bdf59057d4f760a1cc2217827f07887b4a3eebf694c25eacd4803d2171cdc6
 Source:         https://invisible-mirror.net/archives/dialog/dialog-%{version}-%{dialogsubversion}.tgz
 BuildSystem:    autotools
 
