@@ -3,18 +3,19 @@
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libyaml
-Version:        0.2.5
+Version:        0.2.7
 Release:        %autorelease
 Summary:        A YAML parser and emitter written in C
 License:        MIT
 URL:            https://pyyaml.org/wiki/LibYAML
 VCS:            git:https://github.com/yaml/libyaml
-#!RemoteAsset:  sha256:c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4
-Source:         http://pyyaml.org/download/libyaml/yaml-%{version}.tar.gz
+#!RemoteAsset:  sha256:0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13
+Source:         https://github.com/yaml/libyaml/releases/download/%{version}/yaml-%{version}.tar.gz
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
