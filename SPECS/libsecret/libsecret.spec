@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,13 +10,13 @@
 %global release_version 0.21
 
 Name:           libsecret
-Version:        %{release_version}.7
+Version:        %{release_version}.8.2
 Release:        %autorelease
 Summary:        Library for storing and retrieving passwords and other secrets
 License:        LGPL-2.1-or-later AND Apache-2.0 AND (GPL-2.0-or-later OR TGPPL-1.0) AND LicenseRef-openRuyi-Public-Domain
 URL:            https://wiki.gnome.org/Projects/Libsecret
 VCS:            git:https://gitlab.gnome.org/GNOME/libsecret
-#!RemoteAsset
+#!RemoteAsset:  sha256:142948339c5b971d8f6a8c7099521f6fd319b6fe73d2694b4e6d3310ed28b6e6
 Source:         https://download.gnome.org/sources/%{name}/%{release_version}/%{name}-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -74,4 +75,4 @@ developing applications that use %{name}.
 %doc %{_docdir}/libsecret-1/
 
 %changelog
-%{?autochangelog}
+%autochangelog
