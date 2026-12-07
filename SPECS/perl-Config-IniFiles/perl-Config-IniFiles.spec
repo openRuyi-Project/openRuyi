@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-Config-IniFiles
-Version:        3.000003
+Version:        3.003000
 Release:        %autorelease
 Summary:        Module for reading .ini-style configuration files
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/Config-IniFiles
-#!RemoteAsset:  sha256:3c457b65d98e5ff40bdb9cf814b0d5983eb0c53fb8696bda3ba035ad2acd6802
+#!RemoteAsset:  sha256:4f6f8eb0c4efbc9398a0f1ef0c97fb7704eee4ccd90af1a31dda32854aa81164
 Source0:        https://www.cpan.org/authors/id/S/SH/SHLOMIF/Config-IniFiles-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlbuild
@@ -45,8 +46,11 @@ BuildRequires:  perl(Symbol)
 BuildRequires:  perl(Test::More) >= 0.88
 BuildRequires:  perl(vars)
 BuildRequires:  perl(warnings)
+BuildRequires:  perl(autodie)
+BuildRequires:  perl(utf8)
 
 Requires:       perl(List::Util) >= 1.33
+Requires:       perl(IO::Scalar)
 
 %description
 Config::IniFiles provides a way to have readable configuration files
