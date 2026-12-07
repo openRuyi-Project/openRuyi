@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,12 +11,12 @@
 %bcond doc 0
 
 Name:           libxmlb
-Version:        0.3.24
+Version:        0.3.30
 Release:        %autorelease
 Summary:        Library for querying compressed XML metadata
 License:        LGPL-2.1-or-later
 URL:            https://github.com/hughsie/libxmlb
-#!RemoteAsset:  sha256:45245a5ebe8a3598449f4d53a576801bdb6489aae03ff2206ad4fc7799611014
+#!RemoteAsset:  sha256:42bccefed2c210fd6161485bdc0c76574d1c8d24e397f21cf29ff25003e8026a
 Source:         https://github.com/hughsie/libxmlb/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    meson
 
