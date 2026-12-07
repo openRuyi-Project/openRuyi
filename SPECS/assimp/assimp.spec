@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           assimp
-Version:        6.0.5
+Version:        6.0.6
 Release:        %autorelease
 Summary:        Library for importing and exporting 3D asset formats
 License:        BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Unlicense AND Zlib
