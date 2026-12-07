@@ -7,13 +7,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ppp
-Version:        2.5.4
+Version:        2.5.5
 Release:        %autorelease
 Summary:        The Point-to-Point Protocol daemon
 License:        BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.0-or-later
 URL:            http://www.samba.org/ppp
 VCS:            git:https://github.com/ppp-project/ppp.git
-#!RemoteAsset:  sha256:2853e41d9cdd61db28ec1e690912e1e5f596e047e3242841a07da1b30d89e2c1
+#!RemoteAsset:  sha256:c75b2ee2cbc6f16407e2a908f5ae5802a2f8717d19a8faf0262d1bfa3cc4ba27
 Source0:        https://github.com/ppp-project/ppp/archive/refs/tags/v%{version}.tar.gz
 Source1:        ppp.pam
 Source2:        ppp.logrotate
