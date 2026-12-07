@@ -6,12 +6,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           appstream
-Version:        1.2.1
+Version:        1.2.3
 Release:        %autorelease
 Summary:        Utilities to generate, maintain and access the AppStream database
 License:        LGPL-2.1-or-later
 URL:            https://github.com/ximion/appstream
-#!RemoteAsset:  sha256:2bc53d1d63ae28e7409a15747d4ae23a557409249461aab87a7947640402d1bd
+#!RemoteAsset:  sha256:12f01e127081c485a3e3056b6d30f54d003101689ff815adac6f1ef2b19af6ab
 Source:         https://github.com/ximion/appstream/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    meson
 
