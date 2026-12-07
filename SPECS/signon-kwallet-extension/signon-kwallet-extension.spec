@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: jingyupu <pujingyu@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,13 +9,13 @@
 %define qt6_version 6.9.0
 
 Name:           signon-kwallet-extension
-Version:        26.08.1
+Version:        26.08.3
 Release:        %autorelease
 Summary:        KWallet integration for signon framework
 License:        GPL-2.0-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/network/signon-kwallet-extension.git
-#!RemoteAsset:  sha256:d50f42b725e5d1bcb7c9e3caff77c2b9c835715567427e544c3824e484776ced
+#!RemoteAsset:  sha256:e80090087eddc7f823ac5647e290288e890bd6d2372aaeaa24ff17cecd0480a9
 Source0:        https://download.kde.org/stable/release-service/%{version}/src/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
