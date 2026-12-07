@@ -1,15 +1,16 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           openal-soft
-Version:        1.25.1
+Version:        1.25.2
 Release:        %autorelease
 Summary:        Software implementation of the OpenAL 3D audio API
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later AND MIT
-#!RemoteAsset:  sha256:4c2aff6f81975f46ecc5148d092c4948c71dbfb76e4b9ba4bf1fce287f47d4b5
+#!RemoteAsset:  sha256:1dbaac44e7579d5bc8847ca8db4b2e8b9fd3961041f35ee20def4958301e1089
 Source0:        https://openal-soft.org/openal-releases/openal-soft-%{version}.tar.bz2
 BuildSystem:    cmake
 
@@ -76,4 +77,4 @@ install -D -p -m 0644 alsoftrc.sample %{buildroot}%{_sysconfdir}/openal/alsoft.c
 %{_libdir}/pkgconfig/openal.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
