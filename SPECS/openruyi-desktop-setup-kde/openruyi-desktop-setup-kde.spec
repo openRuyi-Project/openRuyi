@@ -33,11 +33,13 @@ Requires:       kf6-kcmutils
 Requires:       kf6-kconfig
 Requires:       kf6-qqc2-desktop-style
 Requires:       openruyi-logo
+Requires:       fonts-noto
 
 Recommends:     discover
 Recommends:     mpv
 Recommends:     falkon
 Recommends:     sddm
+Recommends:     box64
 
 %description
 Set openRuyi wallpaper as the KDE Plasma default by overriding the
