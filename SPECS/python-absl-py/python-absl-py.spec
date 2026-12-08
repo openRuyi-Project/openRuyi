@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -7,12 +8,12 @@
 %global pypi_name absl_py
 
 Name:           python-%{srcname}
-Version:        2.4.0
+Version:        2.5.0
 Release:        %autorelease
 Summary:        Abseil Python common libraries
 License:        Apache-2.0
 URL:            https://github.com/abseil/abseil-py
-#!RemoteAsset:  sha256:8c6af82722b35cf71e0f4d1d47dcaebfff286e27110a99fc359349b247dfb5d4
+#!RemoteAsset:  sha256:0c996f25c0490700fadabe6351630f6111534fa0ae252cc6d2014ea3b141135f
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
