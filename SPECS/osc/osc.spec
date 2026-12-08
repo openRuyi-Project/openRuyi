@@ -5,18 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           osc
-Version:        1.21.0
+Version:        1.28.0
 Release:        %autorelease
 Summary:        The Command Line Interface to work with an Open Build Service
 License:        GPL-2.0-or-later
 URL:            https://github.com/openSUSE/osc
-#!RemoteAsset:  sha256:6579381095a8a6675a6ffca4c894a2e5706fe19c45f2e9a18631d75e00bed051
+#!RemoteAsset:  sha256:c2c6b0a11991250a4beb26b02628d9c668d94591f65e03a5f903b29c699084c1
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
+BuildRequires:  pyproject-rpm-macros
 BuildRequires:  python3dist(argparse-manpage)
 BuildRequires:  python3dist(cryptography)
-BuildRequires:  python3-devel
+BuildRequires:  pkgconfig(python3)
 BuildRequires:  python3dist(distro)
 BuildRequires:  python3dist(pip)
 BuildRequires:  python3dist(progressbar2)
