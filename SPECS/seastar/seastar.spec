@@ -75,6 +75,8 @@ Provides:       %{name}-libs = %{version}-%{release}
 1005-build-also-detect-GCC-s-Wno-error-cpp-for-warning.patch
 # https://github.com/scylladb/seastar/pull/3441
 1006-cmake-guard-DPDK-dpdk-against-redefinition-in-Finddp.patch
+# https://github.com/scylladb/seastar/pull/4029
+2000-net-adapt-to-DPDK-26.11-VFIO-API-changes.patch
 
 %description
 Seastar is an advanced, open-source C++ framework for high-performance
