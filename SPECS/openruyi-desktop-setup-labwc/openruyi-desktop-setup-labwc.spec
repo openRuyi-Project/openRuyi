@@ -26,6 +26,8 @@ Requires:       foot
 Requires:       shared-mime-info
 Requires:       fonts-fontawesome
 
+Recommends:     box64
+
 %description
 Preset labwc configuration files for desktop users.
 This package installs system-wide defaults for labwc under
