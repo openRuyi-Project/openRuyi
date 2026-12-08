@@ -13,15 +13,15 @@
 Name:           rpm
 Summary:        The RPM Package Manager
 License:        GPL-2.0-or-later
-Version:        6.0.1
+Version:        6.1.0
 Release:        %autorelease
 URL:            https://rpm.org/
 VCS:            git:https://github.com/rpm-software-management/rpm.git
-#!RemoteAsset:  sha256:44fd2e1425885288ce8e8da8f18e6b85bd380332c2972554a85860af10f86d0f
-Source:         https://ftp.osuosl.org/pub/rpm/releases/rpm-6.0.x/rpm-%{version}.tar.bz2
-#!RemoteAsset:  git+https://github.com/rpm-software-management/rpmpgp_legacy#d783b2cbf9bba1efbeae6a91a4ac9d7fff80aaf4
+#!RemoteAsset:  sha256:f520810d27c74bf1c5d8b8885845c61e0c845f62d33e68b02e020633a8b62fe3
+Source:         https://ftp.osuosl.org/pub/rpm/releases/rpm-6.1.x/rpm-%{version}.tar.bz2
+#!RemoteAsset:  git+https://github.com/rpm-software-management/libpgpr#8b204932a2f619bbc41e1482dd6484a5f2db6a72
 #!CreateArchive
-Source1:        rpmpgp_legacy.tar.gz
+Source1:        libpgpr.tar.gz
 Source2:        rpmsort
 Source3:        rpmconfigcheck
 Source4:        rpmconfigcheck.service
@@ -31,8 +31,6 @@ Patch0:         0001-find-lang.sh-Put-a-lang-variants-altogether-when-gen.patch
 # quilt patches start here
 Patch25:        brpcompress.diff
 Patch26:        checkfilesnoinfodir.diff
-Patch33:        rpmpopt.diff
-Patch60:        safeugid.diff
 Patch70:        fileattrs.diff
 Patch85:        brp-compress-no-img.patch
 Patch102:       emptymanifest.diff
@@ -69,10 +67,10 @@ BuildRequires:  pkgconfig(libcap)
 BuildRequires:  pkgconfig(libdw)
 BuildRequires:  pkgconfig(libelf)
 BuildRequires:  pkgconfig(libgcrypt)
-BuildRequires:  pkgconfig(liblzma)
+BuildRequires:  pkgconfig(liblzma) >= 5.2.0
 BuildRequires:  pkgconfig(libmagic)
 BuildRequires:  pkgconfig(libselinux)
-BuildRequires:  pkgconfig(libzstd)
+BuildRequires:  pkgconfig(libzstd) >= 1.3.8
 BuildRequires:  pkgconfig(lua)
 BuildRequires:  pkgconfig(ncurses)
 BuildRequires:  pkgconfig(popt)
@@ -168,12 +166,12 @@ Rpm plugin for Linux namespace isolation functionality.
 %setup -q -n rpm-%{version}
 pushd rpmio
 tar xf %{SOURCE1}
-ln -s rpmpgp_legacy-* rpmpgp_legacy
+ln -s libpgpr rpmpgp_legacy
 popd
 
 rm -rf sqlite
 %patch 0 -p1
-%patch 25 26 33 60 70 85 102 103 138 150 151
+%patch 25 26 70 85 102 103 138 150 151
 %patch 2000 -p1
 %patch 2001 -p1
 %patch 6464 -p1
@@ -201,7 +199,6 @@ cmake .. \
   -DCMAKE_INSTALL_FULL_SHAREDSTATEDIR:PATH=/var/lib \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DRPM_VENDOR=openruyi \
-  -DWITH_ARCHIVE=ON \
   -DWITH_READLINE=OFF \
   -DWITH_SELINUX=ON \
   -DWITH_SEQUOIA=OFF \
@@ -286,6 +283,7 @@ sed -e '/^%%__systemd_sysusers/s/^/#/' -i %{buildroot}%{_prefix}/lib/rpm/macros
 %exclude %{_mandir}/man8/rpm-plugin-unshare*
        /etc/rpm
        %{_bindir}/gendiff
+       %{_bindir}/rpm-setup-autosign
        %{_bindir}/rpm
        %{_bindir}/rpm2archive
        %{_bindir}/rpm2cpio
@@ -332,6 +330,7 @@ sed -e '/^%%__systemd_sysusers/s/^/#/' -i %{buildroot}%{_prefix}/lib/rpm/macros
 %files build
 %defattr(-,root,root)
 %{_prefix}/bin/rpmbuild
+%{_prefix}/bin/rpmuncompress
 %{_prefix}/lib/rpm/pkgconfigdeps.sh
 %{_prefix}/lib/rpm/ocamldeps.sh
 %{_prefix}/lib/rpm/rpm_macros_provides.sh
