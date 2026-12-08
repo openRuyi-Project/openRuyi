@@ -8,19 +8,15 @@
 %define go_import_path  github.com/VictoriaMetrics/metrics
 
 Name:           go-github-victoriametrics-metrics
-Version:        1.44.0
+Version:        1.44.1
 Release:        %autorelease
 Summary:        Metrics library for Go applications
 License:        MIT
 URL:            https://github.com/VictoriaMetrics/metrics
-#!RemoteAsset:  sha256:fa739c706a64156f6d56693bb5252312999a15947f97142c629bd97b4f5c4194
+#!RemoteAsset:  sha256:397228e893c378876921f98dd265e3f015b7b4feb4826698a575de2d5703896c
 Source0:        https://github.com/VictoriaMetrics/metrics/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
-
-# Keep Prometheus label values quoted while formatting their integer value.
-# https://github.com/VictoriaMetrics/metrics/pull/132
-Patch2000:      2000-tests-fix-histogram-label-formatting.patch
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
