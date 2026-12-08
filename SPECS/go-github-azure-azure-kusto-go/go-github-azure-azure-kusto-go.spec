@@ -10,18 +10,15 @@
 %define go_test_exclude  %{go_import_path}/azkustodata %{go_import_path}/azkustodata/test/etoe
 
 Name:           go-github-azure-azure-kusto-go
-Version:        1.2.2
+Version:        1.2.4
 Release:        %autorelease
 Summary:        Azure Data Explorer client library for Go
 License:        MIT
 URL:            https://github.com/Azure/azure-kusto-go
-#!RemoteAsset:  sha256:96dadcebea19e69dc417755551ab7683095702971b68e070083887a74011ed0a
+#!RemoteAsset:  sha256:6dc3d80616dab16d540d7387c53721bbdebe90d57a842151996ab32da83c1b29
 Source0:        https://github.com/Azure/azure-kusto-go/archive/refs/tags/azkustodata/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
-
-# Use a constant format string for the quickstart ingestion error.
-Patch2000:      2000-fix-quickstart-ingestion-error-formatting.patch
 
 BuildOption(prep):  -n %{_name}-azkustodata-v%{version}
 
