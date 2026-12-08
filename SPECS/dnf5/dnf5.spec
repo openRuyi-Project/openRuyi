@@ -8,18 +8,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dnf5
-Version:        5.4.5.0
+Version:        5.4.9.0
 Release:        %autorelease
 Summary:        Command-line package manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/rpm-software-management/dnf5
-#!RemoteAsset:  sha256:fdfd7d9cdf0bb2e2235815869b574ccf7cc6082e8a27af9eb87c7f5cb6c8f6a6
+#!RemoteAsset:  sha256:1d306568dbce73dd3efe86b05f2dd160008d0630cc2f142b8576ca571dda76d2
 Source0:        https://github.com/rpm-software-management/dnf5/archive/%{version}/dnf5-%{version}.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DVERSION_PRIME:STRING=5
 BuildOption(conf):  -DVERSION_MAJOR:STRING=4
-BuildOption(conf):  -DVERSION_MINOR:STRING=5
+BuildOption(conf):  -DVERSION_MINOR:STRING=9
 BuildOption(conf):  -DVERSION_MICRO:STRING=0
 BuildOption(conf):  -DPACKAGE_VERSION:STRING=%{version}
 BuildOption(conf):  -DWITH_LIBDNF5_CLI:BOOL=ON
@@ -53,7 +53,7 @@ BuildRequires:  pkgconfig(libsolv) >= 0.7.36
 BuildRequires:  pkgconfig(libsolvext) >= 0.7.25
 BuildRequires:  pkgconfig(rpm) >= 4.19.0
 BuildRequires:  pkgconfig(sqlite3) >= 3.35.0
-BuildRequires:  pkgconfig(libpkgmanifest)
+BuildRequires:  pkgconfig(libpkgmanifest) >= 0.6.0
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  toml11
 BuildRequires:  pkgconfig(zlib)
@@ -93,6 +93,7 @@ Library for working with a terminal in a command-line package manager.
 Summary:        Core plugins for dnf5
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       curl
+Requires:       libpkgmanifest >= 0.6.0
 
 %description    plugins
 Core DNF5 plugins that enhance dnf5 with commands like builddep, config-manager, copr, etc.
