@@ -9,19 +9,16 @@
 %bcond tests 1
 
 Name:           libpkgmanifest
-Version:        0.5.9
+Version:        0.6.2
 Release:        %autorelease
 Summary:        Library for working with RPM manifests
 License:        LGPL-2.1-or-later
 URL:            https://github.com/rpm-software-management/libpkgmanifest
-#!RemoteAsset:  sha256:7b268f9c12f06137493def0d18bb7d8f59f2af0d26c1f9c0d531dabb80ae2854
+#!RemoteAsset:  sha256:05deb3f91fee952c342f8a2861d5840bf41178a94e2e4d97acf51aa896b7ab98
 Source0:        https://github.com/rpm-software-management/libpkgmanifest/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DWITH_CODE_COVERAGE=OFF
-BuildOption(conf):  -DVERSION_MAJOR=0
-BuildOption(conf):  -DVERSION_MINOR=5
-BuildOption(conf):  -DVERSION_PATCH=9
 BuildOption(conf):  -DWITH_PYTHON=ON
 %if %{with docs}
 BuildOption(conf):  -DWITH_DOCS=ON
@@ -39,6 +36,7 @@ BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig
 BuildRequires:  pkgconfig(yaml-cpp)
 BuildRequires:  pkgconfig(python3)
+BuildRequires:  pkgconfig(rpm)
 BuildRequires:  swig
 %if %{with tests}
 BuildRequires:  pkgconfig(gmock)
