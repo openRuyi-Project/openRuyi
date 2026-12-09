@@ -1,0 +1,47 @@
+From 12e33808fe1d9a0da6d0cc456bff95ec03021821 Mon Sep 17 00:00:00 2001
+From: mohamedShakerr <m.shakerr959@gmail.com>
+Date: Fri, 14 Aug 2026 22:12:53 +0300
+Subject: [PATCH] Fix goroutine leak in
+ TestStoreResourceVersionWithNonMetaTransform
+
+Upstream-Status: Backport [https://github.com/kubernetes/kubernetes/commit/12e33808fe1d9a0da6d0cc456bff95ec03021821]
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+---
+ .../client-go/tools/cache/controller_test.go      | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/tools/cache/controller_test.go b/tools/cache/controller_test.go
+index 7cf6d7e783ce3..b505b17587cec 100644
+--- a/tools/cache/controller_test.go
++++ b/tools/cache/controller_test.go
+@@ -1333,7 +1333,15 @@ func TestStoreResourceVersionWithNonMetaTransform(t *testing.T) {
+ 			Namespace: "default",
+ 		},
+ 	})
++
++	done := make(chan struct{})
+ 	t.Cleanup(func() {
++		select {
++		case <-done:
++		case <-time.After(5 * time.Second):
++			t.Errorf("controller failed to stop")
++		}
++
+ 		source.Shutdown()
+ 	})
+ 
+@@ -1374,7 +1382,12 @@ func TestStoreResourceVersionWithNonMetaTransform(t *testing.T) {
+ 		},
+ 	}
+ 	c := New(cfg)
+-	go c.RunWithContext(ctx)
++
++	go func() {
++		defer close(done)
++		c.RunWithContext(ctx)
++	}()
++
+ 	if !WaitForCacheSync(ctx.Done(), c.HasSynced) {
+ 		t.Fatal("Timed out waiting for cache sync")
+ 	}

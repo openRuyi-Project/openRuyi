@@ -27,6 +27,9 @@ Patch0:         0001-config-format-advertise-ip-with-net.JoinHostPort.patch
 # https://github.com/vmware-tanzu/sonobuoy/commit/08e4ff4475e5e30c596dc6f8ff94708b3750f9d4
 Patch1000:      1000-tests-use-constant-formats-for-fixture-strings.patch
 
+# Compare all VolumeMount fields with Kubernetes 1.37.
+Patch2000:      2000-compare-volume-mounts-with-slice-fields.patch
+
 BuildRequires:  go >= 1.23
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/briandowns/spinner)

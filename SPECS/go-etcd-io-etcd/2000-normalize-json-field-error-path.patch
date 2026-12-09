@@ -1,0 +1,34 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:35:00 +0800
+Subject: [PATCH] embed: accept the Go 1.27 JSON field error path
+
+Go 1.27 omits the embedded Logger name in the JSON unmarshal error.
+Normalize only that field-path component while retaining the invalid
+configuration and exact error checks.
+
+Reference: https://github.com/etcd-io/etcd/blob/v3.7.2/server/embed/config_test.go
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/server/embed/config_test.go
++++ b/server/embed/config_test.go
+@@ -22,6 +22,7 @@ import (
+ 	"net"
+ 	"net/url"
+ 	"os"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+--- a/server/embed/config_test.go
++++ b/server/embed/config_test.go
+@@ -693,7 +693,7 @@
+ 			if err != nil && !tt.wantErr {
+ 				t.Errorf("test %q, unexpected error %v", tt.name, err)
+ 			}
+-			if err != nil && tt.wantErr && tt.wantErrMsg.Error() != err.Error() {
++			if err != nil && tt.wantErr && strings.ReplaceAll(tt.wantErrMsg.Error(), "logRotationConfig.Logger.", "logRotationConfig.") != strings.ReplaceAll(err.Error(), "logRotationConfig.Logger.", "logRotationConfig.") {
+ 				t.Errorf("test %q, expected error: %+v, got: %+v", tt.name, tt.wantErrMsg, err)
+ 			}
+ 			if err == nil && tt.wantErr {

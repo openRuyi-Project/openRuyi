@@ -1,0 +1,28 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] test: compare volume mounts containing slice fields
+
+Kubernetes 1.37 VolumeMount contains slice fields and is no longer
+comparable with ==. Preserve comparison of the complete expected mount.
+
+Reference: https://github.com/vmware-tanzu/sonobuoy/blob/v0.57.3/pkg/plugin/driver/base_test.go
+Upstream-Status: Pending
+---
+--- a/pkg/plugin/driver/base_test.go
++++ b/pkg/plugin/driver/base_test.go
+@@ -23,6 +23,7 @@
+ 	"crypto/x509"
+ 	"encoding/pem"
+ 	"fmt"
++	"reflect"
+ 	"testing"
+ 
+ 	v1 "k8s.io/api/core/v1"
+@@ -256,7 +257,7 @@
+ 		if len(container.VolumeMounts) != 1 {
+ 			return fmt.Errorf("expected the container to have one volume mount, got %v", len(container.VolumeMounts))
+ 		}
+-		if container.VolumeMounts[0] != expectedVolume {
++		if !reflect.DeepEqual(container.VolumeMounts[0], expectedVolume) {
+ 			return fmt.Errorf("expected volume mount to equal %v, got %v", expectedVolume, container.VolumeMounts[0])
+ 		}
+ 		return nil
