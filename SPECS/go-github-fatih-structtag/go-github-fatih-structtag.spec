@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/fatih/structtag) = %{version}
-
 %description
 Structtag parses, edits, and formats Go struct field tags.
 

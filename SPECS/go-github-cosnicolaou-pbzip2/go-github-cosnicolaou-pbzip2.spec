@@ -23,8 +23,6 @@ BuildOption(check):  -skip '^TestBzip2Tests$'
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cosnicolaou/pbzip2) = %{version}
-
 %description
 pbzip2 provides parallel, streaming bzip2 decompression for Go by
 splitting independent bzip2 blocks across workers.

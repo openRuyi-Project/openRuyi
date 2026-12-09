@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/matryer/is)
 BuildRequires:  go(github.com/rivo/uniseg)
 
-Provides:       go(github.com/leaanthony/go-ansi-parser) = %{version}
-
 Requires:       go(github.com/rivo/uniseg)
 
 %description

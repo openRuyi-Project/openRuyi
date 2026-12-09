@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/opencontainers/go-digest) = %{version}
-
 %description
 go-digest provides common digest types and helpers for container images.
 

@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mattn/go-pointer) = %{version}
-
 %description
 go-pointer lets cgo code associate Go values with opaque C pointers.
 These pointers can be passed through C code and used to retrieve the

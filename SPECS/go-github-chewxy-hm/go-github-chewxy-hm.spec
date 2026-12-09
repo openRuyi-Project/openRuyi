@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(github.com/xtgo/set)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/chewxy/hm) = %{version}
-
 Requires:       go(github.com/pkg/errors)
 Requires:       go(github.com/xtgo/set)
 Requires:       go(github.com/stretchr/testify)

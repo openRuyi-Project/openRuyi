@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/wlynxg/anet)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/pion/transport/v2) = %{version}
-
 Requires:       go(github.com/pion/logging)
 Requires:       go(github.com/wlynxg/anet)
 Requires:       go(golang.org/x/net)

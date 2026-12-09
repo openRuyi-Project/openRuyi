@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/godbus/dbus/v5)
 
-Provides:       go(fyne.io/systray) = %{version}
-
 Requires:       go(github.com/godbus/dbus/v5)
 
 %description

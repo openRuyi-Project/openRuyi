@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/stretchr/objx) = %{version}
-
 %description
 Objx provides the objx.Map type, which is a map[string]interface{} that
 exposes a powerful Get method (among others) that allows you to easily

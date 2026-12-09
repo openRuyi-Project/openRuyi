@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/prometheus/client_golang)
 BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 
-Provides:       go(github.com/grpc-ecosystem/go-grpc-prometheus) = %{version}
-
 Requires:       go(github.com/golang/protobuf)
 Requires:       go(github.com/prometheus/client_golang)
 Requires:       go(google.golang.org/genproto/googleapis/rpc)

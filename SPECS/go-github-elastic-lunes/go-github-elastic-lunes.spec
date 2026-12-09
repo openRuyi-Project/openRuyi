@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/goodsign/monday)
 BuildRequires:  go(github.com/magefile/mage)
 BuildRequires:  tzdata
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/magefile/mage)
 
 %description

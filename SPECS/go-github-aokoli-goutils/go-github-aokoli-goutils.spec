@@ -23,8 +23,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/aokoli/goutils) = %{version}
-
 %description
 GoUtils provides helpers for random strings, word wrapping, and other
 string operations. Cloudmux uses its string utilities.

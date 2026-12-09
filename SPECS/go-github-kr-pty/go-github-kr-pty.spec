@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/creack/pty)
 
-Provides:       go(github.com/kr/pty) = %{version}
-
 Requires:       go(github.com/creack/pty)
 
 %description

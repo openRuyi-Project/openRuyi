@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/quic-go/go-ossfuzz-seeds) = %{version}
-
 %description
 Wraps testing.F to write Go native fuzzing seeds as OSS-Fuzz seed corpus files.
 

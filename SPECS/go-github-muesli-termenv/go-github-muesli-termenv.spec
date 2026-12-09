@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/rivo/uniseg)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/muesli/termenv) = %{version}
-
 Requires:       go(github.com/aymanbagabas/go-osc52)
 Requires:       go(github.com/lucasb-eyer/go-colorful)
 Requires:       go(github.com/mattn/go-isatty)

@@ -24,8 +24,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/sean-/seed) = %{version}
-
 %description
 seed provides a helper to securely seed Go's math/rand global generator
 from a cryptographically strong source, falling back to a time-based seed.

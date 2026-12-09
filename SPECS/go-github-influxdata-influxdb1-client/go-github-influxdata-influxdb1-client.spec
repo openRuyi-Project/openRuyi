@@ -25,9 +25,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/v2) = %{version}
-
 %description
 The influxdb1-client repository provides the deprecated InfluxDB 1.x client
 library, including its v2 import path.

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/go-uuid) = %{version}
-
 %description
 Generates UUID-format strings using high quality, *purely random* bytes.
 It is **not** intended to be RFC compliant, merely to use a well-

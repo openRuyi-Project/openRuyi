@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(dario.cat/mergo) = %{version}
-
 %description
 A helper to merge structs and maps in Golang. Useful for configuration
 default values, avoiding messy if-statements.

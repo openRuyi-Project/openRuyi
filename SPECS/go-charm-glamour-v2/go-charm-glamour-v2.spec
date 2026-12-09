@@ -43,8 +43,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(charm.land/glamour/v2) = %{version}
-
 Requires:       go(charm.land/lipgloss/v2)
 Requires:       go(github.com/alecthomas/chroma/v2)
 Requires:       go(github.com/aymerick/douceur)

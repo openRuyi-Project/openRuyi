@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/xi2/xz)
 BuildRequires:  go(go.uber.org/goleak)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/sassoftware/go-rpmutils) = %{version}
-
 Requires:       go(github.com/DataDog/zstd)
 Requires:       go(github.com/ProtonMail/go-crypto)
 Requires:       go(github.com/klauspost/compress)

@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/mitchellh/pointerstructure)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/hashicorp/go-bexpr) = %{version}
-
 Requires:       go(github.com/mitchellh/pointerstructure)
 Requires:       go(github.com/stretchr/testify)
 

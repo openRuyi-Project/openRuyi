@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kisielk/sqlstruct) = %{version}
-
 %description
 Sqlstruct maps SQL query result columns to Go struct fields, simplifying
 row scanning with the database/sql package.

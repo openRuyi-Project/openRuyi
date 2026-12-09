@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 
-Provides:       go(github.com/grpc-ecosystem/go-grpc-middleware) = %{version}
-
 Requires:       go(google.golang.org/genproto/googleapis/rpc)
 Requires:       go(google.golang.org/grpc)
 

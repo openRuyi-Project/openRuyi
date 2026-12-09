@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/go-version) = %{version}
-
 %description
 go-version is a library for parsing versions and version constraints,
 and

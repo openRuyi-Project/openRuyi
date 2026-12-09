@@ -56,8 +56,6 @@ BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go(github.com/containerd/cgroups)
 BuildRequires:  go(github.com/opencontainers/runtime-tools/generate)
 
-Provides:       go(github.com/containerd/nri) = %{version}
-
 Requires:       go
 Requires:       go-rpm-macros
 Requires:       go(github.com/brianvoe/gofakeit/v7)

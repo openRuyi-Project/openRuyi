@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dennwc/varint) = %{version}
-
 %description
 This package provides an optimized implementation of protobuf's varint
 encoding/decoding. It has no dependencies.

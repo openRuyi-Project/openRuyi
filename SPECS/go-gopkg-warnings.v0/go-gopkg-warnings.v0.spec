@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(gopkg.in/warnings.v0) = %{version}
-
 %description
 warnings implements error handling helpers for non-fatal errors that should be
 reported as warnings.

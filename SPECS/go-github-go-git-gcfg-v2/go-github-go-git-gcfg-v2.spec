@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-git/gcfg/v2) = %{version}
-
 %description
 Gcfg reads INI-style configuration files into Go structs;
 supports user-defined types and subsections.

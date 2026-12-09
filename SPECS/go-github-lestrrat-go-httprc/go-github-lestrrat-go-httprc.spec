@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/lestrrat-go/httpcc)
 BuildRequires:  go(github.com/lestrrat-go/option)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/lestrrat-go/httprc) = %{version}
-
 Requires:       go(github.com/lestrrat-go/httpcc)
 Requires:       go(github.com/lestrrat-go/option)
 

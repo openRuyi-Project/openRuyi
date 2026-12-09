@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golangplus/testing)
 
-Provides:       go(github.com/golangplus/bytes) = %{version}
-
 %description
 This library extends byte slices with readers, writers and numeric formatting.
 

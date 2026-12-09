@@ -27,8 +27,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/gdamore/tcell/v3) = %{version}
-
 Requires:       go(github.com/clipperhouse/displaywidth)
 Requires:       go(github.com/clipperhouse/uax29/v2)
 Requires:       go(github.com/gdamore/encoding)

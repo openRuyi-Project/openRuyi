@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/exp)
 
-Provides:       go(github.com/sagikazarmark/slog-shim) = %{version}
-
 Requires:       go(golang.org/x/exp)
 
 %description

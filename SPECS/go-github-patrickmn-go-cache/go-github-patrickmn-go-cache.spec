@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Go-cache is a thread-safe in-memory key-value cache with expiration support for
 applications running on a single machine.

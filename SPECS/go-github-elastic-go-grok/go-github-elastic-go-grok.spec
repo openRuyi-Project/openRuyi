@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/trivago/grok)
 BuildRequires:  go(github.com/vjeantet/grok)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/magefile/mage)
 
 %description

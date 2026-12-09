@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

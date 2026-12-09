@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cenkalti/backoff/v5) = %{version}
-
 %description
 Backoff implements retry operations with configurable exponential delays and
 elapsed-time limits.

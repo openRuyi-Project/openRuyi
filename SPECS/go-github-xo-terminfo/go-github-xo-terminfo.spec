@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/exp)
 
-Provides:       go(github.com/xo/terminfo) = %{version}
-
 %description
 Package terminfo provides a pure-Go implementation of reading
 information

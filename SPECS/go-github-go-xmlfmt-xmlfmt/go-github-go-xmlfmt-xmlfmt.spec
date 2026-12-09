@@ -20,9 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-# Export the source module roots and every installed Go package.
-Provides:       go(github.com/go-xmlfmt/xmlfmt) = %{version}
-
 %description
 XML formatting library for Go. This package contains the complete upstream
 repository sources and tests.

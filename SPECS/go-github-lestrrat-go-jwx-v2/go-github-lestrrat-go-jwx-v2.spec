@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/segmentio/asm)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/lestrrat-go/jwx/v2) = %{version}
-
 Requires:       go(github.com/decred/dcrd/dcrec/secp256k1/v4)
 Requires:       go(github.com/goccy/go-json)
 Requires:       go(github.com/lestrrat-go/blackmagic)

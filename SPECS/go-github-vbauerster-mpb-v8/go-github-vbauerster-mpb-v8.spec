@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/acarl005/stripansi)
 BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/vbauerster/mpb/v8) = %{version}
-
 Requires:       go(github.com/VividCortex/ewma)
 Requires:       go(github.com/acarl005/stripansi)
 Requires:       go(github.com/mattn/go-runewidth)

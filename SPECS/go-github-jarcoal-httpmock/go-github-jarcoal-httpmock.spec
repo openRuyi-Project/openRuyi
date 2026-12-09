@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/maxatome/go-testdeep)
 
-Provides:       go(github.com/jarcoal/httpmock) = %{version}
-
 Requires:       go(github.com/maxatome/go-testdeep)
 
 %description

@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/andreyvit/diff)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/vektah/gqlparser/v2) = %{version}
-
 Requires:       go(github.com/agnivade/levenshtein)
 Requires:       go(github.com/andreyvit/diff)
 Requires:       go(gopkg.in/yaml.v3)

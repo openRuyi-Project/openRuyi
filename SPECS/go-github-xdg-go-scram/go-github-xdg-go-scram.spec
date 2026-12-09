@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/xdg-go/pbkdf2)
 BuildRequires:  go(github.com/xdg-go/stringprep)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/xdg-go/pbkdf2)
 Requires:       go(github.com/xdg-go/stringprep)
 

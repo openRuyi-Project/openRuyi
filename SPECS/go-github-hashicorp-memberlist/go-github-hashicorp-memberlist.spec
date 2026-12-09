@@ -33,8 +33,6 @@ BuildRequires:  go(github.com/miekg/dns)
 BuildRequires:  go(github.com/sean-/seed)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/hashicorp/memberlist) = %{version}
-
 Requires:       go(github.com/armon/go-metrics)
 Requires:       go(github.com/google/btree)
 Requires:       go(github.com/hashicorp/go-msgpack)

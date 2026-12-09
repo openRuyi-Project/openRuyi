@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmdtest)
 BuildRequires:  go(github.com/ulikunitz/xz)
 
-Provides:       go(github.com/sorairolake/lzip-go) = %{version}
-
 Requires:       go(github.com/google/go-cmdtest)
 Requires:       go(github.com/ulikunitz/xz)
 

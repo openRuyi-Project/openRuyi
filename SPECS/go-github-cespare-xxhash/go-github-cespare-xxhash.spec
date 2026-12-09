@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/OneOfOne/xxhash)
 BuildRequires:  go(github.com/spaolacci/murmur3)
 
-Provides:       go(github.com/cespare/xxhash) = %{version}
-
 Requires:       go(github.com/OneOfOne/xxhash)
 Requires:       go(github.com/spaolacci/murmur3)
 

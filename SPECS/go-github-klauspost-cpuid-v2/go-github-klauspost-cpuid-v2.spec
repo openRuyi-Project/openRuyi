@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/klauspost/cpuid/v2) = %{version}
-
 %description
 Package cpuid provides information about the CPU running the current
 program.

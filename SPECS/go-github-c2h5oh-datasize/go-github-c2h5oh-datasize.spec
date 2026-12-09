@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/c2h5oh/datasize) = %{version}
-
 %description
 Golang helpers for parsing, formatting, and marshaling data sizes.
 

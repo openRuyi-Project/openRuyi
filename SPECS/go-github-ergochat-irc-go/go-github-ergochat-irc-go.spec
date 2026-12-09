@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/ergochat/irc-go) = %{version}
-
 Requires:       go(golang.org/x/net)
 
 %description

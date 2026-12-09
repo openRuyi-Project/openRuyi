@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/urfave/cli/v2)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/vbatts/go-mtree) = %{version}
-
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/sirupsen/logrus)

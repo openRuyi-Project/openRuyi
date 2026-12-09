@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/google/licensecheck) = %{version}
-
 %description
 The licensecheck package scans source texts for known licenses.
 The design aims never to give a false positive. It also reports

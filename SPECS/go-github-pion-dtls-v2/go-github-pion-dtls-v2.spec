@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/pion/transport/v2)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/pion/dtls/v2) = %{version}
-
 Requires:       go(github.com/pion/logging)
 Requires:       go(github.com/pion/transport/v2)
 Requires:       go(golang.org/x/crypto)

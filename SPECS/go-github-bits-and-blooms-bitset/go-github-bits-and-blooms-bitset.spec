@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/bits-and-blooms/bitset) = %{version}
-
 %description
 This package provides Bitset implementation for Go.
 

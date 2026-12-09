@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/lunixbochs/vtclean) = %{version}
-
 %description
 Clean up raw terminal output by stripping escape sequences, optionally
 preserving color.

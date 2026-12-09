@@ -25,8 +25,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gkampitakis/ciinfo) = %{version}
-
 %description
 ciinfo detects CI environments for Go projects.
 

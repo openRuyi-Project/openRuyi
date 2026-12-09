@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Mmh3 implements the 32-bit and 128-bit variants of MurmurHash3 in pure Go,
 including an optimized little-endian 128-bit function.

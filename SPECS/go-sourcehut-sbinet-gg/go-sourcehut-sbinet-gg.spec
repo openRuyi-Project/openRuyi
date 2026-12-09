@@ -33,8 +33,6 @@ BuildRequires:  go(git.sr.ht/~sbinet/cmpimg)
 BuildRequires:  go(github.com/golang/freetype)
 BuildRequires:  go(golang.org/x/image)
 
-Provides:       go(git.sr.ht/~sbinet/gg) = %{version}
-
 Requires:       go(codeberg.org/go-fonts/anton)
 Requires:       go(codeberg.org/go-fonts/liberation)
 Requires:       go(codeberg.org/go-fonts/xolonium)

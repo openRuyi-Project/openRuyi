@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/go-cleanhttp) = %{version}
-
 %description
 This repository provides some simple functions to get a "clean"
 http.Client -- one that uses the same default values as the Go standard

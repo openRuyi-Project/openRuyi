@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/asaskevich/govalidator) = %{version}
-
 %description
 A package of validators and sanitizers for strings, structs and
 collections. Based on validator.js.

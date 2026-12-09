@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/vmihailenco/msgpack/v5)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/SevereCloud/vksdk/v3) = %{version}
-
 Requires:       go(github.com/gorilla/schema)
 Requires:       go(github.com/gorilla/websocket)
 Requires:       go(github.com/klauspost/compress)

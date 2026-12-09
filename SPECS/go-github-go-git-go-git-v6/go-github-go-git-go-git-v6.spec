@@ -51,8 +51,6 @@ BuildRequires:  git
 BuildRequires:  git-daemon
 BuildRequires:  tzdata
 
-Provides:       go(github.com/go-git/go-git/v6) = %{version}
-
 Requires:       go(github.com/ProtonMail/go-crypto)
 Requires:       go(github.com/emirpasic/gods)
 Requires:       go(github.com/go-git/gcfg/v2)

@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/technosophos/moniker) = %{version}
-
 %description
 Moniker generates human-readable random names from built-in word lists.
 Helm 2 uses it to name releases when a name is not supplied.

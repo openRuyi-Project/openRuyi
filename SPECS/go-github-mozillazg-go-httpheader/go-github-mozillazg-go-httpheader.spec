@@ -23,8 +23,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mozillazg/go-httpheader) = %{version}
-
 %description
 This Go library encodes struct fields into HTTP headers and decodes
 header values back into structs. It is used by Tencent COS SDK v5.

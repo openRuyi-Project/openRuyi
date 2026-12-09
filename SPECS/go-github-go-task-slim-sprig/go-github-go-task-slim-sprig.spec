@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/go-task/slim-sprig) = %{version}
-
 %description
 Slim-Sprig is a lightweight fork of Sprig with template functions for Go.
 

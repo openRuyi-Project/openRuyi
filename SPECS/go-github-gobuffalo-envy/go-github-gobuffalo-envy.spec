@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/joho/godotenv)
 BuildRequires:  go(github.com/rogpeppe/go-internal)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/gobuffalo/envy) = %{version}
-
 Requires:       go(github.com/joho/godotenv)
 Requires:       go(github.com/rogpeppe/go-internal)
 

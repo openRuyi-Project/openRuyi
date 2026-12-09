@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/bwesterb/go-ristretto) = %{version}
-
 %description
 Pure Go implementation of the Ristretto prime-order group built from
 Edwards25519.

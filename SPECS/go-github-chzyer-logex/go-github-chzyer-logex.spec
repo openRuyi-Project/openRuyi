@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/chzyer/logex) = %{version}
-
 %description
 An golang log lib, supports tracing and level, wrap by standard log lib
 

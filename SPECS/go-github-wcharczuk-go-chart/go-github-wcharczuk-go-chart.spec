@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang/freetype)
 BuildRequires:  go(golang.org/x/image)
 
-Provides:       go(github.com/wcharczuk/go-chart) = %{version}
-
 %description
 Package `chart` is a very simple golang native charting library that supports timeseries and continuous line charts.
 

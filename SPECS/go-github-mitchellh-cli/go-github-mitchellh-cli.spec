@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/hashicorp/go-multierror)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/posener/complete)
 
-Provides:       go(github.com/mitchellh/cli) = %{version}
-
 Requires:       go(github.com/armon/go-radix)
 Requires:       go(github.com/bgentry/speakeasy)
 Requires:       go(github.com/fatih/color)

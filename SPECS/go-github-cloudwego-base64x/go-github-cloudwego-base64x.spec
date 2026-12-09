@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/klauspost/cpuid/v2)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/cloudwego/base64x) = %{version}
-
 Requires:       go(github.com/bytedance/sonic/loader)
 Requires:       go(github.com/klauspost/cpuid/v2)
 

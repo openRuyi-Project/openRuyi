@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/go-openapi/swag)
 BuildRequires:  go(github.com/go-openapi/testify/v2)
 BuildRequires:  go(go.yaml.in/yaml/v3)
 
-Provides:       go(github.com/go-openapi/loads) = %{version}
-
 Requires:       go(github.com/go-openapi/analysis)
 Requires:       go(github.com/go-openapi/spec)
 Requires:       go(github.com/go-openapi/swag)

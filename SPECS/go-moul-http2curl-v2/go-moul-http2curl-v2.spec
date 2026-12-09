@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(moul.io/http2curl/v2) = %{version}
-
 %description
 http2curl converts Go HTTP requests into equivalent curl commands,
 including request bodies and headers.

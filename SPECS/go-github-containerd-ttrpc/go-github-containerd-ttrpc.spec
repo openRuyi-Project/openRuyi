@@ -28,8 +28,6 @@ BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(github.com/prometheus/procfs)
 
-Provides:       go(github.com/containerd/ttrpc) = %{version}
-
 Requires:       go(github.com/containerd/log)
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(github.com/golang/protobuf)

@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/hashicorp/go-uuid)
 BuildRequires:  go(github.com/hashicorp/golang-lru)
 
-Provides:       go(github.com/hashicorp/go-immutable-radix) = %{version}
-
 Requires:       go(github.com/hashicorp/go-uuid)
 Requires:       go(github.com/hashicorp/golang-lru)
 

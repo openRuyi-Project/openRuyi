@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/go-logr/logr)
 
-Provides:       go(github.com/go-logr/stdr) = %{version}
-
 Requires:       go(github.com/go-logr/logr)
 
 %description

@@ -27,8 +27,6 @@ BuildOption(check):  -skip '^(TestSudo|TestPackager|TestRun)$'
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/tredoe/osutil) = %{version}
-
 %description
 This library provides operating system helpers for files, shell
 commands, user accounts and password hashing.

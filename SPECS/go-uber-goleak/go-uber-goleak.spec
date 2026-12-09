@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(go.uber.org/goleak) = %{version}
-
 Requires:       go(github.com/stretchr/testify)
 
 %description

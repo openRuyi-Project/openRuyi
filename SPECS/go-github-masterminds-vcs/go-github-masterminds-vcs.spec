@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 # TestGitInit runs git init and git status in a temporary repository.
 BuildRequires:  git
 
-Provides:       go(github.com/Masterminds/vcs) = %{version}
-
 %description
 This Go library provides a common interface for repository operations
 across Git, Mercurial, Bazaar, and Subversion. Helm 2 uses it for chart

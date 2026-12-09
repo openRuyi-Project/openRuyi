@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/GehirnInc/crypt)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/GehirnInc/crypt)
 Requires:       go(golang.org/x/crypto)
 

@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/alecthomas/assert)
 BuildRequires:  go(github.com/alecthomas/repr)
 
-Provides:       go(github.com/alecthomas/kong) = %{version}
-
 Requires:       go(github.com/alecthomas/assert)
 Requires:       go(github.com/alecthomas/repr)
 

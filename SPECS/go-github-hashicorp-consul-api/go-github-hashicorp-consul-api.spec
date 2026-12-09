@@ -39,8 +39,6 @@ BuildRequires:  go(github.com/mitchellh/mapstructure)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/exp)
 
-Provides:       go(github.com/hashicorp/consul/api) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/hashicorp/consul/sdk)
 Requires:       go(github.com/hashicorp/go-cleanhttp)

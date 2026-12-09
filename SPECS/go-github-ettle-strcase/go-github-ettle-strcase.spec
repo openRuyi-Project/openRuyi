@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/segmentio/go-camelcase)
 BuildRequires:  go(github.com/stoewer/go-strcase)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/ettle/strcase) = %{version}
-
 %description
 Strcase converts strings between snake, camel, Pascal, kebab, and custom word
 case formats, with Unicode and Go initialism support.

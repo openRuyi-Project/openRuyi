@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/klauspost/cpuid) = %{version}
-
 %description
 CPU feature detection for Go.
 

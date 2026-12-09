@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/smallstep/pkcs7) = %{version}
-
 Requires:       go(golang.org/x/crypto)
 
 %description

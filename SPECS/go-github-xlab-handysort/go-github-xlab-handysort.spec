@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/xlab/handysort) = %{version}
-
 %description
 Handysort compares strings by treating embedded numbers numerically
 for natural alphanumeric ordering.

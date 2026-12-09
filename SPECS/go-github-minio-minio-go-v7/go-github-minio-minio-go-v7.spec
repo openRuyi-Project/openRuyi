@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/rs/xid)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/minio/minio-go/v7) = %{version}
-
 Requires:       go(github.com/dustin/go-humanize)
 Requires:       go(github.com/go-ini/ini)
 Requires:       go(github.com/goccy/go-json)

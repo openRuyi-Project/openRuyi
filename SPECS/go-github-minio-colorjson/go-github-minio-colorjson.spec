@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/fatih/color)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/minio/pkg/v3)
 
-Provides:       go(github.com/minio/colorjson) = %{version}
-
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/mattn/go-isatty)
 Requires:       go(github.com/minio/pkg/v3)

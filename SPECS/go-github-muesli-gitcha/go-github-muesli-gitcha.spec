@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/sabhiram/go-gitignore)
 
-Provides:       go(github.com/muesli/gitcha) = %{version}
-
 Requires:       go(github.com/sabhiram/go-gitignore)
 
 %description

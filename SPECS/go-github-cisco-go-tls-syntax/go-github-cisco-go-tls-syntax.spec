@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/cisco/go-tls-syntax) = %{version}
-
 %description
 TLS presentation syntax serialization library for Go.
 

@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cli/safeexec) = %{version}
-
 %description
 safeexec provides a safe alternative to Go's os/exec.LookPath, avoiding
 the insecure behavior of resolving executables from the current directory

@@ -41,8 +41,6 @@ BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/onsi/gomega) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(go.yaml.in/yaml/v3)
 Requires:       go(golang.org/x/net)

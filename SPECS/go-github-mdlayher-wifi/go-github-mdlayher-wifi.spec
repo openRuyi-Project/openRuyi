@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/mdlayher/netlink)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/mdlayher/wifi) = %{version}
-
 Requires:       go(github.com/mdlayher/genetlink)
 Requires:       go(github.com/mdlayher/netlink)
 Requires:       go(golang.org/x/crypto)

@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/aperturerobotics/json-iterator-lite) = %{version}
-
 %description
 json-iterator is an alternative to encoding/json which does not
 use reflection.

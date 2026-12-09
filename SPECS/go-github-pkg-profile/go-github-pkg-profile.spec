@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/felixge/fgprof)
 
-Provides:       go(github.com/pkg/profile) = %{version}
-
 Requires:       go(github.com/felixge/fgprof)
 
 %description

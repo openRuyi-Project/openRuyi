@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/huandu/xstrings) = %{version}
-
 %description
 Go package xstrings (https://godoc.org/github.com/huandu/xstrings) is a
 collection of string functions, which are widely used in other languages

@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/clipperhouse/stringish) = %{version}
-
 %description
 A small Go module that provides a generic type constraint for “string-
 like” data, and a utf8 package that works with both strings and byte

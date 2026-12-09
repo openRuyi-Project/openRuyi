@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/bygui86/multi-profile/v2) = %{version}
-
 %description
 multi-profile starts several runtime/pprof profiles in one process.
 MinIO dperf uses the v2 module for optional CPU and memory profiles.

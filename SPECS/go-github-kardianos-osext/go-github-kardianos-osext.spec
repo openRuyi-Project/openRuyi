@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kardianos/osext) = %{version}
-
 %description
 osext provides helpers to find the path and directory of the running executable.
 

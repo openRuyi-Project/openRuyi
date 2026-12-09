@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 # TestTimeCopy needs IANA timezone data for America/New_York and Europe/Prague.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/mohae/deepcopy) = %{version}
-
 %description
 deepcopy provides helpers for recursively copying Go values.
 

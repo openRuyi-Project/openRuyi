@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/bahlo/generic-list-go)
 Requires:       go(github.com/buger/jsonparser)
 Requires:       go(github.com/mailru/easyjson)

@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 # For tests.
 BuildRequires:  tzdata
 
-Provides:       go(go.uber.org/atomic) = %{version}
-
 %description
 Simple wrappers for primitive types to enforce atomic access.
 

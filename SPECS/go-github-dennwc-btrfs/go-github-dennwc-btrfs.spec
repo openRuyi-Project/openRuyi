@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/dennwc/ioctl)
 BuildRequires:  go(github.com/spf13/cobra)
 
-Provides:       go(github.com/dennwc/btrfs) = %{version}
-
 Requires:       go(github.com/dennwc/ioctl)
 
 %description

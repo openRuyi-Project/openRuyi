@@ -24,8 +24,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/olekukonko/errors) = %{version}
-
 %description
 A production-grade error handling library for Go, offering zero-cost
 abstractions, stack traces, multi-error support, retries, and advanced

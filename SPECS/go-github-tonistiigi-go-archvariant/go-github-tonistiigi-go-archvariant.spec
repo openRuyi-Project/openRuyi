@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/tonistiigi/go-archvariant) = %{version}
-
 %description
 go-archvariant detects the highest amd64 microarchitecture level (v1-v4) supported by the running CPU.
 

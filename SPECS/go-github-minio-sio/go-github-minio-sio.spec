@@ -24,8 +24,6 @@ BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/term)
 
-Provides:       go(github.com/minio/sio) = %{version}
-
 Requires:       go(golang.org/x/crypto)
 Requires:       go(golang.org/x/sys)
 Requires:       go(golang.org/x/term)

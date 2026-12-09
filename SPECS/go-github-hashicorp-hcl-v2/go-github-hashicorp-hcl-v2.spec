@@ -36,8 +36,6 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/agext/levenshtein)
 Requires:       go(github.com/apparentlymart/go-textseg/v15)
 Requires:       go(github.com/mitchellh/go-wordwrap)

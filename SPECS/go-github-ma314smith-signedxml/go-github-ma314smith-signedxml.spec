@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/beevik/etree)
 BuildRequires:  go(github.com/smartystreets/goconvey)
 
-Provides:       go(github.com/ma314smith/signedxml) = %{version}
-
 Requires:       go(github.com/beevik/etree)
 
 %description

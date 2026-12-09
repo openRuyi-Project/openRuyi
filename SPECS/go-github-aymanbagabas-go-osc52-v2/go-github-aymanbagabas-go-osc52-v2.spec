@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/aymanbagabas/go-osc52/v2) = %{version}
-
 %description
 This package provides OSC52 clipboard helper library for Go.
 

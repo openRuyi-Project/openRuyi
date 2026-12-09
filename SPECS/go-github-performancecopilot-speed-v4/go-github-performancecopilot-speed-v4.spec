@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/HdrHistogram/hdrhistogram-go)
 BuildRequires:  go(github.com/edsrzf/mmap-go)
 BuildRequires:  go(github.com/pkg/errors)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/HdrHistogram/hdrhistogram-go)
 Requires:       go(github.com/edsrzf/mmap-go)
 Requires:       go(github.com/pkg/errors)

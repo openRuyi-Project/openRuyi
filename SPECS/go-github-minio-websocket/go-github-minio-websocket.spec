@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/minio/websocket) = %{version}
-
 %description
 The Gorilla WebSocket package provides a complete and tested
 implementation of the WebSocket (http://www.rfc-

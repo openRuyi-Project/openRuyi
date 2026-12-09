@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/xeipuuv/gojsonpointer) = %{version}
-
 %description
 An implementation of JSON Pointer - Go language
 

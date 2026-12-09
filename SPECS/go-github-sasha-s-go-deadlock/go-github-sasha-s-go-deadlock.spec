@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/petermattis/goid)
 
-Provides:       go(github.com/sasha-s/go-deadlock) = %{version}
-
 Requires:       go(github.com/petermattis/goid)
 
 %description

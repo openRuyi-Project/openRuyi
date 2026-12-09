@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/beevik/ntp) = %{version}
-
 Requires:       go(github.com/stretchr/testify)
 Requires:       go(golang.org/x/net)
 

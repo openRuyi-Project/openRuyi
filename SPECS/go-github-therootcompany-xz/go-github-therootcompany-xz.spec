@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/therootcompany/xz) = %{version}
-
 %description
 Package xz implements XZ decompression natively in Go.
 

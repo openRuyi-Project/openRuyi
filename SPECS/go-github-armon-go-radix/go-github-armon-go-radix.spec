@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/armon/go-radix) = %{version}
-
 %description
 Provides the radix package that implements a radix tree
 (http://en.wikipedia.org/wiki/Radix_tree). The package only provides a

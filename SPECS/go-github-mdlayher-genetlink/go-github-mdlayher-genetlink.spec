@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/mdlayher/netlink)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/mdlayher/netlink)
 Requires:       go(golang.org/x/net)
 Requires:       go(golang.org/x/sys)

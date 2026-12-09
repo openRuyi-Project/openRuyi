@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/opentracing/opentracing-go) = %{version}
-
 %description
 A Go API for OpenTracing instrumentation. It defines interfaces and helpers for
 creating, propagating, and recording distributed tracing spans.

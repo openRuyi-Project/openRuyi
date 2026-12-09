@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/tklauser/numcpus) = %{version}
-
 %description
 Package numcpus provides information about the number of CPUs in the
 system.

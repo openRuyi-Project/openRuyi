@@ -22,8 +22,6 @@ BuildOption(prep):  -n go-spin-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/tj/go-spin) = %{version}
-
 %description
 This package provides configurable terminal spinners and animation
 frames for Go applications.

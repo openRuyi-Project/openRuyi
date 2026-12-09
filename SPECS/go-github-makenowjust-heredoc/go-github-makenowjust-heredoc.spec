@@ -22,8 +22,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/MakeNowJust/heredoc) = %{version}
-
 %description
 heredoc provides Go helpers for defining indented here-document strings while
 removing common leading whitespace.

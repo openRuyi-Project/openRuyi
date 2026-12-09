@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/stathat/go) = %{version}
-
 %description
 This is a Go package for posting stats to your StatHat account.
 

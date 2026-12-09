@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/go-homedir) = %{version}
-
 %description
 This is a Go library for detecting the user's home directory without the
 use of cgo, so the library can be used in cross-compilation environments.

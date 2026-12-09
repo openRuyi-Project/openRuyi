@@ -22,8 +22,6 @@ BuildRequires:  go(github.com/aws/aws-sdk-go-v2)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/aws/aws-sdk-go-v2)
 
 %description

@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pelletier/go-toml)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/pelletier/go-toml)
 Requires:       go(gopkg.in/yaml.v2)
 

@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/cespare/xxhash/v2)
 
-Provides:       go(github.com/gohugoio/hashstructure) = %{version}
-
 %description
 hashstructure is a Go library for creating a unique hash value for
 arbitrary values in Go.

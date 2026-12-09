@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/boltdb/bolt) = %{version}
-
 %description
 Bolt is a pure Go key/value store inspired by Howard Chu's
 (https://twitter.com/hyc_symas) LMDB project (http://symas.com/mdb/).

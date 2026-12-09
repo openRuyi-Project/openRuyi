@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/hashicorp/errwrap)
 
-Provides:       go(github.com/hashicorp/go-multierror) = %{version}
-
 Requires:       go(github.com/hashicorp/errwrap)
 
 %description

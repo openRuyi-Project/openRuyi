@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/anmitsu/go-shlex)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/gliderlabs/ssh) = %{version}
-
 Requires:       go(github.com/anmitsu/go-shlex)
 Requires:       go(golang.org/x/crypto)
 

@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(gopkg.in/fsnotify.v1) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

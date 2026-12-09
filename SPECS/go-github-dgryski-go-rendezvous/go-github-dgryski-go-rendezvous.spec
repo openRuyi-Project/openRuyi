@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dgryski/go-rendezvous) = %{version}
-
 %description
 Package rendezvous implements rendezvous hashing for Go.
 

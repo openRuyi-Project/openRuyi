@@ -29,8 +29,6 @@ BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(gopkg.in/dnaeon/go-vcr.v4)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/scaleway/scaleway-sdk-go) = %{version}
-
 Requires:       go(golang.org/x/text)
 Requires:       go(gopkg.in/dnaeon/go-vcr.v4)
 Requires:       go(gopkg.in/yaml.v2)

@@ -23,8 +23,6 @@ BuildOption(check):  -skip '^TestTitleHeading$'
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/muesli/roff) = %{version}
-
 %description
 roff is a Go library for programmatically generating roff-formatted manual pages.
 

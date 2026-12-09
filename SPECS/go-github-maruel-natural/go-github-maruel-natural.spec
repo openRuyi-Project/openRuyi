@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/maruel/natural) = %{version}
-
 %description
 This package provides Natural sorting for Go.
 

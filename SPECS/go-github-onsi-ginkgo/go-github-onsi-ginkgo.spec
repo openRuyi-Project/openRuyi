@@ -43,8 +43,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/tomb.v1)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/onsi/ginkgo) = %{version}
-
 Requires:       go(github.com/go-task/slim-sprig)
 Requires:       go(github.com/nxadm/tail)
 Requires:       go(golang.org/x/sys)

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dchest/siphash) = %{version}
-
 %description
 Go implementation of SipHash-2-4, a fast short-input PRF created by Jean-
 Philippe Aumasson and Daniel J. Bernstein

@@ -26,8 +26,6 @@ BuildRequires:  go(golang.org/x/text)
 # For tests.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/go-playground/locales) = %{version}
-
 Requires:       go(golang.org/x/text)
 
 %description

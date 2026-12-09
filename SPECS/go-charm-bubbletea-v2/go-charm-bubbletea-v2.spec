@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/lucasb-eyer/go-colorful)
 BuildRequires:  go(github.com/muesli/cancelreader)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(charm.land/bubbletea/v2) = %{version}
-
 Requires:       go(github.com/charmbracelet/colorprofile)
 Requires:       go(github.com/charmbracelet/ultraviolet)
 Requires:       go(github.com/charmbracelet/x)

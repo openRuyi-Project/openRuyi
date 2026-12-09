@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang-sql/civil)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/denisenkom/go-mssqldb) = %{version}
-
 Requires:       go(github.com/golang-sql/civil)
 Requires:       go(golang.org/x/crypto)
 

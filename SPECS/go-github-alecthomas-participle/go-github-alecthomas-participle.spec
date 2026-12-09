@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/alecthomas/repr)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/alecthomas/participle) = %{version}
-
 %description
 participle constructs parsers from Go struct tags. This is the
 unversioned v0 module; github.com/alecthomas/participle/v2 is packaged

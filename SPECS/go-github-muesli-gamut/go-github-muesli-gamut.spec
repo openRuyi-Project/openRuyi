@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/muesli/clusters)
 BuildRequires:  go(github.com/muesli/kmeans)
 BuildRequires:  go(github.com/xrash/smetrics)
 
-Provides:       go(github.com/muesli/gamut) = %{version}
-
 Requires:       go(github.com/lucasb-eyer/go-colorful)
 Requires:       go(github.com/muesli/clusters)
 Requires:       go(github.com/muesli/kmeans)

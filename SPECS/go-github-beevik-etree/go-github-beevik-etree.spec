@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/beevik/etree) = %{version}
-
 %description
 XML document manipulation library for Go.
 

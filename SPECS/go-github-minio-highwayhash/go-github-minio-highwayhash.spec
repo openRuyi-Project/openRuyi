@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/minio/highwayhash) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

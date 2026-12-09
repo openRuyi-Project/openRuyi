@@ -28,8 +28,6 @@ BuildRequires:  go(yunion.io/x/pkg/gotypes)
 BuildRequires:  go(yunion.io/x/pkg/util/reflectutils)
 BuildRequires:  go(yunion.io/x/pkg/utils)
 
-Provides:       go(yunion.io/x/structarg) = %{version}
-
 Requires:       go(github.com/texttheater/golang-levenshtein)
 Requires:       go(yunion.io/x/jsonutils)
 Requires:       go(yunion.io/x/log)

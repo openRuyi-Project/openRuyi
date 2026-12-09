@@ -22,8 +22,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pion/logging) = %{version}
-
 %description
 The Pion logging library
 

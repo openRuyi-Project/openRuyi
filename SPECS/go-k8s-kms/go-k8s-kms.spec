@@ -26,8 +26,6 @@ BuildRequires:  go(google.golang.org/grpc/status)
 BuildRequires:  go(google.golang.org/protobuf/reflect)
 BuildRequires:  go(google.golang.org/protobuf/runtime)
 
-Provides:       go(k8s.io/kms) = %{version}
-
 Requires:       go(google.golang.org/grpc)
 Requires:       go(google.golang.org/grpc/codes)
 Requires:       go(google.golang.org/grpc/status)

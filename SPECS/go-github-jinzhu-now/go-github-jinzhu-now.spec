@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 # For tests.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/jinzhu/now) = %{version}
-
 %description
 Now is a time toolkit for golang
 

@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pion/randutil) = %{version}
-
 %description
 Helper library for cryptographic and mathmatical randoms
 

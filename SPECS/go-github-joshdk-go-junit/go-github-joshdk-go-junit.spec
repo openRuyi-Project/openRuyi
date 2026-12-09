@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/joshdk/go-junit) = %{version}
-
 %description
 This package provides JUnit XML parser for Go.
 

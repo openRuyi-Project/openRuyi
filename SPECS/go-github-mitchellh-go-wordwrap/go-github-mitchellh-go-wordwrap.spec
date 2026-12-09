@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/go-wordwrap) = %{version}
-
 %description
 go-wordwrap (Golang package: wordwrap) is a package for Go that
 automatically wraps words into multiple lines. The primary use case for

@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(aead.dev/minisign)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/minio/selfupdate) = %{version}
-
 Requires:       go(aead.dev/minisign)
 
 %description

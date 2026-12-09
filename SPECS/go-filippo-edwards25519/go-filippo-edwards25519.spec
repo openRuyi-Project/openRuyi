@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(filippo.io/edwards25519) = %{version}
-
 %description
 This library implements the edwards25519 elliptic curve, exposing the
 necessary APIs to build a wide array of higher-level primitives. Read

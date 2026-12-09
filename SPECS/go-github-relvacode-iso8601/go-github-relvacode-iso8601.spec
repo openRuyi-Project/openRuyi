@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This library parses ISO 8601 dates and times into Go time values without
 regular expressions. It also provides a time type for JSON decoding.

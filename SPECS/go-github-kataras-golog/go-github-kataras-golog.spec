@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kataras/golog) = %{version}
-
 %description
 golog is a zero-dependency simple, fast and easy-to-use level-based
 logger written in Go Programming Language (https://go.dev).

@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/iancoleman/strcase) = %{version}
-
 %description
 strcase is a go package for converting string case to various cases
 (e.g. snake case (https://en.wikipedia.org/wiki/Snake_case) or camel

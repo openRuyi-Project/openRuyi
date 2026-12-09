@@ -29,8 +29,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/munnerz/goautoneg) = %{version}
-
 %description
 HTTP Content-Type Autonegotiation.
 

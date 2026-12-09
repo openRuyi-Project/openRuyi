@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kr/logfmt) = %{version}
-
 %description
 logfmt is a Go parser for the logfmt structured logging format.
 

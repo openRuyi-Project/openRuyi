@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Package gobreaker implements the circuit breaker pattern for Go services.
 

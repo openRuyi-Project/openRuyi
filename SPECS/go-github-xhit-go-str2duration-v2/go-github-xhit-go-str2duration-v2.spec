@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/xhit/go-str2duration/v2) = %{version}
-
 %description
 Go String To Duration (go-str2duration)
 

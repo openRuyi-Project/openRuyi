@@ -25,8 +25,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(github.com/miekg/dns) = %{version}
-
 %description
 Alternative (more granular) approach to a DNS library
 Less is more.

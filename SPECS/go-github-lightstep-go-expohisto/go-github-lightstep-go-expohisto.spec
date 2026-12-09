@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This package provides mapping functions and fixed-size data structures for
 OpenTelemetry base-2 exponential histograms.

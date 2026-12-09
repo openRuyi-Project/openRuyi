@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/aybabtme/rgbterm) = %{version}
-
 %description
 rgbterm provides helpers for rendering foreground and background text colors
 using the 256-color terminal palette.

@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/tsosunchia/powclient) = %{version}
-
 %description
 Powclient is a Go client library for solving proof-of-work challenges.
 

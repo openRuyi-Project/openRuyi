@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/quic-go/qpack) = %{version}
-
 Requires:       go(golang.org/x/net)
 
 %description

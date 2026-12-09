@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/cpuguy83/go-md2man/v2)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/urfave/cli) = %{version}
-
 Requires:       go(github.com/BurntSushi/toml)
 Requires:       go(github.com/cpuguy83/go-md2man/v2)
 Requires:       go(gopkg.in/yaml.v2)

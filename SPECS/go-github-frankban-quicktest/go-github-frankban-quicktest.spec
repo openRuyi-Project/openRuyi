@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/kr/pretty)
 
-Provides:       go(github.com/frankban/quicktest) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/kr/pretty)
 

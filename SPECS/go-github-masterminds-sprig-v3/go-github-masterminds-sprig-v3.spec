@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/spf13/cast)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/Masterminds/sprig/v3) = %{version}
-
 Requires:       go(dario.cat/mergo)
 Requires:       go(github.com/Masterminds/goutils)
 Requires:       go(github.com/Masterminds/semver/v3)

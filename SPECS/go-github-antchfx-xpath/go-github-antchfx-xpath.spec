@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This package evaluates XPath expressions against XML, HTML, and other tree
 structured documents.

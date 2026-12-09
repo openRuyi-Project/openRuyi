@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mattn/go-xmlrpc) = %{version}
-
 %description
 Go client library for encoding and decoding XML-RPC calls.
 

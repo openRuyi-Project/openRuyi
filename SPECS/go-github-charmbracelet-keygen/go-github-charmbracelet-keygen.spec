@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/charmbracelet/keygen) = %{version}
-
 Requires:       go(golang.org/x/crypto)
 
 %description

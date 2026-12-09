@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/godbus/dbus/v5)
 BuildRequires:  go(github.com/google/uuid)
 
-Provides:       go(github.com/Wifx/gonetworkmanager/v2) = %{version}
-
 Requires:       go(github.com/godbus/dbus/v5)
 Requires:       go(github.com/google/uuid)
 

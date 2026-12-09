@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(go.opentelemetry.io/otel)
 BuildRequires:  go(go.opentelemetry.io/auto/sdk)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/containernetworking/cni)
 
 %description

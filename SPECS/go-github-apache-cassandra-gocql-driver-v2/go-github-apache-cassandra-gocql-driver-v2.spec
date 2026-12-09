@@ -37,8 +37,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/inf.v0)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/golang/snappy)
 Requires:       go(github.com/hailocab/go-hostpool)
 Requires:       go(github.com/pierrec/lz4/v4)

@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/klauspost/compress)
 BuildRequires:  go(github.com/tinylib/msgp)
 BuildRequires:  go(github.com/philhofer/fwd)
 
-Provides:       go(github.com/minio/zipindex) = %{version}
-
 Requires:       go(github.com/klauspost/compress)
 Requires:       go(github.com/tinylib/msgp)
 

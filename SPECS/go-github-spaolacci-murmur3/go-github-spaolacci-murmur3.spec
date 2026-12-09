@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/spaolacci/murmur3) = %{version}
-
 %description
 Native Go implementation of Austin Appleby's third MurmurHash revision
 (aka MurmurHash3).

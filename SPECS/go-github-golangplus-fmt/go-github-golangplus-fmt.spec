@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/golangplus/fmt) = %{version}
-
 %description
 This library adds formatting helpers for Go values and sequences.
 

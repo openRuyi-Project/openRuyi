@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Envload saves and restores environment variables so applications and tests
 can make temporary environment changes without leaking them to later work.

@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/hashstructure/v2) = %{version}
-
 %description
 hashstructure v2 creates stable 64-bit hash values for arbitrary Go structs,
 slices, and maps for deduplication and caching.

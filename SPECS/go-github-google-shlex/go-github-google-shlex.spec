@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/google/shlex) = %{version}
-
 %description
 shlex provides a simple lexer for splitting shell-style command strings into
 words while respecting quoting and escaping rules.

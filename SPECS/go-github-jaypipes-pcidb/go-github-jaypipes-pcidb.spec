@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  hwdata
 BuildRequires:  go(github.com/mitchellh/go-homedir)
 
-Provides:       go(github.com/jaypipes/pcidb) = %{version}
-
 Requires:       go(github.com/mitchellh/go-homedir)
 
 %description

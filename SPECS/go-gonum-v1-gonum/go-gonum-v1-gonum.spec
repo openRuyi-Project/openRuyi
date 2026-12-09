@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(gonum.org/v1/plot)
 
-Provides:       go(gonum.org/v1/gonum) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(golang.org/x/tools)
 Requires:       go(gonum.org/v1/plot)

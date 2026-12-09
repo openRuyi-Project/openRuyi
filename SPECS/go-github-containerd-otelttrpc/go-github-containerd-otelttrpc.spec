@@ -29,8 +29,6 @@ BuildRequires:  go(go.opentelemetry.io/otel/trace)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/containerd/otelttrpc) = %{version}
-
 Requires:       go(github.com/containerd/ttrpc)
 Requires:       go(go.opentelemetry.io/otel)
 Requires:       go(go.opentelemetry.io/otel/metric)

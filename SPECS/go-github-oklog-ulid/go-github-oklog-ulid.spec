@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/oklog/ulid) = %{version}
-
 %description
 ulid implements Universally Unique Lexicographically Sortable
 Identifiers. cmd/ulid needs unpackaged pborman/getopt.

@@ -24,8 +24,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/benmathews/bench) = %{version}
-
 %description
 Bench is a generic latency benchmarking library. It's generic in the
 sense that it exposes a simple interface (Requester) which can be

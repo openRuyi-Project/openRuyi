@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/rs/zerolog)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/go-logr/logr)
 Requires:       go(github.com/rs/zerolog)
 

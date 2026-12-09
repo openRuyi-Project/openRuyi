@@ -21,10 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hexops/gotextdiff) = %{version}
-Provides:       go(github.com/hexops/gotextdiff/myers) = %{version}
-Provides:       go(github.com/hexops/gotextdiff/span) = %{version}
-
 %description
 gotextdiff - unified text diffing in Go
 

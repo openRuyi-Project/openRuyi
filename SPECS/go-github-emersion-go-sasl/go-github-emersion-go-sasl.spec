@@ -24,8 +24,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/emersion/go-sasl) = %{version}
-
 %description
 A Go implementation of the Simple Authentication and Security Layer protocol.
 It provides client and server support for common SASL authentication mechanisms.

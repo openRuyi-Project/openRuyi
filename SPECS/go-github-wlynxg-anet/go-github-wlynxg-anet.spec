@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/wlynxg/anet) = %{version}
-
 %description
 Go net package in the Android environment
 

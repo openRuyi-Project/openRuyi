@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/eapache/queue) = %{version}
-
 %description
 queue is a fast ring-buffer queue for Go, used by IBM Sarama.
 

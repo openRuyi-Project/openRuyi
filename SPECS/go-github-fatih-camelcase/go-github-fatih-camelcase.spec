@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/fatih/camelcase) = %{version}
-
 %description
 Camelcase splits camel case strings into their constituent words, including
 Unicode letters, numbers, and common acronym patterns.

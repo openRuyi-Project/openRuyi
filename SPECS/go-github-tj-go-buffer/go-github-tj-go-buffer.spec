@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/tj/assert)
 
-Provides:       go(github.com/tj/go-buffer) = %{version}
-
 %description
 This package buffers entries and flushes batches when they reach a
 configured size or interval.

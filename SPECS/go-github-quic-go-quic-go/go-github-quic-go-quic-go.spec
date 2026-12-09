@@ -30,8 +30,6 @@ BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/quic-go/quic-go) = %{version}
-
 Requires:       go(github.com/quic-go/qpack)
 Requires:       go(go.uber.org/mock/gomock)
 Requires:       go(golang.org/x/crypto)

@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/rivo/uniseg) = %{version}
-
 %description
 This Go package implements Unicode Text Segmentation according to
 Unicode Standard Annex #29 (https://unicode.org/reports/tr29/), Unicode

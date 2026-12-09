@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gogo/protobuf)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(google.golang.org/protobuf)
 

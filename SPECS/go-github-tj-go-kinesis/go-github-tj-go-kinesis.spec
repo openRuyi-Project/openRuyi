@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/apex/log)
 BuildRequires:  go(github.com/aws/aws-sdk-go)
 BuildRequires:  go(github.com/jpillora/backoff)
 
-Provides:       go(github.com/tj/go-kinesis) = %{version}
-
 Requires:       go(github.com/apex/log)
 Requires:       go(github.com/aws/aws-sdk-go)
 Requires:       go(github.com/jpillora/backoff)

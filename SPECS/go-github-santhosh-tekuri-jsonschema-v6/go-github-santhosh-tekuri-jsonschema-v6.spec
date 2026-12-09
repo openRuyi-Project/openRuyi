@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/dlclark/regexp2)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/santhosh-tekuri/jsonschema/v6) = %{version}
-
 Requires:       go(golang.org/x/text)
 
 %description

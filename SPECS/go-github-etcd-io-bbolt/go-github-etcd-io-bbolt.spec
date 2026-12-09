@@ -33,8 +33,6 @@ BuildRequires:  go(go.etcd.io/gofail)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(go.etcd.io/bbolt) = %{version}
-
 %description
 bbolt is a fork of Ben Johnson's Bolt key/value store. The purpose of this
 fork is to provide the Go community with an active maintenance and

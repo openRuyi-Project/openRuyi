@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/minio/cli) = %{version}
-
 %description
 cli is MinIO's fork of urfave/cli. It is a small framework for building
 command-line Go applications, used by the MinIO server.

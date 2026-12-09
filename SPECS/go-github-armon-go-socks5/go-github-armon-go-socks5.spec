@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/armon/go-socks5) = %{version}
-
 %description
 Provides the socks5 package that implements a SOCKS5 server
 (http://en.wikipedia.org/wiki/SOCKS). SOCKS (Secure Sockets) is used to

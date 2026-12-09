@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/tv42/httpunix) = %{version}
-
 %description
 httpunix provides helpers for sending HTTP requests over Unix domain sockets.
 

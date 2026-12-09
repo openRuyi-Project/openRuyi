@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/go-restruct/restruct) = %{version}
-
 Requires:       go(github.com/pkg/errors)
 
 %description

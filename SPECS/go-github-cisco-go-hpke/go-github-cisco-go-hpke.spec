@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/cloudflare/circl)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/cisco/go-hpke) = %{version}
-
 Requires:       go(github.com/cisco/go-tls-syntax)
 Requires:       go(github.com/cloudflare/circl)
 Requires:       go(golang.org/x/crypto)

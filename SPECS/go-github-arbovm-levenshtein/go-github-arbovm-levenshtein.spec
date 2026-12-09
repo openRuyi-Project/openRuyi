@@ -25,8 +25,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/arbovm/levenshtein) = %{version}
-
 %description
 Go (http://golang.org) package to calculate the Levenshtein Distance
 (http://en.wikipedia.org/wiki/Levenshtein_distance)、

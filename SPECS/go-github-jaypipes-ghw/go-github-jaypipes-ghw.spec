@@ -31,8 +31,6 @@ BuildRequires:  go(github.com/jaypipes/pcidb)
 BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(howett.net/plist)
 
-Provides:       go(github.com/jaypipes/ghw) = %{version}
-
 Requires:       go(github.com/StackExchange/wmi)
 Requires:       go(github.com/ghodss/yaml)
 Requires:       go(github.com/jaypipes/pcidb)

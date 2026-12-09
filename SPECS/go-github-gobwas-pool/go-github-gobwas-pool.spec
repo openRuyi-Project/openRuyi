@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gobwas/pool) = %{version}
-
 %description
 Tiny memory reuse helpers for Go.
 

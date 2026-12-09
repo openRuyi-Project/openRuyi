@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/klauspost/compress) >= 1.19.0
 
-Provides:       go(github.com/minio/minlz) = %{version}
-
 Requires:       go(github.com/klauspost/compress) >= 1.19.0
 
 %description

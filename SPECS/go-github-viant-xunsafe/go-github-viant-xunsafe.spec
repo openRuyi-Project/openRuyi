@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/viant/xunsafe) = %{version}
-
 %description
 This package provides unsafe-based helpers for faster reflection-style field
 access in Go.

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/go-rootcerts) = %{version}
-
 %description
 Functions for loading root certificates for TLS connections.
 

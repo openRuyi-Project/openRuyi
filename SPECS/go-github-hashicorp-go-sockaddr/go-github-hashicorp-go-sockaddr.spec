@@ -27,8 +27,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/hashicorp/errwrap)
 
-Provides:       go(github.com/hashicorp/go-sockaddr) = %{version}
-
 Requires:       go(github.com/hashicorp/errwrap)
 
 # Drop the optional cmd/sockaddr CLI; it pulls in mitchellh/cli,

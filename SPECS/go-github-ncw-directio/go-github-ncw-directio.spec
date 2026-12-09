@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/ncw/directio) = %{version}
-
 %description
 This is library for the Go language to enable use of Direct IO under all
 supported OSes of Go (except openbsd and plan9).

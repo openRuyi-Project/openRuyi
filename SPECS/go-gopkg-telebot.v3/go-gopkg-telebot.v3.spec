@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/goccy/go-yaml)
 BuildRequires:  go(github.com/spf13/viper)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(gopkg.in/telebot.v3) = %{version}
-
 Requires:       go(github.com/goccy/go-yaml)
 Requires:       go(github.com/spf13/viper)
 

@@ -20,9 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go >= 1.22
 BuildRequires:  go-rpm-macros
 
-# Export the source module roots and every installed Go package.
-Provides:       go(github.com/alfatraining/structtag) = %{version}
-
 %description
 Struct tag parser for Go static analysis. This package contains the complete
 upstream repository sources and tests.

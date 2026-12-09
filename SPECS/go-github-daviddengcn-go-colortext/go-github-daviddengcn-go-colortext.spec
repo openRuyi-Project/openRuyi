@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golangplus/testing)
 
-Provides:       go(github.com/daviddengcn/go-colortext) = %{version}
-
 %description
 This library controls console text colors using ANSI escape sequences
 on Unix and the console API on Windows.

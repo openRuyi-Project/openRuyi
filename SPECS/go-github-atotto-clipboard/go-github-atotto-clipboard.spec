@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/atotto/clipboard) = %{version}
-
 %description
 clipboard provides cross-platform clipboard copy/paste access for Go (using xsel/xclip on Linux).
 

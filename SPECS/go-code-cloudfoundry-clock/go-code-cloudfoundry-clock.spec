@@ -35,8 +35,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Clock provides an injectable time interface and real and fake clock
 implementations for deterministic Go tests.

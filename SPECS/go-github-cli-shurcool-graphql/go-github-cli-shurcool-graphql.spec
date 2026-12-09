@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cli/shurcooL-graphql) = %{version}
-
 %description
 shurcooL-graphql provides a Go client for constructing and executing GraphQL
 queries and mutations using typed structures.

@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(go.uber.org/multierr)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/hodgesds/perf-utils) = %{version}
-
 Requires:       go(go.uber.org/multierr)
 Requires:       go(golang.org/x/sys)
 

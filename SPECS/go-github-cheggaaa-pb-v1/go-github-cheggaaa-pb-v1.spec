@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/mattn/go-colorable)
 BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/cheggaaa/pb) = %{version}
-
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/mattn/go-colorable)
 Requires:       go(github.com/mattn/go-runewidth)

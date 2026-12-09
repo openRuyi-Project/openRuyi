@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/nwaples/rardecode/v2) = %{version}
-
 %description
 A go package for reading RAR archives.
 

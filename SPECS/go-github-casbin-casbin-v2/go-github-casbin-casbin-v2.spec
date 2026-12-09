@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/casbin/govaluate)
 BuildRequires:  go(github.com/golang/mock)
 BuildRequires:  go(github.com/google/uuid)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/bmatcuk/doublestar/v4)
 Requires:       go(github.com/casbin/govaluate)
 Requires:       go(github.com/golang/mock)

@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(github.com/xo/terminfo)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/charmbracelet/colorprofile) = %{version}
-
 Requires:       go(github.com/charmbracelet/x)
 Requires:       go(github.com/lucasb-eyer/go-colorful)
 Requires:       go(github.com/xo/terminfo)

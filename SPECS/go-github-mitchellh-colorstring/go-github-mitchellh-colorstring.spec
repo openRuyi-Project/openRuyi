@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/colorstring) = %{version}
-
 %description
 colorstring is a Go library for outputting colored strings to
 a console using a simple inline syntax in your string

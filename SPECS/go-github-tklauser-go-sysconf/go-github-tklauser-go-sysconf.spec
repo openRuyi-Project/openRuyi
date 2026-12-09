@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/tklauser/numcpus)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/tklauser/go-sysconf) = %{version}
-
 Requires:       go(github.com/tklauser/numcpus)
 Requires:       go(golang.org/x/sys)
 

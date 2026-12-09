@@ -23,8 +23,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(howett.net/plist) = %{version}
-
 %description
 Encode and decode Apple property lists in binary, XML and text formats.
 

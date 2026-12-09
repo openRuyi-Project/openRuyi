@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/valyala/fasthttp)
 BuildRequires:  go(github.com/valyala/fastjson)
 BuildRequires:  go(go.uber.org/mock/gomock)
 
-Provides:       go(github.com/mymmrac/telego) = %{version}
-
 Requires:       go(github.com/grbit/go-json)
 Requires:       go(github.com/valyala/fasthttp)
 Requires:       go(github.com/valyala/fastjson)

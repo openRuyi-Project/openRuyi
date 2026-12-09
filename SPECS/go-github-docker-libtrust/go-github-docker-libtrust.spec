@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/docker/libtrust) = %{version}
-
 %description
 Public-key authentication and authorization for Go.
 

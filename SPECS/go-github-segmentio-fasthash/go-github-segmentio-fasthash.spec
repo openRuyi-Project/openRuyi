@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/segmentio/fasthash) = %{version}
-
 %description
 Go package porting the standard hashing algorithms to a more efficient
 implementation.

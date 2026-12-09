@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/acarl005/stripansi) = %{version}
-
 %description
 stripansi removes ANSI escape codes from strings. It is used by the
 mpb progress-bar library.

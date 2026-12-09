@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/mattn/go-colorable)
 
-Provides:       go(github.com/mgutz/ansi) = %{version}
-
 Requires:       go(github.com/mattn/go-colorable)
 
 %description

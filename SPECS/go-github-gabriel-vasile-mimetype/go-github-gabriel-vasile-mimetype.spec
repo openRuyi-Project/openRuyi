@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gabriel-vasile/mimetype) = %{version}
-
 %description
 mimetypeA package for detecting MIME types and extensions based on magic
 numbers

@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/hashicorp/go-multierror)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/posener/complete) = %{version}
-
 Requires:       go(github.com/hashicorp/go-multierror)
 
 %description

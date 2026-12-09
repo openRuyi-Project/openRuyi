@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/prometheus/common)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/prometheus/sigv4) = %{version}
-
 Requires:       go(github.com/aws/aws-sdk-go-v2)
 Requires:       go(github.com/prometheus/client_golang)
 Requires:       go(github.com/prometheus/common)

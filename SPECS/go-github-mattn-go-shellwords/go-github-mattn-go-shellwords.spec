@@ -23,8 +23,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mattn/go-shellwords) = %{version}
-
 %description
 Parse line as shell words.
 

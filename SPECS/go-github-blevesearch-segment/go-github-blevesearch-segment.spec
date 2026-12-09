@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/blevesearch/segment) = %{version}
-
 %description
 A Go library for performing Unicode Text Segmentation as described in
 Unicode Standard Annex #29 (http://www.unicode.org/reports/tr29/)

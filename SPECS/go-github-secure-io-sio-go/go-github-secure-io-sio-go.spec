@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/secure-io/sio-go) = %{version}
-
 Requires:       go(golang.org/x/crypto)
 Requires:       go(golang.org/x/sys)
 

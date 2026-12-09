@@ -24,8 +24,6 @@ BuildOption(check):  -short
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/yuin/goldmark) = %{version}
-
 %description
 A Markdown parser written in Go. Easy to extend, standards-compliant,
 well-structured.

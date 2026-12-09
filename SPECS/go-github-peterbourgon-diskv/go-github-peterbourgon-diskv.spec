@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/btree)
 
-Provides:       go(github.com/peterbourgon/diskv) = %{version}
-
 Requires:       go(github.com/google/btree)
 
 %description

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/bgentry/speakeasy) = %{version}
-
 %description
 This package provides cross-platform Go (#golang) helpers for taking
 user

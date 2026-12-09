@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/erofs/go-erofs) = %{version}
-
 %description
 go-erofs provides a pure Go implementation of the EROFS filesystem format.
 

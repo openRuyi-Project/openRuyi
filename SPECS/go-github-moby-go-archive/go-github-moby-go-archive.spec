@@ -34,8 +34,6 @@ BuildRequires:  go(github.com/sirupsen/logrus)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gotest.tools/v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/containerd/log)
 Requires:       go(github.com/klauspost/compress)
 Requires:       go(github.com/moby/patternmatcher)

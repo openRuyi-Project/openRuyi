@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/minio/csvparser) = %{version}
-
 %description
 This package is forked from encoding/csv from Go upstream, original
 package is under feature freeze and we had to expand the scope of CSV

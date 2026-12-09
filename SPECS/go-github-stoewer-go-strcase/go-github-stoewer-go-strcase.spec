@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/stoewer/go-strcase) = %{version}
-
 %description
 Go-strcase converts strings between camel case, snake case, kebab case, and
 other naming formats.

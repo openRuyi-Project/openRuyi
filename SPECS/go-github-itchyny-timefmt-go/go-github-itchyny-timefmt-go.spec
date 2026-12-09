@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/itchyny/timefmt-go) = %{version}
-
 %description
 timefmt-go provides efficient strftime-compatible formatting and
 strptime-compatible parsing for Go time values.

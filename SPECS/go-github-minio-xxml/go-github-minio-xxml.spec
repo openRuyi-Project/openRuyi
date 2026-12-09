@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/minio/xxml) = %{version}
-
 %description
 Package xml implements a simple XML 1.0 parser that understands XML name
 spaces, along with extended support for control characters such as

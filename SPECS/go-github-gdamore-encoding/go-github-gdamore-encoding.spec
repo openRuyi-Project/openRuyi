@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/gdamore/encoding) = %{version}
-
 Requires:       go(golang.org/x/text)
 
 %description

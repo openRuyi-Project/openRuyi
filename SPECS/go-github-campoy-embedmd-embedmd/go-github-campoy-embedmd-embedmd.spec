@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pmezard/go-difflib)
 
-Provides:       go(github.com/campoy/embedmd/embedmd) = %{version}
-
 Requires:       go(github.com/pmezard/go-difflib)
 
 %description

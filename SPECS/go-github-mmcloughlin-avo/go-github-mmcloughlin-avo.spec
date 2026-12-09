@@ -34,8 +34,6 @@ BuildRequires:  go(golang.org/x/arch)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(github.com/mmcloughlin/avo) = %{version}
-
 Requires:       go(golang.org/x/arch)
 Requires:       go(golang.org/x/sys)
 Requires:       go(golang.org/x/tools)

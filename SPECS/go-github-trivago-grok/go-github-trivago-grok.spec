@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/trivago/tgo)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This package parses Grok patterns without shared locks and provides reusable
 pattern sets for concurrent Go applications.

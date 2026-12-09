@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kballard/go-shellquote) = %{version}
-
 %description
 go-shellquote provides Go utilities for shell-like word splitting, joining and
 quoting while preserving shell escape semantics.

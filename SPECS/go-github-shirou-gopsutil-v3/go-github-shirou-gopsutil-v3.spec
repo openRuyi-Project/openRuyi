@@ -32,7 +32,6 @@ BuildRequires:  go(github.com/tklauser/go-sysconf)
 BuildRequires:  go(github.com/yusufpapurcu/wmi)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/shirou/gopsutil/v3) = %{version}
 Provides:       go-github-shirou-gopsutil = %{version}-%{release}
 
 Obsoletes:      go-github-shirou-gopsutil

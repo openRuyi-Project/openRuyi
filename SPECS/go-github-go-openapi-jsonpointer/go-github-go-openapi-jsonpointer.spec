@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/go-openapi/swag)
 BuildRequires:  go(github.com/go-openapi/testify)
 
-Provides:       go(github.com/go-openapi/jsonpointer) = %{version}
-
 Requires:       go(github.com/go-openapi/swag)
 Requires:       go(github.com/go-openapi/testify)
 

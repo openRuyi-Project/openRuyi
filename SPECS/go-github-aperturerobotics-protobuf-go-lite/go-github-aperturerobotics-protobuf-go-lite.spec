@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/aperturerobotics/protobuf-go-lite) = %{version}
-
 Requires:       go(github.com/aperturerobotics/json-iterator-lite)
 Requires:       go(google.golang.org/protobuf)
 

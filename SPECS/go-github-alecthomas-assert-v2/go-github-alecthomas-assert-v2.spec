@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/alecthomas/repr)
 BuildRequires:  go(github.com/hexops/gotextdiff)
 
-Provides:       go(github.com/alecthomas/assert/v2) = %{version}
-
 Requires:       go(github.com/alecthomas/repr)
 Requires:       go(github.com/hexops/gotextdiff)
 

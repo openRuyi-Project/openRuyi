@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 # For tests
 BuildRequires:  tzdata
 
-Provides:       go(github.com/hashicorp/cronexpr) = %{version}
-
 %description
 Golang Cron expression parser
 

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/inconshreveable/mousetrap) = %{version}
-
 %description
 mousetrap is a tiny library that answers a single question.
 

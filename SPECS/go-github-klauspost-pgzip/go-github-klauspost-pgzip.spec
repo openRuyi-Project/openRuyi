@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/klauspost/compress)
 
-Provides:       go(github.com/klauspost/pgzip) = %{version}
-
 Requires:       go(github.com/klauspost/compress)
 
 %description

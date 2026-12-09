@@ -22,8 +22,6 @@ BuildOption(prep):  -n garif
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(codeberg.org/chavacava/garif) = %{version}
-
 %description
 Static analysis interchange format library for Go.
 This package contains the complete upstream source repository and test data.

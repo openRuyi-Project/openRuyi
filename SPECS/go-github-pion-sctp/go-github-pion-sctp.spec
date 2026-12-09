@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/pion/randutil)
 BuildRequires:  go(github.com/pion/transport/v3)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/pion/sctp) = %{version}
-
 Requires:       go(github.com/pion/logging)
 Requires:       go(github.com/pion/randutil)
 

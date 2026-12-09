@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(github.com/rivo/uniseg)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/cheggaaa/pb/v3) = %{version}
-
 Requires:       go(github.com/VividCortex/ewma)
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/mattn/go-colorable)

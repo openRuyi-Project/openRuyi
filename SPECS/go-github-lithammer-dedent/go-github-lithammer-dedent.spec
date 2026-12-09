@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/lithammer/dedent) = %{version}
-
 %description
 Dedent removes common leading whitespace from multiline strings while
 preserving their relative indentation.

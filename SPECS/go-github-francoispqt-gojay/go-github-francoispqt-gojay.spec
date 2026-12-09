@@ -38,8 +38,6 @@ BuildRequires:  go(github.com/viant/assertly)
 BuildRequires:  go(github.com/viant/toolbox)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/francoispqt/gojay) = %{version}
-
 Requires:       go(github.com/go-errors/errors)
 Requires:       go(github.com/mailru/easyjson)
 Requires:       go(github.com/pkg/errors)

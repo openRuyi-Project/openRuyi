@@ -47,8 +47,6 @@ Requires:       go(github.com/hashicorp/go-cleanhttp)
 Requires:       go(github.com/hashicorp/go-multierror)
 Requires:       go(github.com/hashicorp/go-rootcerts)
 
-Provides:       go(github.com/hashicorp/nomad/api) = %{version}
-
 # The upstream archive is the whole nomad repository; keep only the api
 # submodule so the build targets github.com/hashicorp/nomad/api alone.
 %prep -a

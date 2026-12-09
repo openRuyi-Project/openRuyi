@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/grafana/regexp) = %{version}
-
 %description
 A fork of the upstream Go regexp package, with some code
 optimisations to make it run faster.

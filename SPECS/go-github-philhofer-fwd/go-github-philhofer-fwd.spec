@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/philhofer/fwd) = %{version}
-
 %description
 
 Package fwd provides a buffered reader and writer. Each has methods that

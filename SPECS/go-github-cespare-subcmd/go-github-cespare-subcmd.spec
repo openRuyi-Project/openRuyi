@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Subcmd extends Go's flag package with git-style subcommand dispatch,
 argument parsing, and help output. The complete source repository includes

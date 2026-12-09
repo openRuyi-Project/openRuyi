@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gorilla/schema) = %{version}
-
 %description
 Package gorilla/schema converts structs to and from form values.
 

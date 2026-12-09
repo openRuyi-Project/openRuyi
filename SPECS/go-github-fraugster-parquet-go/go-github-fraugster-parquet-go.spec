@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/araddon/dateparse)
 BuildRequires:  go(github.com/golang/snappy)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/fraugster/parquet-go) = %{version}
-
 Requires:       go(github.com/apache/thrift)
 Requires:       go(github.com/araddon/dateparse)
 Requires:       go(github.com/golang/snappy)

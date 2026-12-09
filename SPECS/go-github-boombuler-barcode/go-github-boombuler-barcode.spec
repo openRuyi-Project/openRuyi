@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/boombuler/barcode) = %{version}
-
 %description
 This is a package for GO which can be used to create different types of
 barcodes.

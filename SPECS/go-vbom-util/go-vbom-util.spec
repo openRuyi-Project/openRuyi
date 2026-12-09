@@ -28,8 +28,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/xlab/handysort)
 
-Provides:       go(vbom.ml/util) = %{version}
-
 %description
 This library provides natural string sorting, rope data structures and
 other small utilities under the legacy vbom.ml import path.

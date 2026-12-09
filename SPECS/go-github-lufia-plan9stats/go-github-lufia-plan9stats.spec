@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 
-Provides:       go(github.com/lufia/plan9stats) = %{version}
-
 %description
 plan9stats reads Plan 9-style statistics used by gopsutil to report
 CPU information on Linux.

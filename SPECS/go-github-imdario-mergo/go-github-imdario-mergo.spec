@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/imdario/mergo) = %{version}
-
 %description
 Merge Go structs and maps.
 

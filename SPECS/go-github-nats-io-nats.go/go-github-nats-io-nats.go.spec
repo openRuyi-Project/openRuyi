@@ -33,8 +33,6 @@ BuildRequires:  go(github.com/nats-io/nkeys)
 BuildRequires:  go(github.com/nats-io/nuid)
 BuildRequires:  go(google.golang.org/protobuf/proto)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/klauspost/compress)
 Requires:       go(github.com/nats-io/nkeys)
 Requires:       go(github.com/nats-io/nuid)

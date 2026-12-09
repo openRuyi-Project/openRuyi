@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sync)
 
-Provides:       go(github.com/minio/dnscache) = %{version}
-
 Requires:       go(golang.org/x/sync)
 
 %description

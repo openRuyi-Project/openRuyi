@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/klauspost/cpuid/v2)
 
-Provides:       go(github.com/pjbgf/sha1cd) = %{version}
-
 Requires:       go(github.com/klauspost/cpuid/v2)
 
 %description

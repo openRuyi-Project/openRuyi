@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/cyphar/filepath-securejoin) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

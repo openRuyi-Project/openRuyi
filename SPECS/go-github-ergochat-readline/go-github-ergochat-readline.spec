@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/ergochat/readline) = %{version}
-
 Requires:       go(golang.org/x/sys)
 Requires:       go(golang.org/x/text)
 

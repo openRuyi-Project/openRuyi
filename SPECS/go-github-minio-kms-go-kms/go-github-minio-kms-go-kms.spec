@@ -26,8 +26,6 @@ BuildRequires:  go(aead.dev/mem)
 BuildRequires:  go(aead.dev/mtls)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/minio/kms-go/kms) = %{version}
-
 Requires:       go(aead.dev/mem)
 Requires:       go(aead.dev/mtls)
 Requires:       go(google.golang.org/protobuf)

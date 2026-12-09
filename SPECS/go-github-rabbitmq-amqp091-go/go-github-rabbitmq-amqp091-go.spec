@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(go.uber.org/goleak)
 
-Provides:       go(github.com/rabbitmq/amqp091-go) = %{version}
-
 %description
 This is a Go AMQP 0.9.1 client maintained by the RabbitMQ core team.
 It was originally developed by Sean Treadway.

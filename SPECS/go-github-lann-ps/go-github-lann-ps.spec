@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/lann/ps) = %{version}
-
 %description
 Persistent immutable data structures for Go.
 

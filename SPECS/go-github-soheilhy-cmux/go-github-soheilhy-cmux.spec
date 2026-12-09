@@ -24,8 +24,6 @@ BuildRequires:  go(google.golang.org/grpc)
 # The integration test imports the helloworld package from grpc examples.
 BuildRequires:  go(google.golang.org/grpc/examples/helloworld/helloworld)
 
-Provides:       go(github.com/soheilhy/cmux) = %{version}
-
 Requires:       go(golang.org/x/net)
 
 %description

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/go-syslog) = %{version}
-
 %description
 This repository provides a very simple gsyslog package. The point of
 this package is to allow safe importing of syslog without introducing

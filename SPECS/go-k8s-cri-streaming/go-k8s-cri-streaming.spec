@@ -31,8 +31,6 @@ BuildRequires:  go(k8s.io/streaming/pkg)
 BuildRequires:  go(k8s.io/utils/clock)
 BuildRequires:  go(k8s.io/utils/exec)
 
-Provides:       go(k8s.io/cri-streaming) = %{version}
-
 Requires:       go(github.com/emicklei/go-restful/v3)
 Requires:       go(google.golang.org/grpc/codes)
 Requires:       go(google.golang.org/grpc/status)

@@ -46,8 +46,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/charmbracelet/glamour) = %{version}
-
 Requires:       go(github.com/alecthomas/chroma/v2)
 Requires:       go(github.com/aymanbagabas/go-osc52/v2)
 Requires:       go(github.com/aymanbagabas/go-udiff)

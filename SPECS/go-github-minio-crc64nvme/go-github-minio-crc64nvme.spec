@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/klauspost/cpuid/v2)
 
-Provides:       go(github.com/minio/crc64nvme) = %{version}
-
 Requires:       go(github.com/klauspost/cpuid/v2)
 
 %description

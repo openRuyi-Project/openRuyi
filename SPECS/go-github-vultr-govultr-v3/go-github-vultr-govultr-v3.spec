@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-querystring)
 BuildRequires:  go(github.com/hashicorp/go-retryablehttp)
 
-Provides:       go(github.com/vultr/govultr/v3) = %{version}
-
 Requires:       go(github.com/google/go-querystring)
 Requires:       go(github.com/hashicorp/go-retryablehttp)
 

@@ -31,8 +31,6 @@ BuildRequires:  go(github.com/elliotchance/orderedmap/v3)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/vektah/gqlparser/v2)
 
-Provides:       go(github.com/beeper/argo-go) = %{version}
-
 Requires:       go(github.com/elliotchance/orderedmap/v3)
 Requires:       go(github.com/vektah/gqlparser/v2)
 

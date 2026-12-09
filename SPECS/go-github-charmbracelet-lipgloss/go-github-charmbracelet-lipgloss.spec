@@ -31,8 +31,6 @@ BuildRequires:  go(github.com/rivo/uniseg)
 BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(github.com/creack/pty)
 
-Provides:       go(github.com/charmbracelet/lipgloss) = %{version}
-
 Requires:       go(github.com/aymanbagabas/go-udiff)
 Requires:       go(github.com/charmbracelet/x)
 Requires:       go(github.com/clipperhouse/displaywidth)

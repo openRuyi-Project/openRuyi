@@ -73,8 +73,6 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go(maunium.net/go/mauflag)
 
-Provides:       go(maunium.net/go/mautrix) = %{version}
-
 Requires:       pkgconfig(olm)
 Requires:       go(filippo.io/edwards25519)
 Requires:       go(github.com/chzyer/readline)

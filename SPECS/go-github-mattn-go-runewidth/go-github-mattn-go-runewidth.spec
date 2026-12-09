@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/clipperhouse/uax29/v2)
 BuildRequires:  unicode-ucd
 
-Provides:       go(github.com/mattn/go-runewidth) = %{version}
-
 Requires:       go(github.com/clipperhouse/uax29/v2)
 
 %description

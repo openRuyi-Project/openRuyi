@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/maxatome/go-testdeep) = %{version}
-
 %description
 go-testdeep provides flexible deep comparison operators and helpers for
 writing Go tests.

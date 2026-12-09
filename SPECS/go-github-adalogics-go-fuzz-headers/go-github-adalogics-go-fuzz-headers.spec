@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/AdaLogics/go-fuzz-headers) = %{version}
-
 %description
 This repository contains various helper functions for go fuzzing. It is
 mostly used in combination with go-fuzz but compatibility with fuzzing in

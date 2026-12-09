@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/josharian/intern) = %{version}
-
 %description
 Package intern interns strings. Interning is best
 effort only. Interned strings may be removed

@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gotest.tools)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(google.golang.org/protobuf)
 
 %description

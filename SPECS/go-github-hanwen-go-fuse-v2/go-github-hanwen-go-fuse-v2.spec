@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/moby/sys/mountinfo)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/hanwen/go-fuse/v2) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

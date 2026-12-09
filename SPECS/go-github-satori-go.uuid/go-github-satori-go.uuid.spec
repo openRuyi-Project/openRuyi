@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(gopkg.in/check.v1)
 
-Provides:       go(github.com/satori/go.uuid) = %{version}
-
 %description
 This package implements UUID generation and parsing in Go, including UUID
 versions 1 through 5.

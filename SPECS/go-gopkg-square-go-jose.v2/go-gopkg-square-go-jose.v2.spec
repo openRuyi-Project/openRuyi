@@ -24,12 +24,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(gopkg.in/square/go-jose.v2) = %{version}
-Provides:       go(gopkg.in/square/go-jose.v2/cipher) = %{version}
-Provides:       go(gopkg.in/square/go-jose.v2/cryptosigner) = %{version}
-Provides:       go(gopkg.in/square/go-jose.v2/json) = %{version}
-Provides:       go(gopkg.in/square/go-jose.v2/jwt) = %{version}
-
 Requires:       go(github.com/alecthomas/kingpin/v2)
 Requires:       go(golang.org/x/crypto)
 

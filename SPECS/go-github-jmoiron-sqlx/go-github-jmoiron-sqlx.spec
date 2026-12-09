@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/go-sql-driver/mysql)
 BuildRequires:  go(github.com/lib/pq)
 BuildRequires:  go(github.com/mattn/go-sqlite3)
 
-Provides:       go(github.com/jmoiron/sqlx) = %{version}
-
 %description
 Extensions to Go database/sql.
 

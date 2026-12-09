@@ -25,8 +25,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/modern-go/reflect2) = %{version}
-
 %description
 This package provides reflect api that avoids runtime reflect.Value cost
 

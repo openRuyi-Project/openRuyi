@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/lesismal/llib)
 
-Provides:       go(github.com/lesismal/nbio) = %{version}
-
 %description
 NBIO - NON-BLOCKING IO
 

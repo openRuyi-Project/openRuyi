@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/anishathalye/porcupine) = %{version}
-
 %description
 Porcupine is a fast linearizability checker used in both academia and
 industry for testing the correctness of distributed systems. It takes a

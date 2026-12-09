@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/shopspring/decimal) = %{version}
-
 %description
 Arbitrary-precision fixed-point decimal numbers in go.
 
