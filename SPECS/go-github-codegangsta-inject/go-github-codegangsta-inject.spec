@@ -14,15 +14,13 @@ Release:        %autorelease
 Summary:        Dependency injection for go
 License:        MIT
 URL:            https://github.com/codegangsta/inject
-#!RemoteAsset
+#!RemoteAsset:  sha256:22b265ea391a19de6961aaa8811ecfcc5bbe7979594e30663c610821cdad6c7b
 Source0:        https://github.com/codegangsta/inject/archive/refs/tags/v%{package_version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/codegangsta/inject) = %{version}
 
 %description
 Package inject provides utilities for mapping and injecting dependencies
@@ -34,4 +32,4 @@ in various ways.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

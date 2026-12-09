@@ -24,8 +24,6 @@ Patch2000:      2000-fix-killf-test-format-string.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(gopkg.in/tomb.v1) = %{version}
-
 %description
 The tomb package helps with clean goroutine termination in Go.
 

@@ -29,18 +29,6 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(gopkg.in/src-d/go-billy.v4)
 
-Provides:       go(github.com/dave/dst) = %{version}
-Provides:       go(github.com/dave/dst/decorator) = %{version}
-Provides:       go(github.com/dave/dst/decorator/resolver) = %{version}
-Provides:       go(github.com/dave/dst/decorator/resolver/goast) = %{version}
-Provides:       go(github.com/dave/dst/decorator/resolver/gobuild) = %{version}
-Provides:       go(github.com/dave/dst/decorator/resolver/gopackages) = %{version}
-Provides:       go(github.com/dave/dst/decorator/resolver/gotypes) = %{version}
-Provides:       go(github.com/dave/dst/decorator/resolver/guess) = %{version}
-Provides:       go(github.com/dave/dst/decorator/resolver/simple) = %{version}
-Provides:       go(github.com/dave/dst/dstutil) = %{version}
-Provides:       go(github.com/dave/dst/gendst/data) = %{version}
-
 Requires:       go(github.com/dave/jennifer)
 Requires:       go(github.com/sergi/go-diff)
 Requires:       go(golang.org/x/mod)

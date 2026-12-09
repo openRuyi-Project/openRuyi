@@ -18,7 +18,7 @@ Release:        %autorelease
 Summary:        A high-performance 100% compatible drop-in replacement of "encoding/json"
 License:        MIT
 URL:            https://github.com/json-iterator/go
-#!RemoteAsset
+#!RemoteAsset:  sha256:ff70e539fd919da757a2f3a530a053e7577cb4d7e2824fc1058d3abbefbb523e
 Source0:        https://github.com/json-iterator/go/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,8 +37,6 @@ BuildRequires:  go(github.com/modern-go/concurrent)
 BuildRequires:  go(github.com/modern-go/reflect2)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/json-iterator/go) = %{version}
-
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/google/gofuzz)
 Requires:       go(github.com/modern-go/concurrent)
@@ -55,4 +53,4 @@ replacement of "encoding/json"
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

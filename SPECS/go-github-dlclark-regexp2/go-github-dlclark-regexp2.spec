@@ -27,8 +27,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dlclark/regexp2) = %{version}
-
 %description
 Regexp2 is a feature-rich RegExp engine for Go.  It doesn't have
 constant

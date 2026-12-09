@@ -17,7 +17,7 @@ Release:        %autorelease
 Summary:        Go middleware for net.Conn tracking (Prometheus/trace)
 License:        Apache-2.0
 URL:            https://github.com/mwitkow/go-conntrack
-#!RemoteAsset
+#!RemoteAsset:  sha256:17c816c9f2fea71c56204124004ff2329c2333d03af103db42637c00d65c87af
 Source0:        https://github.com/mwitkow/go-conntrack/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -29,8 +29,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/jpillora/backoff)
 BuildRequires:  go(golang.org/x/net)
-
-Provides:       go(github.com/mwitkow/go-conntrack) = %{version}
 
 Requires:       go(github.com/jpillora/backoff)
 Requires:       go(golang.org/x/net)
@@ -48,4 +46,4 @@ net.Conn, both inbound (net.Listener) and outbound (net.Dialer).
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

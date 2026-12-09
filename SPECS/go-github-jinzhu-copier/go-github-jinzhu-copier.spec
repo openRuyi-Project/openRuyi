@@ -25,8 +25,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/jinzhu/copier) = %{version}
-
 %description
 I am a copier, I copy everything from one to another
 

@@ -40,8 +40,6 @@ BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  python-unversioned-command
 BuildRequires:  python3dist(tuf)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/dustin/go-humanize)
 Requires:       go(github.com/flynn/go-docopt)
 Requires:       go(github.com/secure-systems-lab/go-securesystemslib)

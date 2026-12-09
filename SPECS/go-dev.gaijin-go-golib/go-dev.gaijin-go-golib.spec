@@ -31,18 +31,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
 Provides:       go(dev.gaijin.team/go/golib) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/build) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/e) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/fields) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/http/sign) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/logger) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/logger/bufferadapter) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/logger/logrusadapter) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/logger/slogadapter) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/logger/zapadapter) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/must) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/stacktrace) = %{version}
-Provides:       go(dev.gaijin.team/go/golib/testing/freeport) = %{version}
 
 Requires:       go(github.com/sirupsen/logrus)
 Requires:       go(go.uber.org/zap)

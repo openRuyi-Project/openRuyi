@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 # Timezone tests fail with unknown time zone US/Central and Asia/Tokyo.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/mattn/go-sqlite3) = %{version}
-
 %description
 SQLite3 driver implementing the Go database/sql interface using cgo.
 

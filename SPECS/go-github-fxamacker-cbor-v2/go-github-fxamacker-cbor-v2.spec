@@ -27,8 +27,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/x448/float16)
 
-Provides:       go(github.com/fxamacker/cbor/v2) = %{version}
-
 Requires:       go(github.com/x448/float16)
 
 %description

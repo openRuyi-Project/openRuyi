@@ -29,8 +29,6 @@ BuildRequires:  go(go.yaml.in/yaml/v2)
 BuildRequires:  go(go.yaml.in/yaml/v3)
 BuildRequires:  go(sigs.k8s.io/randfill)
 
-Provides:       go(sigs.k8s.io/yaml) = %{version}
-
 Requires:       go(go.yaml.in/yaml/v2)
 Requires:       go(go.yaml.in/yaml/v3)
 

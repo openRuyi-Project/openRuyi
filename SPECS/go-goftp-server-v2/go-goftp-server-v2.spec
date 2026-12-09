@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/jlaffaye/ftp)
 BuildRequires:  go(github.com/minio/minio-go/v6)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(goftp.io/server/v2) = %{version}
-
 Requires:       go(github.com/minio/minio-go/v6)
 
 %description

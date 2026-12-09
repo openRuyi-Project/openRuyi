@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/xo/terminfo)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(github.com/gookit/assert)
 
-Provides:       go(github.com/gookit/color) = %{version}
-
 Requires:       go(github.com/xo/terminfo)
 Requires:       go(golang.org/x/sys)
 Requires:       go(github.com/gookit/assert)

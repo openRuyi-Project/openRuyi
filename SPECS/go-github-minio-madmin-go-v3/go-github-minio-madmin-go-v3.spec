@@ -37,8 +37,6 @@ BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/minio/madmin-go/v3) = %{version}
-
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/dustin/go-humanize)
 Requires:       go(github.com/golang-jwt/jwt/v4)

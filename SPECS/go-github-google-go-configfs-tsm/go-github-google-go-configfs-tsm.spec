@@ -26,12 +26,6 @@ BuildRequires:  go(github.com/google/uuid)
 BuildRequires:  go(go.uber.org/multierr)
 
 Provides:       go(github.com/google/go-configfs-tsm) = %{version}
-Provides:       go(github.com/google/go-configfs-tsm/configfs/configfsi) = %{version}
-Provides:       go(github.com/google/go-configfs-tsm/configfs/fakertmr) = %{version}
-Provides:       go(github.com/google/go-configfs-tsm/configfs/faketsm) = %{version}
-Provides:       go(github.com/google/go-configfs-tsm/configfs/linuxtsm) = %{version}
-Provides:       go(github.com/google/go-configfs-tsm/report) = %{version}
-Provides:       go(github.com/google/go-configfs-tsm/rtmr) = %{version}
 
 Requires:       go(github.com/google/uuid)
 Requires:       go(go.uber.org/multierr)

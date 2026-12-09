@@ -28,9 +28,7 @@ BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  git
 
 # Export the source module roots and every installed Go package.
-Provides:       go(github.com/denis-tingaikin/go-header) = %{version}
 Provides:       go(github.com/denis-tingaikin/go-header/cmd/go-header) = %{version}
-Provides:       go(github.com/denis-tingaikin/go-header/version) = %{version}
 
 Requires:       go(gopkg.in/yaml.v3)
 

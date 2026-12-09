@@ -21,7 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/debug) = %{version}
 
 %description
 Debug support used by Alibaba Cloud Go SDKs.

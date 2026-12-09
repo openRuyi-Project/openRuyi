@@ -28,8 +28,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/shurcooL/httpgzip) = %{version}
-
 Requires:       go(golang.org/x/net)
 
 %description

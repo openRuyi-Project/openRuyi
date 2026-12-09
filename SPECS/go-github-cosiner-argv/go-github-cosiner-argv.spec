@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        A library for Go to split command line string into arguments array.
 License:        MIT
 URL:            https://github.com/cosiner/argv
-#!RemoteAsset
+#!RemoteAsset:  sha256:f96d16e97eb398046ad251e986892cee68fa3e366187fb36f2fc923a2e774b04
 Source0:        https://github.com/cosiner/argv/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/cosiner/argv) = %{version}
 
 %description
 Argv is a  library for Go to split command line
@@ -33,4 +31,4 @@ string into arguments array.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

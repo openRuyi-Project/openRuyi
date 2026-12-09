@@ -39,8 +39,6 @@ BuildRequires:  go(k8s.io/component-base)
 BuildRequires:  go(k8s.io/klog/v2)
 BuildRequires:  go(k8s.io/utils)
 
-Provides:       go(k8s.io/cloud-provider) = %{version}
-
 Requires:       go(k8s.io/api)
 Requires:       go(k8s.io/apimachinery)
 Requires:       go(k8s.io/client-go)

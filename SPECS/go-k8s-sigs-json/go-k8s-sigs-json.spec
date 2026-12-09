@@ -25,8 +25,6 @@ Patch0:         0001-Fix-UnmarshalTypeError-test-literals-with-Go-1.27.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(sigs.k8s.io/json) = %{version}
-
 %description
 This library is a subproject of sig-api-machinery
 (https://github.com/kubernetes/community/tree/master/sig-api-

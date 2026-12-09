@@ -25,8 +25,6 @@ Patch1001:      1001-use-math-round.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/montanaflynn/stats) = %{version}
-
 %description
 Statistical functions for Go, including descriptive statistics,
 distributions, regression and hypothesis testing.

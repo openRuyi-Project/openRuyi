@@ -39,10 +39,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/oauth2)
 BuildRequires:  go(golang.org/x/time)
 
-Provides:       go(github.com/digitalocean/godo) = %{version}
-Provides:       go(github.com/digitalocean/godo/metrics) = %{version}
-Provides:       go(github.com/digitalocean/godo/util) = %{version}
-
 Requires:       go(github.com/google/go-querystring)
 Requires:       go(github.com/hashicorp/go-retryablehttp)
 Requires:       go(golang.org/x/oauth2)

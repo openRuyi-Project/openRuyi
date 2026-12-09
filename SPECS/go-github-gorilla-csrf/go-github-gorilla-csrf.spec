@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gorilla/securecookie)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/gorilla/securecookie)
 
 %description

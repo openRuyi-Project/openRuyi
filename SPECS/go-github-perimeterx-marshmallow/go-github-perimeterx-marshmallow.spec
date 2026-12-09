@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/josharian/intern)
 BuildRequires:  go(github.com/mailru/easyjson)
 BuildRequires:  go(github.com/ugorji/go/codec)
 
-Provides:       go(github.com/perimeterx/marshmallow) = %{version}
-
 Requires:       go(github.com/josharian/intern)
 Requires:       go(github.com/mailru/easyjson)
 

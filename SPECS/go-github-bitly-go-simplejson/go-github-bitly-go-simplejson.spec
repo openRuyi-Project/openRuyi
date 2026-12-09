@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        a Go package to interact with arbitrary JSON
 License:        MIT
 URL:            https://github.com/bitly/go-simplejson
-#!RemoteAsset
+#!RemoteAsset:  sha256:ef4c1cc5aa25a5d681b7cc22c6eac7d60efd705a1ac4da60e5d8fd7ab942db48
 Source0:        https://github.com/bitly/go-simplejson/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/bitly/go-simplejson) = %{version}
 
 %description
 a Go package to interact with arbitrary JSON
@@ -32,4 +30,4 @@ a Go package to interact with arbitrary JSON
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

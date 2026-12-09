@@ -30,7 +30,6 @@ BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/service) = %{version}
 
 Requires:       go(github.com/alibabacloud-go/tea)
 Requires:       go(github.com/clbanning/mxj/v2)

@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/gorilla/websocket)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/sync)
 
-Provides:       go(github.com/eclipse/paho.mqtt.golang) = %{version}
-
 Requires:       go(github.com/gorilla/websocket)
 Requires:       go(golang.org/x/net)
 Requires:       go(golang.org/x/sync)

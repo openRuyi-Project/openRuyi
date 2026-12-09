@@ -23,8 +23,6 @@ Patch2000:      2000-serialize-stats-index-test.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 BigCache is a fast, concurrent, eviction-based in-memory cache designed for
 large numbers of entries while limiting garbage collector overhead.

@@ -26,7 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/exp)
 
 Provides:       go(github.com/code-hex/go-generics-cache) = %{version}
-Provides:       go(github.com/Code-Hex/go-generics-cache) = %{version}
 
 %description
 go-generics-cache is an in-memory key:value store/cache that is suitable

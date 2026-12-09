@@ -37,8 +37,6 @@ BuildRequires:  go(github.com/rcrowley/go-metrics)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/IBM/sarama) = %{version}
-
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/eapache/go-resiliency)
 Requires:       go(github.com/eapache/go-xerial-snappy)

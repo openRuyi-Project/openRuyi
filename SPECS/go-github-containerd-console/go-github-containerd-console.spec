@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        console package for Go
 License:        Apache-2.0
 URL:            https://github.com/containerd/console
-#!RemoteAsset
+#!RemoteAsset:  sha256:ad36dcc75becffd84bf175539fecef0107e1341037772f5d59f681cab3090476
 Source0:        https://github.com/containerd/console/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
-
-Provides:       go(github.com/containerd/console) = %{version}
 
 Requires:       go(golang.org/x/sys)
 
@@ -38,4 +36,4 @@ Light on deps and a simple API.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        PTY interface for Go
 License:        MIT
 URL:            https://github.com/creack/pty
-#!RemoteAsset
+#!RemoteAsset:  sha256:76c93cd32c148c6ab86c7f8ddfeb000083ebf4852af62731e3f1aecb7c22c782
 Source0:        https://github.com/creack/pty/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/creack/pty) = %{version}
 
 %description
 Pty is a Go package for using unix pseudo-terminals.
@@ -34,4 +32,4 @@ Pty is a Go package for using unix pseudo-terminals.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

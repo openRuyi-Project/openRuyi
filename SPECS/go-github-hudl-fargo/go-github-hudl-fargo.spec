@@ -35,8 +35,6 @@ BuildRequires:  go(github.com/op/go-logging)
 BuildRequires:  go(github.com/smartystreets/goconvey)
 BuildRequires:  go(gopkg.in/gcfg.v1)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/cenkalti/backoff/v4)
 Requires:       go(github.com/clbanning/mxj)
 Requires:       go(github.com/franela/goreq)

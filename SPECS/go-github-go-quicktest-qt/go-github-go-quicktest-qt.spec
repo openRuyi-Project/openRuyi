@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/kr/pretty)
 BuildRequires:  go(github.com/kr/text)
 BuildRequires:  go(github.com/rogpeppe/go-internal)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/kr/pretty)
 

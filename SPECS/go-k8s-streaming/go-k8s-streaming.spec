@@ -25,7 +25,6 @@ BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(k8s.io/klog/v2)
 BuildRequires:  go(k8s.io/utils/net)
 
-Provides:       go(k8s.io/streaming) = %{version}
 Provides:       go(k8s.io/streaming/pkg) = %{version}
 
 Requires:       go(github.com/moby/spdystream)

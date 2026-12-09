@@ -35,8 +35,6 @@ BuildRequires:  go(github.com/santhosh-tekuri/jsonschema/v6)
 BuildRequires:  go(go.yaml.in/yaml/v4)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/pb33f/libopenapi-validator) = %{version}
-
 Requires:       go(github.com/basgys/goxml2json)
 Requires:       go(github.com/dlclark/regexp2)
 Requires:       go(github.com/go-openapi/jsonpointer)

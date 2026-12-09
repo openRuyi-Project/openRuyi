@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(go.yaml.in/yaml/v3)
 
 Provides:       go(github.com/NVIDIA/go-nvml) = %{version}
-Provides:       go(github.com/NVIDIA/go-nvml/pkg/dl) = %{version}
-Provides:       go(github.com/NVIDIA/go-nvml/pkg/nvml) = %{version}
 
 Requires:       go(github.com/google/uuid)
 

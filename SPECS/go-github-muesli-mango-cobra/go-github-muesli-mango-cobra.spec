@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/muesli/mango-pflag)
 BuildRequires:  go(github.com/muesli/roff)
 BuildRequires:  go(github.com/spf13/cobra)
 
-Provides:       go(github.com/muesli/mango-cobra) = %{version}
-
 Requires:       go(github.com/muesli/mango)
 Requires:       go(github.com/muesli/mango-pflag)
 Requires:       go(github.com/muesli/roff)

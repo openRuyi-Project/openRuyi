@@ -35,8 +35,6 @@ BuildRequires:  go(github.com/pb33f/testify)
 BuildRequires:  go(go.yaml.in/yaml/v4)
 BuildRequires:  go(golang.org/x/sync)
 
-Provides:       go(github.com/pb33f/libopenapi) = %{version}
-
 Requires:       go(github.com/lucasjones/reggen)
 Requires:       go(github.com/pb33f/jsonpath)
 Requires:       go(github.com/pb33f/ordered-map/v2)
