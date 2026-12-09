@@ -29,8 +29,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang/snappy)
 
-Provides:       go(github.com/nsqio/go-nsq) = %{version}
-
 Requires:       go(github.com/golang/snappy)
 
 %description

@@ -31,8 +31,6 @@ BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(gopkg.in/ini.v1)
 
-Provides:       go(github.com/minio/minio-go/v6) = %{version}
-
 Requires:       go(github.com/minio/sha256-simd)
 Requires:       go(github.com/mitchellh/go-homedir)
 Requires:       go(golang.org/x/crypto)

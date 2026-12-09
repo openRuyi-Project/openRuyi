@@ -29,8 +29,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gobwas/httphead)
 BuildRequires:  go(github.com/gobwas/pool)
 
-Provides:       go(github.com/gobwas/ws) = %{version}
-
 Requires:       go(github.com/gobwas/httphead)
 Requires:       go(github.com/gobwas/pool)
 

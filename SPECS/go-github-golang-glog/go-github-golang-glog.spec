@@ -27,8 +27,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 
-Provides:       go(github.com/golang/glog) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 
 %description

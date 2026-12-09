@@ -21,7 +21,6 @@ BuildRequires:  go >= 1.18
 BuildRequires:  go-rpm-macros
 
 # Export the source module roots and every installed Go package.
-Provides:       go(github.com/fzipp/gocyclo) = %{version}
 Provides:       go(github.com/fzipp/gocyclo/cmd/gocyclo) = %{version}
 
 %description

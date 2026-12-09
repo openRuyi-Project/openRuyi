@@ -86,8 +86,6 @@ BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  git
 BuildRequires:  gnupg
 
-Provides:       go(github.com/go-git/go-git/v5) = %{version}
-
 Requires:       go(dario.cat/mergo)
 Requires:       go(github.com/ProtonMail/go-crypto)
 Requires:       go(github.com/anmitsu/go-shlex)

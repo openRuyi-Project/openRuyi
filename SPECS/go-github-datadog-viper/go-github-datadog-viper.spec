@@ -39,8 +39,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/fsnotify/fsnotify)
 Requires:       go(github.com/go-viper/mapstructure/v2)
 Requires:       go(github.com/magiconair/properties)

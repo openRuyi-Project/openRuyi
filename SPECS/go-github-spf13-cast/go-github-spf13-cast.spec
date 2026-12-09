@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/frankban/quicktest)
 # For tests.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/spf13/cast) = %{version}
-
 Requires:       go(github.com/frankban/quicktest)
 
 %description

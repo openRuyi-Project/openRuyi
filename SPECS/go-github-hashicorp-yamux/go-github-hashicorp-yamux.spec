@@ -15,15 +15,13 @@ Release:        %autorelease
 Summary:        TODO: short description
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/yamux
-#!RemoteAsset
+#!RemoteAsset:  sha256:d62a27a43b149726b57fe6681e25506a8602fc33b1b402f176888ebf2cb963a5
 Source0:        https://github.com/hashicorp/yamux/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/hashicorp/yamux) = %{version}
 
 %description
 Yamux (Yet another Multiplexer) is a multiplexing library for Golang. It
@@ -37,4 +35,4 @@ multiplexing. It is inspired by SPDY but is not interoperable with it.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

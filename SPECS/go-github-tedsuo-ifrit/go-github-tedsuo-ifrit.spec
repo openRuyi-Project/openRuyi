@@ -47,8 +47,6 @@ BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/grpc/examples)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/google/uuid)
 Requires:       go(github.com/onsi/ginkgo/v2)
 Requires:       go(github.com/onsi/gomega)

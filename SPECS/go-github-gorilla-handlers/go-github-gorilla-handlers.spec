@@ -29,8 +29,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/felixge/httpsnoop)
 BuildRequires:  tzdata
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/felixge/httpsnoop)
 
 %description

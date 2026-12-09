@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Load environment variables from .env or io.Reader in Go.
 License:        MIT
 URL:            https://github.com/subosito/gotenv
-#!RemoteAsset
+#!RemoteAsset:  sha256:51a5a8e36f30ddd97866779e93c4e93b0d4958a60fabd1d17fc2226bfe7823db
 Source0:        https://github.com/subosito/gotenv/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -28,8 +28,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/subosito/gotenv) = %{version}
-
 Requires:       go(github.com/stretchr/testify)
 Requires:       go(golang.org/x/text)
 
@@ -43,4 +41,4 @@ io.Reader in Go.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

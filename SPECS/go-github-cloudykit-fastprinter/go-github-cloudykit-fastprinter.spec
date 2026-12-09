@@ -14,15 +14,13 @@ Release:        %autorelease
 Summary:        FastPrinter supports write values in io.Writer without allocation
 License:        MIT
 URL:            https://github.com/CloudyKit/fastprinter
-#!RemoteAsset
+#!RemoteAsset:  sha256:14e1c847b20bb25b32be7094c6497957d0f34b9599c5c93fade35de709892c1c
 Source0:        https://github.com/CloudyKit/fastprinter/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/CloudyKit/fastprinter) = %{version}
 
 %description
 FastPrinter supports write values in io.Writer without allocation
@@ -33,4 +31,4 @@ FastPrinter supports write values in io.Writer without allocation
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

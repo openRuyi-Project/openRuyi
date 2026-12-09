@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pb33f/ordered-map/v2)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/invopop/jsonschema) = %{version}
-
 Requires:       go(github.com/pb33f/ordered-map/v2)
 Requires:       go(github.com/stretchr/testify)
 

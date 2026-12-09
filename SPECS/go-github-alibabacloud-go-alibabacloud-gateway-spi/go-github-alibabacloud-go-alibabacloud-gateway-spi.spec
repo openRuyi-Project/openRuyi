@@ -23,7 +23,6 @@ BuildRequires:  go(github.com/alibabacloud-go/tea)
 BuildRequires:  go(github.com/aliyun/credentials-go)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/client) = %{version}
 
 Requires:       go(github.com/alibabacloud-go/tea)
 Requires:       go(github.com/aliyun/credentials-go)

@@ -28,8 +28,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/smartystreets/assertions)
 BuildRequires:  go(github.com/smartystreets/gunit)
 
-Provides:       go(github.com/smartystreets/go-aws-auth) = %{version}
-
 %description
 Go-AWS-Auth signs HTTP requests using AWS Signature Versions 2, 3, and 4.
 

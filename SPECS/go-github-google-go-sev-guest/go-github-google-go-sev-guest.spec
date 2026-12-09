@@ -36,22 +36,6 @@ BuildRequires:  go(golang.org/x/xerrors)
 BuildRequires:  go(google.golang.org/protobuf)
 
 Provides:       go(github.com/google/go-sev-guest) = %{version}
-Provides:       go(github.com/google/go-sev-guest/abi) = %{version}
-Provides:       go(github.com/google/go-sev-guest/client) = %{version}
-Provides:       go(github.com/google/go-sev-guest/client/linuxabi) = %{version}
-Provides:       go(github.com/google/go-sev-guest/kds) = %{version}
-Provides:       go(github.com/google/go-sev-guest/proto) = %{version}
-Provides:       go(github.com/google/go-sev-guest/proto/check) = %{version}
-Provides:       go(github.com/google/go-sev-guest/proto/fakekds) = %{version}
-Provides:       go(github.com/google/go-sev-guest/proto/sevsnp) = %{version}
-Provides:       go(github.com/google/go-sev-guest/testing) = %{version}
-Provides:       go(github.com/google/go-sev-guest/testing/client) = %{version}
-Provides:       go(github.com/google/go-sev-guest/testing/data) = %{version}
-Provides:       go(github.com/google/go-sev-guest/tools/lib/cmdline) = %{version}
-Provides:       go(github.com/google/go-sev-guest/tools/lib/report) = %{version}
-Provides:       go(github.com/google/go-sev-guest/validate) = %{version}
-Provides:       go(github.com/google/go-sev-guest/verify) = %{version}
-Provides:       go(github.com/google/go-sev-guest/verify/trust) = %{version}
 
 Requires:       go(github.com/golang/protobuf)
 Requires:       go(github.com/google/go-cmp)

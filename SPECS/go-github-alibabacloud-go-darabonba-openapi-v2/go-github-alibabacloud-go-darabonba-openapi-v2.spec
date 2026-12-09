@@ -33,7 +33,6 @@ BuildRequires:  go(github.com/clbanning/mxj/v2)
 BuildRequires:  go(github.com/niemeyer/pretty)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/client) = %{version}
 
 Requires:       go(github.com/alibabacloud-go/alibabacloud-gateway-spi)
 Requires:       go(github.com/alibabacloud-go/openapi-util)

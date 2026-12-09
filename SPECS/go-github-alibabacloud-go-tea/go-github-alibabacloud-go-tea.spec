@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/clbanning/mxj/v2)
 BuildRequires:  go(github.com/gorilla/websocket)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/tea) = %{version}
-Provides:       go(%{go_import_path}/utils) = %{version}
 
 Requires:       go(github.com/alibabacloud-go/debug)
 Requires:       go(github.com/json-iterator/go)

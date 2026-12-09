@@ -38,8 +38,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/google/gopacket) = %{version}
-
 Requires:       go(golang.org/x/net)
 Requires:       go(golang.org/x/sys)
 

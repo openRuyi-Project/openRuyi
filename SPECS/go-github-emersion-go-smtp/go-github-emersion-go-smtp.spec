@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/emersion/go-sasl)
 
-Provides:       go(github.com/emersion/go-smtp) = %{version}
-
 Requires:       go(github.com/emersion/go-sasl)
 
 %description

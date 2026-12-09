@@ -34,11 +34,7 @@ BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
 Provides:       go(dev.gaijin.team/go/exhaustruct/v4) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v4/analyzer) = %{version}
 Provides:       go(dev.gaijin.team/go/exhaustruct/v4/cmd/exhaustruct) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v4/internal/comment) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v4/internal/pattern) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v4/internal/structure) = %{version}
 
 Requires:       go(dev.gaijin.team/go/golib)
 Requires:       go(golang.org/x/tools)

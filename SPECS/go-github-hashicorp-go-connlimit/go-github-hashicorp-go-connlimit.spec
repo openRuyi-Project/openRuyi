@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A simple library that allows a network server to limit how may concurrent connections it supports from each client IP.
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/go-connlimit
-#!RemoteAsset
+#!RemoteAsset:  sha256:82d2326848590cd53a2a81f6ae7fe34bfe614be772ba8a0723612de43ac0b8e5
 Source0:        https://github.com/hashicorp/go-connlimit/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -24,8 +24,6 @@ Patch0:         2000-tests-stabilize-TestHTTPServerWith429WithDuration.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
-
-Provides:       go(github.com/hashicorp/go-connlimit) = %{version}
 
 Requires:       go(github.com/stretchr/testify)
 
@@ -45,4 +43,4 @@ impose limits on the resources that can be consumed by a single client.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

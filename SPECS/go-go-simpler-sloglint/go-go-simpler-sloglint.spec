@@ -26,7 +26,6 @@ BuildRequires:  go(golang.org/x/mod)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(go-simpler.org/sloglint) = %{version}
 Provides:       go(go-simpler.org/sloglint/cmd/sloglint) = %{version}
 
 Requires:       go(github.com/ettle/strcase)

@@ -29,13 +29,7 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(dev.gaijin.team/go/exhaustruct/v5) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v5/analyzer) = %{version}
 Provides:       go(dev.gaijin.team/go/exhaustruct/v5/cmd/exhaustruct) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v5/internal/astutil) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v5/internal/cache) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v5/internal/directive) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v5/internal/pattern) = %{version}
-Provides:       go(dev.gaijin.team/go/exhaustruct/v5/internal/structure) = %{version}
 
 Requires:       go(dev.gaijin.team/go/golib)
 Requires:       go(golang.org/x/tools)

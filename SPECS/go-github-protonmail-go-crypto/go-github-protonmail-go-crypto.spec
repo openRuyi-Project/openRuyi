@@ -31,8 +31,6 @@ BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
 
 Provides:       go(github.com/ProtonMail/go-crypto) = %{version}
-Provides:       go(github.com/ProtonMail/go-crypto/openpgp) = %{version}
-Provides:       go(github.com/ProtonMail/go-crypto/openpgp/packet) = %{version}
 
 Requires:       go(github.com/cloudflare/circl)
 Requires:       go(golang.org/x/crypto)

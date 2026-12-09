@@ -36,8 +36,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 The historical GoCheck API provides rich assertions, suites, fixtures, and
 benchmarks at its original launchpad.net/gocheck import path. This package

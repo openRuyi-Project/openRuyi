@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Simple backoff algorithm in Go (golang)
 License:        MIT
 URL:            https://github.com/jpillora/backoff
-#!RemoteAsset
+#!RemoteAsset:  sha256:611b29ce95acfa2997e3449762a3df68fcaa773db045535f26eb5c686106351f
 Source0:        https://github.com/jpillora/backoff/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/jpillora/backoff) = %{version}
-
 %description
 This package is a simple exponential backoff counter in Go (Golang)
 
@@ -35,4 +33,4 @@ This package is a simple exponential backoff counter in Go (Golang)
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

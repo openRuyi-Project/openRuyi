@@ -37,22 +37,6 @@ BuildRequires:  go(gopkg.in/yaml.v3)
 
 # The module root is a virtual capability; its client lives in paho.
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/autopaho) = %{version}
-Provides:       go(%{go_import_path}/autopaho/extensions/rpc) = %{version}
-Provides:       go(%{go_import_path}/autopaho/queue) = %{version}
-Provides:       go(%{go_import_path}/autopaho/queue/file) = %{version}
-Provides:       go(%{go_import_path}/autopaho/queue/memory) = %{version}
-Provides:       go(%{go_import_path}/internal/basictestserver) = %{version}
-Provides:       go(%{go_import_path}/internal/testserver) = %{version}
-Provides:       go(%{go_import_path}/packets) = %{version}
-Provides:       go(%{go_import_path}/paho) = %{version}
-Provides:       go(%{go_import_path}/paho/extensions/rpc) = %{version}
-Provides:       go(%{go_import_path}/paho/extensions/topicaliases) = %{version}
-Provides:       go(%{go_import_path}/paho/log) = %{version}
-Provides:       go(%{go_import_path}/paho/session) = %{version}
-Provides:       go(%{go_import_path}/paho/session/state) = %{version}
-Provides:       go(%{go_import_path}/paho/store/file) = %{version}
-Provides:       go(%{go_import_path}/paho/store/memory) = %{version}
 
 Requires:       go(github.com/gorilla/websocket)
 Requires:       go(golang.org/x/net)

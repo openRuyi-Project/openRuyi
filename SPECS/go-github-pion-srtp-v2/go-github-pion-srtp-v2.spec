@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/pion/rtp)
 BuildRequires:  go(github.com/pion/transport/v2)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/pion/srtp/v2) = %{version}
-
 Requires:       go(github.com/pion/logging)
 Requires:       go(github.com/pion/rtcp)
 Requires:       go(github.com/pion/rtp)

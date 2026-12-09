@@ -26,7 +26,6 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(4d63.com/gocheckcompilerdirectives) = %{version}
-Provides:       go(4d63.com/gocheckcompilerdirectives/checkcompilerdirectives) = %{version}
 
 Requires:       go(golang.org/x/tools)
 

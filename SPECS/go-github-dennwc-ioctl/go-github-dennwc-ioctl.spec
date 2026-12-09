@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{git_commit}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dennwc/ioctl) = %{version}
-
 %description
 Go helpers for issuing Linux ioctl calls with typed request values.
 

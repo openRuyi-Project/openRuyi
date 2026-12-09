@@ -25,8 +25,6 @@ Patch2000:      2000-Update-string-examples-for-Go-1.27-Unicode-tables.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(pgregory.net/rapid) = %{version}
-
 %description
 Rapid is a property-based testing library that generates diverse test data and
 automatically minimizes failing cases.

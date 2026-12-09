@@ -29,8 +29,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(github.com/AdamKorcz/go-118-fuzz-build) = %{version}
-Provides:       go(github.com/AdamKorcz/go-118-fuzz-build/coverage) = %{version}
-Provides:       go(github.com/AdamKorcz/go-118-fuzz-build/testing) = %{version}
 
 Requires:       go(github.com/AdaLogics/go-fuzz-headers)
 Requires:       go(github.com/cyphar/filepath-securejoin)

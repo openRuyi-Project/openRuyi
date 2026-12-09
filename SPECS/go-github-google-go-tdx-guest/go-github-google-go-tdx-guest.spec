@@ -38,21 +38,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/protobuf)
 
 Provides:       go(github.com/google/go-tdx-guest) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/abi) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/client) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/client/linuxabi) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/gce) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/pcs) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/proto) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/proto/checkconfig) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/proto/tdx) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/rtmr) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/testing) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/testing/client) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/validate) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/verify) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/verify/dice) = %{version}
-Provides:       go(github.com/google/go-tdx-guest/verify/trust) = %{version}
 
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/google/go-configfs-tsm)

@@ -24,8 +24,6 @@ Patch2000:      2000-examples-associate-context-example-with-WithContext.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cenkalti/backoff/v4) = %{version}
-
 %description
 Backoff implements retry operations with configurable exponential delays and
 elapsed-time limits.

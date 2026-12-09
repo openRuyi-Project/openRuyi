@@ -44,8 +44,6 @@ BuildRequires:  go(gorgonia.org/vecf64)
 BuildRequires:  python3dist(numpy)
 BuildRequires:  python3
 
-Provides:       go(github.com/pdevine/tensor) = %{version}
-
 Requires:       go(github.com/apache/arrow/go/arrow)
 Requires:       go(github.com/chewxy/hm)
 Requires:       go(github.com/chewxy/math32)
