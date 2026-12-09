@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        a barcode creation lib for golang
 License:        MIT
 URL:            https://github.com/boombuler/barcode
-#!RemoteAsset
+#!RemoteAsset:  sha256:c4f1730194afc9ebe2636b3a069c6795b863619003ea6394c6b1978af9ce6326
 Source0:        https://github.com/boombuler/barcode/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ barcodes.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

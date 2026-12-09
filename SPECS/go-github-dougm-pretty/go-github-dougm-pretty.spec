@@ -16,7 +16,7 @@ Release:        %autorelease
 Summary:        Pretty printing for Go values
 License:        MIT
 URL:            https://github.com/dougm/pretty
-#!RemoteAsset
+#!RemoteAsset:  sha256:ce90f8ee2fd2714270074ad6370ab84a943b856e1ba814291b7e54b5fe43baae
 Source0:        https://github.com/dougm/pretty/archive/refs/tags/go.weekly.%{package_version}.tar.gz#/%{_name}-%{package_version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ Package pretty provides pretty-printing for Go values.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Package gorilla/mux is a powerful HTTP router and URL matcher for building Go web servers with 🦍
 License:        BSD-3-Clause
 URL:            https://github.com/gorilla/mux
-#!RemoteAsset
+#!RemoteAsset:  sha256:c2a09e78d1886abb2d291b472eba3ac9185acb35234c1f5616669664ba893d6d
 Source0:        https://github.com/gorilla/mux/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -49,4 +49,4 @@ or other conditions. The main features are:
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

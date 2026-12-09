@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Go package for reading from continously updated files (tail -f)
 License:        MIT
 URL:            https://github.com/hpcloud/tail
-#!RemoteAsset
+#!RemoteAsset:  sha256:3aa982c4a779b1c1dc5723bbf2345eed1dd46cd5bcc490e69de4beab8f5d4b02
 Source0:        https://github.com/hpcloud/tail/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ A Go package striving to emulate the features of the BSD tail program.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go parallel gzip (de)compression
 License:        MIT, BSD-3-Clause
 URL:            https://github.com/klauspost/pgzip
-#!RemoteAsset
+#!RemoteAsset:  sha256:6b317137f073a636ac4f534bd57e6965716801129d4db4400879b72cfc5c34e5
 Source0:        https://github.com/klauspost/pgzip/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ Go parallel gzip compression/decompression. This is a fully gzip compatible drop
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

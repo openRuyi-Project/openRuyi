@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Package csv reads and writes comma-separated values (CSV) files.
 License:        BSD-3-Clause
 URL:            https://github.com/minio/csvparser
-#!RemoteAsset
+#!RemoteAsset:  sha256:618df6b7f79a1e988a4837e28158132f2f4346598d3596504f360d4f812f3f54
 Source0:        https://github.com/minio/csvparser/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,4 +31,4 @@ RFC for S3 Select CSV support.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

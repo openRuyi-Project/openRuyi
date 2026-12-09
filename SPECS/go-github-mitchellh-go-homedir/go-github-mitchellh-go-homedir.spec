@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go library for detecting and expanding the user's home directory without cgo.
 License:        MIT
 URL:            https://github.com/mitchellh/go-homedir
-#!RemoteAsset
+#!RemoteAsset:  sha256:646671c73a84a8dfb4a5a76b80c7b63549ffefa906524d45077301bc7da76600
 Source0:        https://github.com/mitchellh/go-homedir/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -35,4 +35,4 @@ the home directory.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

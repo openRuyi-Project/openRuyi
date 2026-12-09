@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        A library to make a lexical analyzer like Unix shell for golang.
 License:        MIT
 URL:            https://github.com/anmitsu/go-shlex
-#!RemoteAsset
+#!RemoteAsset:  sha256:b2a8df74a8b988d90efbba37fa020e17eeba30a3c70bf5c03a79f0eabab8831d
 Source0:        https://github.com/anmitsu/go-shlex/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,4 +31,4 @@ go-shlex is a library to make a lexical analyzer like Unix shell for Go.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

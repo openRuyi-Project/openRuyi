@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        protoc plugin library for efficient proto-based code generation
 License:        Apache-2.0
 URL:            https://github.com/lyft/protoc-gen-star
-#!RemoteAsset
+#!RemoteAsset:  sha256:754b158a86b6df3be0cbb63cccf75c27d08493482a0cdc993063ab849d2b2ad8
 Source0:        https://github.com/lyft/protoc-gen-star/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -44,4 +44,4 @@ proto-based code generation
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

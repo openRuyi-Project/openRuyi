@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        BTree provides a simple, ordered, in-memory data structure for Go programs.
 License:        Apache-2.0
 URL:            https://github.com/google/btree
-#!RemoteAsset
+#!RemoteAsset:  sha256:ecb1f97cff16ce5b18a12ed31728a82a8e0df0c0181febf2b9c39dd3ed362ffd
 Source0:        https://github.com/google/btree/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ as an ordered, mutable data structure.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

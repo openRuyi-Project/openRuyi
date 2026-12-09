@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Finder library for Afero
 License:        MIT
 URL:            https://github.com/sagikazarmark/locafero
-#!RemoteAsset
+#!RemoteAsset:  sha256:7fbebaf3e224db6f9ad811369790937cb34854dda60a0e7a0a6002368c360613
 Source0:        https://github.com/sagikazarmark/locafero/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -36,4 +36,4 @@ from go-finder (https://github.com/sagikazarmark/go-finder).
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

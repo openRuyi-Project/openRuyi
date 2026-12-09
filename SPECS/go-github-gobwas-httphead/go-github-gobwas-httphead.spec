@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Tiny HTTP header value parsing library in go.
 License:        MIT
 URL:            https://github.com/gobwas/httphead
-#!RemoteAsset
+#!RemoteAsset:  sha256:7977c8a5b9a8301f7202228b18a11a698d5e470886e3d6d99b3979a131719a08
 Source0:        https://github.com/gobwas/httphead/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ compatible header value grammars.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

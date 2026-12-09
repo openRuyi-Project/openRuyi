@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        [Go] Package of validators and sanitizers for strings, numerics, slices and structs
 License:        MIT
 URL:            https://github.com/asaskevich/govalidator
-#!RemoteAsset
+#!RemoteAsset:  sha256:fcdc54daf9eb14374e42c44cd9dcf5c004d865decbddb7174028fb2e8676e199
 Source0:        https://github.com/asaskevich/govalidator/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ collections. Based on validator.js.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

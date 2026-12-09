@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Get hash values for arbitrary values in Go (golang).
 License:        MIT
 URL:            https://github.com/mitchellh/hashstructure
-#!RemoteAsset
+#!RemoteAsset:  sha256:3c6781f06d145547a3f08e365ee43c8c47b24d89baf1bc61bc971910f7fe4bbc
 Source0:        https://github.com/mitchellh/hashstructure/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -36,4 +36,4 @@ and so on.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        A powerful little TUI framework 🏗
 License:        MIT
 URL:            https://github.com/charmbracelet/bubbletea
-#!RemoteAsset
+#!RemoteAsset:  sha256:b9e2389ddb84a32b60a532ca27392b12c1819ecab3d07cd8bac2cd47ba320fef
 Source0:        https://github.com/charmbracelet/bubbletea/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -49,4 +49,4 @@ framerate-based renderer, mouse support, focus reporting and more.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

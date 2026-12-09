@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        cat - Because life's too short for ugly string building code.
 License:        MIT
 URL:            https://github.com/olekukonko/cat
-#!RemoteAsset
+#!RemoteAsset:  sha256:b28a29caebe87ba346704110307b6e5f038d07044456cdf22ce4314579b2a1e5
 Source0:        https://github.com/olekukonko/cat/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -45,4 +45,4 @@ clunky. cat makes string concatenation:
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

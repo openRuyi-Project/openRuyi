@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Golang library that provides a reader for the PDF format
 License:        BSD-3-Clause
 URL:            https://github.com/rsc/pdf
-#!RemoteAsset
+#!RemoteAsset:  sha256:0ab7875aefa95ea1663efe685c41f4047ac707e5594be1d3221dcb50f0f157cc
 Source0:        https://github.com/rsc/pdf/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -38,4 +38,4 @@ exposed by this package.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

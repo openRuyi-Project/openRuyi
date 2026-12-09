@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Errwrap is a Go (golang) library for wrapping and querying errors.
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/errwrap
-#!RemoteAsset
+#!RemoteAsset:  sha256:0d73891a7a179e50a142ac8832db97b17c792d29ae205b0e6aeedde4c43d51a4
 Source0:        https://github.com/hashicorp/errwrap/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -47,4 +47,4 @@ specific error is wrapped, and extracting that error.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

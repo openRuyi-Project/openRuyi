@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Easy SSH servers in Golang
 License:        BSD-3-Clause
 URL:            https://github.com/charmbracelet/ssh
-#!RemoteAsset
+#!RemoteAsset:  sha256:1280eca2a14782b5b23bdf96e77649af65ff66b5dda6924c9caaa0f5a8eaba99
 Source0:        https://github.com/charmbracelet/ssh/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -44,4 +44,4 @@ goal of the API was to make it as simple as using net/http,
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Generate random strings
 License:        BSD-3-Clause
 URL:            https://github.com/xyproto/randomstring
-#!RemoteAsset
+#!RemoteAsset:  sha256:40d0116f82406834f41f3f14fd3f64a88d985af3b78acb4749042fa9f764fffc
 Source0:        https://github.com/xyproto/randomstring/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ This package provides generate random strings.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go Assembler Formatter
 License:        MIT
 URL:            https://github.com/klauspost/asmfmt
-#!RemoteAsset
+#!RemoteAsset:  sha256:4bb6931aefcf105c0e0bc6d239845f6350aceba5b2b76e84c961ba8d100f8fc6
 Source0:        https://github.com/klauspost/asmfmt/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ your Go code.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

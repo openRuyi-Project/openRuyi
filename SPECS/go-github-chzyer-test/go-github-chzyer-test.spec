@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        A Go library designed to enhance testing capabilities.
 License:        MIT
 URL:            https://github.com/chzyer/test
-#!RemoteAsset
+#!RemoteAsset:  sha256:8334cb89595994e0bece08a0d9cc1a6c9cb491404fb67f7b1a008d3f2f24d910
 Source0:        https://github.com/chzyer/test/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ the efficiency and comprehensiveness of software testing.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

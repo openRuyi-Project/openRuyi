@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        float16 provides IEEE 754 half-precision format (binary16) with correct conversions to/from float32
 License:        MIT
 URL:            https://github.com/x448/float16
-#!RemoteAsset
+#!RemoteAsset:  sha256:2f8f03b3d972f14e1a5a33bab5d1539174e46c696bc91c5b8ac6d7f9036dde15
 Source0:        https://github.com/x448/float16/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -47,4 +47,4 @@ Lowercase "float16" refers to IEEE 754 binary16. And capitalized
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

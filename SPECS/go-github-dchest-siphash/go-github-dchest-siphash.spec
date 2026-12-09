@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go implementation of SipHash-2-4, a fast short-input PRF created by Jean-Philippe Aumasson and Daniel J. Bernstein.
 License:        CC0-1.0
 URL:            https://github.com/dchest/siphash
-#!RemoteAsset
+#!RemoteAsset:  sha256:abc354944874dd761abe22058e792fa6d454fad66bf6aaad84ddd892ababf5af
 Source0:        https://github.com/dchest/siphash/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,4 +31,4 @@ Philippe Aumasson and Daniel J. Bernstein
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

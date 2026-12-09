@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        C++ symbol name demangler written in Go
 License:        BSD-3-Clause
 URL:            https://github.com/ianlancetaylor/demangle
-#!RemoteAsset
+#!RemoteAsset:  sha256:884594e70f60932674b028565868a17432f8ab0db549ad0ee15fb934d7a8d0e7
 Source0:        https://github.com/ianlancetaylor/demangle/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ A Go package that can be used to demangle C++ and Rust symbol names.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

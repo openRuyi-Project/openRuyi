@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Raw ANSI sequence helpers
 License:        MIT
 URL:            https://github.com/muesli/ansi
-#!RemoteAsset
+#!RemoteAsset:  sha256:749079e68fb94288f256d2045af467e625dc0449a318085738e8f7afb69e115a
 Source0:        https://github.com/muesli/ansi/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ Raw ANSI sequence helpers
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

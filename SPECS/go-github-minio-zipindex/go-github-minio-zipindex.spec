@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Package for indexing zip files and storing a compressed index
 License:        Apache-2.0
 URL:            https://github.com/minio/zipindex
-#!RemoteAsset
+#!RemoteAsset:  sha256:035d2ea8253e5b7d4e03a006416d368c13844e02c28f3434db7fcd0946db9e2a
 Source0:        https://github.com/minio/zipindex/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -47,4 +47,4 @@ streaming format is added, this limit may be lifted.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

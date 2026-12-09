@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go package for reporting stat counts and values to StatHat
 License:        MIT
 URL:            https://github.com/stathat/go
-#!RemoteAsset
+#!RemoteAsset:  sha256:f409167ffa9841d2e6de4acf2a760b126d0bc899d3212a909b7741064b6ac6f3
 Source0:        https://github.com/stathat/go/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -35,4 +35,4 @@ for you.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

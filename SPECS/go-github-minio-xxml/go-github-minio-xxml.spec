@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Package xml implements a simple XML 1.0 parser that understands XML name spaces, extended support for control characters.
 License:        BSD-3-Clause
 URL:            https://github.com/minio/xxml
-#!RemoteAsset
+#!RemoteAsset:  sha256:9827a6acef917fe81d1258d1ff2ab2b49f275adaa26a05d0f430a4bce51e1eea
 Source0:        https://github.com/minio/xxml/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ following
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

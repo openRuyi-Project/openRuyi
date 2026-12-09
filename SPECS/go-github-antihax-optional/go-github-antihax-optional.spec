@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        optional parameters for go
 License:        MIT
 URL:            https://github.com/antihax/optional
-#!RemoteAsset
+#!RemoteAsset:  sha256:66bbacae9a6ecdc899c486f2fdfd828186e50e8600a000486779284edb7b0c37
 Source0:        https://github.com/antihax/optional/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -29,4 +29,4 @@ optional parameters for go
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

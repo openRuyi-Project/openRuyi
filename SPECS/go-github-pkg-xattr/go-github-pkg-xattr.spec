@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Extended attribute support for Go (linux + darwin + freebsd)
 License:        BSD-2-Clause
 URL:            https://github.com/pkg/xattr
-#!RemoteAsset
+#!RemoteAsset:  sha256:7ee212db399d1e3d9f75d6b92c7fdb4e87b8c0f263353f57b648045d83a061b3
 Source0:        https://github.com/pkg/xattr/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -35,4 +35,4 @@ Extended attribute support for Go (linux + darwin + freebsd + netbsd + solaris).
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

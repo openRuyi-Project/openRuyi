@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Asynchronous read-ahead for Go readers
 License:        MIT
 URL:            https://github.com/klauspost/readahead
-#!RemoteAsset
+#!RemoteAsset:  sha256:8e744b64b8f5782a4578ea430c22a9b10090b1f88c6bfdebe4aa7285194101f9
 Source0:        https://github.com/klauspost/readahead/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,4 +31,4 @@ This package will allow you to add readhead to any reader. This means a separate
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

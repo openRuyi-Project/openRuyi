@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Data structs and algorithms for clustering data observations and basic computations in n-dimensional spaces
 License:        MIT
 URL:            https://github.com/muesli/clusters
-#!RemoteAsset
+#!RemoteAsset:  sha256:4a2d6f3071aa041b5a9b76a2af11f89d8799f323fc7b4c996ee85acae37926ba
 Source0:        https://github.com/muesli/clusters/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ computations in n-dimensional spaces.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

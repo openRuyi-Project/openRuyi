@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A Go implementation of the 64-bit xxHash algorithm (XXH64)
 License:        MIT
 URL:            https://github.com/cespare/xxhash
-#!RemoteAsset
+#!RemoteAsset:  sha256:9418be390574092f0ca989b9ae2f5450270ead8125a635a100850b28c8c9c495
 Source0:        https://github.com/cespare/xxhash/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -40,4 +40,4 @@ faster than anything in the Go standard library.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

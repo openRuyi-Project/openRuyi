@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go package for dealing with maps, slices, JSON and other data.
 License:        MIT
 URL:            https://github.com/stretchr/objx
-#!RemoteAsset
+#!RemoteAsset:  sha256:a9b9e67520f89bfa3f2f9efdf14fe8ab77e558036cd82c21fa2af3b0d3de7e95
 Source0:        https://github.com/stretchr/objx/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -35,4 +35,4 @@ too much about type assertions, missing data, default values etc.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

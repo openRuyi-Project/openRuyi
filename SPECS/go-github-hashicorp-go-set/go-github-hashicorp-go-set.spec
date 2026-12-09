@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        The go-set package provides generic Set implementations for Go, including HashSet for types with a Hash() function and TreeSet for orderable data
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/go-set
-#!RemoteAsset
+#!RemoteAsset:  sha256:50f1e93939784da9dea1bf83cd6a3cb74e7deb0bde6c3033a946519a27171e91
 Source0:        https://github.com/hashicorp/go-set/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -43,4 +43,4 @@ is also possible if shallow equality is acceptable.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

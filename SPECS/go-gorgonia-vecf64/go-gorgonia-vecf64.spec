@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        package vecf64 provides common functions and methods for slices of float64
 License:        MIT
 URL:            https://github.com/gorgonia/vecf64
-#!RemoteAsset
+#!RemoteAsset:  sha256:2d925e457aba4c3c4c3198e87578ec212f1be1711b9151a7e86ad19aadbe9c0a
 Source0:        https://github.com/gorgonia/vecf64/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -36,4 +36,4 @@ This package provides common functions and methods for slices of float64
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

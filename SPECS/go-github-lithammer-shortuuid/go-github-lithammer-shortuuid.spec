@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A generator library for concise, unambiguous and URL-safe UUIDs
 License:        MIT
 URL:            https://github.com/lithammer/shortuuid
-#!RemoteAsset
+#!RemoteAsset:  sha256:7ede63e386da63a9da2e085e2a938079d4cd2e9de329024ea30f4838abb916fa
 Source0:        https://github.com/lithammer/shortuuid/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -35,4 +35,4 @@ Often, one needs to use non-sequential IDs in places where users will see them, 
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

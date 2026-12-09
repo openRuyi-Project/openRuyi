@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        An SSH key pair generator 🗝️
 License:        MIT
 URL:            https://github.com/charmbracelet/keygen
-#!RemoteAsset
+#!RemoteAsset:  sha256:3e69fa8a412f75d9d119f264033f22875228813140efa1a69746aca7ace22f34
 Source0:        https://github.com/charmbracelet/keygen/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ generating RSA, ECDSA, and Ed25519 keys.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

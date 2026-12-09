@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Functions for accessing "clean" Go http.Client values
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/go-cleanhttp
-#!RemoteAsset
+#!RemoteAsset:  sha256:091d90c479401bc9047454c25f91a97a6707e6a279ce778e4881cf6b0191a47f
 Source0:        https://github.com/hashicorp/go-cleanhttp/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ clients.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

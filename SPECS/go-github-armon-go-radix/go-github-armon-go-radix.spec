@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Golang implementation of Radix trees
 License:        MIT
 URL:            https://github.com/armon/go-radix
-#!RemoteAsset
+#!RemoteAsset:  sha256:9e5238a553708bccf930d1f9d0ce62ce30d92602b64ea248585ce06ec7bfee17
 Source0:        https://github.com/armon/go-radix/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ single Tree implementation, optimized for sparse nodes.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

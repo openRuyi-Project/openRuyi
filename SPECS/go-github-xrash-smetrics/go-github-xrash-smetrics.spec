@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        String metrics library written in Go.
 License:        MIT
 URL:            https://github.com/xrash/smetrics
-#!RemoteAsset
+#!RemoteAsset:  sha256:ac53198f0fc590581d0f7fd22f5371f3573e89b0c1ac84f3c9e0688ec85d335d
 Source0:        https://github.com/xrash/smetrics/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -38,4 +38,4 @@ distance, the Jaro-Winkler distance, and more.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

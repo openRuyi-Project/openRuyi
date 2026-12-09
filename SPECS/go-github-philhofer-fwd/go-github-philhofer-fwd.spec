@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Buffered Reader/Writer
 License:        MIT
 URL:            https://github.com/philhofer/fwd
-#!RemoteAsset
+#!RemoteAsset:  sha256:20bee5341bfa266dd17f7441adf49a9a5a46efc9ef2ce94897e503a4b407cac3
 Source0:        https://github.com/philhofer/fwd/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -43,4 +43,4 @@ directly.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

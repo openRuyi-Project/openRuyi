@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Combine one or more Go errors together
 License:        MIT
 URL:            https://github.com/uber-go/multierr
-#!RemoteAsset
+#!RemoteAsset:  sha256:8aa599cf7de733306cf8770f854f8a38e6c819b1ae4296f15e44b1e7c6698f34
 Source0:        https://github.com/uber-go/multierr/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ multierr allows combining one or more Go errors together.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

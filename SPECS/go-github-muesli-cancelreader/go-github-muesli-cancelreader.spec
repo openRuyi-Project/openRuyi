@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        A cancelable reader for Go
 License:        MIT
 URL:            https://github.com/muesli/cancelreader
-#!RemoteAsset
+#!RemoteAsset:  sha256:afd827ad56d7c567389a516ca005ea80d46ed1cbc17c5ec3ca144152f1ecfc5a
 Source0:        https://github.com/muesli/cancelreader/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ This package is based on the fantastic work of Erik Geiser
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

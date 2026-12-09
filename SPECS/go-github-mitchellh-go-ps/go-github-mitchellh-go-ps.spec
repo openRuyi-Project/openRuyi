@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Find, list, and inspect processes from Go (golang).
 License:        MIT
 URL:            https://github.com/mitchellh/go-ps
-#!RemoteAsset
+#!RemoteAsset:  sha256:c3ad0af6733915a83b54300427e6bca2a124bf16a5732c3f630b3ef53e4eef43
 Source0:        https://github.com/mitchellh/go-ps/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -36,4 +36,4 @@ tags, accessing DLL methods for Windows, cgo for Darwin, etc.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog
