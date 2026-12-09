@@ -36,8 +36,6 @@ BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/containers/ocicrypt) = %{version}
-
 Requires:       go
 Requires:       go-rpm-macros
 Requires:       go(github.com/ProtonMail/go-crypto)

@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/containerd/log)
 BuildRequires:  go(github.com/opencontainers/image-spec)
 
-Provides:       go(github.com/containerd/platforms) = %{version}
-
 Requires:       go(github.com/containerd/log)
 Requires:       go(github.com/opencontainers/image-spec)
 

@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  gcc
 BuildRequires:  pkgconfig(libqrencode)
 
-Provides:       go(rsc.io/qr) = %{version}
-
 %description
 Basic QR encoder.
 

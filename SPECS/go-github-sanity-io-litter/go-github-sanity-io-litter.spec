@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/sanity-io/litter) = %{version}
-
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/pmezard/go-difflib)
 Requires:       go(github.com/stretchr/testify)

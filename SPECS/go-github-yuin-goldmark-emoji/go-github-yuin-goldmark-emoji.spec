@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/yuin/goldmark)
 
-Provides:       go(github.com/yuin/goldmark-emoji) = %{version}
-
 Requires:       go(github.com/yuin/goldmark)
 
 %description

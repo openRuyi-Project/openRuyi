@@ -45,8 +45,6 @@ BuildRequires:  go(google.golang.org/genproto)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/google/martian/v3) = %{version}
-
 Requires:       go(github.com/golang/snappy)
 Requires:       go(golang.org/x/net)
 Requires:       go(google.golang.org/grpc)

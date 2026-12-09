@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/gofuzz)
 
-Provides:       go(github.com/gorilla/securecookie) = %{version}
-
 %description
 Securecookie encodes authenticated and optionally encrypted values for HTTP
 cookies in Go applications.

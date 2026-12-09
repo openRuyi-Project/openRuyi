@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pborman/indent) = %{version}
-
 %description
 The indent package indents lines of text with a prefix.  It supports
 indent blocks of text (string or []byte) as well as providing an

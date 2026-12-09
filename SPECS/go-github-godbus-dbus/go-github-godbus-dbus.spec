@@ -25,8 +25,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 dbus is a simple library that implements native Go client bindings for
 the D-Bus message bus system.

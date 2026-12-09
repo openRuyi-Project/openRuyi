@@ -26,8 +26,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(rsc.io/pdf) = %{version}
-
 %description
 This package exposes the simple structure along with some wrappers to
 extract basic information. If more complex information is needed, it

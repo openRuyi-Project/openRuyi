@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/wk8/go-ordered-map/v2)
 
-Provides:       go(github.com/karimkhaleel/jsonschema) = %{version}
-
 Requires:       go(github.com/wk8/go-ordered-map/v2)
 
 %description

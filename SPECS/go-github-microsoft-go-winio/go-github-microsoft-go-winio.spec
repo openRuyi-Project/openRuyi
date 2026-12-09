@@ -25,8 +25,6 @@ BuildRequires:  go(golang.org/x/mod)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(github.com/Microsoft/go-winio) = %{version}
-
 %description
 go-winio provides Windows I/O helpers for Go.
 

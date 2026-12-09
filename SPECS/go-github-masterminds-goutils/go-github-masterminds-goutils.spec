@@ -22,8 +22,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/Masterminds/goutils) = %{version}
-
 %description
 GoUtils provides users with utility functions to manipulate strings in
 various ways. It is a Go implementation of some string manipulation

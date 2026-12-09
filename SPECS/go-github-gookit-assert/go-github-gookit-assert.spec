@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gookit/assert) = %{version}
-
 %description
 Package gookit/assert provides some of the commonly
 used tool functions for assertions in Go unit tests.

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/decred/dcrd/crypto/blake256) = %{version}
-
 %description
 blake256 is the nested dcrd module that implements the BLAKE-256 hash.
 It is required by dcrec/secp256k1/v4.

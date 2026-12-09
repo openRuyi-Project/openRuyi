@@ -22,8 +22,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Concurrent-map provides a generic, sharded map with thread-safe access for Go.
 

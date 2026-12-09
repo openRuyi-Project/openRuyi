@@ -26,18 +26,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/internal/bitmap) = %{version}
-Provides:       go(%{go_import_path}/internal/buffer) = %{version}
-Provides:       go(%{go_import_path}/internal/debug) = %{version}
-Provides:       go(%{go_import_path}/internal/encoding) = %{version}
-Provides:       go(%{go_import_path}/internal/fake) = %{version}
-Provides:       go(%{go_import_path}/internal/frames) = %{version}
-Provides:       go(%{go_import_path}/internal/queue) = %{version}
-Provides:       go(%{go_import_path}/internal/shared) = %{version}
-Provides:       go(%{go_import_path}/internal/test) = %{version}
-Provides:       go(%{go_import_path}/internal/testconn) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 
 %description

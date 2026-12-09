@@ -23,8 +23,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/twitchyliquid64/golang-asm) = %{version}
-
 %description
 Golang-asm is a standalone library built from the Go compiler assembler with
 rewritten import paths. It exposes the assembler for use by other Go programs.

@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/miekg/dns)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/hashicorp/mdns) = %{version}
-
 Requires:       go(github.com/miekg/dns)
 Requires:       go(golang.org/x/net)
 

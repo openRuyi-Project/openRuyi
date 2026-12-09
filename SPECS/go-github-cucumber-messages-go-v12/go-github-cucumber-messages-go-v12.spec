@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/gofrs/uuid)
 BuildRequires:  go(github.com/gogo/protobuf)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/gofrs/uuid)
 Requires:       go(github.com/gogo/protobuf)
 

@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/go-logfmt/logfmt)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/exp)
 
-Provides:       go(charm.land/log/v2) = %{version}
-
 Requires:       go(charm.land/lipgloss/v2)
 Requires:       go(github.com/charmbracelet/colorprofile)
 Requires:       go(github.com/go-logfmt/logfmt)

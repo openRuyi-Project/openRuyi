@@ -24,8 +24,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(sigs.k8s.io/randfill) = %{version}
-
 %description
 This package provides helpers for filling Go values with random test data.
 

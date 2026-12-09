@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cenkalti/backoff) = %{version}
-
 %description
 This is a Go port of the exponential backoff algorithm from Google's
 HTTP Client Library for Java (https://github.com/google/google-http-java-

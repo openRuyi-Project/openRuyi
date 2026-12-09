@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-playground/assert/v2) = %{version}
-
 %description
 Package assert is a Basic Assertion library used along side native go
 testing

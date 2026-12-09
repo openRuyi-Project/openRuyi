@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 # mighty is used only by the test suite.
 BuildRequires:  go(github.com/icza/mighty)
 
-Provides:       go(github.com/icza/backscanner) = %{version}
-
 %description
 Backscanner is a Go package that scans lines from an input source in reverse
 order.

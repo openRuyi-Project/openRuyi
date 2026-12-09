@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/xiang90/probing) = %{version}
-
 %description
 Library for simple probing via HTTP.
 

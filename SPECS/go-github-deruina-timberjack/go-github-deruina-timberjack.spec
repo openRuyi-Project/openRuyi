@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/fortytw2/leaktest)
 BuildRequires:  go(github.com/klauspost/compress)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/klauspost/compress)
 
 %description

@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/sabhiram/go-gitignore) = %{version}
-
 %description
 go-gitignore parses gitignore rules and matches file paths against ignore patterns
 in Go.

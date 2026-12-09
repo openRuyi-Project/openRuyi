@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/ulikunitz/xz) = %{version}
-
 %description
 This Go language package supports the reading and writing of xz compressed streams.
 It includes also a gxz command for compressing and decompressing data. The package

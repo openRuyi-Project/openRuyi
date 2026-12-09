@@ -32,8 +32,6 @@ BuildRequires:  go(yunion.io/x/pkg/util/regutils)
 BuildRequires:  go(yunion.io/x/pkg/util/timeutils)
 BuildRequires:  go(yunion.io/x/pkg/utils)
 
-Provides:       go(yunion.io/x/jsonutils) = %{version}
-
 Requires:       go(github.com/ghodss/yaml)
 Requires:       go(golang.org/x/text)
 Requires:       go(yunion.io/x/log)

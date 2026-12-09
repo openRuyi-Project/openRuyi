@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Maphash exposes Go's optimized runtime hashing for values of any comparable
 type, using hardware acceleration when available.

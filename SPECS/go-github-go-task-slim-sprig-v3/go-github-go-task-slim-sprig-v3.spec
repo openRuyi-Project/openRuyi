@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-task/slim-sprig/v3) = %{version}
-
 %description
 This package provides the Go library github.com/go-task/slim-sprig/v3.
 

@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/google/deck)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/google/certtostore) = %{version}
-
 Requires:       go(golang.org/x/crypto)
 Requires:       go(golang.org/x/sys)
 

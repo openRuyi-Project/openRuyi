@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/woodsbury/decimal128) = %{version}
-
 %description
 Package decimal128 provides a 128-bit decimal floating point type.
 

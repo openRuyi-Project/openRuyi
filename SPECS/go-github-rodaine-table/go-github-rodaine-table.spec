@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/rodaine/table) = %{version}
-
 Requires:       go(github.com/mattn/go-runewidth)
 
 %description

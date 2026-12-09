@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Package env marshals and unmarshals environment variables using Go struct
 field tags.

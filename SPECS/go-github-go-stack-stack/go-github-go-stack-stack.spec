@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-stack/stack) = %{version}
-
 %description
 Call stack capture and formatting for Go.
 

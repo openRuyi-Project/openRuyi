@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/spf13/cobra)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/checkpoint-restore/go-criu/v8) = %{version}
-
 Requires:       go(github.com/aperturerobotics/protobuf-go-lite)
 Requires:       go(github.com/spf13/cobra)
 Requires:       go(golang.org/x/sys)

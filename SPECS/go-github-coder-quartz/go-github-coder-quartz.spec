@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/coder/quartz) = %{version}
-
 %description
 Quartz provides controllable clocks for fast, deterministic tests of time-based
 Go code.

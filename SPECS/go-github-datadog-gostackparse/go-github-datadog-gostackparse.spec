@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Gostackparse efficiently parses textual goroutine stack traces emitted by
 panic and runtime/debug.Stack into structured Go values.

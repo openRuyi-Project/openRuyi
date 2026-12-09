@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/moby/spdystream) = %{version}
-
 %description
 spdystream provides stream multiplexing over SPDY connections.
 

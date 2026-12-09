@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kataras/jwt) = %{version}
-
 %description
 Zero-dependency lighweight, fast and simple JWT & JWKS
 implementation written in Go. This package was designed

@@ -31,8 +31,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(go.yaml.in/yaml/v4)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/pb33f/ordered-map/v2) = %{version}
-
 Requires:       go(github.com/bahlo/generic-list-go)
 Requires:       go(github.com/buger/jsonparser)
 Requires:       go(go.yaml.in/yaml/v4)

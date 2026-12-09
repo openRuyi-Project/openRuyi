@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/time)
 
-Provides:       go(github.com/go-resty/resty/v2) = %{version}
-
 Requires:       go(golang.org/x/net)
 
 %description

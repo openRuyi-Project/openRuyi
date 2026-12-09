@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/go-test/deep)
 BuildRequires:  go(github.com/gorilla/websocket)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/slack-go/slack) = %{version}
-
 Requires:       go(github.com/gorilla/websocket)
 
 %description

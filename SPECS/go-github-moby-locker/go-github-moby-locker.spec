@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/moby/locker) = %{version}
-
 %description
 locker provides a mechanism for creating per-key finer-grained locking in Go.
 

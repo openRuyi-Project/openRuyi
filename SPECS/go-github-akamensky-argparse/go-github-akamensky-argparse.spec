@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/akamensky/argparse) = %{version}
-
 %description
 Argparse is an argument parser for Go command-line applications. It supports
 positional arguments, flags, commands, validation, and generated help output.

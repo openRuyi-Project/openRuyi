@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/zeebo/assert) = %{version}
-
 %description
 This is a helper package intended to help with testing golang packages.
 

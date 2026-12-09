@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/valyala/bytebufferpool) = %{version}
-
 %description
 An implementation of a pool of byte buffers with
 anti-memory-waste protection.

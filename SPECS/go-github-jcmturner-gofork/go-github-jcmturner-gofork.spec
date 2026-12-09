@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/jcmturner/gofork) = %{version}
-
 %description
 Gofork contains compatibility forks of Go standard-library packages used by
 the jcmturner Kerberos libraries.

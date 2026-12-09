@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/russross/blackfriday)
-
 %description
 Blackfriday is a Markdown
 (https://daringfireball.net/projects/markdown/) processor implemented in

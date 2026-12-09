@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(gopkg.in/inf.v0) = %{version}
-
 %description
 Package inf (type inf.Dec) implements "infinite-precision" decimal arithmetic.
 

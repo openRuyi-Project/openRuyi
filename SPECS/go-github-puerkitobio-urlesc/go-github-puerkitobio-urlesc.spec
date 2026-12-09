@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/PuerkitoBio/urlesc) = %{version}
-
 %description
 URL escaping utilities for Go.
 

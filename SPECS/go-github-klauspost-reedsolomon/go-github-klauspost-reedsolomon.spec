@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/klauspost/cpuid/v2)
 
-Provides:       go(github.com/klauspost/reedsolomon) = %{version}
-
 %description
 Reed-Solomon Erasure Coding in Go, with speeds exceeding 1GB/s/cpu core implemented in pure Go.
 

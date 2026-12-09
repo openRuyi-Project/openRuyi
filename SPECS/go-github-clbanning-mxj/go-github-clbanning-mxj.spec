@@ -26,9 +26,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/x2j-wrapper) = %{version}
-
 %description
 mxj encodes and decodes XML and JSON values as Go maps and supports querying
 and modifying values by key path.

@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 # For timezone tests.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/robfig/cron/v3) = %{version}
-
 %description
 Cron spec parser and job runner for Go.
 

@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(github.com/henvic/httpretty) = %{version}
-
 %description
 Package httpretty prints the HTTP requests of your Go programs pretty on
 your terminal screen. It is mostly inspired in curl

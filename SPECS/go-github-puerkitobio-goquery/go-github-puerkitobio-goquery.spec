@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/andybalholm/cascadia)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/andybalholm/cascadia)
 Requires:       go(golang.org/x/net)
 

@@ -27,8 +27,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/olekukonko/ts) = %{version}
-
 %description
 Simple go Application to get Terminal Size. So Many Implementations do
 not support windows but ts has full windows support.

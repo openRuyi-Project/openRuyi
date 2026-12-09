@@ -24,8 +24,6 @@ BuildOption(check):  -skip '^(TestJSONRawMessage|TestJSONRawMessageWithTag|TestJ
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/brianvoe/gofakeit/v7) = %{version}
-
 %description
 Random data generator written in go
 

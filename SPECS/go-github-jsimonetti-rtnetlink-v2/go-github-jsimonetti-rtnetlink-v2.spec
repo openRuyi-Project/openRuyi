@@ -29,8 +29,6 @@ BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/mdlayher/netlink)
 Requires:       go(github.com/mdlayher/socket)
 Requires:       go(golang.org/x/net)

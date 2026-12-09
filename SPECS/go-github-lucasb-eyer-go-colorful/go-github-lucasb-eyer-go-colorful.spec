@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/lucasb-eyer/go-colorful) = %{version}
-
 %description
 A library for playing with colors in Go. Supports Go 1.13 onwards.
 

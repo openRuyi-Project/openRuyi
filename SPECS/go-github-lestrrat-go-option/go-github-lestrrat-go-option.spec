@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/lestrrat-go/option) = %{version}
-
 %description
 option provides a reusable identifier-and-value tuple used to implement
 variadic optional parameters without exported config structs.

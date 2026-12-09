@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(maunium.net/go/mauflag) = %{version}
-
 %description
 Command-line argument parser for Go supporting short and long flags,
 default values, chained flags and custom value types.

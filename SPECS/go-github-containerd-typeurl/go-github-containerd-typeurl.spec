@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(github.com/gogo/protobuf)
 
-Provides:       go(github.com/containerd/typeurl) = %{version}
-
 Requires:       go(google.golang.org/protobuf)
 
 %description

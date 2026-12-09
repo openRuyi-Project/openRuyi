@@ -30,8 +30,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/boombuler/barcode)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/ruudk/golang-pdf417) = %{version}
-
 Requires:       go(github.com/boombuler/barcode)
 Requires:       go(github.com/stretchr/testify)
 

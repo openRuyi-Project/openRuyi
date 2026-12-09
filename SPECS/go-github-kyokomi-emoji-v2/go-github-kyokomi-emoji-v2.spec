@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kyokomi/emoji/v2) = %{version}
-
 %description
 emoji provides emoji support for Go, turning :emoji: aliases into their Unicode characters.
 

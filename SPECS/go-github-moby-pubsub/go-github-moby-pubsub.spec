@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/moby/pubsub) = %{version}
-
 %description
 pubsub is a simple, generic publish/subscribe package for Go.
 

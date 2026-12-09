@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/lyft/protoc-gen-star/v2) = %{version}
-
 Requires:       go(github.com/spf13/afero)
 Requires:       go(github.com/stretchr/testify)
 Requires:       go(golang.org/x/tools)

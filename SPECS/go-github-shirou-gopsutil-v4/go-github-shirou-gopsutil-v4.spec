@@ -40,8 +40,6 @@ BuildRequires:  go(github.com/yusufpapurcu/wmi)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/ebitengine/purego)
 Requires:       go(github.com/lufia/plan9stats)
 Requires:       go(github.com/power-devops/perfstat)

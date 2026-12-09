@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/opencontainers/image-spec)
 
-Provides:       go(github.com/containerd/plugin) = %{version}
-
 Requires:       go(github.com/opencontainers/image-spec)
 
 %description

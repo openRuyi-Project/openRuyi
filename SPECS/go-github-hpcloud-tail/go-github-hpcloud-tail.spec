@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hpcloud/tail) = %{version}
-
 %description
 A Go package striving to emulate the features of the BSD tail program.
 

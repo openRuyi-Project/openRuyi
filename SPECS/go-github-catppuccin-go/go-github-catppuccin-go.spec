@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/catppuccin/go) = %{version}
-
 %description
 Soothing pastel Catppuccin color palettes (Latte, Frappe, Macchiato, and Mocha)
 exposed as a Go library.

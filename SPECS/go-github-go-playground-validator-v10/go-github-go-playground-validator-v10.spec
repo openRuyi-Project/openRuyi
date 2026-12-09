@@ -33,8 +33,6 @@ BuildRequires:  go(golang.org/x/text)
 # For tests.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/go-playground/validator/v10) = %{version}
-
 Requires:       go(github.com/gabriel-vasile/mimetype)
 Requires:       go(github.com/go-playground/assert/v2)
 Requires:       go(github.com/go-playground/locales)

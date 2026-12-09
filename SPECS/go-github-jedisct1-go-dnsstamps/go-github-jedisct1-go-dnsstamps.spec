@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/jedisct1/go-dnsstamps) = %{version}
-
 %description
 DNS Stamps library for Go.
 

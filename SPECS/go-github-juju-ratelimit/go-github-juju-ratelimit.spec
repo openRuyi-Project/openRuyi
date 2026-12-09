@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(gopkg.in/check.v1)
 
-Provides:       go(github.com/juju/ratelimit) = %{version}
-
 %description
 ratelimit is an efficient token-bucket implementation for limiting
 the rate of arbitrary events.

@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/exponent-io/jsonpath) = %{version}
-
 %description
 This library evaluates paths in JSON streams and supports seeking
 and scanning matching values.

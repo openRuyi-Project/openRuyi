@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/fatih/color)
 BuildRequires:  go(github.com/mattn/go-runewidth)
 
-Provides:       go(github.com/gosuri/uitable) = %{version}
-
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/mattn/go-runewidth)
 

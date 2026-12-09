@@ -25,8 +25,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-errors/errors) = %{version}
-
 %description
 Package errors adds stacktrace support to errors in go.
 

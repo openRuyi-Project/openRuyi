@@ -24,8 +24,6 @@ BuildOption(check):  -gcflags=all=-l
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 The logging package implements configurable loggers and backends for Go.
 

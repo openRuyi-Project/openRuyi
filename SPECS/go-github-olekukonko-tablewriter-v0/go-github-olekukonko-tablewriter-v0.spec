@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/mattn/go-runewidth)
 
 Conflicts:      go(github.com/olekukonko/tablewriter) >= 1.0.0
 
-Provides:       go(github.com/olekukonko/tablewriter) = %{version}
-
 Requires:       go(github.com/mattn/go-runewidth)
 
 %description

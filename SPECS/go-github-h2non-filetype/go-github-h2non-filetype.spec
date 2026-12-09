@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/h2non/filetype) = %{version}
-
 %description
 Filetype is a dependency-free Go package that infers file and MIME types from
 magic number signatures. It supports extension and MIME lookup as well as

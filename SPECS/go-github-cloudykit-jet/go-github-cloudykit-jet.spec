@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/CloudyKit/fastprinter)
 
-Provides:       go(github.com/CloudyKit/jet) = %{version}
-
 %description
 Jet is a template engine developed to be easy to use, powerful, dynamic,
 yet secure and very fast.

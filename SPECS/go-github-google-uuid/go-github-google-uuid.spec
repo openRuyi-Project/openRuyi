@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/google/uuid) = %{version}
-
 %description
 The uuid package generates and inspects UUIDs based on RFC 9562
 (https://datatracker.ietf.org/doc/html/rfc9562) and DCE 1.1:

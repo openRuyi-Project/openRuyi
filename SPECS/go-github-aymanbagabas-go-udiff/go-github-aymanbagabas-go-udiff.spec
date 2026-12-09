@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/aymanbagabas/go-udiff) = %{version}
-
 %description
 Micro diff (µDiff) is a Go library that implements the Myers'
 (http://www.xmailserver.org/diff2.pdf) diffing algorithm. It aims to

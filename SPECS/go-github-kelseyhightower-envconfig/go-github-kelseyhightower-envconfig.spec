@@ -23,8 +23,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 envconfig populates Go structs from environment variables. It supports
 struct tags, default and required values, embedded structs, collections,

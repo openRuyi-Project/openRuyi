@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/lann/ps)
 
-Provides:       go(github.com/lann/builder) = %{version}
-
 Requires:       go(github.com/lann/ps)
 
 %description

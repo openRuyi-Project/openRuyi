@@ -35,8 +35,6 @@ BuildRequires:  go(gopkg.in/yaml.v2)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/goccy/go-yaml) = %{version}
-
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/mattn/go-colorable)
 

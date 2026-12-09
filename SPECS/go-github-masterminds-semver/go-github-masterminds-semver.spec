@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/Masterminds/semver) = %{version}
-
 %description
 Semantic version parsing and constraints for Go.
 

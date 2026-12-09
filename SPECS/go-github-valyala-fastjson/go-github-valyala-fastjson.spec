@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/valyala/fastjson) = %{version}
-
 %description
 fastjson is a fast JSON parser and validator for Go.
 

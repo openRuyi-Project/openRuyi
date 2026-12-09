@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/rogpeppe/fastuuid) = %{version}
-
 %description
 Package fastuuid provides fast UUID generation of 192 bit universally
 unique identifiers.

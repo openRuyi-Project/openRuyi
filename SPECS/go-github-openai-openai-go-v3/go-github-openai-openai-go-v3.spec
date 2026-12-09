@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/invopop/jsonschema)
 BuildRequires:  go(github.com/tidwall/gjson)
 BuildRequires:  go(github.com/tidwall/sjson)
 
-Provides:       go(github.com/openai/openai-go/v3) = %{version}
-
 Requires:       go(github.com/Azure/azure-sdk-for-go)
 Requires:       go(github.com/invopop/jsonschema)
 Requires:       go(github.com/tidwall/gjson)

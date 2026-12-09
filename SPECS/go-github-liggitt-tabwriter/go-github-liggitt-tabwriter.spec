@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/liggitt/tabwriter) = %{version}
-
 %description
 This library extends Go's text/tabwriter with remembered column widths
 that can be reused after flushing or transferred between writers.

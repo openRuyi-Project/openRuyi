@@ -26,8 +26,6 @@ BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/mdlayher/socket) = %{version}
-
 Requires:       go(golang.org/x/net)
 Requires:       go(golang.org/x/sync)
 Requires:       go(golang.org/x/sys)

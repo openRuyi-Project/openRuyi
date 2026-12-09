@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/bitly/go-simplejson)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/basgys/goxml2json) = %{version}
-
 Requires:       go(golang.org/x/net)
 
 %description

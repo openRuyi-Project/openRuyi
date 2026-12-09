@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/alecthomas/repr) = %{version}
-
 %description
 Python's repr() for Go
 

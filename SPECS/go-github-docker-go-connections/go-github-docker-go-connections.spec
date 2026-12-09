@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/docker/go-connections) = %{version}
-
 %description
 go-connections provides common package to work with network connections.
 

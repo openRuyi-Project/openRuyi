@@ -20,9 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go >= 1.16
 BuildRequires:  go-rpm-macros
 
-# Export the source module roots and every installed Go package.
-Provides:       go(github.com/go-toolsmith/typep) = %{version}
-
 %description
 Predicates for Go type information. This package contains the complete
 upstream repository sources and tests.

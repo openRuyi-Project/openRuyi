@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/xdg/stringprep)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/xdg/scram) = %{version}
-
 Requires:       go(github.com/xdg/stringprep)
 Requires:       go(golang.org/x/crypto)
 

@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/sergi/go-diff)
 
-Provides:       go(github.com/andreyvit/diff) = %{version}
-
 Requires:       go(github.com/sergi/go-diff)
 
 %description

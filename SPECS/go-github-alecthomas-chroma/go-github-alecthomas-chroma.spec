@@ -35,8 +35,6 @@ BuildRequires:  go(github.com/mattn/go-colorable)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/dlclark/regexp2)
 
 %description

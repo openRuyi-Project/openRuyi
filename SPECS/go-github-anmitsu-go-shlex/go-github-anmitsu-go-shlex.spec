@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/anmitsu/go-shlex) = %{version}
-
 %description
 go-shlex is a library to make a lexical analyzer like Unix shell for Go.
 

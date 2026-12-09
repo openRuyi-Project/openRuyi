@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang/protobuf)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/golang/groupcache) = %{version}
-
 Requires:       go(github.com/golang/protobuf)
 Requires:       go(google.golang.org/protobuf)
 

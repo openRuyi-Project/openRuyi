@@ -32,8 +32,6 @@ BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/ameshkov/dnscrypt/v2) = %{version}
-
 Requires:       go(github.com/AdguardTeam/golibs)
 Requires:       go(github.com/ameshkov/dnsstamps)
 Requires:       go(github.com/jessevdk/go-flags)

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/go-testing-interface) = %{version}
-
 %description
 go-testing-interface is a Go library that exports an interface that
 *testing.T implements as well as a runtime version you can use in its

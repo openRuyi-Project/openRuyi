@@ -24,8 +24,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/petermattis/goid) = %{version}
-
 %description
 Goid is a Go library for programmatically retrieving the identifier of the
 currently executing goroutine across supported Go versions and architectures.

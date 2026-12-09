@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/shoenig/test)
 
-Provides:       go(github.com/shoenig/go-m1cpu) = %{version}
-
 %description
 go-m1cpu reports performance and efficiency core frequencies for Apple
 Silicon CPUs. The implementation uses IOKit through CGO and is Darwin

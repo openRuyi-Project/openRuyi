@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gobwas/httphead) = %{version}
-
 %description
 This library contains low-level functions for scanning HTTP RFC2616
 compatible header value grammars.

@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/tidwall/gjson)
 BuildRequires:  go(github.com/tidwall/pretty)
 
-Provides:       go(github.com/tidwall/sjson) = %{version}
-
 Requires:       go(github.com/tidwall/gjson)
 Requires:       go(github.com/tidwall/pretty)
 

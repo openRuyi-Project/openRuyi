@@ -39,8 +39,6 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(go.uber.org/zap)
 BuildRequires:  go(go.uber.org/zap/zapcore)
 
-Provides:       go(github.com/tencent-connect/botgo) = %{version}
-
 Requires:       go(github.com/go-redis/redis/v8)
 Requires:       go(github.com/go-resty/resty/v2)
 Requires:       go(github.com/google/uuid)

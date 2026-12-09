@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mattn/go-localereader) = %{version}
-
 %description
 go-localereader decodes Windows ACP/code-page input into UTF-8.
 cmd/acptee is a sample program, not the library.

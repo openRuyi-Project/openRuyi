@@ -25,8 +25,6 @@ BuildOption(prep):  -n mighty-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/icza/mighty) = %{version}
-
 %description
 Mighty is a lightweight extension to Go's testing package that removes
 repetitive assertion code while keeping tests readable.

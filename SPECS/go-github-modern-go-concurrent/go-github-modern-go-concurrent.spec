@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/modern-go/concurrent) = %{version}
-
 %description
 This package provides concurrency utilities
 

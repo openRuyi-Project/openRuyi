@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/xyproto/randomstring) = %{version}
-
 %description
 This package provides generate random strings.
 

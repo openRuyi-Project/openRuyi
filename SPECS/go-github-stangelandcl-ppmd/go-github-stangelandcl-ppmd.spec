@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/stangelandcl/ppmd) = %{version}
-
 %description
 PPMD variant H with 7-zip extensions decompressor for go.
 

@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/unrolled/secure) = %{version}
-
 %description
 secure is HTTP middleware that sets security headers such as CSP,
 HSTS, and XSS protection.

@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/xlab/treeprint) = %{version}
-
 %description
 Treeprint renders Go data structures as predictable, Unicode-friendly ASCII
 trees.

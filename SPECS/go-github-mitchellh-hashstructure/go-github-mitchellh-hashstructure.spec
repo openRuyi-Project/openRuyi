@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/hashstructure) = %{version}
-
 %description
 hashstructure is a Go library for creating a unique hash value for
 arbitrary values in Go.

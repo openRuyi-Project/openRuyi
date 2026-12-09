@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/Azure/go-ntlmssp) = %{version}
-
 %description
 go-ntlmssp implements NTLMv2 authentication over HTTP. It covers
 authentication only, not key exchange or encryption, and uses Unicode

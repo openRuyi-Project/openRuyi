@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/rs/zerolog)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/natefinch/lumberjack.v2)
 
-Provides:       go(go.mau.fi/zeroconfig) = %{version}
-
 Requires:       go(github.com/rs/zerolog)
 Requires:       go(gopkg.in/natefinch/lumberjack.v2)
 

@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/mattn/go-pointer)
 
-Provides:       go(github.com/tree-sitter/go-tree-sitter) = %{version}
-
 Requires:       go(github.com/mattn/go-pointer)
 
 %description

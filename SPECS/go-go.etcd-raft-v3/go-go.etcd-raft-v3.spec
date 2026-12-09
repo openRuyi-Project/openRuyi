@@ -25,8 +25,6 @@ BuildRequires:  go(google.golang.org/protobuf/proto)
 BuildRequires:  go(google.golang.org/protobuf/reflect)
 BuildRequires:  go(google.golang.org/protobuf/runtime)
 
-Provides:       go(go.etcd.io/raft/v3) = %{version}
-
 Requires:       go(github.com/cockroachdb/datadriven)
 Requires:       go(github.com/stretchr/testify)
 Requires:       go(google.golang.org/protobuf/proto)

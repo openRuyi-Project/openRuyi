@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Clockwork provides a clock interface and a controllable fake clock for
 deterministic tests of time-dependent Go code.

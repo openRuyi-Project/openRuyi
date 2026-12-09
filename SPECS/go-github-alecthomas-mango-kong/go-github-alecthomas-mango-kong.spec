@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/alecthomas/kong)
 BuildRequires:  go(github.com/muesli/mango)
 BuildRequires:  go(github.com/muesli/roff)
 
-Provides:       go(github.com/alecthomas/mango-kong) = %{version}
-
 Requires:       go(github.com/alecthomas/kong)
 Requires:       go(github.com/muesli/mango)
 Requires:       go(github.com/muesli/roff)

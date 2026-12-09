@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/VividCortex/ewma) = %{version}
-
 %description
 ewma implements exponentially weighted moving averages, used by the
 mpb progress-bar library.

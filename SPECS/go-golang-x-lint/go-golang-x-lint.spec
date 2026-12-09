@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(golang.org/x/lint) = %{version}
-
 Requires:       go(golang.org/x/tools)
 
 %description

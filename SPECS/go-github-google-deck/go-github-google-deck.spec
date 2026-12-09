@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/golang/glog)
 BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/google/deck) = %{version}
-
 Requires:       go(github.com/golang/glog)
 Requires:       go(golang.org/x/sys)
 

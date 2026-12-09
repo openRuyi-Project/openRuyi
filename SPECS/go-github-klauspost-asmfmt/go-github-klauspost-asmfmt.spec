@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/klauspost/asmfmt) = %{version}
-
 %description
 This will format your assembler code in a similar way that gofmt formats
 your Go code.

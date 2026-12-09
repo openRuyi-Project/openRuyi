@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(go.uber.org/zap)
 BuildRequires:  go(go.uber.org/multierr)
 
-Provides:       go(github.com/go-logr/zapr) = %{version}
-
 Requires:       go(github.com/go-logr/logr)
 Requires:       go(go.uber.org/zap)
 

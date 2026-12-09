@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This library queries the DigitalOcean metadata API for information about
 a Droplet, including its network configuration, region, and user data.

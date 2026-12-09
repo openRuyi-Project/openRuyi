@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/spf13/pflag) = %{version}
-
 %description
 pflag is a drop-in replacement for Go's flag package, implementing
 POSIX/GNU-style --flags.

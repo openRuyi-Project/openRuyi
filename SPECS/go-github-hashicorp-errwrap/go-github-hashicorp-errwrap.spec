@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/errwrap) = %{version}
-
 %description
 errwrap is a package for Go that formalizes the pattern of wrapping
 errors and checking if an error contains another error.

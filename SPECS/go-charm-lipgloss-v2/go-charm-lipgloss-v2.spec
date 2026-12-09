@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/clipperhouse/displaywidth)
 BuildRequires:  go(github.com/lucasb-eyer/go-colorful)
 BuildRequires:  go(github.com/rivo/uniseg)
 
-Provides:       go(charm.land/lipgloss/v2) = %{version}
-
 Requires:       go(github.com/charmbracelet/colorprofile)
 Requires:       go(github.com/charmbracelet/ultraviolet)
 Requires:       go(github.com/charmbracelet/x)

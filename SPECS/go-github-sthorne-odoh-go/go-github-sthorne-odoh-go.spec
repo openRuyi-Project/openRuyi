@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/cisco/go-hpke)
 
-Provides:       go(github.com/sthorne/odoh-go) = %{version}
-
 Requires:       go(github.com/cisco/go-hpke)
 
 %description

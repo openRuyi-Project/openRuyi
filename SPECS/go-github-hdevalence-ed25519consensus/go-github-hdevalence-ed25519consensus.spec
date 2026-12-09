@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go(filippo.io/edwards25519)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(filippo.io/edwards25519)
 
 %description

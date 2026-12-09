@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/lestrrat-go/blackmagic) = %{version}
-
 %description
 blackmagic contains small reflect-based helpers used by lestrrat-go
 libraries to assign optional field values.

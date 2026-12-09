@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/olekukonko/cat)
 
-Provides:       go(github.com/olekukonko/ll) = %{version}
-
 Requires:       go(github.com/olekukonko/cat)
 
 %description

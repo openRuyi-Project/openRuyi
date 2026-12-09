@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/spf13/afero)
 
-Provides:       go(github.com/sagikazarmark/locafero) = %{version}
-
 Requires:       go(github.com/spf13/afero)
 
 %description

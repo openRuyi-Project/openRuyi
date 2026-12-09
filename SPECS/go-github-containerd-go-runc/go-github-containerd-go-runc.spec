@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(github.com/sirupsen/logrus)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/containerd/go-runc) = %{version}
-
 Requires:       go(github.com/containerd/console)
 Requires:       go(github.com/opencontainers/runtime-spec)
 Requires:       go(github.com/pkg/errors)

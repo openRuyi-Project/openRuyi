@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/xrash/smetrics)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/urfave/cli/v2) = %{version}
-
 Requires:       go(github.com/BurntSushi/toml)
 Requires:       go(github.com/cpuguy83/go-md2man/v2)
 Requires:       go(github.com/xrash/smetrics)

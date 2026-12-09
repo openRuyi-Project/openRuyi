@@ -61,8 +61,6 @@ BuildRequires:  go(sigs.k8s.io/json)
 BuildRequires:  go(sigs.k8s.io/randfill)
 BuildRequires:  go(sigs.k8s.io/structured-merge-diff/v6)
 
-Provides:       go(k8s.io/code-generator) = %{version}
-
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(github.com/google/gnostic-models)
 Requires:       go(github.com/google/go-cmp)

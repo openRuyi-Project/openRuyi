@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/xtgo/set) = %{version}
-
 %description
 Package set provides type-safe, polymorphic mathematical set operations
 that operate on any sort.Interface implementation.

@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/kylelemons/godebug)
 
-Provides:       go(github.com/sahilm/fuzzy) = %{version}
-
 Requires:       go(github.com/kylelemons/godebug)
 
 %description

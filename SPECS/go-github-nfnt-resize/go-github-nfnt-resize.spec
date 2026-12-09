@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/nfnt/resize) = %{version}
-
 %description
 Image resizing for the Go programming language with
 common interpolation methods.

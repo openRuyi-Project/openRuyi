@@ -22,8 +22,6 @@ BuildOption(check):  --skip TestParsesEnv
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/caarlos0/env/v11) = %{version}
-
 %description
 A simple, zero-dependency Go library for parsing environment variables into structs.
 

@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/AlecAivazis/survey/v2) = %{version}
-
 Requires:       go(github.com/kballard/go-shellquote)
 Requires:       go(github.com/mgutz/ansi)
 Requires:       go(golang.org/x/term)

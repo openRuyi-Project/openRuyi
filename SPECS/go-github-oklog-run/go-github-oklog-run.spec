@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/oklog/run) = %{version}
-
 %description
 run.Group coordinates goroutine lifecycles by running multiple actors,
 interrupting the rest when one exits, and waiting for all actors to return.

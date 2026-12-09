@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/pion/logging)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/pion/transport/v3) = %{version}
-
 Requires:       go(github.com/pion/logging)
 Requires:       go(golang.org/x/net)
 

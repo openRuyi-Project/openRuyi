@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(github.com/gobuffalo/packr/v2) = %{version}
-
 Requires:       go(github.com/gobuffalo/envy)
 Requires:       go(github.com/gobuffalo/logger)
 Requires:       go(github.com/gobuffalo/packd)

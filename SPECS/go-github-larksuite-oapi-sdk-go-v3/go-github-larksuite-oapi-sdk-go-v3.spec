@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gogo/protobuf)
 BuildRequires:  go(github.com/gorilla/websocket)
 
-Provides:       go(github.com/larksuite/oapi-sdk-go/v3) = %{version}
-
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(github.com/gorilla/websocket)
 

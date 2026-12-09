@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pborman/getopt/v2)
 
-Provides:       go(github.com/oklog/ulid/v2) = %{version}
-
 Requires:       go(github.com/pborman/getopt/v2)
 
 %description

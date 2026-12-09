@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/DataDog/zstd) = %{version}
-
 %description
 Zstd Go Wrapper
 

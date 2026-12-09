@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/remyoudompheng/bigfft) = %{version}
-
 %description
 This library is a toy proof-of-concept implementation of the well-known
 Schonhage-Strassen method for multiplying integers. It is not expected to have

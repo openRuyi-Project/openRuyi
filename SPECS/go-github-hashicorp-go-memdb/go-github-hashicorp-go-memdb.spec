@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/hashicorp/go-immutable-radix)
 BuildRequires:  go(github.com/hashicorp/golang-lru)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/hashicorp/go-immutable-radix)
 Requires:       go(github.com/hashicorp/golang-lru)
 

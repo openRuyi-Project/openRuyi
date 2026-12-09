@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/natesales/bgptools-go) = %{version}
-
 %description
 Go interface for the bgp.tools WHOIS API.
 

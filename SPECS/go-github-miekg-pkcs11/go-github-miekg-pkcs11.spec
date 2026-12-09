@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 # Tests
 BuildRequires:  softhsm
 
-Provides:       go(github.com/miekg/pkcs11) = %{version}
-
 %description
 Go bindings for the PKCS#11 cryptographic token interface.
 

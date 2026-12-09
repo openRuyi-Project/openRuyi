@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/gobuffalo/envy)
 BuildRequires:  go(github.com/sirupsen/logrus)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/gobuffalo/logger) = %{version}
-
 Requires:       go(github.com/gobuffalo/envy)
 Requires:       go(github.com/sirupsen/logrus)
 Requires:       go(golang.org/x/crypto)

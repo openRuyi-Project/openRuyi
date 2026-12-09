@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/integrii/flaggy) = %{version}
-
 %description
 flaggy is a Go command-line flag parser with support for subcommands and positional values.
 

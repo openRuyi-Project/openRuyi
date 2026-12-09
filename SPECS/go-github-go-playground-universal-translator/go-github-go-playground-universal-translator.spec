@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/go-playground/locales)
 
-Provides:       go(github.com/go-playground/universal-translator) = %{version}
-
 Requires:       go(github.com/go-playground/locales)
 
 %description

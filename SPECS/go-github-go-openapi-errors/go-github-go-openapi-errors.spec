@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/go-openapi/testify/v2)
 
-Provides:       go(github.com/go-openapi/errors) = %{version}
-
 %description
 This package provides the common error types and helpers shared across
 the go-openapi and go-swagger projects (typed API errors, composite

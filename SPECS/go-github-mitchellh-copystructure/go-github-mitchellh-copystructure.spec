@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/mitchellh/reflectwalk)
 
-Provides:       go(github.com/mitchellh/copystructure) = %{version}
-
 Requires:       go(github.com/mitchellh/reflectwalk)
 
 %description

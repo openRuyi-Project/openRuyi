@@ -31,8 +31,6 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(github.com/rivo/uniseg)
 
-Provides:       go(github.com/gdamore/tcell/v2) = %{version}
-
 Requires:       go(github.com/gdamore/encoding)
 Requires:       go(github.com/lucasb-eyer/go-colorful)
 Requires:       go(github.com/mattn/go-runewidth)

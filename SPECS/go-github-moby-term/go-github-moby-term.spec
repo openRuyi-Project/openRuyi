@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/creack/pty)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/moby/term) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/tj/assert)
 
-Provides:       go(github.com/apex/logs) = %{version}
-
 %description
 This package provides the Go client for the Apex Logs service.
 

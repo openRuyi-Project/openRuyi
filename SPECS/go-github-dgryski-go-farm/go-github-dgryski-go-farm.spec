@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Go-farm provides a Go implementation of Google's non-SSE4 and non-AESNI
 FarmHash functions.

@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang/snappy)
 
-Provides:       go(github.com/eapache/go-xerial-snappy) = %{version}
-
 Requires:       go(github.com/golang/snappy)
 
 %description

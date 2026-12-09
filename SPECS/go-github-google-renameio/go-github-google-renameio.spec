@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/google/renameio) = %{version}
-
 %description
 The renameio Go package provides a way to atomically create or replace a file
 or symbolic link.

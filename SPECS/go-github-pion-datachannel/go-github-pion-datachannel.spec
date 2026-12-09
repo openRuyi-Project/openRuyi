@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/pion/sctp)
 BuildRequires:  go(github.com/pion/transport/v3)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/pion/datachannel) = %{version}
-
 Requires:       go(github.com/pion/logging)
 Requires:       go(github.com/pion/sctp)
 

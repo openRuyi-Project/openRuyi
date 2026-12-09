@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/json-iterator/go)
 
-Provides:       go(github.com/emicklei/go-restful) = %{version}
-
 Requires:       go(github.com/json-iterator/go)
 
 %description

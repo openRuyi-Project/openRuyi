@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/rs/xid) = %{version}
-
 %description
 Globally Unique ID Generator suited for web scale
 

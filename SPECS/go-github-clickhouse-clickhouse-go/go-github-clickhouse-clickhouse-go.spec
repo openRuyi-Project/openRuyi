@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/cloudflare/golz4)
 BuildRequires:  go(github.com/pierrec/lz4)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/ClickHouse/clickhouse-go) = %{version}
-
 Requires:       go(github.com/cloudflare/golz4)
 
 %description

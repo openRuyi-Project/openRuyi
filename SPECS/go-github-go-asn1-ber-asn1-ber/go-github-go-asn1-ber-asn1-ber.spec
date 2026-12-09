@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-asn1-ber/asn1-ber) = %{version}
-
 %description
 asn1-ber implements a subset of ASN.1 BER encoding and decoding used by
 the LDAP protocol in Go.

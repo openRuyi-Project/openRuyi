@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/facette/natsort) = %{version}
-
 %description
 This is an implementation of the "Alphanum Algorithm"
 by Dave Koelle in Go.

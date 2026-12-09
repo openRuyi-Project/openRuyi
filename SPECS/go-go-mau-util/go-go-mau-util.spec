@@ -39,36 +39,6 @@ BuildRequires:  go(google.golang.org/protobuf/runtime)
 BuildRequires:  go(google.golang.org/protobuf/types)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(go.mau.fi/util) = %{version}
-Provides:       go(go.mau.fi/util/base58) = %{version}
-Provides:       go(go.mau.fi/util/configupgrade) = %{version}
-Provides:       go(go.mau.fi/util/confusable) = %{version}
-Provides:       go(go.mau.fi/util/curl) = %{version}
-Provides:       go(go.mau.fi/util/dbutil) = %{version}
-Provides:       go(go.mau.fi/util/dbutil/litestream) = %{version}
-Provides:       go(go.mau.fi/util/exbytes) = %{version}
-Provides:       go(go.mau.fi/util/exerrors) = %{version}
-Provides:       go(go.mau.fi/util/exfmt) = %{version}
-Provides:       go(go.mau.fi/util/exgjson) = %{version}
-Provides:       go(go.mau.fi/util/exhttp) = %{version}
-Provides:       go(go.mau.fi/util/exmaps) = %{version}
-Provides:       go(go.mau.fi/util/exmime) = %{version}
-Provides:       go(go.mau.fi/util/exslices) = %{version}
-Provides:       go(go.mau.fi/util/exstrings) = %{version}
-Provides:       go(go.mau.fi/util/exsync) = %{version}
-Provides:       go(go.mau.fi/util/exzerolog) = %{version}
-Provides:       go(go.mau.fi/util/fallocate) = %{version}
-Provides:       go(go.mau.fi/util/glob) = %{version}
-Provides:       go(go.mau.fi/util/jsonbytes) = %{version}
-Provides:       go(go.mau.fi/util/jsontime) = %{version}
-Provides:       go(go.mau.fi/util/pkcs7) = %{version}
-Provides:       go(go.mau.fi/util/progver) = %{version}
-Provides:       go(go.mau.fi/util/ptr) = %{version}
-Provides:       go(go.mau.fi/util/random) = %{version}
-Provides:       go(go.mau.fi/util/requestlog) = %{version}
-Provides:       go(go.mau.fi/util/retryafter) = %{version}
-Provides:       go(go.mau.fi/util/variationselector) = %{version}
-
 Requires:       go(github.com/mattn/go-sqlite3)
 Requires:       go(github.com/petermattis/goid)
 Requires:       go(github.com/rs/zerolog)

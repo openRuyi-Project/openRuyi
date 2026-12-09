@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/pion/transport/v2)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/pion/turn/v2) = %{version}
-
 Requires:       go(github.com/pion/logging)
 Requires:       go(github.com/pion/randutil)
 Requires:       go(github.com/pion/stun)

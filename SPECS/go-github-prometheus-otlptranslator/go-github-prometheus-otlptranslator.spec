@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/prometheus/otlptranslator) = %{version}
-
 %description
 This package provides Prometheus OTLP translator for Go.
 

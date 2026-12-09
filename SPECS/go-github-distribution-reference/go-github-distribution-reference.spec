@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/opencontainers/go-digest)
 
-Provides:       go(github.com/distribution/reference) = %{version}
-
 Requires:       go(github.com/opencontainers/go-digest)
 
 %description

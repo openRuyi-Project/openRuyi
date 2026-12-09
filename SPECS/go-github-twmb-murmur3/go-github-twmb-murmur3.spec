@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This package implements streaming 32-bit, 64-bit, and 128-bit MurmurHash3
 functions with portable Go and optimized amd64 assembly.

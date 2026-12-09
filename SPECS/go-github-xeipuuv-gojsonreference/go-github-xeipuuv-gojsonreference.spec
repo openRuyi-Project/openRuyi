@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/xeipuuv/gojsonpointer)
 
-Provides:       go(github.com/xeipuuv/gojsonreference) = %{version}
-
 Requires:       go(github.com/xeipuuv/gojsonpointer)
 
 %description

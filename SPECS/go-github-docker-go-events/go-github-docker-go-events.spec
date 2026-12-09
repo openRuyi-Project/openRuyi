@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/sirupsen/logrus)
 
-Provides:       go(github.com/docker/go-events) = %{version}
-
 Requires:       go(github.com/sirupsen/logrus)
 
 %description

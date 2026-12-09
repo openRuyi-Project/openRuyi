@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/go-logfmt/logfmt)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/go-logfmt/logfmt)
 
 %description

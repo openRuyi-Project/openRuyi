@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/catppuccin/go)
 BuildRequires:  go(github.com/charmbracelet/x)
 BuildRequires:  go(github.com/mitchellh/hashstructure/v2)
 
-Provides:       go(charm.land/huh/v2) = %{version}
-
 Requires:       go(charm.land/bubbles/v2)
 Requires:       go(charm.land/bubbletea/v2)
 Requires:       go(charm.land/lipgloss/v2)

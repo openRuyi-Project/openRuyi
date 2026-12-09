@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/xyproto/randomstring)
 
-Provides:       go(github.com/andybalholm/brotli) = %{version}
-
 Requires:       go(github.com/xyproto/randomstring)
 
 %description

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/reflectwalk) = %{version}
-
 %description
 reflectwalk is a Go library for "walking" a value in Go using
 reflection, in the same way a directory tree can be "walked" on the

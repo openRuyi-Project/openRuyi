@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gomarkdown/markdown) = %{version}
-
 %description
 Go library for parsing Markdown text and rendering HTML. It is fast and supports common extensions.
 

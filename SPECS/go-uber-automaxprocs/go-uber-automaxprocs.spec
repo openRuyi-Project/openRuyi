@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/prashantv/gostub)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(go.uber.org/automaxprocs) = %{version}
-
 %description
 Automaxprocs automatically sets GOMAXPROCS to match the Linux CPU quota
 available to a Go process.

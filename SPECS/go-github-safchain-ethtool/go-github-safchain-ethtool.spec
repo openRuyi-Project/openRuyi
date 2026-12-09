@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/safchain/ethtool) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

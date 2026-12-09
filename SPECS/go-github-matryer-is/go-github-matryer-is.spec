@@ -22,8 +22,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/matryer/is) = %{version}
-
 %description
 is is a compact testing helper library that provides readable assertions and
 failure messages for Go tests.

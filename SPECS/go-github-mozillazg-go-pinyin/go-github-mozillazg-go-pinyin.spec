@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/mattn/go-isatty)
 
-Provides:       go(github.com/mozillazg/go-pinyin) = %{version}
-
 Requires:       go(github.com/mattn/go-isatty)
 
 %description

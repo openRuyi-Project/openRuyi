@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(gopkg.in/warnings.v0)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(gopkg.in/warnings.v0)
 
 %description

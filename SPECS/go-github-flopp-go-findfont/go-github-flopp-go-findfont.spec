@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/flopp/go-findfont) = %{version}
-
 %description
 go-findfont locates font files installed on the host system.
 

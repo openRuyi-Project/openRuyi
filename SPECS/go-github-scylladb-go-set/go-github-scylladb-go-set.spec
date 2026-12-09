@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/fatih/set)
 
-Provides:       go(github.com/scylladb/go-set) = %{version}
-
 Requires:       go(github.com/fatih/set)
 
 %description

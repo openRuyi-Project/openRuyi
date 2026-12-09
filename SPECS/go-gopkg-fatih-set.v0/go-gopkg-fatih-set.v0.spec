@@ -24,8 +24,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(gopkg.in/fatih/set.v0) = %{version}
-
 %description
 This library provides hash-based set implementations with optional
 thread safety. Cloudmux uses the historical gopkg.in/fatih/set.v0 path.

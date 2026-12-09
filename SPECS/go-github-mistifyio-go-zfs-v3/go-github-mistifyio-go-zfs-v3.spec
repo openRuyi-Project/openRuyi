@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/uuid)
 
-Provides:       go(github.com/mistifyio/go-zfs/v3) = %{version}
-
 Requires:       go(github.com/google/uuid)
 
 %description

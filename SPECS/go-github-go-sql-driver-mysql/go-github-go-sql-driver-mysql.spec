@@ -24,8 +24,6 @@ BuildRequires:  go(filippo.io/edwards25519)
 # For tests.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/go-sql-driver/mysql) = %{version}
-
 Requires:       go(filippo.io/edwards25519)
 
 %description

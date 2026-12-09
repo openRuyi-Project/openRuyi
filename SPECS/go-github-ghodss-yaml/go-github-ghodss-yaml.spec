@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/ghodss/yaml) = %{version}
-
 Requires:       go(gopkg.in/yaml.v2)
 
 %description

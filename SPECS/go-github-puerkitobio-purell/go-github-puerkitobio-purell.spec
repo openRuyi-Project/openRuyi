@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/PuerkitoBio/urlesc)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/PuerkitoBio/purell) = %{version}
-
 Requires:       go(github.com/PuerkitoBio/urlesc)
 Requires:       go(golang.org/x/net)
 Requires:       go(golang.org/x/text)

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/codahale/rfc6979) = %{version}
-
 %description
 A Go implementation of RFC 6979 (https://tools.ietf.org/html/rfc6979)'s
 deterministic DSA/ECDSA signature scheme.

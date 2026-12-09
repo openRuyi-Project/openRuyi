@@ -26,8 +26,6 @@ BuildRequires:  go(aead.dev/mem)
 BuildRequires:  go(github.com/prometheus/client_model)
 BuildRequires:  go(github.com/prometheus/common)
 
-Provides:       go(github.com/minio/kms-go/kes) = %{version}
-
 Requires:       go(aead.dev/mem)
 Requires:       go(github.com/prometheus/client_model)
 Requires:       go(github.com/prometheus/common)

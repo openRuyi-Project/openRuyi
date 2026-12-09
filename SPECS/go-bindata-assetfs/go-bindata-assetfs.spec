@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/elazarl/go-bindata-assetfs) = %{version}
-
 %description
 Serve embedded files from go-bindata (https://github.com/go-bindata/go-
 bindata) with net/http.

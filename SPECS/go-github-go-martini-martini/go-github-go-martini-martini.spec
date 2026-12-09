@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/codegangsta/inject)
 
-Provides:       go(github.com/go-martini/martini) = %{version}
-
 %description
 **NOTE:** The martini framework is no longer maintained.
 

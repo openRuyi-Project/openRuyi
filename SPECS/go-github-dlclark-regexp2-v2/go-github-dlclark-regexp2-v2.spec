@@ -20,11 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dlclark/regexp2/v2) = %{version}
-Provides:       go(github.com/dlclark/regexp2/v2/compat) = %{version}
-Provides:       go(github.com/dlclark/regexp2/v2/helpers) = %{version}
-Provides:       go(github.com/dlclark/regexp2/v2/syntax) = %{version}
-
 %description
 Regexp2 implements a backtracking regular expression engine with
 .NET-compatible syntax under the version 2 Go import path.

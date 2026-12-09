@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/go-ole/go-ole) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/nfnt/resize)
 
-Provides:       go(github.com/corona10/goimagehash) = %{version}
-
 Requires:       go(github.com/nfnt/resize)
 
 %description

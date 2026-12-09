@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pbnjay/memory) = %{version}
-
 %description
 Package memory provides two methods reporting total physical system
 memory accessible to the kernel, and free memory available to the

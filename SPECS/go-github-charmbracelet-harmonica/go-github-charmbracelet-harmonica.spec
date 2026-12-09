@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/charmbracelet/harmonica) = %{version}
-
 %description
 harmonica is a small spring animation library. charmbracelet/bubbles
 uses it for physics-based motion.

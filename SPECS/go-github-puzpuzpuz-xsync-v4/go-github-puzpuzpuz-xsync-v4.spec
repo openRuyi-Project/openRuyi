@@ -25,8 +25,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/puzpuzpuz/xsync/v4) = %{version}
-
 %description
 Concurrent data structures for Go. Aims to provide
 more scalable alternatives for some of the data

@@ -24,9 +24,6 @@ BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(github.com/spf13/pflag)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(gotest.tools/assert) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/pkg/errors)
 Requires:       go(github.com/spf13/pflag)

@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/golang/snappy) = %{version}
-
 %description
 The Snappy compression format in the Go programming language.
 

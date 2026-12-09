@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/tidwall/gjson)
 BuildRequires:  go(github.com/tidwall/tinylru)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/tidwall/gjson)
 Requires:       go(github.com/tidwall/tinylru)
 

@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/gdamore/tcell/v2)
 BuildRequires:  go(github.com/lucasb-eyer/go-colorful)
 BuildRequires:  go(github.com/rivo/uniseg)
 
-Provides:       go(github.com/rivo/tview) = %{version}
-
 Requires:       go(github.com/gdamore/tcell/v2)
 Requires:       go(github.com/lucasb-eyer/go-colorful)
 Requires:       go(github.com/rivo/uniseg)

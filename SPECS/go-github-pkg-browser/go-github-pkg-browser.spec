@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pkg/browser) = %{version}
-
 %description
 This package provides helpers for opening files, readers, and URLs in a browser
 window from Go programs.

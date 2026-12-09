@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/lestrrat-go/httpcc) = %{version}
-
 %description
 httpcc parses HTTP/1.1 Cache-Control request and response headers into
 typed directive accessors.

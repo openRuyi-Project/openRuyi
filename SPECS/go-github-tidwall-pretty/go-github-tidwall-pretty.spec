@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/tidwall/pretty) = %{version}
-
 %description
 This package provides JSON pretty printer for Go.
 

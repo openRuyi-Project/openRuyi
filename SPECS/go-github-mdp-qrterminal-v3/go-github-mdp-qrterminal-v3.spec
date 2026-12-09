@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/mattn/go-colorable)
 BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(rsc.io/qr)
 
-Provides:       go(github.com/mdp/qrterminal/v3) = %{version}
-
 Requires:       go(github.com/mattn/go-colorable)
 Requires:       go(golang.org/x/term)
 Requires:       go(rsc.io/qr)

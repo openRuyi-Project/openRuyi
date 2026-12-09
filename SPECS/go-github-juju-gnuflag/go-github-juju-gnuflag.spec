@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/juju/gnuflag) = %{version}
-
 %description
 The gnuflag package is a fork of the Go standard library flag package that
 supports GNU-compatible flag syntax.

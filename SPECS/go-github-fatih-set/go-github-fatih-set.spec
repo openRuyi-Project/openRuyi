@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/fatih/set) = %{version}
-
 %description
 Set is a basic and simple, hash-based, **Set** data structure
 implementation in Go (Golang).

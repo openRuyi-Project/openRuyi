@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/NYTimes/gziphandler) = %{version}
-
 %description
 gziphandler provides middleware for serving compressed HTTP responses from Go
 HTTP handlers.

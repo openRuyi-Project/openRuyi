@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/kagisearch/kagi-openapi-golang) = %{version}
-
 %description
 The Kagi API provides programmatic access to data that powers our search
 results & more.

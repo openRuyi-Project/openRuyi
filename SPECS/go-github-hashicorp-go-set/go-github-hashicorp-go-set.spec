@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/shoenig/test)
 
-Provides:       go(github.com/hashicorp/go-set) = %{version}
-
 Requires:       go(github.com/shoenig/test)
 
 %description

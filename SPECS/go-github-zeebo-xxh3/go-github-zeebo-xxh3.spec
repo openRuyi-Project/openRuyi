@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/zeebo/assert)
 BuildRequires:  go(github.com/mmcloughlin/avo)
 BuildRequires:  go(github.com/cespare/xxhash)
 
-Provides:       go(github.com/zeebo/xxh3) = %{version}
-
 Requires:       go(github.com/klauspost/cpuid/v2)
 Requires:       go(github.com/zeebo/assert)
 Requires:       go(github.com/mmcloughlin/avo)

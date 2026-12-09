@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/stefanberger/go-pkcs11uri) = %{version}
-
 %description
 Parser and formatter for PKCS#11 URIs written in Go.
 

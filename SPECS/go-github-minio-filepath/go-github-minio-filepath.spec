@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/minio/filepath) = %{version}
-
 %description
 filepath reimplements Go's filepath.Walk with flat-key lexical
 sorting. There is no LICENSE file; the Go files are BSD-3-Clause.

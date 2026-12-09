@@ -25,8 +25,6 @@ BuildOption(check):  -short -timeout 1h
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/klauspost/compress) = %{version}
-
 %description
 This package provides various compression algorithms.
 

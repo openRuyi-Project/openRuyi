@@ -33,8 +33,6 @@ BuildRequires:  go(github.com/olekukonko/ts)
 
 Conflicts:      go(github.com/olekukonko/tablewriter) = 0.0.5
 
-Provides:       go(github.com/olekukonko/tablewriter) = %{version}
-
 Requires:       go(github.com/clipperhouse/displaywidth)
 Requires:       go(github.com/clipperhouse/uax29/v2)
 Requires:       go(github.com/fatih/color)

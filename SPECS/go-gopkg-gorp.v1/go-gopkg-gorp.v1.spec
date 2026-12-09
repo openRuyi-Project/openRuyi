@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/lib/pq)
 BuildRequires:  go(github.com/mattn/go-sqlite3)
 BuildRequires:  go(github.com/ziutek/mymysql)
 
-Provides:       go(gopkg.in/gorp.v1) = %{version}
-
 %description
 SQL mapping for Go structs.
 

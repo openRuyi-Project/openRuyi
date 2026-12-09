@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/smallnest/ringbuffer) = %{version}
-
 %description
 A circular buffer (ring buffer) in Go, implemented io.ReaderWriter
 interface

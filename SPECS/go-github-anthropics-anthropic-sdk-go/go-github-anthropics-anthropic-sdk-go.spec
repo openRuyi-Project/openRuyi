@@ -39,8 +39,6 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(google.golang.org/api/option)
 BuildRequires:  go(google.golang.org/api/transport)
 
-Provides:       go(github.com/anthropics/anthropic-sdk-go) = %{version}
-
 Requires:       go(github.com/aws/aws-sdk-go-v2)
 Requires:       go(github.com/aws/aws-sdk-go-v2/config)
 Requires:       go(github.com/aws/aws-sdk-go-v2/credentials)

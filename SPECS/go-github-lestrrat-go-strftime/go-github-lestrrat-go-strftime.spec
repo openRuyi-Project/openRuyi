@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/tebeka/strftime)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Strftime provides a fast and reusable implementation of strftime-style time
 formatting for Go.

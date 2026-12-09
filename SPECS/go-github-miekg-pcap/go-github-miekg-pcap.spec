@@ -23,8 +23,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  pkgconfig(libpcap)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       pkgconfig(libpcap)
 
 %description

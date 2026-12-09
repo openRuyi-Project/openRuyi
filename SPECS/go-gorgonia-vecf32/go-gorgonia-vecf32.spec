@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/chewxy/math32)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(gorgonia.org/vecf32) = %{version}
-
 Requires:       go(github.com/chewxy/math32)
 Requires:       go(github.com/stretchr/testify)
 

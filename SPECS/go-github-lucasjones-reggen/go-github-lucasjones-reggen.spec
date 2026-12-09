@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/lucasjones/reggen) = %{version}
-
 %description
 Reggen generates strings that match regular expression definitions.
 

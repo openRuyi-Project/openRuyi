@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cloudfoundry/jibber_jabber) = %{version}
-
 %description
 jibber_jabber detects the operating system's configured language and locale.
 

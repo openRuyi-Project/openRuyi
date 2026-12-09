@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/mdlayher/genetlink)
 BuildRequires:  go(github.com/mdlayher/netlink)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/mdlayher/ethtool) = %{version}
-
 Requires:       go(github.com/mdlayher/genetlink)
 Requires:       go(github.com/mdlayher/netlink)
 Requires:       go(golang.org/x/sys)

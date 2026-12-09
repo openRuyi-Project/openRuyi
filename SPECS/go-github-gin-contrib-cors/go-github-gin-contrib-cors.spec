@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gin-gonic/gin)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/gin-contrib/cors) = %{version}
-
 Requires:       go(github.com/gin-gonic/gin)
 Requires:       go(github.com/stretchr/testify)
 

@@ -29,8 +29,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/bmatcuk/doublestar) = %{version}
-
 %description
 Path pattern matching and globbing supporting doublestar (**) patterns.
 

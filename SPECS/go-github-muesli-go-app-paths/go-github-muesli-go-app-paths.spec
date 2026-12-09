@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/mitchellh/go-homedir)
 
-Provides:       go(github.com/muesli/go-app-paths) = %{version}
-
 Requires:       go(github.com/mitchellh/go-homedir)
 
 %description

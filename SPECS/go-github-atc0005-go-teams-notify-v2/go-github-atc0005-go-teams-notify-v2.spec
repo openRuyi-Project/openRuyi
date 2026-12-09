@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/atc0005/go-teams-notify/v2) = %{version}
-
 %description
 A package to send messages to a Microsoft Teams channel.
 

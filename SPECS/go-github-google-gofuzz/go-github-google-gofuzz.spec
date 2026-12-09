@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/google/gofuzz) = %{version}
-
 %description
 gofuzz is a library for populating go objects with random values.
 

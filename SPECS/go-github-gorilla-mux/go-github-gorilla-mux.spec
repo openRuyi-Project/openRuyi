@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/gorilla/mux) = %{version}
-
 %description
 Package gorilla/mux implements a request router and dispatcher for
 matching incoming requests to their respective handler.

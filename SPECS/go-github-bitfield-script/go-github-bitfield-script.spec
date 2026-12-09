@@ -27,8 +27,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(mvdan.cc/sh/v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/itchyny/gojq)
 Requires:       go(mvdan.cc/sh/v3)
 

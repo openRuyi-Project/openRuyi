@@ -25,8 +25,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/olekukonko/cat) = %{version}
-
 %description
 The Fast & Fluent String Concatenation Library for Go
 

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/golang-sql/civil) = %{version}
-
 %description
 Civil date, time and datetime types for Go.
 

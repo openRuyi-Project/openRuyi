@@ -25,8 +25,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This compatibility module provides YAML encoding and decoding under the former
 github.com/itchyny/go-yaml import path used by existing consumers.

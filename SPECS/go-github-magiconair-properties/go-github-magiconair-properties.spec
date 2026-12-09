@@ -24,8 +24,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/magiconair/properties) = %{version}
-
 %description
 properties is a Go library for reading and writing properties files.
 

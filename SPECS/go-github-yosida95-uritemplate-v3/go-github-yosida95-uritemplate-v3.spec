@@ -24,8 +24,6 @@ BuildOption(prep):  -n uritemplate-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/yosida95/uritemplate/v3) = %{version}
-
 %description
 Uritemplate is an RFC 6570 URI Template implementation for Go.
 

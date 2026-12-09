@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/charlievieth/fastwalk) = %{version}
-
 %description
 Package fastwalk provides a fast parallel version of filepath.WalkDir with
 support for concurrent traversal and optional symbolic link handling.

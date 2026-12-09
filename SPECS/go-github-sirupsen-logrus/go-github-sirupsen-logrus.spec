@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/sirupsen/logrus) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

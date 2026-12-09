@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pkg/errors)
 
-Provides:       go(github.com/phpdave11/gofpdi) = %{version}
-
 Requires:       go(github.com/pkg/errors)
 
 %description

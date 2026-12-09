@@ -26,12 +26,6 @@ BuildRequires:  go(github.com/alibabacloud-go/tea)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/ini.v1)
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/credentials) = %{version}
-Provides:       go(%{go_import_path}/credentials/request) = %{version}
-Provides:       go(%{go_import_path}/credentials/response) = %{version}
-Provides:       go(%{go_import_path}/credentials/utils) = %{version}
-
 Requires:       go(github.com/alibabacloud-go/debug)
 Requires:       go(github.com/alibabacloud-go/tea)
 Requires:       go(gopkg.in/ini.v1)

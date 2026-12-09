@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/klauspost/filepathx) = %{version}
-
 %description
 A small filepath extension library that supports double star globbling.
 

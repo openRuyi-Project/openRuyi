@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Orderedmap provides a Go map implementation that preserves key insertion
 order and supports JSON serialization and deserialization.

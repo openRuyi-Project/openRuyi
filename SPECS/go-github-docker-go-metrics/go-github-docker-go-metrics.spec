@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/prometheus/client_golang)
 
-Provides:       go(github.com/docker/go-metrics) = %{version}
-
 Requires:       go(github.com/prometheus/client_golang)
 
 %description

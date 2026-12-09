@@ -26,8 +26,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/sethgrid/pester) = %{version}
-
 %description
 Pester wraps the standard Go HTTP client with configurable retries, concurrency,
 and backoff strategies.

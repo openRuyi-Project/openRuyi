@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dustin/go-humanize) = %{version}
-
 %description
 Just a few functions for helping humanize times and sizes.
 

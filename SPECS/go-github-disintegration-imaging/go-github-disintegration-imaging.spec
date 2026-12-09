@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/image)
 
-Provides:       go(github.com/disintegration/imaging) = %{version}
-
 Requires:       go(golang.org/x/image)
 
 %description

@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Subcommands provides command registration, dispatch, help output, and flag
 handling for Go programs that expose multiple subcommands.

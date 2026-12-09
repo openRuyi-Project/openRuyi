@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/xrash/smetrics) = %{version}
-
 %description
 smetrics is "string metrics".
 

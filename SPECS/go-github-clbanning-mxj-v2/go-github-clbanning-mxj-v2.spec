@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/clbanning/mxj)
 BuildRequires:  go(github.com/google/go-cmp)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/clbanning/mxj)
 
 %description

@@ -24,16 +24,6 @@ BuildRequires:  go(github.com/kr/pty)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/check.v1)
 
-Provides:       go(gopkg.in/src-d/go-billy.v4) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/helper/chroot) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/helper/mount) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/helper/polyfill) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/helper/temporal) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/memfs) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/osfs) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/test) = %{version}
-Provides:       go(gopkg.in/src-d/go-billy.v4/util) = %{version}
-
 Requires:       go(github.com/kr/pretty)
 Requires:       go(github.com/kr/pty)
 Requires:       go(golang.org/x/sys)

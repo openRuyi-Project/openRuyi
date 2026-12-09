@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/holoplot/go-evdev) = %{version}
-
 %description
 Go interfaces for Linux evdev devices and events without CGO dependencies.
 

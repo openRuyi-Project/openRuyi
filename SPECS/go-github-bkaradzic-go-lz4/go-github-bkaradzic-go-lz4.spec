@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/bkaradzic/go-lz4) = %{version}
-
 %description
 This library implements LZ4 block compression, readers and writers in Go.
 

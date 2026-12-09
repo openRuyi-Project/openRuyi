@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mgutz/str) = %{version}
-
 %description
 str is a comprehensive set of string manipulation functions for Go,
 modeled after the underscore.string JavaScript library.

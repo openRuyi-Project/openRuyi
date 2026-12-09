@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/golang-jwt/jwt/v5) = %{version}
-
 %description
 A go (http://www.golang.org) (or 'golang' for search engine
 friendliness) implementation of JSON Web Tokens

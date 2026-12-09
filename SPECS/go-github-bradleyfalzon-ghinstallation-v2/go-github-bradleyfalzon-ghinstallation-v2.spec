@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/golang-jwt/jwt/v4)
 BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/google/go-github/v41)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/golang-jwt/jwt/v4)
 Requires:       go(github.com/google/go-github/v41)
 

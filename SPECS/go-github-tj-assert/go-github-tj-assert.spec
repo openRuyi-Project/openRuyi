@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/stretchr/testify)
 
 %description

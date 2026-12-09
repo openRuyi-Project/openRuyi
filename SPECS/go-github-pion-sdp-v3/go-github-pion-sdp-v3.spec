@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pion/randutil)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/pion/sdp/v3) = %{version}
-
 Requires:       go(github.com/pion/randutil)
 
 %description

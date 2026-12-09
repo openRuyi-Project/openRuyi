@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/hashicorp/go-cleanhttp)
 BuildRequires:  go(github.com/hashicorp/go-uuid)
 
-Provides:       go(github.com/hashicorp/go-checkpoint) = %{version}
-
 Requires:       go(github.com/hashicorp/go-cleanhttp)
 Requires:       go(github.com/hashicorp/go-uuid)
 

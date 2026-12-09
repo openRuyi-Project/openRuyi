@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/google/go-cmp/cmp)
 BuildRequires:  go(github.com/hashicorp/go-version)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/hashicorp/go-version)
 
 %description

@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/hashicorp/go-uuid)
 BuildRequires:  go(github.com/hashicorp/golang-lru/v2)
 BuildRequires:  go(golang.org/x/exp)
 
-Provides:       go(github.com/hashicorp/go-immutable-radix/v2) = %{version}
-
 Requires:       go(github.com/hashicorp/go-uuid)
 Requires:       go(github.com/hashicorp/golang-lru/v2)
 Requires:       go(golang.org/x/exp)

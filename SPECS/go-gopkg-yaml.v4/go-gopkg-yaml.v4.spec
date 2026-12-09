@@ -30,8 +30,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.yaml.in/yaml/v4) = %{version}
-
 %description
 This package provides YAML encoding and decoding support for Go.
 

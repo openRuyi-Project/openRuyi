@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/aphistic/sweet)
 BuildRequires:  go(github.com/google/uuid)
 BuildRequires:  go(github.com/onsi/gomega)
 
-Provides:       go(github.com/aphistic/golf) = %{version}
-
 Requires:       go(github.com/google/uuid)
 
 %description

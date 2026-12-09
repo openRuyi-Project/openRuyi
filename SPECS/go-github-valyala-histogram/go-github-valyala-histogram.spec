@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/valyala/fastrand)
 
-Provides:       go(github.com/valyala/histogram) = %{version}
-
 Requires:       go(github.com/valyala/fastrand)
 
 %description

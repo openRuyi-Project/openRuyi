@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/chzyer/logex)
 
-Provides:       go(github.com/chzyer/test) = %{version}
-
 Requires:       go(github.com/chzyer/logex)
 
 %description

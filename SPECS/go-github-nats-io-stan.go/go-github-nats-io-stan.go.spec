@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/gogo/protobuf)
 BuildRequires:  go(github.com/nats-io/nats.go)
 BuildRequires:  go(github.com/nats-io/nuid)
 
-Provides:       go(github.com/nats-io/stan.go) = %{version}
-
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(github.com/nats-io/nats.go)
 Requires:       go(github.com/nats-io/nuid)

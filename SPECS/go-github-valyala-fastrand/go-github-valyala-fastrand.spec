@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/valyala/fastrand) = %{version}
-
 %description
 Fastrand provides fast pseudorandom number generators that scale across
 multiple CPUs.

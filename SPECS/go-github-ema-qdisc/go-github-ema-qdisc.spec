@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/mdlayher/netlink)
 
-Provides:       go(github.com/ema/qdisc) = %{version}
-
 Requires:       go(github.com/mdlayher/netlink)
 
 %description

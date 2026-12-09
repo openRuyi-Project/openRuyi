@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/segmentio/asm)
 BuildRequires:  go(github.com/segmentio/encoding)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/wI2L/jettison) = %{version}
-
 %description
 Jettison is a configurable JSON encoder for Go that aims to remain compatible
 with the standard library while improving encoding performance.

@@ -25,8 +25,6 @@ BuildOption(check):  -vet=off -short
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pelletier/go-toml/v2) = %{version}
-
 %description
 Go library for the TOML (https://toml.io/en/) format.
 

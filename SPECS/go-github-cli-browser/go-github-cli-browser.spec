@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cli/browser) = %{version}
-
 %description
 browser provides Go helpers for opening URLs, files and readers in the system's
 default web browser.

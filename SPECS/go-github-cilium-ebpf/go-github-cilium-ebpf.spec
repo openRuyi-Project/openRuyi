@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/jsimonetti/rtnetlink/v2)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/cilium/ebpf) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

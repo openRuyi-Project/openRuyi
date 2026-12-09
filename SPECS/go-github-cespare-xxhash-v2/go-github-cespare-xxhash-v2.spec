@@ -24,8 +24,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cespare/xxhash/v2) = %{version}
-
 %description
 xxhash is a Go implementation of the 64-bit xxHash (https://xxhash.com/)
 algorithm, XXH64. This is a high-quality hashing algorithm that is much

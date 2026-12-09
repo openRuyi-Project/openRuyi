@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  tzdata
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/araddon/dateparse) = %{version}
-
 %description
 dateparse parses many date/time strings without a known layout, using a
 lexer instead of shotgun time.Parse attempts. Upstream has no release

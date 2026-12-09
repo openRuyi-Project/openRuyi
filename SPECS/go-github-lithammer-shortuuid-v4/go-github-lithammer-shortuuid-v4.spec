@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/uuid)
 
-Provides:       go(github.com/lithammer/shortuuid/v4) = %{version}
-
 Requires:       go(github.com/google/uuid)
 
 %description

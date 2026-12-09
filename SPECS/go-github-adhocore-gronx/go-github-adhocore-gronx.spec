@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  tzdata
 
-Provides:       go(github.com/adhocore/gronx) = %{version}
-
 %description
 gronx is a Go cron expression parser with a task runner and daemon supporting crontab-like task-list files. It can be used as a library or standalone executable to compute next and previous schedules.
 

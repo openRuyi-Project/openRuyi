@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Jwalterweatherman provides leveled terminal output and log-file handling for
 Go command-line applications.

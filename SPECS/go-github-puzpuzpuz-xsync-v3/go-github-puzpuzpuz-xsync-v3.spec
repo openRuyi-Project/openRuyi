@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/puzpuzpuz/xsync/v3) = %{version}
-
 %description
 xsync/v3 provides concurrent maps, counters, and queues. MinIO uses the
 v3 import path; the unversioned xsync package is already in the distro.

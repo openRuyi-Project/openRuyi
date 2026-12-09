@@ -30,8 +30,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/santhosh-tekuri/jsonschema/v5) = %{version}
-
 %description
 Package jsonschema compiles and validates JSON Schema documents for Go.
 

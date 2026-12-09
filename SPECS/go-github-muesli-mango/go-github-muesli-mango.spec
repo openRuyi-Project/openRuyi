@@ -21,8 +21,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/muesli/roff)
 
-Provides:       go(github.com/muesli/mango) = %{version}
-
 Requires:       go(github.com/muesli/roff)
 
 %description

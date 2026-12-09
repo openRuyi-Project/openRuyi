@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/moby/patternmatcher) = %{version}
-
 %description
 patternmatcher implements Docker-style pattern matching (.dockerignore semantics) for Go.
 

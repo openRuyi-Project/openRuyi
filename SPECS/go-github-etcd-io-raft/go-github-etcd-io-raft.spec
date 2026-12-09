@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/gogo/protobuf)
 BuildRequires:  go(github.com/golang/protobuf)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(go.etcd.io/raft) = %{version}
-
 Requires:       go(github.com/cockroachdb/datadriven)
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(github.com/golang/protobuf)

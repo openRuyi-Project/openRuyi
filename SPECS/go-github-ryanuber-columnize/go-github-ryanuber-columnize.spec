@@ -26,8 +26,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/ryanuber/columnize) = %{version}
-
 %description
 columnize formats lists of data into aligned columns of text. It is used by
 the hashicorp/serf agent CLI for tabular output.

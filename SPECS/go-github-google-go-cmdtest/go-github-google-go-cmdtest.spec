@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/google/renameio)
 
-Provides:       go(github.com/google/go-cmdtest) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/google/renameio)
 

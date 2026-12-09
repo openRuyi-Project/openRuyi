@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/tklauser/go-sysconf)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/gorilla/handlers)
 Requires:       go(github.com/gorilla/websocket)
 Requires:       go(github.com/shirou/gopsutil)

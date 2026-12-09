@@ -31,8 +31,6 @@ BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/valyala/fasthttp) = %{version}
-
 Requires:       go(github.com/andybalholm/brotli)
 Requires:       go(github.com/klauspost/compress)
 Requires:       go(github.com/valyala/bytebufferpool)

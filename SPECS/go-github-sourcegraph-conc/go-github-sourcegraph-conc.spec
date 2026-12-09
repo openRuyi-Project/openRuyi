@@ -29,12 +29,6 @@ BuildRequires:  go(go.uber.org/multierr)
 BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/sourcegraph/conc) = %{version}
-Provides:       go(github.com/sourcegraph/conc/iter) = %{version}
-Provides:       go(github.com/sourcegraph/conc/panics) = %{version}
-Provides:       go(github.com/sourcegraph/conc/pool) = %{version}
-Provides:       go(github.com/sourcegraph/conc/stream) = %{version}
-
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/kr/pretty)
 Requires:       go(github.com/pmezard/go-difflib)

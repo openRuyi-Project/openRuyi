@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/decred/dcrd/crypto/blake256)
 
-Provides:       go(github.com/decred/dcrd/dcrec/secp256k1/v4) = %{version}
-
 Requires:       go(github.com/decred/dcrd/crypto/blake256)
 
 %description

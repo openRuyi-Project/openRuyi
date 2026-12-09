@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(github.com/rivo/uniseg) >= 0.4.7+git20261110
 BuildRequires:  go(github.com/sahilm/fuzzy)
 
-Provides:       go(charm.land/bubbles/v2) = %{version}
-
 Requires:       go(charm.land/bubbletea/v2)
 Requires:       go(charm.land/lipgloss/v2)
 Requires:       go(github.com/atotto/clipboard)

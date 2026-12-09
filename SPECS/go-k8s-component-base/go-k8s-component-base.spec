@@ -53,8 +53,6 @@ BuildRequires:  go(k8s.io/utils/ptr)
 BuildRequires:  go(k8s.io/utils/trace)
 BuildRequires:  go(sigs.k8s.io/json)
 
-Provides:       go(k8s.io/component-base) = %{version}
-
 Requires:       go(github.com/blang/semver/v4)
 Requires:       go(github.com/go-logr/logr)
 Requires:       go(github.com/go-logr/zapr)

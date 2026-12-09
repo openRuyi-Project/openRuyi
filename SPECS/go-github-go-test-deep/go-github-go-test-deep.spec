@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-test/deep) = %{version}
-
 %description
 deep provides a Go test helper for comparing values and reporting
 human-readable differences.

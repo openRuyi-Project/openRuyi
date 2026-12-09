@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/xdg/stringprep) = %{version}
-
 %description
 This library provides an implementation of the stringprep algorithm
 (RFC-3454) in Go, including all data tables.

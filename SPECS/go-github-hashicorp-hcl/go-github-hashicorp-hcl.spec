@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/davecgh/go-spew)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This package decodes HashiCorp Configuration Language into Go structures.
 

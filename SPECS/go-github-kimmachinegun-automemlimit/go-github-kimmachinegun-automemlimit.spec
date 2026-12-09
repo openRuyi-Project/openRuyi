@@ -34,8 +34,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pbnjay/memory)
 
-Provides:       go(github.com/KimMachineGun/automemlimit) = %{version}
-
 Requires:       go(github.com/pbnjay/memory)
 
 %description

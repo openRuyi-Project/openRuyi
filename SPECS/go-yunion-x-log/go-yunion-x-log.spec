@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/mgutz/ansi)
 BuildRequires:  go(github.com/sirupsen/logrus)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(yunion.io/x/log) = %{version}
-
 Requires:       go(github.com/mgutz/ansi)
 Requires:       go(github.com/sirupsen/logrus)
 Requires:       go(golang.org/x/crypto)

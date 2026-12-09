@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/spkg/bom) = %{version}
-
 %description
 This package strips UTF-8 byte order marks from byte streams.
 

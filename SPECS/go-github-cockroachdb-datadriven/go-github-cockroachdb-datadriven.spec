@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pmezard/go-difflib)
 
-Provides:       go(github.com/cockroachdb/datadriven) = %{version}
-
 %description
 Data-Driven Tests for Go
 

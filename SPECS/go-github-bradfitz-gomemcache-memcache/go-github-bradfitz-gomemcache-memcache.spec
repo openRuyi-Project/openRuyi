@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/bradfitz/gomemcache/memcache) = %{version}
-
 %description
 This package provides a memcache client library for Go.
 

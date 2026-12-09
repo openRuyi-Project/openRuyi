@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/aymerick/douceur)
 BuildRequires:  go(github.com/gorilla/css)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/microcosm-cc/bluemonday) = %{version}
-
 Requires:       go(github.com/aymerick/douceur)
 Requires:       go(github.com/gorilla/css)
 Requires:       go(golang.org/x/net)

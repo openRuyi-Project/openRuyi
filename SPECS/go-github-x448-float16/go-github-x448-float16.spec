@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/x448/float16) = %{version}
-
 %description
 x448/float16 (https://github.com/x448/float16) package provides IEEE 754
 half-precision floating-point format (binary16)

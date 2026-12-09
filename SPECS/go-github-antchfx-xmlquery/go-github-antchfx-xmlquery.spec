@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/antchfx/xpath)
 BuildRequires:  go(github.com/golang/groupcache)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/antchfx/xpath)
 Requires:       go(github.com/golang/groupcache)
 Requires:       go(golang.org/x/net)

@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/gomodule/redigo)
 BuildRequires:  go(github.com/peterbourgon/diskv)
 BuildRequires:  go(github.com/syndtr/goleveldb)
 
-Provides:       go(github.com/gregjones/httpcache) = %{version}
-
 Requires:       go(github.com/bradfitz/gomemcache/memcache)
 Requires:       go(github.com/gomodule/redigo)
 Requires:       go(github.com/peterbourgon/diskv)

@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/mitchellh/mapstructure) = %{version}
-
 %description
 mapstructure is a Go library for decoding generic map values to
 structures and vice versa, while providing helpful error handling.
