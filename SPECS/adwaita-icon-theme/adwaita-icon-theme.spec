@@ -16,7 +16,6 @@ Source0:        https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita
 BuildSystem:    meson
 
 BuildRequires:  meson
-BuildRequires:  pkgconfig(gtk+-3.0)
 
 %description
 This package contains the Adwaita icon theme used by the GNOME desktop.
@@ -29,8 +28,14 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 The %{name}-devel package contains the pkgconfig file for
 developing applications that use %{name}.
 
+%conf -p
+mkdir -p build-tools
+# Meson checks for the cache tool, but we leave cache generation to the RPM triggers.
+ln -sf %{_bindir}/true build-tools/gtk-update-icon-cache
+export PATH="$PWD/build-tools:$PATH"
+
 %install -a
-touch %{buildroot}%{_datadir}/icons/Adwaita/.icon-theme.cache
+touch %{buildroot}%{_datadir}/icons/Adwaita/icon-theme.cache
 
 %transfiletriggerin -- %{_datadir}/icons/Adwaita
 if [ -x /usr/bin/gtk4-update-icon-cache ]; then
@@ -52,7 +57,7 @@ fi
 %{_datadir}/icons/Adwaita/scalable/
 %{_datadir}/icons/Adwaita/symbolic/
 %{_datadir}/icons/Adwaita/index.theme
-%ghost %{_datadir}/icons/Adwaita/.icon-theme.cache
+%ghost %{_datadir}/icons/Adwaita/icon-theme.cache
 %dir %{_datadir}/icons/Adwaita/
 %{_datadir}/icons/Adwaita/cursors/
 
