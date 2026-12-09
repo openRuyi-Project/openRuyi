@@ -1,0 +1,31 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:08:00 +0800
+Subject: [PATCH] Name examples after exported serial interfaces
+
+Use existing Port methods as example targets so current Go vet can
+validate the examples without disabling test checks.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/example_modem_bits_test.go
++++ b/example_modem_bits_test.go
+@@ -14,7 +14,7 @@
+ 	"go.bug.st/serial"
+ )
+ 
+-func ExampleGetSetModemBits() {
++func ExamplePort_GetModemStatusBits() {
+ 	// Open the first serial port detected at 9600bps N81
+ 	mode := &serial.Mode{
+ 		BaudRate: 9600,
+--- a/example_serialport_test.go
++++ b/example_serialport_test.go
+@@ -13,7 +13,7 @@
+ 	"go.bug.st/serial"
+ )
+ 
+-func ExampleSerialPort_SetMode() {
++func ExamplePort_SetMode() {
+ 	port, err := serial.Open("/dev/ttyACM0", &serial.Mode{})
+ 	if err != nil {
+ 		log.Fatal(err)

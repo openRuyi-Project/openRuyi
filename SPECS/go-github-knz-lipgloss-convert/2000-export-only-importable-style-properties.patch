@@ -1,0 +1,221 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:08:00 +0800
+Subject: [PATCH] Export only importable Lip Gloss style properties
+
+New Lip Gloss getters include derived border dimensions and transforms.
+Do not serialize them as unsupported assignments. Preserve the historical
+horizontal alignment spelling and update strict output fixtures.
+
+Also retain the additional border intersection glyphs in modern Lip Gloss
+while accepting the original eight-field border syntax.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/convert.go
++++ b/convert.go
+@@ -94,6 +94,11 @@
+ 			continue
+ 		}
+ 		if ignoredMethods[m.Name] {
++			continue
++		}
++		// Derived dimensions and function-valued transforms cannot be
++		// imported as style properties. Export only supported setters.
++		if _, err := getProp(snakeCase(strings.TrimPrefix(m.Name, "Get"))); err != nil {
+ 			continue
+ 		}
+ 		if m.Type.NumIn() != 1 {
+@@ -141,10 +146,21 @@
+ 		}
+ 	case "Border":
+ 		b := v.Interface().(lipgloss.Border)
+-		fmt.Fprintf(buf, "border(%q,%q,%q,%q,%q,%q,%q,%q)",
+-			b.Top, b.Bottom, b.Left, b.Right,
+-			b.TopLeft, b.TopRight, b.BottomRight, b.BottomLeft,
+-		)
++		fields := []string{b.Top, b.Bottom, b.Left, b.Right,
++			b.TopLeft, b.TopRight, b.BottomRight, b.BottomLeft}
++		// Keep the eight-field syntax for legacy borders. Preserve the
++		// intersection glyphs added by newer Lip Gloss versions when present.
++		if b.MiddleLeft != "" || b.MiddleRight != "" || b.Middle != "" || b.MiddleTop != "" || b.MiddleBottom != "" {
++			fields = append(fields, b.MiddleLeft, b.MiddleRight, b.Middle, b.MiddleTop, b.MiddleBottom)
++		}
++		buf.WriteString("border(")
++		for i, field := range fields {
++			if i > 0 {
++				buf.WriteByte(',')
++			}
++			fmt.Fprintf(buf, "%q", field)
++		}
++		buf.WriteByte(')')
+ 	default:
+ 		fmt.Fprintf(buf, "%v", v.Interface())
+ 	}
+@@ -166,6 +182,8 @@
+ }
+ 
+ var ignoredMethods = map[string]bool{
++	// GetAlign is the backward-compatible horizontal alignment spelling.
++	"GetAlignHorizontal":      true,
+ 	"GetBorder":               true,
+ 	"GetMargin":               true,
+ 	"GetPadding":              true,
+@@ -405,7 +423,11 @@
+ 	for i, field := range []*string{
+ 		&b.Top, &b.Bottom, &b.Left, &b.Right,
+ 		&b.TopLeft, &b.TopRight, &b.BottomRight, &b.BottomLeft,
++		&b.MiddleLeft, &b.MiddleRight, &b.Middle, &b.MiddleTop, &b.MiddleBottom,
+ 	} {
++		if len(r[i+1]) == 0 {
++			continue
++		}
+ 		word := string(r[i+1])
+ 		word, err := strconv.Unquote(word)
+ 		if err != nil {
+@@ -427,15 +449,9 @@
+ // "\U12345678" - a hex-encoded rune
+ var reBorderStr = `"(?:\\[\\"]|\\[0-7]{3}|\\x[0-9a-fA-F]{2}|\\u[0-9]{4}|\\U[0-9]{8}|[^\\"])*"`
+ 
+-var reBorder = regexp.MustCompile(`^\s*(?:border\s*\(\s*(` +
+-	reBorderStr + `)\s*,\s*(` +
+-	reBorderStr + `)\s*,\s*(` +
+-	reBorderStr + `)\s*,\s*(` +
+-	reBorderStr + `)\s*,\s*(` +
+-	reBorderStr + `)\s*,\s*(` +
+-	reBorderStr + `)\s*,\s*(` +
+-	reBorderStr + `)\s*,\s*(` +
+-	reBorderStr + `)\s*\))(?:\s+|$)`)
++var reBorder = regexp.MustCompile(`^\s*border\s*\(\s*(` + reBorderStr + `)` +
++	strings.Repeat(`\s*,\s*(`+reBorderStr+`)`, 7) +
++	`(?:` + strings.Repeat(`\s*,\s*(`+reBorderStr+`)`, 5) + `)?\s*\)(?:\s+|$)`)
+ 
+ var reSpecialBorder = regexp.MustCompile(`^\s*(rounded|normal|thick|hidden|double)(?:\s+|$)`)
+ 
+--- a/convert_test.go
++++ b/convert_test.go
+@@ -71,21 +71,15 @@
+ 		{emptyStyle,
+ 			`border: border("a","b","c","d","e","f","g","h") true false`,
+ 			`border-bottom: true;
+-border-bottom-size: 1;
+ border-style: border("a","b","c","d","e","f","g","h");
+-border-top: true;
+-border-top-width: 1;`, ``},
++border-top: true;`, ``},
+ 		{emptyStyle,
+ 			`border: border("a","b","c","d","e","f","g","h")`,
+ 			`border-bottom: true;
+-border-bottom-size: 1;
+ border-left: true;
+-border-left-size: 1;
+ border-right: true;
+-border-right-size: 1;
+ border-style: border("a","b","c","d","e","f","g","h");
+-border-top: true;
+-border-top-width: 1;`,
++border-top: true;`,
+ 			``},
+ 		{emptyStyle,
+ 			`border: border("a","b","c","d","e","f","g","h") true xx`,
+@@ -93,19 +87,19 @@
+ 			`in "border: border(\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\",\"h\") true xx": no value found`},
+ 		{emptyStyle,
+ 			`border-style: rounded`,
+-			`border-style: border("─","─","│","│","╭","╮","╯","╰");`, ``},
++			`border-style: border("─","─","│","│","╭","╮","╯","╰","├","┤","┼","┬","┴");`, ``},
+ 		{emptyStyle,
+ 			`border-style: normal`,
+-			`border-style: border("─","─","│","│","┌","┐","┘","└");`, ``},
++			`border-style: border("─","─","│","│","┌","┐","┘","└","├","┤","┼","┬","┴");`, ``},
+ 		{emptyStyle,
+ 			`border-style: thick`,
+-			`border-style: border("━","━","┃","┃","┏","┓","┛","┗");`, ``},
++			`border-style: border("━","━","┃","┃","┏","┓","┛","┗","┣","┫","╋","┳","┻");`, ``},
+ 		{emptyStyle,
+ 			`border-style: hidden`,
+-			`border-style: border(" "," "," "," "," "," "," "," ");`, ``},
++			`border-style: border(" "," "," "," "," "," "," "," "," "," "," "," "," ");`, ``},
+ 		{emptyStyle,
+ 			`border-style: double`,
+-			`border-style: border("═","═","║","║","╔","╗","╝","╚");`, ``},
++			`border-style: border("═","═","║","║","╔","╗","╝","╚","╠","╣","╬","╦","╩");`, ``},
+ 	}
+ 
+ 	for i, tc := range td {
+@@ -160,7 +154,7 @@
+ 		exp := `align: 0.5;
+ background: adaptive(#7D56F4,#112233);
+ bold: true;
+-border-style: border("─","─","│","│","╭","╮","╯","╰");
++border-style: border("─","─","│","│","╭","╮","╯","╰","├","┤","┼","┬","┴");
+ border-top-foreground: 12;
+ foreground: #FAFAFA;
+ padding-left: 4;
+@@ -185,26 +179,23 @@
+ 
+ 	t.Run("full", func(t *testing.T) {
+ 		exp := `align: 0.5;
++align-vertical: 0;
+ background: adaptive(#7D56F4,#112233);
+ blink: false;
+ bold: true;
+ border-bottom: false;
+ border-bottom-background: none;
+ border-bottom-foreground: none;
+-border-bottom-size: 0;
+ border-left: false;
+ border-left-background: none;
+ border-left-foreground: none;
+-border-left-size: 0;
+ border-right: false;
+ border-right-background: none;
+ border-right-foreground: none;
+-border-right-size: 0;
+-border-style: border("─","─","│","│","╭","╮","╯","╰");
++border-style: border("─","─","│","│","╭","╮","╯","╰","├","┤","┼","┬","┴");
+ border-top: false;
+ border-top-background: none;
+ border-top-foreground: 12;
+-border-top-width: 0;
+ color-whitespace: false;
+ faint: false;
+ foreground: #FAFAFA;
+@@ -224,6 +215,7 @@
+ reverse: false;
+ strikethrough: false;
+ strikethrough-spaces: false;
++tab-width: 0;
+ underline: false;
+ underline-spaces: false;
+ width: 22;`
+@@ -282,3 +274,30 @@
+ 		})
+ 	}
+ }
++
++func TestExportImportRoundTrip(t *testing.T) {
++	want := lipgloss.NewStyle().AlignHorizontal(lipgloss.Center).
++		AlignVertical(lipgloss.Bottom).Border(lipgloss.RoundedBorder()).
++		Padding(2, 4).Width(22)
++	for _, opts := range [][]ExportOption{nil, {WithExportDefaults()}} {
++		exported := Export(want, opts...)
++		got, err := Import(lipgloss.NewStyle(), exported)
++		if err != nil {
++			t.Fatalf("Import(%q): %v", exported, err)
++		}
++		if got.GetAlign() != want.GetAlign() || got.GetAlignVertical() != want.GetAlignVertical() ||
++			got.GetBorderStyle() != want.GetBorderStyle() || got.GetPaddingLeft() != want.GetPaddingLeft() ||
++			got.GetPaddingTop() != want.GetPaddingTop() || got.GetWidth() != want.GetWidth() {
++			t.Fatalf("style properties did not round-trip through %q", exported)
++		}
++	}
++}
++
++func TestLegacyBorderRoundTrip(t *testing.T) {
++	want := lipgloss.NewStyle().BorderStyle(lipgloss.Border{Top: "a", Bottom: "b", Left: "c", Right: "d", TopLeft: "e", TopRight: "f", BottomRight: "g", BottomLeft: "h"})
++	exported := Export(want)
++	got, err := Import(lipgloss.NewStyle(), exported)
++	if err != nil || got.GetBorderStyle() != want.GetBorderStyle() {
++		t.Fatalf("legacy border round-trip: %q, %v", exported, err)
++	}
++}

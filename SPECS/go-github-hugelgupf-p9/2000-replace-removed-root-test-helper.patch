@@ -1,0 +1,41 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:00:00 +0800
+Subject: [PATCH] Keep root checks without the removed u-root helper
+
+u-root 0.16 removed testutil.SkipIfNotRoot. Preserve the guest tests
+and their existing privilege requirement using os.Getuid directly.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/fsimpl/test/rwvmtests/rw_linux_test.go
++++ b/fsimpl/test/rwvmtests/rw_linux_test.go
+@@ -21,7 +21,6 @@
+ 	"github.com/hugelgupf/p9/p9"
+ 	"github.com/u-root/u-root/pkg/mount"
+ 	"github.com/u-root/u-root/pkg/sh"
+-	"github.com/u-root/u-root/pkg/testutil"
+ 	"github.com/u-root/uio/ulog/ulogtest"
+ 	"golang.org/x/sys/unix"
+ )
+@@ -37,7 +36,9 @@
+ }
+ 
+ func TestMountHostDirectory(t *testing.T) {
+-	testutil.SkipIfNotRoot(t)
++	if os.Getuid() != 0 {
++		t.Skip("requires root in the test VM")
++	}
+ 
+ 	targetDir := "/target"
+ 	if err := os.MkdirAll(targetDir, 0755); err != nil {
+@@ -197,7 +198,9 @@
+ }
+ 
+ func TestGuestServer(t *testing.T) {
+-	testutil.SkipIfNotRoot(t)
++	if os.Getuid() != 0 {
++		t.Skip("requires root in the test VM")
++	}
+ 
+ 	tmp := t.TempDir()
+ 	mp, err := mount.Mount("", tmp, "tmpfs", "", 0)

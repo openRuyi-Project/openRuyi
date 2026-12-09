@@ -1,0 +1,22 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:00:00 +0800
+Subject: [PATCH] Avoid racing SCTP connection setup in accept test
+
+The server closed accepted associations before the client connect returned,
+causing intermittent failed dials. Wait for the client to close first;
+retain all 100 dial attempts and the zero-failure assertion.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/sctp_test.go
++++ b/sctp_test.go
+@@ -114,6 +114,9 @@
+ 				if err != nil {
+ 					break
+ 				}
++				// Wait until DialSCTP has returned and the client closes.
++				var probe [1]byte
++				_, _ = c.Read(probe[:])
+ 				c.Close()
+ 			}
+ 			wg.Done()

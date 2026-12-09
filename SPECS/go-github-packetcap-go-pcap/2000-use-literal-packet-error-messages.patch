@@ -1,0 +1,22 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:14:00 +0800
+Subject: [PATCH] Treat formatted packet errors as literal messages
+
+The diagnostic is already formatted; do not interpret percent signs in
+the resulting error as a second format string.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/pcap_linux.go
++++ b/pcap_linux.go
+@@ -299,8 +299,8 @@
+ 		logger.Debugf("binary parsing packet header of size %d", buf.Len())
+ 		if err := binary.Read(buf, h.endian, &hdr); err != nil {
+ 			msg := fmt.Sprintf("error reading tpacket3 header on byte %d: %v", i, err)
+-			logger.Errorf(msg)
+-			return nil, fmt.Errorf(msg)
++			logger.Error(msg)
++			return nil, fmt.Errorf("%s", msg)
+ 		}
+ 		logger.Debugf("tpacket3 header %#v", hdr)
+ 		nextOffset = hdr.Next_offset
