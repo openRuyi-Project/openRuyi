@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Add double-star support to path/filepath
 License:        MIT
 URL:            https://github.com/klauspost/filepathx
-#!RemoteAsset
+#!RemoteAsset:  sha256:09cc1adb3117be74316706243e0422b273426f34c8a1f9cf784f31876c475895
 Source0:        https://github.com/klauspost/filepathx/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ A small filepath extension library that supports double star globbling.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

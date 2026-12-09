@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Functions for loading root certificates for TLS connections.
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/go-rootcerts
-#!RemoteAsset
+#!RemoteAsset:  sha256:dca11d5ff16f3d29f632a7bf3c13cb9c87f021a5363faf22e4c45c8e073bf64c
 Source0:        https://github.com/hashicorp/go-rootcerts/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -47,4 +47,4 @@ Darwin-specific behavior that works around that bug.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

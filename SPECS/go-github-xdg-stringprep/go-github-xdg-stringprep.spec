@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Legacy stringprep library → use xdg-go/stringprep instead
 License:        Apache-2.0
 URL:            https://github.com/xdg/stringprep
-#!RemoteAsset
+#!RemoteAsset:  sha256:8d19cb9c06f6c9cdaf8fee50c40635e6035518d734b8cdced3155dc1c51bc0fe
 Source0:        https://github.com/xdg/stringprep/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ A pre-built SASLprep (RFC-4013) profile is provided as well.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

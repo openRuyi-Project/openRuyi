@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A fast and simple JWT implementation for Go
 License:        MIT
 URL:            https://github.com/kataras/jwt
-#!RemoteAsset
+#!RemoteAsset:  sha256:d852e8c9fc227a8f504552133575eba9de003f1406fc17382034ddbecea99425
 Source0:        https://github.com/kataras/jwt/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ you may find in other libraries.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

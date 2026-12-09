@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Anti-memory-waste byte buffer pool
 License:        MIT
 URL:            https://github.com/valyala/bytebufferpool
-#!RemoteAsset
+#!RemoteAsset:  sha256:089013e3429ebe7fd2bc3527f003bf3f3f639891e5d8ba6a56010e3671465e1f
 Source0:        https://github.com/valyala/bytebufferpool/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -35,4 +35,4 @@ total size of the byte buffers in concurrent use.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        A native implementation of the excellent XXHash hashing algorithm.
 License:        Apache-2.0
 URL:            https://github.com/OneOfOne/xxhash
-#!RemoteAsset
+#!RemoteAsset:  sha256:93af6ad43643a0c61bd548e4e0f0cf37a389ddcd8651ac16f81f9c45207e1bd2
 Source0:        https://github.com/OneOfOne/xxhash/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -36,4 +36,4 @@ cryptographic Hash algorithm, working at speeds close to RAM limits.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

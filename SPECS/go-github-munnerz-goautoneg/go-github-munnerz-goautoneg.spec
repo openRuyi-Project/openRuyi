@@ -18,7 +18,7 @@ Release:        %autorelease
 Summary:        HTTP Content-Type Autonegotiation.
 License:        BSD-3-Clause
 URL:            https://github.com/munnerz/goautoneg
-#!RemoteAsset
+#!RemoteAsset:  sha256:bf4a8e226cee11772f6911ae948f29022360f53d857b9b22104b3c5166bc132f
 Source0:        https://github.com/munnerz/goautoneg/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -40,4 +40,4 @@ http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

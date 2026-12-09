@@ -17,7 +17,7 @@ Release:        %autorelease
 Summary:        Go port of Coda Hale's Metrics library
 License:        BSD 2-Clause
 URL:            https://github.com/rcrowley/go-metrics
-#!RemoteAsset
+#!RemoteAsset:  sha256:f9406c2f8c3c912b3651896cba4b6e0c9d4a9d8b2c6d44f7e517f2acf2a07add
 Source0:        https://github.com/rcrowley/go-metrics/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -38,4 +38,4 @@ Documentation: http://godoc.org/github.com/rcrowley/go-metrics.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

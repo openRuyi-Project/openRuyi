@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go library for HTTP probing
 License:        MIT
 URL:            https://github.com/xiang90/probing
-#!RemoteAsset
+#!RemoteAsset:  sha256:5560d2c26b4329c7756fc6e2bbeb14320f66f25d49618ed55725bddf72790d95
 Source0:        https://github.com/xiang90/probing/archive/refs/tags/%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -30,4 +30,4 @@ Library for simple probing via HTTP.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

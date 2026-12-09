@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        General, type-safe, non-allocating set-operations for any sort.Interface
 License:        BSD-2-Clause
 URL:            https://github.com/xtgo/set
-#!RemoteAsset
+#!RemoteAsset:  sha256:6e7539551865e0c75f785feeb52c480831cd2efd4b5f52989bd35addc283b900
 Source0:        https://github.com/xtgo/set/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ that operate on any sort.Interface implementation.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

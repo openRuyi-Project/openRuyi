@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Package vecf32 provides common functions and methods for slices of float32
 License:        MIT
 URL:            https://github.com/gorgonia/vecf32
-#!RemoteAsset
+#!RemoteAsset:  sha256:ea6a1b81d308e96327f6b13b7817eb263d64f3b40e48472108881588bbac1e49
 Source0:        https://github.com/gorgonia/vecf32/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -38,4 +38,4 @@ This package provides common functions and methods for slices of float32
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

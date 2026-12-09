@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Package inf (type inf.Dec) implements "infinite-precision" decimal arithmetic.
 License:        BSD-3-Clause
 URL:            https://github.com/go-inf/inf
-#!RemoteAsset
+#!RemoteAsset:  sha256:756e00e87207cb063d305b6e38bf56dba4d76586fbe40b7d6b657d22516d0f71
 Source0:        https://github.com/go-inf/inf/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,4 +31,4 @@ Package inf (type inf.Dec) implements "infinite-precision" decimal arithmetic.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go library for addressing and reading/writing a specific value within any Go structure using a string syntax.
 License:        MIT
 URL:            https://github.com/mitchellh/pointerstructure
-#!RemoteAsset
+#!RemoteAsset:  sha256:6aa77fcd55ea4f4ebc403d286203e48b87da155e15ad8734865e18d3083a8539
 Source0:        https://github.com/mitchellh/pointerstructure/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ pointerstructure is based on JSON Pointer (RFC 6901)
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

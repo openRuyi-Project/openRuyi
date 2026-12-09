@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Checkpoint is an internal service at Hashicorp that we use to check version information, broadcast security bulletins, etc.
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/go-checkpoint
-#!RemoteAsset
+#!RemoteAsset:  sha256:4e0a0f58d0c3db6edc3957b4b484cd74607e0562739b9a8b1a5e59fb485723c4
 Source0:        https://github.com/hashicorp/go-checkpoint/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -41,4 +41,4 @@ bulletins, etc.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

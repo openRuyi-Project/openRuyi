@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        ASCII table in golang
 License:        MIT
 URL:            https://github.com/olekukonko/tablewriter
-#!RemoteAsset
+#!RemoteAsset:  sha256:14a1294a8267facc9bc99a230b8871517e6db284ccc7e39030313befa124677f
 Source0:        https://github.com/olekukonko/tablewriter/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -44,4 +44,4 @@ This is the legacy version of tablewriter.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

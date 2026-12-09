@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A Go (golang) command line and flag parser
 License:        MIT
 URL:            https://github.com/alecthomas/kingpin
-#!RemoteAsset
+#!RemoteAsset:  sha256:8c3cf1d68f6f86b1c62c074be1f8e216761c57d608f4f963b59e0306296e5395
 Source0:        https://github.com/alecthomas/kingpin/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -41,4 +41,4 @@ parser. It supports flags, nested commands, and positional arguments.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

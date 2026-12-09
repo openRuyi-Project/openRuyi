@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        An golang log lib, supports tracking and level, wrap by standard log lib
 License:        MIT
 URL:            https://github.com/chzyer/logex
-#!RemoteAsset
+#!RemoteAsset:  sha256:1eeae34801d71247cc16261c7fa7b6e71e98f4e5935584dbc24e68fd526689ca
 Source0:        https://github.com/chzyer/logex/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ An golang log lib, supports tracing and level, wrap by standard log lib
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

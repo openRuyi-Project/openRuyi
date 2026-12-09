@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go (golang) library for deep copying values in Go.
 License:        MIT
 URL:            https://github.com/mitchellh/copystructure
-#!RemoteAsset
+#!RemoteAsset:  sha256:0f3c6a9d91d695470c22acaba390878a03e3c106a453c4b0b8abebfb76c1a009
 Source0:        https://github.com/mitchellh/copystructure/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ just their references.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

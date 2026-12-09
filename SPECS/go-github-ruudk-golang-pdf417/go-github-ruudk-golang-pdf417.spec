@@ -17,7 +17,7 @@ Release:        %autorelease
 Summary:        Port of pdf417-php by ihabunek in Golang
 License:        MIT
 URL:            https://github.com/ruudk/golang-pdf417
-#!RemoteAsset
+#!RemoteAsset:  sha256:0e6e220307da157aa849f2e333db89dba94533219afebb565aada4ec60268454
 Source0:        https://github.com/ruudk/golang-pdf417/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -46,4 +46,4 @@ Check pdf417_test.go (/pdf417_test.go) for an example.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Fuzz testing for go.
 License:        Apache-2.0
 URL:            https://github.com/google/gofuzz
-#!RemoteAsset
+#!RemoteAsset:  sha256:4ad7fb7616dcbdc2d394ff98350226659e10dfe4dde9ed3256881351b0d515bb
 Source0:        https://github.com/google/gofuzz/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ gofuzz is a library for populating go objects with random values.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

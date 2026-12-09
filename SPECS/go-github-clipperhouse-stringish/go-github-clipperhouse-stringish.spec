@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Handle strings and bytes interchangeably in Go
 License:        MIT
 URL:            https://github.com/clipperhouse/stringish
-#!RemoteAsset
+#!RemoteAsset:  sha256:1bfe722c5ecd4b6a360478650ebae20518fd094e282b37edc884167413e106c7
 Source0:        https://github.com/clipperhouse/stringish/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ slices without conversions.
 %{_datadir}/gocode/src/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

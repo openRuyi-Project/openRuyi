@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A simple assertion library using Go generics
 License:        MIT
 URL:            https://github.com/alecthomas/assert
-#!RemoteAsset
+#!RemoteAsset:  sha256:56f776f1d5e1888ef35b4c01ae96dd7d47f706911288a774b5bc199dcec734da
 Source0:        https://github.com/alecthomas/assert/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ reduced API surface based on empirical use of that package.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

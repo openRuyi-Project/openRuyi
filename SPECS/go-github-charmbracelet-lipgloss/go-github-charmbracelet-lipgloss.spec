@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Style definitions for nice terminal layouts
 License:        MIT
 URL:            https://github.com/charmbracelet/lipgloss
-#!RemoteAsset
+#!RemoteAsset:  sha256:c5cc4f06b37c59c194183c322fbb3b9a45ca7bffdfb562647181b2995ea6586c
 Source0:        https://github.com/charmbracelet/lipgloss/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -51,4 +51,4 @@ rendering. Users familiar with CSS will feel at home with Lip Gloss.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

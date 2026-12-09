@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Package fs provides filesystem-related functions.
 License:        BSD-3-Clause
 URL:            https://github.com/kr/fs
-#!RemoteAsset
+#!RemoteAsset:  sha256:5743b4ec1e7c4a336c40c9936989174dc9bfc1fb19640d7308c04892453f6c8d
 Source0:        https://github.com/kr/fs/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ http://godoc.org/github.com/kr/fs
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

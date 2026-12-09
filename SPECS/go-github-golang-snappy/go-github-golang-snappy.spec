@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        The Snappy compression format in the Go programming language.
 License:        BSD-3-Clause
 URL:            https://github.com/golang/snappy
-#!RemoteAsset
+#!RemoteAsset:  sha256:433e6bf6a8380f57dd92020542d865802124e4a9139dc0b1fab5ff51704310bf
 Source0:        https://github.com/golang/snappy/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ The Snappy compression format in the Go programming language.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

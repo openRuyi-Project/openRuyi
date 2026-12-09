@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go package to generate and manage color palettes & schemes 🎨
 License:        MIT
 URL:            https://github.com/muesli/gamut
-#!RemoteAsset
+#!RemoteAsset:  sha256:04139b82b5b6127aa56c6939ff3b95e138432e1fe71f3b5b320f2daddd180d3b
 Source0:        https://github.com/muesli/gamut/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -41,4 +41,4 @@ color.Color interface.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

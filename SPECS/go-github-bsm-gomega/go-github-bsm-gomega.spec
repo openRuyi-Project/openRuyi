@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Straight copy of the excellent Gomega library, stripped to the bare core to be free of third-party dependencies
 License:        MIT
 URL:            https://github.com/bsm/gomega
-#!RemoteAsset
+#!RemoteAsset:  sha256:67f722196e31a496165b09cd39b09aca5f3dfd5f8ee12439bfde195a27ba303d
 Source0:        https://github.com/bsm/gomega/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ free of third-party dependencies.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

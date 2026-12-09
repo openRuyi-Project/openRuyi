@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Classy web framework for Go
 License:        MIT
 URL:            https://github.com/go-martini/martini
-#!RemoteAsset
+#!RemoteAsset:  sha256:3db135845d076d611f4420e0500e91625543a6b00dc9431cbe45d3571741281b
 Source0:        https://github.com/go-martini/martini/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ applications/services in Golang.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

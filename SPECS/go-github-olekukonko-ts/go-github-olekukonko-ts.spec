@@ -17,7 +17,7 @@ Release:        %autorelease
 Summary:        Simple go Application to get Terminal Size
 License:        MIT
 URL:            https://github.com/olekukonko/ts
-#!RemoteAsset
+#!RemoteAsset:  sha256:188d8e1787fbe0bc4c050e57141f773f7ae4258c99b38c8da7e3abbf653af0d3
 Source0:        https://github.com/olekukonko/ts/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -36,4 +36,4 @@ not support windows but ts has full windows support.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

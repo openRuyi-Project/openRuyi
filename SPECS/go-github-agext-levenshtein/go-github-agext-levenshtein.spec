@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Levenshtein distance and similarity metrics with customizable edit costs and Winkler-like bonus for common prefix.
 License:        Apache-2.0
 URL:            https://github.com/agext/levenshtein
-#!RemoteAsset
+#!RemoteAsset:  sha256:ba59a69fcaea38ec40470cac08620dd2cca1980355d9b10e90e37b3b3ac2eb46
 Source0:        https://github.com/agext/levenshtein/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -34,4 +34,4 @@ based on the Levenshtein measure, in Go (http://golang.org).
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

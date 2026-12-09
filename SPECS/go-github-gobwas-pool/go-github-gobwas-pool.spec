@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go Pooling Helpers
 License:        MIT
 URL:            https://github.com/gobwas/pool
-#!RemoteAsset
+#!RemoteAsset:  sha256:af627b30208ca77b4f8949910d8cc2fd6fdb14deda16ac7fb625f7cbdbd79805
 Source0:        https://github.com/gobwas/pool/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -30,4 +30,4 @@ Tiny memory reuse helpers for Go.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

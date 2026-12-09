@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go library for decoding generic map values into native Go structures and vice versa.
 License:        MIT
 URL:            https://github.com/mitchellh/mapstructure
-#!RemoteAsset
+#!RemoteAsset:  sha256:81106cbac93000812c194b4a2069dd32913ec18819b1e99e8436595ce4939413
 Source0:        https://github.com/mitchellh/mapstructure/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ underlying native Go structure.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

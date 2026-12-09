@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Package logfmt marshals and unmarshals logfmt messages.
 License:        MIT
 URL:            https://github.com/go-logfmt/logfmt
-#!RemoteAsset
+#!RemoteAsset:  sha256:5daf8e0e5f4b4b0072309e45ddf887901fa5edda06f8d44c73f42cfe5ba68d7d
 Source0:        https://github.com/go-logfmt/logfmt/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -43,4 +43,4 @@ Keith Rarick.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

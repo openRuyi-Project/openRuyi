@@ -16,7 +16,7 @@ Summary:        new Go 1.13 error values
 License:        BSD-3-Clause
 URL:            https://golang.org/x/xerrors
 VCS:            git:https://github.com/golang/xerrors
-#!RemoteAsset
+#!RemoteAsset:  sha256:f5a24e58ca69aa8403a82b6010023aa99e7e672c259ca613932b1240e81b9b21
 Source0:        https://github.com/golang/xerrors/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ See golang.org/design/29934-error-values.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

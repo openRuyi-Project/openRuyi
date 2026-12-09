@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        cross-platform Golang helpers for reading password input without cgo
 License:        MIT AND Apache-2.0
 URL:            https://github.com/bgentry/speakeasy
-#!RemoteAsset
+#!RemoteAsset:  sha256:74e77600c72f78fce03f1d06f2a75e899e66f2dec41ca3e239d25d560ec782c9
 Source0:        https://github.com/bgentry/speakeasy/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ and is therefore compatible with cross-compiling.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

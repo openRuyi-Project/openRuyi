@@ -16,7 +16,7 @@ Release:        %autorelease
 Summary:        A terminfo package in pure go!
 License:        MIT
 URL:            https://github.com/xo/terminfo
-#!RemoteAsset
+#!RemoteAsset:  sha256:1273853b404e6a5ab79ab6ec411cdc89638d9b42abae8acde9ed2e1295295a51
 Source0:        https://github.com/xo/terminfo/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -38,4 +38,4 @@ terminfo is meant as a replacement for ncurses in simple Go programs.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

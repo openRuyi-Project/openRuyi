@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Basic Assertion Library used along side native go testing, with building blocks for custom assertions
 License:        MIT
 URL:            https://github.com/go-playground/assert
-#!RemoteAsset
+#!RemoteAsset:  sha256:c0408fe578490467d46eab1026a76af50ae5d20760a59716094e65d15b184e78
 Source0:        https://github.com/go-playground/assert/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ testing
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

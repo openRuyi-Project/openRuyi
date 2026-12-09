@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A Go (golang) library for wrapping words in a string.
 License:        MIT
 URL:            https://github.com/mitchellh/go-wordwrap
-#!RemoteAsset
+#!RemoteAsset:  sha256:56dc8d3883c765d9791a3698a55c66935b2978ac60e0e3c7c8799b182dd22bb5
 Source0:        https://github.com/mitchellh/go-wordwrap/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ generally useful thing to do.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

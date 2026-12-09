@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Blackfriday: a markdown processor for Go
 License:        BSD
 URL:            https://github.com/russross/blackfriday
-#!RemoteAsset
+#!RemoteAsset:  sha256:3c92006c3ff14cdeacc7edd992acb487749e7234dbc6f95e8fb8abfaf60cdc49
 Source0:        https://github.com/russross/blackfriday/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -37,4 +37,4 @@ safe for all utf-8 (unicode) input.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Fast generation of 192-bit UUIDs
 License:        BSD-3-Clause
 URL:            https://github.com/rogpeppe/fastuuid
-#!RemoteAsset
+#!RemoteAsset:  sha256:3433c82078d09d5e25fbb6767b5328b16f7f0462580b39e0cba4d488d21c5f09
 Source0:        https://github.com/rogpeppe/fastuuid/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -33,4 +33,4 @@ It also provides simple support for 128-bit RFC-4122 V4 UUID strings.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

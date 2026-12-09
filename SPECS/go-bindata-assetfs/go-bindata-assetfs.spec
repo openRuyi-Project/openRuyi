@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Serves embedded files from `jteeuwen/go-bindata` with `net/http`
 License:        BSD-2-Clause
 URL:            https://github.com/elazarl/go-bindata-assetfs
-#!RemoteAsset
+#!RemoteAsset:  sha256:4c3f49445143aa8848d64ac19a667b8e45faf3aed9fe52a07d0e6982245e19d7
 Source0:        https://github.com/elazarl/go-bindata-assetfs/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,4 +31,4 @@ bindata) with net/http.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

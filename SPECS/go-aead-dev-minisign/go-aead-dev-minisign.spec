@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A dead simple tool to sign files and verify digital signatures.
 License:        MIT
 URL:            https://github.com/aead/minisign
-#!RemoteAsset
+#!RemoteAsset:  sha256:520c18bde521c37ac73c8e53190aa8bdac299ae9af0c4624d0a6ca198785a739
 Source0:        https://github.com/aead/minisign/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,4 +31,4 @@ minisign is a dead simple tool to sign files and verify signatures.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

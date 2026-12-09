@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A fast, well-tested and widely used WebSocket implementation for Go.
 License:        BSD-2-Clause
 URL:            https://github.com/minio/websocket
-#!RemoteAsset
+#!RemoteAsset:  sha256:e27daff1b4c36d7d3282f7527f2ba35496830e711c779736536db8939ad3f5a2
 Source0:        https://github.com/minio/websocket/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -32,4 +32,4 @@ editor.org/rfc/rfc6455.txt) protocol. The package API is stable.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

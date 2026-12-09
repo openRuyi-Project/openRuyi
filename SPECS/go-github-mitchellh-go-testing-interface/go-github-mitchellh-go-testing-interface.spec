@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go (golang) library to expose *testing.T as an interface.
 License:        MIT
 URL:            https://github.com/mitchellh/go-testing-interface
-#!RemoteAsset
+#!RemoteAsset:  sha256:3e9248c525eadb1cfceb5c4577b5cf656911b1139424a732690b4eaf7ab299fb
 Source0:        https://github.com/mitchellh/go-testing-interface/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -38,4 +38,4 @@ at test time.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

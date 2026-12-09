@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Miscellaneous functions for formatting text
 License:        MIT
 URL:            https://github.com/kr/text
-#!RemoteAsset
+#!RemoteAsset:  sha256:59b5e4a7fd4097be87fad0edcaf342fdc971d0c8fdfb4f2d7424561471992e7c
 Source0:        https://github.com/kr/text/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -35,4 +35,4 @@ This is a Go package for manipulating paragraphs of text.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog
