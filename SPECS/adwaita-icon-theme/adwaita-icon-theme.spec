@@ -6,13 +6,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           adwaita-icon-theme
-Version:        50.0
+Version:        51.0
 Release:        %autorelease
 Summary:        Adwaita icon theme
 License:        LGPL-3.0-only OR CC-BY-SA-3.0
 URL:            https://gitlab.gnome.org/GNOME/adwaita-icon-theme
-#!RemoteAsset:  sha256:fac6e0401fca714780561a081b8f7e27c3bc1db34ebda4da175081f26b24d460
-Source0:        https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita-icon-theme-%{version}.tar.xz
+#!RemoteAsset:  sha256:ba561cf3c96305a47179fa5605856ad695c9238ea07f7093aebd9ba80c4e323b
+Source0:        https://download.gnome.org/sources/adwaita-icon-theme/51/adwaita-icon-theme-%{version}.tar.xz
 BuildSystem:    meson
 
 BuildRequires:  meson
