@@ -6,12 +6,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           scdoc
-Version:        1.11.3
+Version:        1.11.5
 Release:        %autorelease
 Summary:        Tool for generating roff manual pages
 License:        MIT
 URL:            https://git.sr.ht/~sircmpwn/scdoc
-#!RemoteAsset
+#!RemoteAsset:  sha256:98780bbdf16c1bce89ef3a8c0f537ac6e4ea77087b609e7698857614488a2a62
 Source0:        %{url}/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -27,21 +27,17 @@ scdoc is a tool designed to make the process of writing man pages more
 friendly. It reads scdoc syntax from stdin and writes roff to stdout, suitable
 for reading with man.
 
-%prep -a
-# Disable static linking
-sed -i '/-static/d' Makefile
-
 %conf
 # No configure
 
 %files
 %license COPYING
 %doc README.md
-%{_bindir}/%{name}
-%{_mandir}/man1/%{name}.1*
-%{_mandir}/man5/%{name}.5*
+%{_bindir}/scdoc
+%{_mandir}/man1/scdoc.1*
+%{_mandir}/man5/scdoc.5*
 # scdoc is a development tool so no devel
-%{_datarootdir}/pkgconfig/%{name}.pc
+%{_datarootdir}/pkgconfig/scdoc.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
