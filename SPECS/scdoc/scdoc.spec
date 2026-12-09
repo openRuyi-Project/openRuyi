@@ -15,7 +15,7 @@ URL:            https://git.sr.ht/~sircmpwn/scdoc
 Source0:        %{url}/archive/%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
-BuildOption(build):  PREFIX=%{_prefix}
+BuildOption(build):  PREFIX=%{_prefix} CFLAGS="%{build_cflags}"
 BuildOption(install):  PREFIX=%{_prefix} PCDIR=%{_datadir}/pkgconfig %{?_smp_mflags}
 
 BuildRequires:  make
