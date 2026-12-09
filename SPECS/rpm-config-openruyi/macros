@@ -2,6 +2,8 @@
 # XXX: Under rpm6, signatures are required by default. In the future,
 # we should add signatures.
 %_pkgverify_level digest
+# verify digests is slower on riscv, so we only use 8.
+%_pkgverify_digests 8
 
 # directories
 %_infodir               %{_prefix}/share/info
