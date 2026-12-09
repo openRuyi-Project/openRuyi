@@ -3,6 +3,10 @@
 # we should add signatures.
 %_pkgverify_level digest
 
+# make packages more reproducible
+%source_date_epoch_from_changelog 1
+%build_mtime_policy clamp_to_source_date_epoch
+
 # directories
 %_infodir               %{_prefix}/share/info
 %_mandir                %{_prefix}/share/man
