@@ -6,6 +6,8 @@
 
 %define _name           log
 %define go_import_path  github.com/phuslu/log
+# The otel submodule targets otel/log v0.20 API; the packaged otel 1.46 no longer matches.
+%define go_test_exclude %{go_import_path}/otel
 
 Name:           go-github-phuslu-log
 Version:        1.0.132
