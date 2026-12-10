@@ -11,7 +11,7 @@ Name:           go-github-woodsbury-decimal128
 Version:        1.5.0
 Release:        %autorelease
 Summary:        Go module implementing support for decimal128 values
-License:        BSD-0-Clause
+License:        0BSD
 URL:            https://github.com/woodsbury/decimal128
 #!RemoteAsset:  sha256:d393be0a8ee4139403dfcbbd28e76e8c4cd542a9172d3e5c629002cf6776814b
 Source0:        https://github.com/woodsbury/decimal128/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
