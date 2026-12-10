@@ -11,13 +11,13 @@
 %bcond systemd 1
 
 Name:           dbus
-Version:        1.16.2
+Version:        1.16.6
 Release:        %autorelease
 Summary:        D-Bus Message Bus System
 License:        AFL-2.1 OR GPL-2.0-or-later
 URL:            https://dbus.freedesktop.org/
 VCS:            git:https://gitlab.freedesktop.org/dbus/dbus.git
-#!RemoteAsset:  sha256:0ba2a1a4b16afe7bceb2c07e9ce99a8c2c3508e5dec290dbb643384bd6beb7e2
+#!RemoteAsset:  sha256:b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a
 Source0:        https://dbus.freedesktop.org/releases/dbus/dbus-%{version}.tar.xz
 BuildSystem:    meson
 
