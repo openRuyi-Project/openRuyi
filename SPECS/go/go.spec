@@ -84,6 +84,8 @@ Requires:       glibc
 1004-crypto-internal-fips140-sha512-enable-zvknhb-for-ris.patch
 # Backport Zvk AES support for RISC-V from Go master
 1005-release-branch.go1.27-crypto-internal-fips140-aes-bl.patch
+1006-release-branch.go1.27-crypto-internal-fips140-aes-CT.patch
+1007-release-branch.go1.27-crypto-internal-fips140-aes-gc.patch
 # Backport index optimization for RISC-V from Go gerrit
 2001-internal-bytealg-add-index-assembly-optimization-for.patch
 
