@@ -126,6 +126,8 @@ Requires:       nss%{?_isa} >= 3.134
 Recommends:     pciutils%{?_isa}
 
 %patchlist
+# Fix Wayland-only builds (Firefox 163); https://bugzilla.mozilla.org/show_bug.cgi?id=2097552
+1000-fix-wayland-only-build.patch
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1865601
 2000-riscv64-enable-gles-rendering.patch
 2001-blindly-set-rust-rva23-target-when-needed.patch
