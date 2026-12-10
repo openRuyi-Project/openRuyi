@@ -11,7 +11,7 @@ Name:           go-github-russross-blackfriday
 Version:        1.6.0
 Release:        %autorelease
 Summary:        Blackfriday: a markdown processor for Go
-License:        BSD
+License:        BSD-2-Clause
 URL:            https://github.com/russross/blackfriday
 #!RemoteAsset:  sha256:3c92006c3ff14cdeacc7edd992acb487749e7234dbc6f95e8fb8abfaf60cdc49
 Source0:        https://github.com/russross/blackfriday/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
