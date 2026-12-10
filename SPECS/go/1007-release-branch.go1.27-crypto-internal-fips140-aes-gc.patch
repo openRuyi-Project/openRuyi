@@ -1,0 +1,445 @@
+From 68388b5a165de28490c64d4fdf5dfe7c7446d310 Mon Sep 17 00:00:00 2001
+From: Meng Zhuo <mengzhuo@iscas.ac.cn>
+Date: Mon, 20 Apr 2026 17:15:08 +0800
+Subject: [PATCH 2/2] [release-branch.go1.27] crypto/internal/fips140/aes/gcm:
+ AESGCM enable zvkg for riscv64
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+goos: linux
+goarch: riscv64
+pkg: crypto/cipher
+cpu: Spacemit(R) X100
+                     │ /root/gcm.base │            /root/gcm.new            │
+                     │     sec/op     │   sec/op     vs base                │
+AESGCM/Open-128-64       3511.5n ± 0%   237.7n ± 1%  -93.23% (p=0.000 n=10)
+AESGCM/Seal-128-64       3497.0n ± 0%   211.4n ± 0%  -93.95% (p=0.000 n=10)
+AESGCM/Open-256-64       3803.5n ± 0%   251.1n ± 1%  -93.40% (p=0.000 n=10)
+AESGCM/Seal-256-64       3789.0n ± 0%   229.8n ± 0%  -93.93% (p=0.000 n=10)
+AESGCM/Open-128-1350     47.425µ ± 0%   1.631µ ± 1%  -96.56% (p=0.000 n=10)
+AESGCM/Seal-128-1350     47.355µ ± 0%   1.616µ ± 0%  -96.59% (p=0.000 n=10)
+AESGCM/Open-256-1350     51.618µ ± 0%   1.944µ ± 0%  -96.23% (p=0.000 n=10)
+AESGCM/Seal-256-1350     51.699µ ± 0%   1.929µ ± 0%  -96.27% (p=0.000 n=10)
+AESGCM/Open-128-8192    279.136µ ± 0%   8.912µ ± 0%  -96.81% (p=0.000 n=10)
+AESGCM/Seal-128-8192    278.730µ ± 0%   8.799µ ± 0%  -96.84% (p=0.000 n=10)
+AESGCM/Open-256-8192     304.34µ ± 0%   10.75µ ± 0%  -96.47% (p=0.000 n=10)
+AESGCM/Seal-256-8192     304.16µ ± 0%   10.70µ ± 0%  -96.48% (p=0.000 n=10)
+geomean                   37.46µ        1.589µ       -95.76%
+
+                     │ /root/gcm.base │              /root/gcm.new              │
+                     │      B/s       │      B/s       vs base                  │
+AESGCM/Open-128-64       17.38Mi ± 0%   256.73Mi ± 1%  +1377.12% (p=0.000 n=10)
+AESGCM/Seal-128-64       17.46Mi ± 0%   288.68Mi ± 0%  +1553.65% (p=0.000 n=10)
+AESGCM/Open-256-64       16.05Mi ± 0%   243.12Mi ± 1%  +1414.77% (p=0.000 n=10)
+AESGCM/Seal-256-64       16.11Mi ± 0%   265.54Mi ± 0%  +1548.55% (p=0.000 n=10)
+AESGCM/Open-128-1350     27.15Mi ± 0%   789.23Mi ± 1%  +2806.80% (p=0.000 n=10)
+AESGCM/Seal-128-1350     27.19Mi ± 0%   796.49Mi ± 0%  +2829.43% (p=0.000 n=10)
+AESGCM/Open-256-1350     24.94Mi ± 0%   662.16Mi ± 0%  +2554.64% (p=0.000 n=10)
+AESGCM/Seal-256-1350     24.91Mi ± 0%   667.28Mi ± 0%  +2579.26% (p=0.000 n=10)
+AESGCM/Open-128-8192     27.99Mi ± 0%   876.58Mi ± 0%  +3031.74% (p=0.000 n=10)
+AESGCM/Seal-128-8192     28.03Mi ± 0%   887.92Mi ± 0%  +3067.91% (p=0.000 n=10)
+AESGCM/Open-256-8192     25.67Mi ± 0%   727.01Mi ± 0%  +2732.34% (p=0.000 n=10)
+AESGCM/Seal-256-8192     25.68Mi ± 0%   730.49Mi ± 0%  +2744.32% (p=0.000 n=10)
+geomean                  22.69Mi         535.0Mi       +2257.86%
+
+Updates #77328
+
+Change-Id: I1ec58127d748e77b53e614f4405afef8acf325d7
+Reviewed-on: https://go-review.googlesource.com/c/go/+/771900
+Reviewed-by: Dmitri Shuralyov <dmitshur@google.com>
+Reviewed-by: Joel Sing <joel@sing.id.au>
+LUCI-TryBot-Result: golang-scoped@luci-project-accounts.iam.gserviceaccount.com <golang-scoped@luci-project-accounts.iam.gserviceaccount.com>
+Reviewed-by: Roland Shoemaker <roland@golang.org>
+---
+ .../internal/fips140/aes/gcm/gcm_asm.go       |   9 +-
+ .../internal/fips140/aes/gcm/gcm_noasm.go     |   2 +-
+ .../internal/fips140/aes/gcm/gcm_riscv64.s    | 283 ++++++++++++++++++
+ src/crypto/internal/fips140deps/cpu/cpu.go    |   2 +
+ src/crypto/tls/cipher_suites.go               |  12 +-
+ 5 files changed, 300 insertions(+), 8 deletions(-)
+ create mode 100644 src/crypto/internal/fips140/aes/gcm/gcm_riscv64.s
+
+diff --git a/src/crypto/internal/fips140/aes/gcm/gcm_asm.go b/src/crypto/internal/fips140/aes/gcm/gcm_asm.go
+index 7924e457de..424a7d2831 100644
+--- a/src/crypto/internal/fips140/aes/gcm/gcm_asm.go
++++ b/src/crypto/internal/fips140/aes/gcm/gcm_asm.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build (amd64 || arm64) && !purego
++//go:build (amd64 || arm64 || riscv64) && !purego
+ 
+ package gcm
+ 
+@@ -32,7 +32,9 @@ func gcmAesFinish(productTable *[256]byte, tagMask, T *[16]byte, pLen, dLen uint
+ 
+ // Keep in sync with crypto/tls.hasAESGCMHardwareSupport.
+ var supportsAESGCM = cpu.X86HasAES && cpu.X86HasPCLMULQDQ && cpu.X86HasSSE41 && cpu.X86HasSSSE3 ||
+-	cpu.ARM64HasAES && cpu.ARM64HasPMULL
++	cpu.ARM64HasAES && cpu.ARM64HasPMULL ||
++	cpu.RISCV64HasV && cpu.RISCV64HasZbb &&
++		cpu.RISCV64HasZvkned && cpu.RISCV64HasZvkg && cpu.RISCV64VLENB >= 16
+ 
+ func init() {
+ 	if cpu.AMD64 {
+@@ -41,6 +43,9 @@ func init() {
+ 	if cpu.ARM64 {
+ 		impl.Register("gcm", "Armv8.0", &supportsAESGCM)
+ 	}
++	if cpu.RISCV64 {
++		impl.Register("gcm", "Zvkned+Zvkg", &supportsAESGCM)
++	}
+ }
+ 
+ // checkGenericIsExpected is called by the variable-time implementation to make
+diff --git a/src/crypto/internal/fips140/aes/gcm/gcm_noasm.go b/src/crypto/internal/fips140/aes/gcm/gcm_noasm.go
+index 4ae3831a45..865ef4c17d 100644
+--- a/src/crypto/internal/fips140/aes/gcm/gcm_noasm.go
++++ b/src/crypto/internal/fips140/aes/gcm/gcm_noasm.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build (!amd64 && !s390x && !ppc64 && !ppc64le && !arm64) || purego
++//go:build (!amd64 && !s390x && !ppc64 && !ppc64le && !arm64 && !riscv64) || purego
+ 
+ package gcm
+ 
+diff --git a/src/crypto/internal/fips140/aes/gcm/gcm_riscv64.s b/src/crypto/internal/fips140/aes/gcm/gcm_riscv64.s
+new file mode 100644
+index 0000000000..0d58baf5df
+--- /dev/null
++++ b/src/crypto/internal/fips140/aes/gcm/gcm_riscv64.s
+@@ -0,0 +1,283 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build !purego
++
++#include "textflag.h"
++
++// LOAD_AES_ROUND_KEYS loads all AES encryption round keys from the key
++// schedule at KS and Clobbers X24.
++// KS_LEN is the length of the key schedule in uint32.
++// KS_LEN vs Number of Round
++// - 44/10
++// - 52/12
++// - 60/14
++#define LOAD_AES_ROUND_KEYS(KS, KS_LEN) \
++	VLE32V	(KS), V10; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V11; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V12; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V13; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V14; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V15; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V16; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V17; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V18; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V19; \
++	ADD	$16, KS; \
++	SUB	$52, KS_LEN, X24; \
++	BLTZ	X24, nr10; \
++	BEQZ	X24, nr12; \
++	VLE32V	(KS), V24; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V23; \
++	ADD	$16, KS; \
++nr12: \
++	VLE32V	(KS), V22; \
++	ADD	$16, KS; \
++	VLE32V	(KS), V21; \
++	ADD	$16, KS; \
++nr10: \
++	VLE32V	(KS), V20
++
++// ENCRYPT(BLOCK, KS_LEN) - AES encrypt block at BLOCK.
++// KS_LEN is the length of the key schedule in uint32.
++// Clobbers X24 and returns the result in V30.
++#define ENCRYPT(BLOCK, KS_LEN) \
++	VLE32V	(BLOCK), V30; \
++	VAESZVS	V10, V30; \
++	VAESEMVS	V11, V30; \
++	VAESEMVS	V12, V30; \
++	VAESEMVS	V13, V30; \
++	VAESEMVS	V14, V30; \
++	VAESEMVS	V15, V30; \
++	VAESEMVS	V16, V30; \
++	VAESEMVS	V17, V30; \
++	VAESEMVS	V18, V30; \
++	VAESEMVS	V19, V30; \
++	SUB	$52, KS_LEN, X24; \
++	BLTZ	X24, 6(PC); \
++	BEQZ	X24, 3(PC); \
++	VAESEMVS	V24, V30; \
++	VAESEMVS	V23, V30; \
++	VAESEMVS	V22, V30; \
++	VAESEMVS	V21, V30; \
++	VAESEFVS	V20, V30
++
++// INCCTR increments the big-endian counter in the last 4 bytes at CTR.
++#define INCCTR(CTR) \
++	MOV	8(CTR), X28; \
++	REV8	X28, X28; \
++	ADD	$1, X28; \
++	SLL	$32, X28; \
++	REV8	X28, X28; \
++	MOVW	X28, 12(CTR)
++
++// func gcmAesInit(productTable *[256]byte, ks []uint32)
++TEXT ·gcmAesInit(SB),NOSPLIT,$16
++	MOV	productTable+0(FP), X10
++	MOV	ks_base+8(FP), X11
++	MOV	ks_len+16(FP), X12
++
++	VSETIVLI	$4, E32, M1, TA, MA, ZERO
++	ADD	$8, X2, X6
++	VXORVV	V2, V2, V2
++	VSE32V	V2, (X6)
++	LOAD_AES_ROUND_KEYS(X11, X12)
++	ENCRYPT(X6, X12)
++	VSE32V	V30, (X10)
++	RET
++
++// func gcmAesData(productTable *[256]byte, data []byte, T *[16]byte)
++TEXT ·gcmAesData(SB),NOSPLIT,$16
++	MOV	productTable+0(FP), X10
++	MOV	data_base+8(FP), X11
++	MOV	data_len+16(FP), X12
++	BEQZ	X12, empty
++	MOV	T+32(FP), X13
++
++	VSETIVLI	$4, E32, M1, TA, MA, ZERO
++	VLE32V	(X10), V2
++	VLE32V	(X13), V1
++	SRL	$4, X12, X14
++	BEQZ	X14, partial
++loop:
++	VLE32V	(X11), V3
++	VGHSHVV	V3, V2, V1
++	ADD	$16, X11
++	SUB	$1, X14
++	BNEZ	X14, loop
++	AND	$15, X12
++	BEQZ	X12, done
++partial:
++	ADD	$8, X2, X6
++	VXORVV	V3, V3, V3
++	VSE32V	V3, (X6)
++	MOV	X6, X5
++	MOV	X11, X14
++	ADD	X12, X14
++copy:
++	MOVBU	(X11), X28
++	MOVB	X28, (X5)
++	ADD	$1, X11
++	ADD	$1, X5
++	BNE	X11, X14, copy
++
++	VLE32V	(X6), V3
++	VGHSHVV	V3, V2, V1
++done:
++	VSE32V	V1, (X13)
++empty:
++	RET
++
++// func gcmAesEnc(productTable *[256]byte, dst, src []byte, ctr, T *[16]byte, ks []uint32)
++TEXT ·gcmAesEnc(SB),NOSPLIT,$40
++	MOV	productTable+0(FP), X10
++	MOV	dst_base+8(FP), X11
++	MOV	src_base+32(FP), X12
++	MOV	src_len+40(FP), X13
++	MOV	ctr+56(FP), X14
++	MOV	T+64(FP), X15
++	MOV	ks_base+72(FP), X16
++	MOV	ks_len+80(FP), X17
++
++	INCCTR(X14)
++	VSETIVLI	$4, E32, M1, TA, MA, ZERO
++	VLE32V	(X10), V2
++	VLE32V	(X15), V1
++	LOAD_AES_ROUND_KEYS(X16, X17)
++	AND	$15, X13, X25
++	SRL	$4, X13
++	BEQZ	X13, tail
++loop:
++	ENCRYPT(X14, X17)
++	VLE32V	(X12), V3
++	VXORVV	V30, V3, V4
++	VSE32V	V4, (X11)
++	VGHSHVV	V4, V2, V1
++	ADD	$16, X11
++	ADD	$16, X12
++	INCCTR(X14)
++	SUB	$1, X13
++	BNEZ	X13, loop
++
++tail:
++	BEQZ	X25, done
++	ENCRYPT(X14, X17)
++	ADD	$8, X2, X5
++	VSE32V	V30, (X5)
++	ADD	$24, X2, X7
++	VXORVV	V3, V3, V3
++	VSE32V	V3, (X7)
++	MOV	X12, X13
++	ADD	X25, X13
++	MOV	X7, X26
++tailLoop:
++	MOVBU	(X12), X28
++	MOVBU	(X5), X29
++	XOR	X29, X28
++	MOVB	X28, (X11)
++	MOVB	X28, (X26)
++	ADD	$1, X12
++	ADD	$1, X5
++	ADD	$1, X11
++	ADD	$1, X26
++	BNE	X12, X13, tailLoop
++	VLE32V	(X7), V3
++	VGHSHVV	V3, V2, V1
++done:
++	VSE32V	V1, (X15)
++	RET
++
++// func gcmAesDec(productTable *[256]byte, dst, src []byte, ctr, T *[16]byte, ks []uint32)
++TEXT ·gcmAesDec(SB),NOSPLIT,$32
++	MOV	productTable+0(FP), X10
++	MOV	dst_base+8(FP), X11
++	MOV	src_base+32(FP), X12
++	MOV	src_len+40(FP), X13
++	MOV	ctr+56(FP), X14
++	MOV	T+64(FP), X15
++	MOV	ks_base+72(FP), X16
++	MOV	ks_len+80(FP), X17
++
++	INCCTR(X14)
++	VSETIVLI	$4, E32, M1, TA, MA, ZERO
++	VLE32V	(X10), V2
++	VLE32V	(X15), V1
++	LOAD_AES_ROUND_KEYS(X16, X17)
++	AND	$15, X13, X25
++	SRL	$4, X13
++	BEQZ	X13, tail
++loop:
++	ENCRYPT(X14, X17)
++	VLE32V	(X12), V3
++	VXORVV	V30, V3, V4
++	VSE32V	V4, (X11)
++	VGHSHVV	V3, V2, V1
++	ADD	$16, X11
++	ADD	$16, X12
++	INCCTR(X14)
++	SUB	$1, X13
++	BNEZ	X13, loop
++
++tail:
++	BEQZ	X25, done
++	ENCRYPT(X14, X17)
++	ADD	$8, X2, X5
++	VSE32V	V30, (X5)
++	ADD	$24, X2, X7
++	VXORVV	V3, V3, V3
++	VSE32V	V3, (X7)
++	MOV	X12, X13
++	ADD	X25, X13
++	MOV	X7, X26
++tailLoop:
++	MOVBU	(X12), X28
++	MOVB	X28, (X26)
++	MOVBU	(X5), X29
++	XOR	X29, X28
++	MOVB	X28, (X11)
++	ADD	$1, X12
++	ADD	$1, X5
++	ADD	$1, X11
++	ADD	$1, X26
++	BNE	X12, X13, tailLoop
++	VLE32V	(X7), V3
++	VGHSHVV	V3, V2, V1
++done:
++	VSE32V	V1, (X15)
++	RET
++
++// func gcmAesFinish(productTable *[256]byte, tagMask, T *[16]byte, pLen, dLen uint64)
++TEXT ·gcmAesFinish(SB),NOSPLIT,$16
++	MOV	productTable+0(FP), X10
++	MOV	tagMask+8(FP), X11
++	MOV	T+16(FP), X12
++	MOV	pLen+24(FP), X13
++	MOV	dLen+32(FP), X14
++
++	VSETIVLI	$4, E32, M1, TA, MA, ZERO
++	VLE32V	(X10), V2
++	VLE32V	(X12), V1
++	SLL	$3, X14
++	SLL	$3, X13
++	REV8	X14, X14
++	REV8	X13, X13
++	ADD	$8, X2, X6
++	MOV	X14, 0(X6)
++	MOV	X13, 8(X6)
++	VLE32V	(X6), V3
++	VGHSHVV	V3, V2, V1
++	VLE32V	(X11), V3
++	VXORVV	V1, V3, V1
++	VSE32V	V1, (X12)
++	RET
+diff --git a/src/crypto/internal/fips140deps/cpu/cpu.go b/src/crypto/internal/fips140deps/cpu/cpu.go
+index 45a94ec2c8..703de7f81d 100644
+--- a/src/crypto/internal/fips140deps/cpu/cpu.go
++++ b/src/crypto/internal/fips140deps/cpu/cpu.go
+@@ -15,6 +15,7 @@ const (
+ 	ARM64     = goarch.IsArm64 == 1
+ 	PPC64     = goarch.IsPpc64 == 1
+ 	PPC64le   = goarch.IsPpc64le == 1
++	RISCV64   = goarch.IsRiscv64 == 1
+ )
+ 
+ var (
+@@ -30,6 +31,7 @@ var (
+ 	RISCV64HasV      = cpu.RISCV64.HasV
+ 	RISCV64HasZbb    = cpu.RISCV64.HasZbb
+ 	RISCV64HasZvbb   = cpu.RISCV64.HasZvbb
++	RISCV64HasZvkg   = cpu.RISCV64.HasZvkg
+ 	RISCV64HasZvkned = cpu.RISCV64.HasZvkned
+ 	RISCV64HasZvknha = cpu.RISCV64.HasZvknha
+ 	RISCV64HasZvknhb = cpu.RISCV64.HasZvknhb
+diff --git a/src/crypto/tls/cipher_suites.go b/src/crypto/tls/cipher_suites.go
+index 1952be64fa..e1a921a1a6 100644
+--- a/src/crypto/tls/cipher_suites.go
++++ b/src/crypto/tls/cipher_suites.go
+@@ -360,12 +360,14 @@ var disabledCipherSuites = map[uint16]bool{
+ 
+ var (
+ 	// Keep in sync with crypto/internal/fips140/aes/gcm.supportsAESGCM.
+-	hasGCMAsmAMD64 = cpu.X86.HasAES && cpu.X86.HasPCLMULQDQ && cpu.X86.HasSSE41 && cpu.X86.HasSSSE3
+-	hasGCMAsmARM64 = cpu.ARM64.HasAES && cpu.ARM64.HasPMULL
+-	hasGCMAsmS390X = cpu.S390X.HasAES && cpu.S390X.HasAESCTR && cpu.S390X.HasGHASH
+-	hasGCMAsmPPC64 = runtime.GOARCH == "ppc64" || runtime.GOARCH == "ppc64le"
++	hasGCMAsmAMD64   = cpu.X86.HasAES && cpu.X86.HasPCLMULQDQ && cpu.X86.HasSSE41 && cpu.X86.HasSSSE3
++	hasGCMAsmARM64   = cpu.ARM64.HasAES && cpu.ARM64.HasPMULL
++	hasGCMAsmS390X   = cpu.S390X.HasAES && cpu.S390X.HasAESCTR && cpu.S390X.HasGHASH
++	hasGCMAsmPPC64   = runtime.GOARCH == "ppc64" || runtime.GOARCH == "ppc64le"
++	hasGCMAsmRISCV64 = cpu.RISCV64.HasV && cpu.RISCV64.HasZbb &&
++		cpu.RISCV64.HasZvkned && cpu.RISCV64.HasZvkg && cpu.RISCV64.VLENB >= 16
+ 
+-	hasAESGCMHardwareSupport = hasGCMAsmAMD64 || hasGCMAsmARM64 || hasGCMAsmS390X || hasGCMAsmPPC64
++	hasAESGCMHardwareSupport = hasGCMAsmAMD64 || hasGCMAsmARM64 || hasGCMAsmS390X || hasGCMAsmPPC64 || hasGCMAsmRISCV64
+ )
+ 
+ var aesgcmCiphers = map[uint16]bool{
+-- 
+2.56.1
+
