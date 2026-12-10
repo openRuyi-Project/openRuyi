@@ -66,6 +66,10 @@ Requires(preun):  update-alternatives
 # Quote regexp metacharacters in RPM snapshot build paths.
 # https://forge.sourceware.org/binutils-gdb/binutils-gdb-mirror/src/commit/ff656a7c4936b02adc498fb0dd6568ea7130c5dc/binutils/testsuite/binutils-all/addr2line.exp
 2005-binutils-addr2line-quote-test-path.patch
+# Keep direct and GOT references to undefined weak symbols consistent.
+# https://sourceware.org/bugzilla/show_bug.cgi?id=32983
+# https://sourceware.org/pipermail/binutils/2026-December/153225.html
+2006-ld-fix-mixed-undefined-weak-references.patch
 
 %description
 C compiler utilities: ar, as, gprof, ld, nm, objcopy, objdump, ranlib,
@@ -139,10 +143,6 @@ cd ..
 %find_lang %{name} --all-name --generate-subpackages
 
 %check
-# Drop upstream-known pr19719 tests pending ld/32983.
-# https://sourceware.org/bugzilla/show_bug.cgi?id=32983
-sed -i '/"pr19719/d' ld/testsuite/ld-elf/shared.exp
-
 cd build-dir
 
 # Keep successful builds quiet, but print concise DejaGnu context on failure.
