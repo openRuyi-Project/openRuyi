@@ -1,0 +1,68 @@
+From 51934809af5e50d61c1a195b12f891663ecfc7ab Mon Sep 17 00:00:00 2001
+From: Jingwei Wang <wangjingwei@iscas.ac.cn>
+Date: Fri, 11 Dec 2026 17:55:33 +0800
+Subject: [PATCH] temporary
+
+Select the openRuyi RISC-V Rust target independently of the host
+
+The rustc host triple identifies the compiler, not the RISC-V baseline
+of the RPM. Select the Rust target from the package configuration and
+check the standard library for both host and target.
+
+Link: https://github.com/openRuyi-Project/openRuyi/commit/2abac0b632cfa6134658d8f39d0ab1a5ebde170a
+---
+ build/moz.configure/rust.configure | 32 ++++++++++++++++++++++++++++--
+ 1 file changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/build/moz.configure/rust.configure b/build/moz.configure/rust.configure
+index 83f8fd6..5b3dc14 100644
+--- a/build/moz.configure/rust.configure
++++ b/build/moz.configure/rust.configure
+@@ -550,6 +550,12 @@ def assert_rust_compile(host_or_target, rustc_target, rustc):
+ @imports(_from="textwrap", _import="dedent")
+ def rust_host_triple(rustc, host, rustc_host, rust_supported_targets, arm_target):
+     rustc_target = detect_rustc_target(host, arm_target, rust_supported_targets)
++    if (
++        rustc_target == "riscv64gc-unknown-linux-gnu"
++        and host.raw_os in ("linux", "linux-gnu")
++        and rustc_host == "riscv64a23-unknown-linux-gnu"
++    ):
++        rustc_target = rustc_host
+     if rustc_target != rustc_host:
+         if host.alias == rustc_target:
+             configure_host = host.alias
+@@ -575,10 +581,32 @@ def rust_host_triple(rustc, host, rustc_host, rust_supported_targets, arm_target
+     return rustc_target
+ 
+ 
+-@depends(rustc, target, rust_supported_targets, arm_target, when=rust_compiler)
++option(
++    env="MOZ_RISCV64_RUST_TARGET",
++    nargs=1,
++    choices=("riscv64gc-unknown-linux-gnu", "riscv64a23-unknown-linux-gnu"),
++    help="Rust target for the RISC-V Linux package",
++    when=rust_compiler,
++)
++
++@depends(
++    rustc,
++    target,
++    rust_supported_targets,
++    arm_target,
++    "MOZ_RISCV64_RUST_TARGET",
++    when=rust_compiler,
++)
+ @checking("for rust target triplet")
+-def rust_target_triple(rustc, target, rust_supported_targets, arm_target):
++def rust_target_triple(rustc, target, rust_supported_targets, arm_target, rv_target):
+     rustc_target = detect_rustc_target(target, arm_target, rust_supported_targets)
++    if rv_target:
++        if rustc_target != "riscv64gc-unknown-linux-gnu" or target.raw_os not in (
++            "linux",
++            "linux-gnu",
++        ):
++            die("MOZ_RISCV64_RUST_TARGET is incompatible with {}".format(target.alias))
++        rustc_target = rv_target[0]
+     assert_rust_compile(target, rustc_target, rustc)
+     return rustc_target
+ 

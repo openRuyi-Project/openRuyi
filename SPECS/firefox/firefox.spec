@@ -130,7 +130,8 @@ Recommends:     pciutils%{?_isa}
 1000-fix-wayland-only-build.patch
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1865601
 2000-riscv64-enable-gles-rendering.patch
-2001-blindly-set-rust-rva23-target-when-needed.patch
+# Downstream RVA23 Rust target selection; https://github.com/openRuyi-Project/openRuyi/pull/582
+2001-select-riscv64-rust-target.patch
 2002-add-riscv64-support-for-crash-context.patch
 2003-enable-crashreporter-for-riscv64.patch
 # https://github.com/ggml-org/ggml/pull/1571
@@ -156,6 +157,13 @@ Run JavaScript programs with the SpiderMonkey engine used by Firefox.
 cp %{SOURCE1} .mozconfig
 cat >> .mozconfig <<EOF
 mk_add_options MOZ_OBJDIR=${PWD@Q}/obj
+%ifarch riscv64
+%if "%{openruyi_riscv_arch}" == "-march=rva23u64"
+export MOZ_RISCV64_RUST_TARGET=riscv64a23-unknown-linux-gnu
+%else
+export MOZ_RISCV64_RUST_TARGET=riscv64gc-unknown-linux-gnu
+%endif
+%endif
 ac_add_options --prefix=%{_prefix}
 ac_add_options --libdir=%{_libdir}
 ac_add_options --includedir=%{_includedir}
