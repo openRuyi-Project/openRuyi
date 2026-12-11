@@ -1,0 +1,31 @@
+From d966e188422d66c185d556f28587570adf3a2a1b Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Thu, 10 Dec 2026 23:14:11 +0800
+Subject: [PATCH] about-distro: remove \0 from strings read from device tree
+
+QByteArray's read from device tree would contain a trailing \0.
+
+Eliminate it by constructing the QString with const char * instead of
+QByteArray.
+
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+---
+ kcms/about-distro/src/main.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/kcms/about-distro/src/main.cpp b/kcms/about-distro/src/main.cpp
+index 62e0937c..f098c82f 100644
+--- a/kcms/about-distro/src/main.cpp
++++ b/kcms/about-distro/src/main.cpp
+@@ -240,7 +240,7 @@ public:
+                 qWarning("Devicetree: could not retrieve value from node %s\n", qUtf8Printable(fdtNode));
+                 return {};
+             }
+-            return fdtNodeFile.readLine();
++            return QString(fdtNodeFile.readLine().constData());
+         }
+         return {};
+     }
+-- 
+2.56.1
+

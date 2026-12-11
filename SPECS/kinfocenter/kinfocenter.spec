@@ -82,6 +82,10 @@ Recommends:     /usr/bin/di-edid-decode
 # Temperature sensors
 Recommends:     lm_sensors
 
+# Remove trailing \0 from FDT strings
+# https://invent.kde.org/plasma/kinfocenter/-/merge_requests/332
+Patch0001:      0001-FROMLIST-about-distro-remove-0-from-strings-read-from-device-.patch
+
 %description
 KDE Utility that provides information about a computer system.
 
