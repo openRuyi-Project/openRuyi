@@ -7,12 +7,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           authselect
-Version:        1.6.1
+Version:        1.8.0
 Release:        %autorelease
 Summary:        A tool to select system authentication and identity sources
 License:        GPL-3.0-or-later
 URL:            https://github.com/authselect/authselect
-#!RemoteAsset:  sha256:514eff30f1e2dcfde979b56a1d9700a09f1dfd9e90a2518a995726d86657495e
+#!RemoteAsset:  sha256:2219a37cb3cd9ab5ae271c7a03c5dc0d2458ffb922f67def5b89a3a065662697
 Source0:        https://github.com/authselect/authselect/archive/%{version}/authselect-%{version}.tar.gz
 Source1:        openruyi-local-README
 Source2:        openruyi-local-REQUIREMENTS
@@ -24,6 +24,7 @@ Source7:        openruyi-local-password-auth
 Source8:        openruyi-local-postlogin
 Source9:        openruyi-local-smartcard-auth
 Source10:       openruyi-local-system-auth
+Source11:       openruyi-authselect.conf
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-rpath
@@ -31,6 +32,7 @@ BuildOption(conf):  --disable-static
 BuildOption(conf):  --with-completion-dir=%{bash_completions_dir}
 BuildOption(conf):  --with-pythonbin=%{__python3}
 BuildOption(conf):  --disable-nls
+BuildOption(conf):  --with-systemd-service-dir=%{_unitdir}
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -94,6 +96,8 @@ install -m 0644 %{SOURCE8} %{buildroot}%{_datadir}/authselect/vendor/openruyi-lo
 install -m 0644 %{SOURCE9} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/smartcard-auth
 install -m 0644 %{SOURCE10} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/system-auth
 
+install -m 0644 %{SOURCE11} %{buildroot}%{_datadir}/authselect/authselect.conf
+
 %preun
 # This script must be executed before any files are removed.
 if [ $1 == 0 ] ; then
@@ -126,7 +130,7 @@ case "$?" in
         ;;
     2)
         # Do not overwrite unmanaged PAM or NSS configuration.
-        %{_bindir}/authselect select openruyi-local
+        %{_bindir}/authselect select @system-default
         ;;
 esac
 
@@ -160,9 +164,15 @@ exit 0
 %{_datadir}/authselect/default/*
 %{_bindir}/authselect
 %{_libdir}/libauthselect.so.*
-%{bash_completions_dir}/authselect-completion.sh
+%{bash_completions_dir}/authselect.bash
+%{_datadir}/authselect/checksum
+%{_unitdir}/authselect-apply-changes.service
+%{_unitdir}/authselect-first-boot.service
+%ghost %attr(0644,root,root) %{_sysconfdir}/authselect/switchable-auth
+%ghost %attr(0644,root,root) %{_sysconfdir}/pam.d/switchable-auth
 
 %files -n openruyi-authselect-profiles
+%{_datadir}/authselect/authselect.conf
 %dir %{_datadir}/authselect/vendor/openruyi-local
 %{_datadir}/authselect/vendor/openruyi-local/*
 
