@@ -1,0 +1,68 @@
+Subject: [PATCH] session: process pending state updates before NOOP
+
+The connector acknowledges a change when it queues the state update.
+The queue forwards updates to the session on a separate goroutine.
+A NOOP selected ahead of that channel can return OK without reporting
+deletions already acknowledged by the connector.
+
+Mark the queue at the start of NOOP and apply updates up to that point
+before checking state validity and flushing responses. An empty update
+batch is safe to consume normally if the session is interrupted. Later
+arrivals cannot keep the command waiting indefinitely.
+
+Reference: https://github.com/ProtonMail/gluon/blob/308be39be96ea49eba9926e63f0083d13384d0a8/tests/deletion_pool_test.go
+Upstream-Status: Pending
+---
+--- a/internal/state/state.go
++++ b/internal/state/state.go
+@@ -599,6 +599,35 @@
+ 	return state.updatesQueue.Enqueue(updates...)
+ }
+ 
++// ApplyPendingUpdates runs on the session reader. An empty batch marks the
++// end of the updates queued before this command, including those still in
++// transit to the channel. A concurrent producer cannot starve the command.
++func (state *State) ApplyPendingUpdates(ctx context.Context) error {
++	end := newMessageFlagsComboStateUpdate()
++	if !state.QueueUpdates(end) {
++		return context.Canceled
++	}
++
++	for {
++		select {
++		case <-ctx.Done():
++			return ctx.Err()
++		case <-state.Done():
++			return context.Canceled
++		case update, ok := <-state.GetStateUpdatesCh():
++			if !ok {
++				return context.Canceled
++			}
++			if update == end {
++				return nil
++			}
++			if err := state.ApplyUpdate(ctx, update); err != nil {
++				return err
++			}
++		}
++	}
++}
++
+ func (state *State) ApplyUpdate(ctx context.Context, update Update) error {
+ 	logrus.WithField("Update", update).Debugf("Applying state update on state %v", state.StateID)
+ 
+--- a/internal/session/session.go
++++ b/internal/session/session.go
+@@ -200,6 +200,12 @@
+ 				s.errorCount = 0
+ 			}
+ 
++			if _, noop := res.command.Payload.(*command.Noop); noop && s.state != nil && s.state.IsSelected() {
++				if err := s.state.ApplyPendingUpdates(ctx); err != nil {
++					return fmt.Errorf("apply pending NOOP updates: %w", err)
++				}
++			}
++
+ 			// Before proceeding with command execution, check whether we still have a valid state.
+ 			// State can become invalid at any time, e.g.: deletion of a selected mailbox by another client.
+ 			if s.state != nil && !s.state.IsValid() {

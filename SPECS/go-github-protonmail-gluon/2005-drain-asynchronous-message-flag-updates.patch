@@ -1,0 +1,48 @@
+Subject: [PATCH] tests: drain asynchronous flag updates with NOOP
+
+The connector acknowledges the database operation after enqueueing
+the state update. FETCH can therefore complete before the unsolicited
+response is ready. Send a NOOP after the solicited response, require
+both the flag change and FETCH completion, then check NOOP completion.
+
+Reference: https://github.com/ProtonMail/gluon/blob/308be39be96ea49eba9926e63f0083d13384d0a8/tests/updates_test.go
+Upstream-Status: Pending
+---
+--- a/tests/updates_test.go
++++ b/tests/updates_test.go
+@@ -1,6 +1,7 @@
+ package tests
+ 
+ import (
++	"regexp"
+ 	"testing"
+ 	"time"
+ 
+@@ -247,17 +248,21 @@
+ 
+ 		c.C("A003 FETCH 1 (FLAGS)")
+ 		c.S(`* 1 FETCH (FLAGS (\Recent))`)
+-		// Unilateral update arrives after fetch.
+-		c.S(`* 1 FETCH (FLAGS (\Recent \Seen))`)
+-		c.OK("A003")
++		// A connector update queued after FETCH is delivered by the next NOOP.
++		// Require the exact flag update and both tagged completions.
++		c.C("A003U NOOP")
++		c.Sx(`^A003 OK`, "^"+regexp.QuoteMeta(`* 1 FETCH (FLAGS (\Recent \Seen))`)+"\r\n")
++		c.Sx(`^A003U OK`)
+ 
+ 		s.messageSeen("user", messageID, false)
+ 
+ 		c.C("A004 FETCH 1 (FLAGS)")
+ 		c.S(`* 1 FETCH (FLAGS (\Recent \Seen))`)
+-		// Unilateral update arrives after fetch.
+-		c.S(`* 1 FETCH (FLAGS (\Recent))`)
+-		c.OK("A004")
++		// A connector update queued after FETCH is delivered by the next NOOP.
++		// Require the exact flag update and both tagged completions.
++		c.C("A004U NOOP")
++		c.Sx(`^A004 OK`, "^"+regexp.QuoteMeta(`* 1 FETCH (FLAGS (\Recent))`)+"\r\n")
++		c.Sx(`^A004U OK`)
+ 	})
+ }
+ 
