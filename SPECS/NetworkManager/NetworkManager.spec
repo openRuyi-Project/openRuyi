@@ -98,8 +98,9 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       ppp
 # Bluetooth
 Requires:       bluez
-# wwan (Mobile broadband)
+%if %{with modem_manager}
 Requires:       ModemManager
+%endif
 # ovs (Open vSwitch)
 Requires:       openvswitch
 # Wi-Fi
