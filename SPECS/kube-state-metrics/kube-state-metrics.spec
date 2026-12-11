@@ -15,11 +15,12 @@ License:        Apache-2.0
 URL:            https://github.com/kubernetes/kube-state-metrics
 #!RemoteAsset:  sha256:a6002c99fdab12231adc3d9637b98042dc4afb63823ef72818265611f80f20a8
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+BuildSystem:    golang
+
 # https://github.com/kubernetes/kube-state-metrics/commit/e9b9399b9f7954a7a62b9d1e79d05a84f03f6ad7
 Patch0:         1000-use-automemlimit-v1-set.patch
 # https://github.com/kubernetes/kube-state-metrics/pull/2965
 Patch1:         1001-support-client-go-0.36-store.patch
-BuildSystem:    golang
 
 BuildOption(prep):  -n %{_name}-%{version}
 

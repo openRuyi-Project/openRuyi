@@ -14,6 +14,9 @@ License:        Apache-2.0
 URL:            https://github.com/kubernetes-sigs/controller-runtime
 #!RemoteAsset:  sha256:48cbc1c71f28c2a2cf533622c7b887724d2dc43930379d8667132bc21356c0a7
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    golangmodules
+
 # https://github.com/gomodules/jsonpatch/tree/v2.5.0
 Patch0:         1000-adapt-webhook-tests-to-packaged-dependencies.patch
 # https://kubernetes.io/docs/concepts/overview/kubernetes-api/#discovery-api
@@ -22,8 +25,6 @@ Patch1:         1001-run-discovery-envtest-offline.patch
 Patch2:         1002-add-riscv64-envtest-download-fixtures.patch
 # https://github.com/kubernetes-sigs/controller-runtime/blob/v0.24.1/pkg/internal/recorder/recorder_integration_test.go
 Patch3:         1003-check-published-events-without-watch-race.patch
-BuildArch:      noarch
-BuildSystem:    golangmodules
 
 BuildRequires:  etcd
 BuildRequires:  kubernetes

@@ -14,12 +14,13 @@ License:        Apache-2.0
 URL:            https://github.com/kubernetes/apiextensions-apiserver
 #!RemoteAsset:  sha256:a70670059ef2317f351b5f4d55e010af909382c5d8f7b765e935242e85ab6eb5
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
+BuildArch:      noarch
+BuildSystem:    golangmodules
+
 # https://github.com/google/cel-go/releases/tag/v0.30.0
 Patch0:         1000-adjust-cel-go-0.30-cost-tests.patch
 # https://github.com/kubernetes/kubernetes/issues/129979
 Patch1:         1001-order-conversion-test-teardown.patch
-BuildArch:      noarch
-BuildSystem:    golangmodules
 
 BuildOption(check):  -short
 

@@ -16,13 +16,15 @@ URL:            https://github.com/kubernetes/apiserver
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 #!RemoteAsset:  sha256:dcede2063da1d7ad62ecb5af8adb6d7fabd0b52385a7fa0048afb491dac90450
 Source1:        https://raw.githubusercontent.com/kubernetes/kubernetes/24e2b02af5543d7910c2bb074c7264df5a8f0467/api/openapi-spec/swagger.json#/swagger-1.36.2.json
+BuildArch:      noarch
+BuildSystem:    golangmodules
+
+# https://github.com/coreos/go-oidc/tree/v3.21.0/oidc
+Patch0:         1000-use-go-oidc-v3.patch
 Patch1:         1001-use-packaged-openapi-test-fixture.patch
 # https://github.com/kubernetes/apiserver/commit/846efe50c27bd713a6afa8bfec06512f0f9cc338
 Patch2:         1002-etcd-getstream-test-mock.patch
-# https://github.com/coreos/go-oidc/tree/v3.21.0/oidc
-Patch0:         1000-use-go-oidc-v3.patch
-BuildArch:      noarch
-BuildSystem:    golangmodules
+
 
 BuildOption(check):  -short
 
