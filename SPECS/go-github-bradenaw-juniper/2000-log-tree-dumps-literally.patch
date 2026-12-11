@@ -1,0 +1,35 @@
+From 05c03d376eb908bf75c9048bd43ce85c1b75074b Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 00:55:18 +0800
+Subject: [PATCH] Log tree dumps without interpreting format directives.
+
+The diagnostic strings have no formatting arguments. Use Log so the
+current Go printf analyzer accepts the tests without disabling vet.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ container/tree/btree_test.go | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/container/tree/btree_test.go b/container/tree/btree_test.go
+index e9b15ea..bfc46ba 100644
+--- a/container/tree/btree_test.go
++++ b/container/tree/btree_test.go
+@@ -419,7 +419,7 @@ func TestMergeMulti(t *testing.T) {
+ 	nNodesBefore := numNodes(tree)
+ 	var removed uint16
+ 
+-	t.Logf(treeToString(tree))
++	t.Log(treeToString(tree))
+ 	breadthFirst(tree, func(x *node[uint16, int]) bool {
+ 		if x.leaf() {
+ 			removed = x.keys[0]
+@@ -430,7 +430,7 @@ func TestMergeMulti(t *testing.T) {
+ 	})
+ 	checkTree(t, tree)
+ 	t.Logf("removed %#v", removed)
+-	t.Logf(treeToString(tree))
++	t.Log(treeToString(tree))
+ 
+ 	expected = xslices.Remove(
+ 		expected,
