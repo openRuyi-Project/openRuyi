@@ -151,6 +151,12 @@ Requires:       libvtv >= %{version}-%{release}
 %endif
 Suggests:       gcc%{vermajor}-doc
 
+# Backports from upstream master to keep vector accesses within their known alignment.
+# https://forge.sourceware.org/gcc/gcc/commit/04939bb2ded2dd3f2b88372db9961b3bb2f16e7e
+Patch1001:      1001-UPSTREAM-RISC-V-Fix-riscv_slow_unaligned_access.patch
+# https://gcc.gnu.org/bugzilla/show_bug.cgi?id=127597
+# https://forge.sourceware.org/gcc/gcc/commit/feecc8d1aa45b9c268a1a21a86437e5a9d8750b8
+Patch1002:      1002-UPSTREAM-RISC-V-Set-alignment-for-VLS-modes-PR127597.patch
 Patch2000:      2000-textdomain.patch
 Patch2001:      2001-rename-info-files.patch
 
