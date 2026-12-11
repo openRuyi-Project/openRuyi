@@ -1,0 +1,56 @@
+From 2c11b4e6b5afd285c6ba2167af44865cb990a042 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:34:41 +0800
+Subject: [PATCH] nfs: supply the intended values to formatted diagnostics
+
+Include the file handle and path in write and mkdir diagnostics, and call the mode accessor in the example listing.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ nfs/example/test/main.go | 2 +-
+ nfs/file.go              | 2 +-
+ nfs/target.go            | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/nfs/example/test/main.go b/nfs/example/test/main.go
+index a2be9a8..55024fb 100644
+--- a/nfs/example/test/main.go
++++ b/nfs/example/test/main.go
+@@ -217,7 +217,7 @@ func ls(v *nfs.Target, path string) ([]*nfs.EntryPlus, error) {
+ 
+ 	util.Infof("dirs:")
+ 	for _, dir := range dirs {
+-		util.Infof("\t%s\t%d:%d\t0%o", dir.FileName, dir.Attr.Attr.UID, dir.Attr.Attr.GID, dir.Attr.Attr.Mode)
++		util.Infof("\t%s\t%d:%d\t0%o", dir.FileName, dir.Attr.Attr.UID, dir.Attr.Attr.GID, dir.Attr.Attr.Mode())
+ 	}
+ 
+ 	return dirs, nil
+diff --git a/nfs/file.go b/nfs/file.go
+index 54885d1..641a28f 100644
+--- a/nfs/file.go
++++ b/nfs/file.go
+@@ -193,7 +193,7 @@ func (f *File) Write(p []byte) (int, error) {
+ 		}
+ 
+ 		if writeres.Count != writeSize {
+-			util.Debugf("write(%x) did not write full data payload: sent: %d, written: %d", writeSize, writeres.Count)
++			util.Debugf("write(%x) did not write full data payload: sent: %d, written: %d", f.fh, writeSize, writeres.Count)
+ 		}
+ 
+ 		f.curr += uint64(writeres.Count)
+diff --git a/nfs/target.go b/nfs/target.go
+index cf02523..3cab762 100644
+--- a/nfs/target.go
++++ b/nfs/target.go
+@@ -730,7 +730,7 @@ func (v *Target) Mkdir(path string, perm os.FileMode) ([]byte, error) {
+ 	mkdirres := new(MkdirOk)
+ 	if err := xdr.Read(res, mkdirres); err != nil {
+ 		util.Errorf("mkdir(%s) failed to parse return: %s", path, err)
+-		util.Debugf("mkdir(%s) partial response: %+v", mkdirres)
++		util.Debugf("mkdir(%s) partial response: %+v", path, mkdirres)
+ 		return nil, err
+ 	}
+ 	v.invalidateEntryCache(fh, newDir)
+-- 
+2.52.0
+
