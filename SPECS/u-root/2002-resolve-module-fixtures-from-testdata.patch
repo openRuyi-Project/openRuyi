@@ -1,0 +1,49 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:23:00 +0800
+Subject: [PATCH] Resolve module fixtures from testdata
+
+Keep standalone fixture modules out of recursive GOPATH package discovery
+while preserving their use by command-resolution tests. Correct the
+module-off test environment so both module modes are actually exercised.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/cmds/exp/cmd2pkg/findpkg/bb_test.go
++++ b/cmds/exp/cmd2pkg/findpkg/bb_test.go
+@@ -55,7 +55,7 @@
+ 	}
+ 	gbbroot := filepath.Dir(gbbmod)
+ 	cmdRoot := filepath.Join(gbbroot, "cmds/exp/cmd2pkg")
+-	moduleOffEnv := golang.Default(golang.WithGO111MODULE("on"))
++	moduleOffEnv := golang.Default(golang.WithGO111MODULE("off"))
+ 	moduleOnEnv := golang.Default(golang.WithGO111MODULE("on"))
+ 	// TODO: re-enable when https://github.com/golang/go/issues/62114 is resolved.
+ 	// noGoToolEnv := golang.Default(golang.WithGOROOT(t.TempDir()))
+@@ -226,7 +226,7 @@
+ 		{
+ 			name: "pkgpath-multi-module",
+ 			envs: []*golang.Environ{moduleOnEnv},
+-			wd:   filepath.Join(cmdRoot, "test/resolve-modules"),
++			wd:   filepath.Join(cmdRoot, "testdata/resolve-modules"),
+ 			in: []string{
+ 				"github.com/u-root/u-root/cmds/core/init",
+ 				"github.com/u-root/u-root/cmds/core/ip",
+@@ -245,7 +245,7 @@
+ 		{
+ 			name: "pkgpath-shell-expansion",
+ 			envs: []*golang.Environ{moduleOnEnv},
+-			wd:   filepath.Join(cmdRoot, "test/resolve-modules"),
++			wd:   filepath.Join(cmdRoot, "testdata/resolve-modules"),
+ 			in: []string{
+ 				"github.com/u-root/u-root/cmds/core/{init,ip,dhclient}",
+ 			},
+@@ -280,7 +280,7 @@
+ 		{
+ 			name: "pkgpath-multi-module-exclusion-glob",
+ 			envs: []*golang.Environ{moduleOnEnv},
+-			wd:   filepath.Join(cmdRoot, "test/resolve-modules"),
++			wd:   filepath.Join(cmdRoot, "testdata/resolve-modules"),
+ 			in: []string{
+ 				"github.com/u-root/u-root/cmds/core/init",
+ 				"github.com/u-root/u-root/cmds/core/ip",
