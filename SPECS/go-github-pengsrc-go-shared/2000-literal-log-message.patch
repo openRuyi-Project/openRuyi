@@ -1,0 +1,29 @@
+From 1904808f3420fc682d2979a50af79e77589736a8 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:41:26 +0800
+Subject: [PATCH] log: pass literal messages through a constant format
+
+Message accepts literal text, including percent signs. Use an explicit
+string format when forwarding it to the shared formatting helper.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ log/event.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/log/event.go b/log/event.go
+index 0a55754..468eea6 100644
+--- a/log/event.go
++++ b/log/event.go
+@@ -195,7 +195,7 @@ func (e *Event) Message(message string) {
+ 	if !e.isEnabled {
+ 		return
+ 	}
+-	e.write(message)
++	e.write("%s", message)
+ }
+ 
+ // Messagef writes the *Event to level writer.
+-- 
+2.52.0
+
