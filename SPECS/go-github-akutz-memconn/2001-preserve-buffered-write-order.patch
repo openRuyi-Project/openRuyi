@@ -1,0 +1,221 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 08:02:00 +0800
+Subject: [PATCH] Preserve buffered write order without changing the public API
+
+Independent write goroutines can reorder TLS records even with copy-on-write
+enabled. Queue their completion in submission order, including oversized
+synchronous writes. Keep the v0.1.0 CopyOnWrite and uint64 buffer-size API;
+upstream's later buffer rewrite removes or changes those public methods.
+
+Reference: https://github.com/akutz/memconn/commit/fe127b14f95e72919df977ebb42744e0f0ca1a89
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/memconn_conn.go
++++ b/memconn_conn.go
+@@ -19,6 +19,9 @@
+ }
+ 
+ type bufConn struct {
++	// tail completes after the last queued write, preserving stream order.
++	tail chan struct{}
++
+ 	// Please see the SetCopyOnWrite function for more information.
+ 	cow bool
+ 
+@@ -354,19 +357,16 @@
+ // that when Write operations fail the associated error is not returned
+ // from this function.
+ func (c *Conn) writeAsync(b []byte) (int, error) {
+-	// Perform a synchronous Write if the connection has a non-zero
+-	// value for the maximum allowed buffer size and if the size of
+-	// the payload exceeds that maximum value.
+-	if c.buf.max > 0 && uint64(len(b)) > c.buf.max {
+-		return c.writeSync(b)
+-	}
+-
+-	// Block the operation from proceeding until there is available
+-	// buffer space.
++	// Reserve the next position while holding the buffer lock. Oversized
++	// writes remain synchronous, but must also follow previously queued IO.
+ 	c.buf.cond.L.Lock()
+-	for c.buf.max > 0 && uint64(len(b))+c.buf.cur > c.buf.max {
++	for c.buf.max > 0 && c.buf.cur > 0 && uint64(len(b))+c.buf.cur > c.buf.max {
+ 		c.buf.cond.Wait()
+ 	}
++	synchronous := c.buf.max > 0 && uint64(len(b)) > c.buf.max
++	previous := c.buf.tail
++	done := make(chan struct{})
++	c.buf.tail = done
+ 
+ 	// Copy the buffer if the connection uses copy-on-write.
+ 	cb := b
+@@ -380,17 +380,25 @@
+ 
+ 	c.buf.cond.L.Unlock()
+ 
++	write := func() (int, error) {
++		if previous != nil {
++			<-previous
++		}
++		n, err := c.writeSync(cb)
++		c.buf.cond.L.Lock()
++		c.buf.cur -= uint64(len(cb))
++		close(done)
++		c.buf.cond.Broadcast()
++		c.buf.cond.L.Unlock()
++		return n, err
++	}
++	if synchronous {
++		return write()
++	}
+ 	go func() {
+-		if _, err := c.writeSync(cb); err != nil {
++		if _, err := write(); err != nil {
+ 			go func() { c.buf.errs <- err }()
+ 		}
+-
+-		// Decrement the enqueued buffer size and signal a blocked
+-		// goroutine that it may proceed
+-		c.buf.cond.L.Lock()
+-		c.buf.cur = c.buf.cur - uint64(len(cb))
+-		c.buf.cond.L.Unlock()
+-		c.buf.cond.Signal()
+ 	}()
+ 	return len(cb), nil
+ }
+--- a/memconn_tls_test.go
++++ b/memconn_tls_test.go
+@@ -102,6 +102,9 @@
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
++		if c, ok := conn.(*memconn.Conn); ok {
++			c.SetCopyOnWrite(true)
++		}
+ 		if debug {
+ 			conn = &connLogger{
+ 				Conn:      conn,
+@@ -149,6 +152,9 @@
+ 	if err != nil {
+ 		t.Fatalf("error dialing server: %v", err)
+ 	}
++	if c, ok := client.(*memconn.Conn); ok {
++		c.SetCopyOnWrite(true)
++	}
+ 	if debug {
+ 		client = &connLogger{Conn: client, opCounter: &opCounter}
+ 	}
+@@ -210,7 +216,7 @@
+ 	}
+ 
+ 	// Wrap the listener in a TLS listener.
+-	lis = tls.NewListener(lis, &tls.Config{
++	lis = tls.NewListener(copyOnWriteListener{lis}, &tls.Config{
+ 		Certificates: []tls.Certificate{hostKeyPair},
+ 		RootCAs:      rootCAs,
+ 	})
+@@ -245,6 +251,10 @@
+ 				conn, err := memconn.DialContext(ctx, network, address)
+ 				if err != nil {
+ 					return nil, err
++				}
++
++				if c, ok := conn.(*memconn.Conn); ok {
++					c.SetCopyOnWrite(true)
+ 				}
+ 
+ 				// Return a TLS-wrapped version of the dialed connection.
+@@ -434,3 +444,13 @@
+ 	}
+ 	fmt.Fprintf(os.Stderr, msg, args...)
+ }
++
++type copyOnWriteListener struct{ net.Listener }
++
++func (l copyOnWriteListener) Accept() (net.Conn, error) {
++	c, err := l.Listener.Accept()
++	if c, ok := c.(*memconn.Conn); ok && c != nil {
++		c.SetCopyOnWrite(true)
++	}
++	return c, err
++}
+--- /dev/null
++++ b/memconn_buffered_order_test.go
+@@ -0,0 +1,76 @@
++package memconn_test
++
++import (
++	"bytes"
++	"encoding/binary"
++	"fmt"
++	"io"
++	"testing"
++	"time"
++
++	"github.com/akutz/memconn"
++)
++
++func TestBufferedWriteOrder(t *testing.T) {
++	for _, limit := range []uint64{0, 8, 2} {
++		t.Run(fmt.Sprint(limit), func(t *testing.T) {
++			listener, err := memconn.Listen("memb", t.Name())
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer listener.Close()
++			client, err := memconn.Dial("memb", t.Name())
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer client.Close()
++			server, err := listener.Accept()
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer server.Close()
++			server.SetReadDeadline(time.Now().Add(10 * time.Second))
++			buffered := client.(*memconn.Conn)
++			buffered.SetBufferSize(limit)
++			buffered.SetCopyOnWrite(true)
++			var expected []byte
++			for i := 0; i < 1024; i++ {
++				n := 4
++				if i%3 == 0 {
++					n = 16
++				}
++				for j := 0; j < n; j += 4 {
++					expected = binary.BigEndian.AppendUint32(expected, uint32(i))
++				}
++			}
++			written := make(chan error, 1)
++			go func() {
++				var buffer [16]byte
++				for i := 0; i < 1024; i++ {
++					n := 4
++					if i%3 == 0 {
++						n = 16
++					}
++					for j := 0; j < n; j += 4 {
++						binary.BigEndian.PutUint32(buffer[j:], uint32(i))
++					}
++					if _, err := client.Write(buffer[:n]); err != nil {
++						written <- err
++						return
++					}
++				}
++				written <- nil
++			}()
++			actual := make([]byte, len(expected))
++			if _, err := io.ReadFull(server, actual); err != nil {
++				t.Fatal(err)
++			}
++			if err := <-written; err != nil {
++				t.Fatal(err)
++			}
++			if !bytes.Equal(actual, expected) {
++				t.Fatal("buffered writes changed stream order or reused caller data")
++			}
++		})
++	}
++}

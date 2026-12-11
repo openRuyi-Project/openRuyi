@@ -1,0 +1,399 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 07:50:00 +0800
+Subject: [PATCH] Run SCP integration tests with an unprivileged SSH endpoint
+
+Provide an opt-in local SSH fixture that authenticates the existing test
+credentials and executes the system SCP implementation. Use temporary
+input/output paths and an ephemeral port, retaining the original upload,
+download, permission, timeout and connection-lifetime assertions without
+a Docker daemon. The existing container setup remains the default.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/tests/basic_test.go
++++ b/tests/basic_test.go
+@@ -29,11 +29,11 @@
+ 		config, _ := auth.PasswordKey("bram", "test", ssh.InsecureIgnoreHostKey())
+ 		return config, nil
+ 	case "private_key":
+-		config, _ := auth.PrivateKey("bram", "./tmp/id_rsa", ssh.InsecureIgnoreHostKey())
++		config, _ := auth.PrivateKey("bram", localOutputDir + "/id_rsa", ssh.InsecureIgnoreHostKey())
+ 		return config, nil
+ 	case "private_key_with_passphrase":
+ 		config, _ := auth.PrivateKeyWithPassphrase(
+-			"bram", []byte("passphrase"), "./tmp/id_rsa", ssh.InsecureIgnoreHostKey(),
++			"bram", []byte("passphrase"), localOutputDir + "/id_rsa", ssh.InsecureIgnoreHostKey(),
+ 		)
+ 		return config, nil
+ 	case "ssh_agent":
+@@ -51,7 +51,7 @@
+ 	}
+ 
+ 	// Create a new SCP client.
+-	client := scp.NewClient("127.0.0.1:2244", &clientConfig)
++	client := scp.NewClient(sshAddress, &clientConfig)
+ 
+ 	// Connect to the remote server.
+ 	err = client.Connect()
+@@ -82,13 +82,13 @@
+ 
+ 	// Finaly, copy the file over.
+ 	// Usage: CopyFile(fileReader, remotePath, permission).
+-	err := client.CopyFile(context.Background(), f, "/data/"+filename, "0777")
++	err := client.CopyFile(context.Background(), f, remoteDataDir + "/"+filename, "0777")
+ 	if err != nil {
+ 		t.Errorf("Error while copying file: %s", err)
+ 	}
+ 
+ 	// Read what the receiver have written to disk.
+-	content, err := os.ReadFile("./tmp/" + filename)
++	content, err := os.ReadFile(localOutputDir + "/" + filename)
+ 	if err != nil {
+ 		t.Errorf("Result file could not be read: %s", err)
+ 	}
+@@ -119,9 +119,9 @@
+ 	defer f2.Close()
+ 
+ 	// Open files to be written too from downloads
+-	f_download_1, _ := os.Create("./tmp/download_result_1")
++	f_download_1, _ := os.Create(localOutputDir + "/download_result_1")
+ 	defer f_download_1.Close()
+-	f_download_2, _ := os.Create("./tmp/download_result_2")
++	f_download_2, _ := os.Create(localOutputDir + "/download_result_2")
+ 	defer f_download_2.Close()
+ 
+ 	// Create a file name with exotic characters and spaces in them.
+@@ -129,40 +129,40 @@
+ 	remoteFilename1 := "Exöt1ç uploaded file.txt"
+ 	remoteFilename2 := "verywow.txt"
+ 
+-	err := upload(&client, f1, "/data/"+remoteFilename1, "0777")
++	err := upload(&client, f1, remoteDataDir + "/"+remoteFilename1, "0777")
+ 	if err != nil {
+ 		t.Errorf("Error while copying file: %s", err)
+ 	}
+ 
+-	err = upload(&client, f2, "/data/"+remoteFilename2, "0777")
++	err = upload(&client, f2, remoteDataDir + "/"+remoteFilename2, "0777")
+ 	if err != nil {
+ 		t.Errorf("Error while copying file: %s", err)
+ 	}
+ 
+-	err = download(&client, f_download_1, "/data/"+remoteFilename1)
++	err = download(&client, f_download_1, remoteDataDir + "/"+remoteFilename1)
+ 	if err != nil {
+ 		t.Errorf("Error while downloading file: %s", err)
+ 	}
+ 
+-	err = download(&client, f_download_2, "/data/"+remoteFilename2)
++	err = download(&client, f_download_2, remoteDataDir + "/"+remoteFilename2)
+ 	if err != nil {
+ 		t.Errorf("Error while downloading file: %s", err)
+ 	}
+ 
+ 	// Read what the receiver have written to disk.
+-	content, err := os.ReadFile("./tmp/" + remoteFilename1)
++	content, err := os.ReadFile(localOutputDir + "/" + remoteFilename1)
+ 	if err != nil {
+ 		t.Errorf("Result file could not be read: %s", err)
+ 	}
+ 
+ 	// Read what the receiver have written to disk.
+-	content2, err := os.ReadFile("./tmp/" + remoteFilename2)
+-	if err != nil {
+-		t.Errorf("Result file could not be read: %s", err)
+-	}
+-
+-	download_result_1, _ := os.ReadFile("./tmp/download_result_1")
+-	download_result_2, _ := os.ReadFile("./tmp/download_result_2")
++	content2, err := os.ReadFile(localOutputDir + "/" + remoteFilename2)
++	if err != nil {
++		t.Errorf("Result file could not be read: %s", err)
++	}
++
++	download_result_1, _ := os.ReadFile(localOutputDir + "/download_result_1")
++	download_result_2, _ := os.ReadFile(localOutputDir + "/download_result_2")
+ 
+ 	text1 := string(content)
+ 	expected := "It Works\n"
+@@ -209,7 +209,7 @@
+ 	defer client.Close()
+ 
+ 	// Create a local file to write to.
+-	f, err := os.OpenFile("./tmp/output.txt", os.O_RDWR|os.O_CREATE, 0777)
++	f, err := os.OpenFile(localOutputDir + "/output.txt", os.O_RDWR|os.O_CREATE, 0777)
+ 	if err != nil {
+ 		t.Errorf("Couldn't open the output file")
+ 	}
+@@ -217,12 +217,12 @@
+ 
+ 	// Use a file name with exotic characters and spaces in them.
+ 	// If this test works for this, simpler files should not be a problem.
+-	err = client.CopyFromRemote(context.Background(), f, "/input/Exöt1ç download file.txt.txt")
++	err = client.CopyFromRemote(context.Background(), f, remoteInputDir + "/Exöt1ç download file.txt.txt")
+ 	if err != nil {
+ 		t.Errorf("Copy failed from remote: %s", err.Error())
+ 	}
+ 
+-	content, err := os.ReadFile("./tmp/output.txt")
++	content, err := os.ReadFile(localOutputDir + "/output.txt")
+ 	if err != nil {
+ 		t.Errorf("Result file could not be read: %s", err)
+ 	}
+@@ -239,7 +239,7 @@
+         defer client.Close()
+ 
+ 	// Create a local file to write the remote file to.
+-	f, err := os.OpenFile("./tmp/output.txt", os.O_RDWR|os.O_CREATE, 0777)
++	f, err := os.OpenFile(localOutputDir + "/output.txt", os.O_RDWR|os.O_CREATE, 0777)
+ 	if err != nil {
+ 		t.Errorf("Couldn't open the output file")
+ 	}
+@@ -250,14 +250,14 @@
+ 	fileInfos, err := client.CopyFromRemoteFileInfos(
+ 		context.Background(),
+ 		f,
+-		"/input/Exöt1ç download file.txt.txt",
++		remoteInputDir + "/Exöt1ç download file.txt.txt",
+ 		nil,
+ 	)
+ 	if err != nil {
+ 		t.Errorf("Copy failed from remote: %s", err.Error())
+ 	}
+ 
+-	content, err := os.ReadFile("./tmp/output.txt")
++	content, err := os.ReadFile(localOutputDir + "/output.txt")
+ 	if err != nil {
+ 		t.Errorf("Result file could not be read: %s", err)
+ 	}
+@@ -309,7 +309,7 @@
+ 	// If this test works for this, simpler files should not be a problem.
+ 	filename := "Exöt1ç uploaded file.txt"
+ 
+-	err := client.CopyFile(context.Background(), f, "/data/"+filename, "0777")
++	err := client.CopyFile(context.Background(), f, remoteDataDir + "/"+filename, "0777")
+ 	if err != context.DeadlineExceeded {
+ 		t.Errorf("Expected a timeout error but got succeeded without error")
+ 	}
+@@ -331,7 +331,7 @@
+ 	// If this test works for this, simpler files should not be a problem.
+ 	filename := "Exöt1ç uploaded file.txt"
+ 
+-	err := client.CopyFile(ctx, f, "/data/"+filename, "0777")
++	err := client.CopyFile(ctx, f, remoteDataDir + "/"+filename, "0777")
+ 	if err != context.Canceled {
+ 		t.Errorf("Expected a canceled error but transfer succeeded without error")
+ 	}
+@@ -343,14 +343,14 @@
+ 
+ 	// Create a file with local bad permissions
+ 	// This happens only on Linux
+-	f, err := os.OpenFile("./tmp/output_bdf.txt", os.O_CREATE, 0644)
++	f, err := os.OpenFile(localOutputDir + "/output_bdf.txt", os.O_CREATE, 0644)
+ 	if err != nil {
+ 		t.Error("Couldn't open the output file", err.Error())
+ 	}
+ 	defer f.Close()
+ 
+ 	// This should not timeout and throw an error
+-	err = client.CopyFromRemote(context.Background(), f, "/input/Exöt1ç download file.txt.txt")
++	err = client.CopyFromRemote(context.Background(), f, remoteInputDir + "/Exöt1ç download file.txt.txt")
+ 	if err == nil {
+ 		t.Errorf("Expected error thrown. Got nil")
+ 	}
+@@ -360,16 +360,16 @@
+ 	client := establishConnection(t)
+ 	defer client.Close()
+ 
+-	f, err := os.OpenFile("./tmp/output_fnf.txt", os.O_CREATE|os.O_WRONLY, 0644)
++	f, err := os.OpenFile(localOutputDir + "/output_fnf.txt", os.O_CREATE|os.O_WRONLY, 0644)
+ 	if err != nil {
+ 		t.Error("Couldn't open the output file", err.Error())
+ 	}
+ 	// This should throw file not found on remote
+-	err = client.CopyFromRemote(context.Background(), f, "/input/no_such_file.txt")
++	err = client.CopyFromRemote(context.Background(), f, remoteInputDir + "/no_such_file.txt")
+ 	if err == nil {
+ 		t.Errorf("Expected error thrown. Got nil")
+ 	}
+-	expected := "scp: /input/no_such_file.txt: No such file or directory\n"
++	expected := "scp: " + remoteInputDir + "/no_such_file.txt: No such file or directory\n"
+ 	if err.Error() != expected {
+ 		t.Errorf("Expected %v, got %v", expected, err.Error())
+ 	}
+@@ -382,7 +382,7 @@
+ 		t.Error("Could not build client config", clientConfig)
+ 	}
+ 
+-	sshClient, err := ssh.Dial("tcp", "127.0.0.1:2244", &clientConfig)
++	sshClient, err := ssh.Dial("tcp", sshAddress, &clientConfig)
+ 	if err != nil {
+ 		t.Error("Could not establish SSH connection", err)
+ 	}
+@@ -399,7 +399,7 @@
+ 	f, _ := os.Open("./data/upload_file.txt")
+ 	defer f.Close()
+ 
+-	err = client.CopyFile(context.Background(), f, "/data/test.txt", "0777")
++	err = client.CopyFile(context.Background(), f, remoteDataDir + "/test.txt", "0777")
+ 
+ 	if err != nil {
+ 		t.Error("Could not copy file to remote", err)
+@@ -429,7 +429,7 @@
+ 	f, _ := os.Open("./data/upload_file.txt")
+ 	defer f.Close()
+ 
+-	err := client.CopyFile(context.Background(), f, "/data/test.txt", "0777")
++	err := client.CopyFile(context.Background(), f, remoteDataDir + "/test.txt", "0777")
+ 
+ 	if err != nil {
+ 		t.Error("Could not copy file to remote", err)
+--- /dev/null
++++ b/tests/local_server_test.go
+@@ -0,0 +1,145 @@
++package scp
++
++import (
++	"crypto/ed25519"
++	"crypto/rand"
++	"fmt"
++	"io"
++	"net"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"testing"
++
++	"golang.org/x/crypto/ssh"
++)
++
++var (
++	sshAddress     = "127.0.0.1:2244"
++	remoteDataDir  = "/data"
++	remoteInputDir = "/input"
++	localOutputDir = "./tmp"
++)
++
++func TestMain(m *testing.M) {
++	if os.Getenv("SCP_TEST_LOCAL") != "1" {
++		os.Exit(m.Run())
++	}
++	code, err := runLocalTests(m)
++	if err != nil {
++		fmt.Fprintln(os.Stderr, err)
++		os.Exit(1)
++	}
++	os.Exit(code)
++}
++
++// Use an unprivileged SSH endpoint with the real system SCP implementation.
++// The original Docker-backed tests remain available without SCP_TEST_LOCAL.
++func runLocalTests(m *testing.M) (int, error) {
++	if _, err := exec.LookPath("scp"); err != nil {
++		return 1, err
++	}
++	root, err := os.Getwd()
++	if err != nil {
++		return 1, err
++	}
++	output, err := os.MkdirTemp("", "go-scp-test-")
++	if err != nil {
++		return 1, err
++	}
++	defer os.RemoveAll(output)
++	localOutputDir = output
++	remoteDataDir = output
++	remoteInputDir = filepath.Join(root, "data")
++	_, key, err := ed25519.GenerateKey(rand.Reader)
++	if err != nil {
++		return 1, err
++	}
++	signer, err := ssh.NewSignerFromKey(key)
++	if err != nil {
++		return 1, err
++	}
++	config := &ssh.ServerConfig{
++		PasswordCallback: func(meta ssh.ConnMetadata, password []byte) (*ssh.Permissions, error) {
++			if meta.User() != "bram" || string(password) != "test" {
++				return nil, fmt.Errorf("invalid test credentials")
++			}
++			return nil, nil
++		},
++	}
++	config.AddHostKey(signer)
++	listener, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		return 1, err
++	}
++	defer listener.Close()
++	sshAddress = listener.Addr().String()
++	go func() {
++		for {
++			conn, err := listener.Accept()
++			if err != nil {
++				return
++			}
++			go serveTestSSH(conn, config)
++		}
++	}()
++	return m.Run(), nil
++}
++
++func serveTestSSH(conn net.Conn, config *ssh.ServerConfig) {
++	defer conn.Close()
++	server, channels, requests, err := ssh.NewServerConn(conn, config)
++	if err != nil {
++		return
++	}
++	defer server.Close()
++	go ssh.DiscardRequests(requests)
++	for request := range channels {
++		if request.ChannelType() != "session" {
++			request.Reject(ssh.UnknownChannelType, "only sessions are supported")
++			continue
++		}
++		channel, requests, err := request.Accept()
++		if err != nil {
++			return
++		}
++		go serveTestSession(channel, requests)
++	}
++}
++
++func serveTestSession(channel ssh.Channel, requests <-chan *ssh.Request) {
++	defer channel.Close()
++	for request := range requests {
++		if request.Type != "exec" {
++			request.Reply(false, nil)
++			continue
++		}
++		var payload struct{ Command string }
++		if err := ssh.Unmarshal(request.Payload, &payload); err != nil {
++			request.Reply(false, nil)
++			return
++		}
++		command := exec.Command("sh", "-c", payload.Command)
++		input, err := command.StdinPipe()
++		if err != nil {
++			request.Reply(false, nil)
++			return
++		}
++		command.Stdout = channel
++		command.Stderr = channel.Stderr()
++		request.Reply(true, nil)
++		go func() {
++			io.Copy(input, channel)
++			input.Close()
++		}()
++		status := uint32(0)
++		if err := command.Run(); err != nil {
++			status = 1
++			if exit, ok := err.(*exec.ExitError); ok && exit.ExitCode() >= 0 {
++				status = uint32(exit.ExitCode())
++			}
++		}
++		channel.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{status}))
++		return
++	}
++}

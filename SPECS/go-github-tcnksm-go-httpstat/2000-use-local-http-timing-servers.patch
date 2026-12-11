@@ -1,0 +1,75 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 08:06:00 +0800
+Subject: [PATCH] Measure HTTP timings against local test servers
+
+Use HTTP and HTTPS loopback servers instead of example.com. Resolve localhost
+with the normal resolver and trust the HTTPS fixture certificate, retaining
+the DNS, TCP, TLS, transfer and connection-reuse timing assertions offline.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/httpstat_test.go
++++ b/httpstat_test.go
+@@ -2,24 +2,49 @@
+ 
+ import (
+ 	"bytes"
++	"crypto/tls"
++	"crypto/x509"
+ 	"fmt"
+ 	"io"
+ 	"io/ioutil"
+ 	"net"
+ 	"net/http"
++	"net/http/httptest"
++	"os"
++	"strings"
+ 	"testing"
+ 	"time"
+ )
+ 
+-const (
+-	TestDomainHTTP  = "http://example.com"
+-	TestDomainHTTPS = "https://example.com"
++var (
++	TestDomainHTTP  string
++	TestDomainHTTPS string
++	testTLSConfig   *tls.Config
+ )
++
++func TestMain(m *testing.M) {
++	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		fmt.Fprintln(w, "HTTP timing fixture")
++	})
++	plain := httptest.NewServer(handler)
++	secure := httptest.NewTLSServer(handler)
++	// Resolve localhost normally so the real DNS trace hooks still run.
++	TestDomainHTTP = strings.Replace(plain.URL, "127.0.0.1", "localhost", 1)
++	TestDomainHTTPS = strings.Replace(secure.URL, "127.0.0.1", "localhost", 1)
++	roots := x509.NewCertPool()
++	roots.AddCert(secure.Certificate())
++	// The standard httptest certificate is issued for example.com.
++	testTLSConfig = &tls.Config{RootCAs: roots, ServerName: "example.com"}
++	code := m.Run()
++	plain.Close()
++	secure.Close()
++	os.Exit(code)
++}
+ 
+ func DefaultTransport() *http.Transport {
+ 	// It comes from std transport.go
+ 	return &http.Transport{
+-		Proxy: http.ProxyFromEnvironment,
++		TLSClientConfig: testTLSConfig.Clone(),
+ 		DialContext: (&net.Dialer{
+ 			Timeout:   30 * time.Second,
+ 			KeepAlive: 30 * time.Second,
+@@ -164,6 +189,7 @@
+ 	// Before go1.7, it uses non context based Dial function.
+ 	// It doesn't support httptrace.
+ 	oldTransport := &http.Transport{
++		TLSClientConfig: testTLSConfig.Clone(),
+ 		Dial: (&net.Dialer{
+ 			Timeout: 5 * time.Second,
+ 		}).Dial,
