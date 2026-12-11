@@ -38,6 +38,7 @@ BuildRequires:  util-linux-devel
 
 Requires:       libedit
 Requires:       python3
+Requires:       python3dist(dbus-python)
 
 %description
 xfsprogs are the userspace utilities that manage XFS filesystems.

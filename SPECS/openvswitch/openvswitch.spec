@@ -36,6 +36,7 @@ BuildRequires:  libtool
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(libcap-ng)
 BuildRequires:  pkgconfig(python3)
+BuildRequires:  python3-rpm-macros
 BuildRequires:  systemd-rpm-macros
 
 %{?systemd_requires}
@@ -57,6 +58,9 @@ sed -i \
 export CFLAGS="%{optflags} -ffat-lto-objects"
 
 %install -a
+install -d %{buildroot}%{python3_sitelib}
+mv %{buildroot}%{_datadir}/openvswitch/python/ovstest %{buildroot}%{python3_sitelib}/
+
 # Install systemd units
 install -Dm644 %{SOURCE1} %{buildroot}%{_sysusersdir}/openvswitch.conf
 install -Dm644 %{SOURCE2} %{buildroot}%{_unitdir}/ovsdb-server.service
@@ -109,6 +113,7 @@ fi
 %{_includedir}/openvswitch/
 %{_includedir}/openflow/
 %{_datadir}/openvswitch/
+%{python3_sitelib}/ovstest/
 %{_datadir}/bash-completion/completions/*.bash
 %{_mandir}/man?/*
 %{_unitdir}/*.service
