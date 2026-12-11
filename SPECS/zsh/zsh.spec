@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           zsh
-Version:        5.9.1
+Version:        5.9.2
 Release:        %autorelease
 Summary:        Powerful interactive shell
 License:        MIT-Modern-Variant AND ISC AND GPL-2.0-only
 URL:            https://zsh.sourceforge.net/
 VCS:            git:git://git.code.sf.net/p/zsh/code
-#!RemoteAsset:  sha256:5d20bec03f981dc4e9a09ec245e7415388ff641f79c5c5c416b5042e58d8280d
+#!RemoteAsset:  sha256:36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81
 Source0:        https://downloads.sourceforge.net/%{name}/%{name}-%{version}.tar.xz
 Source1:        zlogin.rhs
 Source2:        zlogout.rhs
