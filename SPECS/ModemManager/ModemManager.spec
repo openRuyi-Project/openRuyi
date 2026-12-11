@@ -53,6 +53,7 @@ interacting with these devices to client applications.
 %package        devel
 Summary:        Libraries and headers for adding ModemManager support to applications
 Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       libmm-glib%{?_isa} = %{version}-%{release}
 
 %description    devel
 This package contains various headers for accessing some ModemManager functionality
@@ -101,15 +102,14 @@ CDMA).
 %{_libdir}/pkgconfig/ModemManager.pc
 %{_datadir}/dbus-1/interfaces/*.xml
 %{_datadir}/vala/vapi/libmm-glib.*
-
-%files -n libmm-glib
-%{_libdir}/libmm-glib.so
-# We make an exception here
-%{_libdir}/libmm-glib.so.*
 %dir %{_includedir}/libmm-glib
 %{_includedir}/libmm-glib/*.h
 %{_libdir}/pkgconfig/mm-glib.pc
 %{_datadir}/gir-1.0/*.gir
+%{_libdir}/libmm-glib.so
+
+%files -n libmm-glib
+%{_libdir}/libmm-glib.so.*
 %{_libdir}/girepository-1.0/*.typelib
 
 %changelog
