@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Robin Dapp <robin.dapp@oss.qualcomm.com>
+Date: Fri, 11 Sep 2026 09:38:43 +0200
+Subject: [PATCH] RISC-V: Fix riscv_slow_unaligned_access.
+
+This is "fun" but since we added a vector mode check to
+riscv_slow_unaligned_access we returned mostly the inverted value for
+supported misaligned access.  For -mtune=generic-ooo we currently
+get _slow_ misaligned accesses from this hook.
+
+The patch aligns riscv_slow_unaligned_access with
+riscv_support_vector_misalignment.
+
+gcc/ChangeLog:
+
+	* config/riscv/riscv.cc (riscv_slow_unaligned_access):
+	Return the same as riscv_support_vector_misalignment.
+
+(cherry picked from commit 04939bb2ded2dd3f2b88372db9961b3bb2f16e7e)
+---
+ gcc/config/riscv/riscv.cc | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/gcc/config/riscv/riscv.cc b/gcc/config/riscv/riscv.cc
+index fc9b9e04fba0..f02d97a37197 100644
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -13056,10 +13056,13 @@ riscv_cannot_copy_insn_p (rtx_insn *insn)
+ /* Implement TARGET_SLOW_UNALIGNED_ACCESS.  */
+ 
+ static bool
+-riscv_slow_unaligned_access (machine_mode mode, unsigned int)
++riscv_slow_unaligned_access (machine_mode mode, unsigned int align)
+ {
+-  return VECTOR_MODE_P (mode) ? TARGET_VECTOR_MISALIGN_SUPPORTED
+-			      : riscv_slow_unaligned_access_p;
++  /* This must agree with riscv_support_vector_misalignment.  */
++  if (VECTOR_MODE_P (mode))
++    return align % GET_MODE_UNIT_SIZE (mode);
++  else
++    return riscv_slow_unaligned_access_p;
+ }
+ 
+ static bool
+-- 
+2.55.0
+
