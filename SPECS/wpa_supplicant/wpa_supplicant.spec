@@ -7,13 +7,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           wpa_supplicant
-Version:        2.12.1
+Version:        2.12.2
 Release:        %autorelease
 Summary:        WPA/WPA2/IEEE 802.1X Supplicant
 License:        BSD-3-Clause
 URL:            http://w1.fi/wpa_supplicant/
 VCS:            git:https://git.w1.fi/cgit/hostap/
-#!RemoteAsset:  sha256:0685fa6cdc89e22e0c90d94f6ae90b12c8f52dbfc41178d61336950e3c8d23da
+#!RemoteAsset:  sha256:69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5
 Source0:        http://w1.fi/releases/wpa_supplicant-%{version}.tar.gz
 Source1:        wpa_supplicant.conf
 Source2:        wpa_supplicant.service
@@ -22,6 +22,7 @@ Source4:        wpa_supplicant.logrotate
 BuildSystem:    autotools
 
 BuildOption(build):  -C wpa_supplicant
+BuildOption(build):  BINDIR=%{_sbindir}
 BuildOption(build):  CXXFLAGS="${CXXFLAGS:-%optflags} -fPIE -DPIE"
 BuildOption(build):  LDFLAGS="${LDFLAGS:-%optflags} -pie -Wl,-z,now"
 BuildOption(install):  -C wpa_supplicant
