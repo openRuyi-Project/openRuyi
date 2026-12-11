@@ -1,0 +1,29 @@
+From e83fb8e7bb7c8674cd2e6c252ca0457357e8a35c Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:44:21 +0800
+Subject: [PATCH] morse: preserve literal error text
+
+Pass the unknown character through a constant format string so percent
+characters remain literal and modern Go vet accepts the error path.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ morse/morse.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/morse/morse.go b/morse/morse.go
+index 01f6f12..d3372a7 100644
+--- a/morse/morse.go
++++ b/morse/morse.go
+@@ -105,7 +105,7 @@ func Decode(b []byte, separator string) (dst string, err error) {
+ 			}
+ 		}
+ 		if !found {
+-			return dst, fmt.Errorf("unknown character " + part)
++			return dst, fmt.Errorf("unknown character %s", part)
+ 		}
+ 	}
+ 	return
+-- 
+2.52.0
+
