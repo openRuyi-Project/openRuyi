@@ -19,10 +19,8 @@ Source2:        openruyi-local-REQUIREMENTS
 Source3:        openruyi-local-dconf-db
 Source4:        openruyi-local-dconf-locks
 Source5:        openruyi-local-fingerprint-auth
-Source6:        openruyi-local-nsswitch.conf
 Source7:        openruyi-local-password-auth
 Source8:        openruyi-local-postlogin
-Source9:        openruyi-local-smartcard-auth
 Source10:       openruyi-local-system-auth
 Source11:       openruyi-authselect.conf
 BuildSystem:    autotools
@@ -90,13 +88,13 @@ install -m 0644 %{SOURCE2} %{buildroot}%{_datadir}/authselect/vendor/openruyi-lo
 install -m 0644 %{SOURCE3} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/dconf-db
 install -m 0644 %{SOURCE4} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/dconf-locks
 install -m 0644 %{SOURCE5} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/fingerprint-auth
-install -m 0644 %{SOURCE6} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/nsswitch.conf
 install -m 0644 %{SOURCE7} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/password-auth
 install -m 0644 %{SOURCE8} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/postlogin
-install -m 0644 %{SOURCE9} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/smartcard-auth
 install -m 0644 %{SOURCE10} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/system-auth
 
-ln -s ../../default/local/switchable-auth %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/switchable-auth
+for template in nsswitch.conf smartcard-auth switchable-auth; do
+    ln -s "../../default/local/$template" "%{buildroot}%{_datadir}/authselect/vendor/openruyi-local/$template"
+done
 install -m 0644 %{SOURCE11} %{buildroot}%{_datadir}/authselect/authselect.conf
 
 %preun
