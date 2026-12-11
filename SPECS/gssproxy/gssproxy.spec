@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,12 +10,12 @@
 %global gpsockpath %{_rundir}/gssproxy.default.sock
 
 Name:           gssproxy
-Version:        0.9.2
+Version:        0.9.3
 Release:        %autorelease
 Summary:        GSSAPI Proxy
 License:        MIT
 URL:            https://github.com/gssapi/gssproxy
-#!RemoteAsset
+#!RemoteAsset:  sha256:cf64544796ae14faeb223eb16479d96c9b8ef9fc563cca4040906cf30dc1659b
 Source0:        https://github.com/gssapi/gssproxy/releases/download/v%{version}/gssproxy-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -93,4 +94,4 @@ mkdir -p %{buildroot}%{gpstatedir}/clients
 %{_libdir}/gssproxy/proxymech.so
 
 %changelog
-%{?autochangelog}
+%autochangelog
