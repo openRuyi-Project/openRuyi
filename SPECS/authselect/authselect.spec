@@ -117,23 +117,41 @@ if [ $1 == 0 ] ; then
     esac
 fi
 
-%posttrans -n openruyi-authselect-profiles
-current_profile="$("%{_bindir}/authselect" current --raw)"
-case "$?" in
-    0)
-        case "$current_profile" in
-            openruyi-local|openruyi-local\ *)
-                %{_bindir}/authselect apply-changes
-                ;;
-        esac
-        ;;
-    2)
-        # Do not overwrite unmanaged PAM or NSS configuration.
-        %{_bindir}/authselect select @system-default
-        ;;
+%posttrans
+%{_bindir}/authselect current --raw >/dev/null
+case $? in
+    0) %{_bindir}/authselect apply-changes || exit 1 ;;
+    2) ;; # No profile selected.
+    *) exit 1 ;;
 esac
 
-exit 0
+%posttrans -n openruyi-authselect-profiles
+%{_bindir}/authselect check >/dev/null
+case $? in
+    0|2|3) exit 0 ;; # Managed, unmanaged or invalid: do not select a profile.
+    6) ;;            # No configuration detected.
+    *) exit 1 ;;
+esac
+
+# The upstream existence check follows symlinks. Preserve dangling links too.
+etc=%{_sysconfdir}
+for name in system-auth password-auth fingerprint-auth smartcard-auth switchable-auth postlogin; do
+    if [ -L "$etc/pam.d/$name" ] || [ -L "$etc/authselect/$name" ]; then
+        echo "authselect: preserving existing link for $name" >&2
+        exit 0
+    fi
+done
+for path in "$etc/authselect/authselect.conf" "$etc/authselect/nsswitch.conf" \
+            "$etc/authselect/dconf-db" "$etc/authselect/dconf-locks" \
+            "$etc/nsswitch.conf" "$etc/dconf/db/distro.d/20-authselect" \
+            "$etc/dconf/db/distro.d/locks/20-authselect"; do
+    if [ -L "$path" ]; then
+        echo "authselect: preserving existing link $path" >&2
+        exit 0
+    fi
+done
+%{_bindir}/authselect select @system-default --force || exit 1
+%{_bindir}/authselect check || exit 1
 
 %files
 %license COPYING
