@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           augeas
-Version:        1.14.1
+Version:        1.15.0
 Release:        %autorelease
 Summary:        A library for changing configuration files
 License:        LGPL-2.1-or-later
 URL:            https://augeas.net/
 VCS:            git:https://github.com/hercules-team/augeas
-#!RemoteAsset
+#!RemoteAsset:  sha256:95b2b5c4c10c964024c694d6349024e8033dcfa1aaba88884ea09394908d30ff
 Source0:        https://github.com/hercules-team/augeas/releases/download/release-%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -48,13 +49,13 @@ Requires:       pkgconfig
 The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
-%package       bash-completion
-Summary:       Bash tab-completion for %{name}
-BuildArch:     noarch
-Requires:      bash-completion
-Requires:      %{name} = %{version}-%{release}
+%package        bash-completion
+Summary:        Bash tab-completion for %{name}
+BuildArch:      noarch
+Requires:       bash-completion
+Requires:       %{name} = %{version}-%{release}
 
-%description   bash-completion
+%description    bash-completion
 Install this package if you want intelligent bash tab-completion
 for %{name}.
 
@@ -88,4 +89,4 @@ for %{name}.
 %{bash_completions_dir}/augtool
 
 %changelog
-%{?autochangelog}
+%autochangelog
