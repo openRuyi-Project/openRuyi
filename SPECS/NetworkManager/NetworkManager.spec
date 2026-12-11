@@ -102,7 +102,7 @@ Requires:       bluez
 Requires:       ModemManager
 %endif
 # ovs (Open vSwitch)
-Requires:       openvswitch
+Suggests:       openvswitch
 # Wi-Fi
 Requires:       wpa_supplicant
 
