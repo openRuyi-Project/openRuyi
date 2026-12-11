@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -24,8 +25,17 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/onsi/ginkgo/v2)
 BuildRequires:  go(github.com/onsi/gomega)
+BuildRequires:  go(github.com/vishvananda/netns)
+BuildRequires:  go(go.opentelemetry.io/otel/baggage)
+BuildRequires:  go(go.opentelemetry.io/otel/propagation)
+BuildRequires:  go(go.opentelemetry.io/otel/trace)
 
 Provides:       go(%{go_import_path}) = %{version}
+
+Requires:       go(github.com/vishvananda/netns)
+Requires:       go(go.opentelemetry.io/otel/baggage)
+Requires:       go(go.opentelemetry.io/otel/propagation)
+Requires:       go(go.opentelemetry.io/otel/trace)
 
 %description
 CNI provides APIs for invoking container network plugins and handling network
