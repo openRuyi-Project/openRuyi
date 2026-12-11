@@ -1,0 +1,117 @@
+From 31775e706c47e0f20488b87bd6f4a261a402eb73 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:03:30 +0800
+Subject: [PATCH] Update key lookup assertions and close test contexts.
+
+Version 1.5 returns an error for a missing singular key. Assert that
+contract after deletion and use the plural lookup to check empty results.
+Close contexts even when an assertion fails, avoiding leaked login state
+and keys in subsequent SoftHSM tests.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ crypto11_test.go | 30 +++++++++++++++++++++++++-----
+ 1 file changed, 25 insertions(+), 5 deletions(-)
+
+diff --git a/crypto11_test.go b/crypto11_test.go
+index 034ea5e..49a6dc1 100644
+--- a/crypto11_test.go
++++ b/crypto11_test.go
+@@ -120,7 +120,7 @@ func TestKeyPairDelete(t *testing.T) {
+ 	require.NoError(t, err)
+ 
+ 	k, err := ctx.FindKeyPair(id, nil)
+-	require.NoError(t, err)
++	require.EqualError(t, err, fmt.Sprintf("key pair with id=%x and label= was not found or is empty", id))
+ 	require.Nil(t, k)
+ }
+ 
+@@ -144,7 +144,7 @@ func TestKeyDelete(t *testing.T) {
+ 	require.NoError(t, err)
+ 
+ 	k, err := ctx.FindKey(id, nil)
+-	require.NoError(t, err)
++	require.EqualError(t, err, fmt.Sprintf("key with id=%x and label= was not found or is empty", id))
+ 	require.Nil(t, k)
+ }
+ 
+@@ -229,9 +229,19 @@ func TestSelectByNonExistingSlot(t *testing.T) {
+ func TestAccessSameLibraryTwice(t *testing.T) {
+ 	ctx1, err := ConfigureFromFile("config")
+ 	require.NoError(t, err)
++	t.Cleanup(func() {
++		if !ctx1.closed.Get() {
++			require.NoError(t, ctx1.Close())
++		}
++	})
+ 
+ 	ctx2, err := ConfigureFromFile("config")
+ 	require.NoError(t, err)
++	t.Cleanup(func() {
++		if !ctx2.closed.Get() {
++			require.NoError(t, ctx2.Close())
++		}
++	})
+ 
+ 	// Close the first context, which shouldn't render the second
+ 	// context unusable
+@@ -240,8 +250,9 @@ func TestAccessSameLibraryTwice(t *testing.T) {
+ 
+ 	// Try to find a non-existant key. We are just checking that we can
+ 	// use the underlying P11 lib.
+-	_, err = ctx2.FindKey(randomBytes(), nil)
++	keys2, err := ctx2.FindKeys(randomBytes(), nil)
+ 	require.NoError(t, err)
++	require.Empty(t, keys2)
+ 
+ 	err = ctx2.Close()
+ 	require.NoError(t, err)
+@@ -249,11 +260,17 @@ func TestAccessSameLibraryTwice(t *testing.T) {
+ 	// Check we can open this again and use it without error
+ 	ctx3, err := ConfigureFromFile("config")
+ 	require.NoError(t, err)
++	t.Cleanup(func() {
++		if !ctx3.closed.Get() {
++			require.NoError(t, ctx3.Close())
++		}
++	})
+ 
+ 	// Try to find a non-existant key. We are just checking that we can
+ 	// use the underlying P11 lib.
+-	_, err = ctx3.FindKey(randomBytes(), nil)
++	keys3, err := ctx3.FindKeys(randomBytes(), nil)
+ 	require.NoError(t, err)
++	require.Empty(t, keys3)
+ 
+ 	err = ctx3.Close()
+ 	require.NoError(t, err)
+@@ -268,6 +285,7 @@ func TestNoLogin(t *testing.T) {
+ 
+ 	ctx, err := Configure(cfg)
+ 	require.NoError(t, err)
++	defer func() { require.NoError(t, ctx.Close()) }()
+ 
+ 	//_, err = ctx.getSession()
+ 	_, err = ctx.GenerateSecretKey(randomBytes(), 256, CipherAES)
+@@ -292,6 +310,7 @@ func TestInvalidPinDoesntDestroyLibrary(t *testing.T) {
+ 	// Configure context with valid configuration.
+ 	ctx1, err := Configure(cfg)
+ 	require.NoError(t, err)
++	defer func() { require.NoError(t, ctx1.Close()) }()
+ 
+ 	// Try to configure context with invalid pin in configuration.
+ 	_, err = Configure(cfgWrongPin)
+@@ -302,8 +321,9 @@ func TestInvalidPinDoesntDestroyLibrary(t *testing.T) {
+ 	require.NoError(t, err)
+ 
+ 	// Configuring new contexts should continue to work.
+-	_, err = Configure(cfg)
++	ctx2, err := Configure(cfg)
+ 	require.NoError(t, err)
++	defer func() { require.NoError(t, ctx2.Close()) }()
+ }
+ 
+ func TestInvalidMaxSessions(t *testing.T) {
+-- 
+2.52.0
+

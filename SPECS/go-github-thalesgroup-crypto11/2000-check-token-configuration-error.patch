@@ -1,0 +1,28 @@
+From 6effc7c7c701ebd0716e9575b981501f45f9cfd1 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:54:46 +0800
+Subject: [PATCH] tests: check token configuration before using the context
+
+Report configuration errors before invoking methods on a nil context in
+the block-mode test. This preserves the original encryption assertions.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ blockmode_test.go | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/blockmode_test.go b/blockmode_test.go
+index 27c1690..f1a9d44 100644
+--- a/blockmode_test.go
++++ b/blockmode_test.go
+@@ -30,6 +30,7 @@ import (
+ 
+ func TestBlockMode(t *testing.T) {
+ 	ctx, err := ConfigureFromFile("config")
++	require.NoError(t, err)
+ 	defer func() {
+ 		require.NoError(t, ctx.Close())
+ 	}()
+-- 
+2.52.0
+
