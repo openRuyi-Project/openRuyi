@@ -3,6 +3,7 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -39,7 +40,6 @@ BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  libtool
 BuildRequires:  make
-BuildRequires:  gcc
 BuildRequires:  pkgconfig(pam)
 BuildRequires:  pkgconfig(libpcap)
 BuildRequires:  pkgconfig(systemd)
@@ -126,8 +126,8 @@ done
 %{_sysusersdir}/ppp.conf
 
 %files devel
-%{_includedir}/pppd
 %doc PLUGINS
+%{_includedir}/pppd
 %{_libdir}/pkgconfig/pppd.pc
 
 %changelog
