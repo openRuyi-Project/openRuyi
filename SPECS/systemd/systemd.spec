@@ -1371,11 +1371,7 @@ fi
 %{_prefix}/lib/udev/ata_id
 %{_prefix}/lib/udev/cdrom_id
 %{_prefix}/lib/udev/dmi_memory_id
-%if %{with fido2}
 %{_prefix}/lib/udev/fido_id
-%else
-%exclude %{_prefix}/lib/udev/fido_id
-%endif
 %{_prefix}/lib/udev/iocost
 %{_prefix}/lib/udev/iocost.conf
 %{_prefix}/lib/udev/mtd_probe
