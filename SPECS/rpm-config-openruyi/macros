@@ -5,6 +5,10 @@
 # verify digests is slower on riscv, so we only use 8.
 %_pkgverify_digests 8
 
+# make packages more reproducible
+%source_date_epoch_from_changelog 1
+%build_mtime_policy clamp_to_source_date_epoch
+
 # directories
 %_infodir               %{_prefix}/share/info
 %_mandir                %{_prefix}/share/man
