@@ -67,17 +67,19 @@
 
 %define gcc_dir_version %(echo %version |  sed 's/+.*//' | cut -d '.' -f 1)
 %define gcc_snapshot_revision %(echo %version | sed 's/[3-9]\.[0-9]\.[0-6]//' | sed 's/+/-/')
+%global git_commit 245545e1d732376be407254407476aa79a0dd65e
 
 
 Name:           gcc%{vermajor}
 URL:            https://gcc.gnu.org/
+VCS:            git:https://forge.sourceware.org/gcc/gcc.git
 # Note: Major version updates requires a new package
-Version:        16.2.0
+Version:        16.2.1+git20261211.245545e1d732
 Release:        %autorelease
 License:        GPL-3.0-or-later
 Summary:        The GNU C Compiler and Support Files
-#!RemoteAsset:  sha256:e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e
-Source:         https://ftp.gnu.org/gnu/gcc/gcc-%{version}/gcc-%{version}.tar.xz
+#!RemoteAsset:  sha256:fcb52dc8871e849db5294f3dd0d5e738a9f62c6aa65fc42ccd49dc4273ea9676
+Source:         https://forge.sourceware.org/api/v1/repos/gcc/gcc/archive/%{git_commit}.tar.gz#/gcc-%{version}.tar.gz
 
 BuildRequires:  xz
 BuildRequires:  pkgconfig(libzstd)
@@ -149,8 +151,6 @@ Requires:       libvtv >= %{version}-%{release}
 %endif
 Suggests:       gcc%{vermajor}-doc
 
-Patch1001:      1001-UPSTREAM-RISC-V-PR-target-127306-Fix-two-bugs-in-ADDI-AND-CTZ.patch
-Patch1002:      1002-UPSTREAM-RISC-V-Fix-problems-with-bclr-variable-bit-optimizat.patch
 Patch2000:      2000-textdomain.patch
 Patch2001:      2001-rename-info-files.patch
 
@@ -547,7 +547,7 @@ Runtime library for the GNU Modula-2 language.
 %define make_output_sync -Oline
 
 %prep
-%autosetup -p1 -n gcc-%{version}
+%autosetup -p1 -n gcc
 
 %build
 %define _lto_cflags %{nil}
