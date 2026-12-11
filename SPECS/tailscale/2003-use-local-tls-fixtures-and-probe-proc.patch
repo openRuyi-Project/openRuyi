@@ -1,0 +1,109 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: use local TLS fixtures and probe proc seek support
+
+Use the existing tlstest certificate authority and leaf generator instead
+of running a separately downloaded mkcert module. Keep the fallback-root
+handshake and success-counter assertions.
+
+Probe /proc/net/tcp seeking before live portlist tests: the OBS x86_64
+worker returns ESPIPE even outside the upstream kernel version list.
+Skip only that demonstrated kernel limitation, retaining parser and
+netlink unit tests and running live tests on kernels that support seeking.
+
+Upstream: https://github.com/tailscale/tailscale/blob/v1.104.7/net/tlsdial/tlsdial_test.go
+Related: https://github.com/tailscale/tailscale/issues/16966
+Status: Not submitted; offline and build-kernel test integration.
+
+--- a/net/tlsdial/tlsdial_test.go
++++ b/net/tlsdial/tlsdial_test.go
+@@ -8,7 +8,6 @@
+ 	"net"
+ 	"net/http"
+ 	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"sync/atomic"
+@@ -16,6 +15,7 @@
+ 
+ 	"tailscale.com/health"
+ 	"tailscale.com/net/bakedroots"
++	"tailscale.com/tstest/tlstest"
+ 	"tailscale.com/util/eventbus/eventbustest"
+ )
+ 
+@@ -29,32 +29,16 @@
+ 	d := t.TempDir()
+ 	crtFile := filepath.Join(d, "tlsdial.test.crt")
+ 	keyFile := filepath.Join(d, "tlsdial.test.key")
+-	caFile := filepath.Join(d, "rootCA.pem")
+-	cmd := exec.Command("go",
+-		"run", "filippo.io/mkcert",
+-		"--cert-file="+crtFile,
+-		"--key-file="+keyFile,
+-		"tlsdial.test")
+-	cmd.Env = append(os.Environ(), "CAROOT="+d)
+-	out, err := cmd.CombinedOutput()
+-	if err != nil {
+-		t.Fatalf("mkcert: %v, %s", err, out)
+-	}
+-	if debug {
+-		t.Logf("Ran: %s", out)
+-		dents, err := os.ReadDir(d)
+-		if err != nil {
++	domain := tlstest.Domain("tlsdial.test")
++	for name, data := range map[string][]byte{
++		crtFile: domain.CertPEM(),
++		keyFile: domain.KeyPEM(),
++	} {
++		if err := os.WriteFile(name, data, 0o600); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		for _, de := range dents {
+-			t.Logf(" - %v", de)
+-		}
+ 	}
+-
+-	caPEM, err := os.ReadFile(caFile)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
++	caPEM := tlstest.TestRootCA()
+ 	bakedroots.ResetForTest(t, caPEM)
+ 
+ 	ln, err := net.Listen("tcp", "127.0.0.1:0")
+--- a/portlist/portlist_test.go
++++ b/portlist/portlist_test.go
+@@ -4,15 +4,32 @@
+ package portlist
+ 
+ import (
++	"errors"
++	"io"
+ 	"net"
++	"os"
+ 	"runtime"
++	"syscall"
+ 	"testing"
+ 
+ 	"tailscale.com/tstest"
+ )
+ 
+ func maybeSkip(t testing.TB) {
++	t.Helper()
+ 	if runtime.GOOS == "linux" {
++		f, err := os.Open("/proc/net/tcp")
++		if err != nil {
++			t.Fatal(err)
++		}
++		_, err = f.Seek(0, io.SeekStart)
++		f.Close()
++		if errors.Is(err, syscall.ESPIPE) {
++			t.Skip("kernel does not support seeking /proc/net/tcp; see tailscale/tailscale#16966")
++		}
++		if err != nil {
++			t.Fatal(err)
++		}
+ 		tstest.SkipOnKernelVersions(t,
+ 			"https://github.com/tailscale/tailscale/issues/16966",
+ 			"6.6.102", "6.6.103", "6.6.104",
