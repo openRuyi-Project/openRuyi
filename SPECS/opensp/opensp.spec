@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: laokz <zhangkai@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -15,6 +16,11 @@ URL:            http://openjade.sourceforge.net/
 #!RemoteAsset:  sha256:57f4898498a368918b0d49c826aa434bb5b703d2c3b169beb348016ab25617ce
 Source0:        http://download.sourceforge.net/openjade/OpenSP-%{version}.tar.gz
 BuildSystem:    autotools
+
+# Copy storageManager in StorageObjectSpec copies to fix the NULL
+# dereference in ParsedSystemId::unparse()
+# https://bugzilla.redhat.com/show_bug.cgi?id=245104
+Patch0001:      0001-opensp-sigsegv.patch
 
 # configure: error: unrecognized option: --docdir=/usr/share/doc/opensp
 # So we need to use this
@@ -46,7 +52,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Header files and libtool library for developing applications that use OpenSP.
 
 %prep
-%autosetup -n OpenSP-%{version}
+%autosetup -n OpenSP-%{version} -p1
 # convert files to UTF-8
 iconv -f latin1 -t utf8 ChangeLog -o ChangeLog.tmp
 mv -f ChangeLog.tmp ChangeLog
