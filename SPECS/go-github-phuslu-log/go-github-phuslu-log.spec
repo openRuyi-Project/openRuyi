@@ -6,21 +6,20 @@
 
 %define _name           log
 %define go_import_path  github.com/phuslu/log
+# The otel submodule targets otel/log v0.20 API; the packaged otel 1.46 no longer matches.
+%define go_test_exclude %{go_import_path}/otel
 
 Name:           go-github-phuslu-log
-Version:        1.0.128
+Version:        1.0.132
 Release:        %autorelease
 Summary:        Structured logging library for Go
 License:        MIT
 URL:            https://github.com/phuslu/log
-#!RemoteAsset:  sha256:8eb76436563c9981c1ff0bea268498ba6aa986212c948f11ab751572519a9148
+#!RemoteAsset:  sha256:6bcd09883d6d7f594cfa214af7ca0f854db4f4e8737f9697bea86968e333361b
 Source0:        https://github.com/phuslu/log/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
-# Keep the syslog test self-contained in restricted build environments.
-# https://github.com/phuslu/log/pull/122
-Patch0:         0001-use-local-udp-listener-for-syslog-tests.patch
 # Select the matching output when stale rotated files are present.
 Patch2000:      2000-select-the-matching-file-writer-output.patch
 
