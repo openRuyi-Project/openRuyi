@@ -1,0 +1,57 @@
+From b43d044aad06c993a3c320a95042d11025f62052 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:42:57 +0800
+Subject: [PATCH] tests: use the canonical GoConvey import path
+
+The tests use standard GoConvey assertions available from the maintained
+upstream module. Use the distribution-provided implementation.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ rbuf_test.go   | 2 +-
+ snap_test.go   | 2 +-
+ unsnap_test.go | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/rbuf_test.go b/rbuf_test.go
+index 732126a..91412e3 100644
+--- a/rbuf_test.go
++++ b/rbuf_test.go
+@@ -6,7 +6,7 @@ import (
+ 	"io"
+ 	"testing"
+ 
+-	cv "github.com/glycerine/goconvey/convey"
++	cv "github.com/smartystreets/goconvey/convey"
+ )
+ 
+ func TestRingBufReadWrite(t *testing.T) {
+diff --git a/snap_test.go b/snap_test.go
+index b070ed1..8db36a0 100644
+--- a/snap_test.go
++++ b/snap_test.go
+@@ -8,7 +8,7 @@ import (
+ 	"math/rand"
+ 	"testing"
+ 
+-	cv "github.com/glycerine/goconvey/convey"
++	cv "github.com/smartystreets/goconvey/convey"
+ )
+ 
+ func TestNewReaderNewWriterAndIllustrateBasicUse(t *testing.T) {
+diff --git a/unsnap_test.go b/unsnap_test.go
+index 945beb9..c16c4be 100644
+--- a/unsnap_test.go
++++ b/unsnap_test.go
+@@ -10,7 +10,7 @@ import (
+ 	"os/exec"
+ 	"testing"
+ 
+-	cv "github.com/glycerine/goconvey/convey"
++	cv "github.com/smartystreets/goconvey/convey"
+ )
+ 
+ func TestSnappyFileUncompressedChunk(t *testing.T) {
+-- 
+2.52.0
+

@@ -1,0 +1,42 @@
+From e6645bbc88de60ead6e86967d9d0c7ded3857d16 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:26:15 +0800
+Subject: [PATCH] tests: exercise the current XDR fork
+
+Use the fork import path in the examples and benchmarks so they test the implementation provided by this module.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ xdr/bench_test.go   | 2 +-
+ xdr/example_test.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/xdr/bench_test.go b/xdr/bench_test.go
+index c866d90..5d6b8df 100644
+--- a/xdr/bench_test.go
++++ b/xdr/bench_test.go
+@@ -20,7 +20,7 @@ import (
+ 	"testing"
+ 	"unsafe"
+ 
+-	"github.com/davecgh/go-xdr/xdr"
++	"github.com/rasky/go-xdr/xdr"
+ )
+ 
+ func BenchmarkUnmarshal(b *testing.B) {
+diff --git a/xdr/example_test.go b/xdr/example_test.go
+index 9d86457..c686145 100644
+--- a/xdr/example_test.go
++++ b/xdr/example_test.go
+@@ -19,7 +19,7 @@ package xdr_test
+ import (
+ 	"fmt"
+ 
+-	"github.com/davecgh/go-xdr/xdr"
++	"github.com/rasky/go-xdr/xdr"
+ )
+ 
+ // This example demonstrates how to use Marshal to automatically XDR encode
+-- 
+2.52.0
+

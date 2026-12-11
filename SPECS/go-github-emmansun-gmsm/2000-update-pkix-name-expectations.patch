@@ -1,0 +1,56 @@
+From 694ae4fbe895eddc34306c4ec5c7a8e55dbd7435 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:41:38 +0800
+Subject: [PATCH] smx509: update name formatting expectations for Go 1.27
+
+Go 1.27 renders unknown string-valued distinguished-name attributes
+as escaped text in accordance with RFC 2253 section 2.4. Update these
+standard-library formatting expectations while retaining the subject
+parsing, attribute ordering, and backing-array checks.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ smx509/x509_test.go | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/smx509/x509_test.go b/smx509/x509_test.go
+index bcca044..6c2ed31 100644
+--- a/smx509/x509_test.go
++++ b/smx509/x509_test.go
+@@ -1906,7 +1906,7 @@ func TestPKIXNameString(t *testing.T) {
+ 		dn   pkix.Name
+ 		want string
+ 	}{
+-		{nn, "L=Gophertown,1.2.3.4.5=#130a676f6c616e672e6f7267"},
++		{nn, "L=Gophertown,1.2.3.4.5=golang.org"},
+ 		{extraNotNil, "L=Gophertown"},
+ 		{pkix.Name{
+ 			CommonName:         "Steve Kille",
+@@ -1935,13 +1935,13 @@ func TestPKIXNameString(t *testing.T) {
+ 			Locality: []string{"Gophertown"},
+ 			ExtraNames: []pkix.AttributeTypeAndValue{
+ 				{Type: asn1.ObjectIdentifier([]int{1, 2, 3, 4, 5}), Value: "golang.org"}},
+-		}, "1.2.3.4.5=#130a676f6c616e672e6f7267,L=Gophertown"},
++		}, "1.2.3.4.5=golang.org,L=Gophertown"},
+ 		// If there are no ExtraNames, the Names are printed instead.
+ 		{pkix.Name{
+ 			Locality: []string{"Gophertown"},
+ 			Names: []pkix.AttributeTypeAndValue{
+ 				{Type: asn1.ObjectIdentifier([]int{1, 2, 3, 4, 5}), Value: "golang.org"}},
+-		}, "L=Gophertown,1.2.3.4.5=#130a676f6c616e672e6f7267"},
++		}, "L=Gophertown,1.2.3.4.5=golang.org"},
+ 		// If there are both, print only the ExtraNames.
+ 		{pkix.Name{
+ 			Locality: []string{"Gophertown"},
+@@ -1949,7 +1949,7 @@ func TestPKIXNameString(t *testing.T) {
+ 				{Type: asn1.ObjectIdentifier([]int{1, 2, 3, 4, 5}), Value: "golang.org"}},
+ 			Names: []pkix.AttributeTypeAndValue{
+ 				{Type: asn1.ObjectIdentifier([]int{1, 2, 3, 4, 6}), Value: "example.com"}},
+-		}, "1.2.3.4.5=#130a676f6c616e672e6f7267,L=Gophertown"},
++		}, "1.2.3.4.5=golang.org,L=Gophertown"},
+ 	}
+ 
+ 	for i, test := range tests {
+-- 
+2.52.0
+
