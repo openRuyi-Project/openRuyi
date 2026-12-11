@@ -22,7 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 
 Provides:       go(github.com/sourcegraph/go-diff) = %{version}
-Provides:       go(github.com/sourcegraph/go-diff/diff) = %{version}
 
 Requires:       go(github.com/google/go-cmp)
 

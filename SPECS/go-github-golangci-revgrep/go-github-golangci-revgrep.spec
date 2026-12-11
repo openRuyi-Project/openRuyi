@@ -24,7 +24,6 @@ BuildRequires:  bash
 BuildRequires:  git
 
 # Export the source module roots and every installed Go package.
-Provides:       go(github.com/golangci/revgrep) = %{version}
 Provides:       go(github.com/golangci/revgrep/cmd/revgrep) = %{version}
 
 %description

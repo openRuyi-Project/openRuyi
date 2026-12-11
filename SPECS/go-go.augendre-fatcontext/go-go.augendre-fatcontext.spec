@@ -27,7 +27,6 @@ BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(go.augendre.info/fatcontext) = %{version}
 Provides:       go(go.augendre.info/fatcontext/cmd/fatcontext) = %{version}
-Provides:       go(go.augendre.info/fatcontext/pkg/analyzer) = %{version}
 
 Requires:       go(golang.org/x/tools)
 

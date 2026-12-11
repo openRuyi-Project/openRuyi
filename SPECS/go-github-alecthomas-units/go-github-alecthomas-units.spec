@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Helpful unit multipliers and functions for Go
 License:        MIT
 URL:            https://github.com/alecthomas/units
-#!RemoteAsset
+#!RemoteAsset:  sha256:2ba47217111123a6cf115910bc59b5a512e91b9f8445322d1ff4fc96967bb964
 Source0:        https://github.com/alecthomas/units/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -25,8 +25,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
-
-Provides:       go(github.com/alecthomas/units) = %{version}
 
 Requires:       go(github.com/stretchr/testify)
 
@@ -41,4 +39,4 @@ The goal of this package is to have functionality similar to the time
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

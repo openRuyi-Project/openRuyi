@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(gopkg.in/go-jose/go-jose.v2) = %{version}
-
 Requires:       go(github.com/alecthomas/kingpin/v2)
 Requires:       go(golang.org/x/crypto)
 

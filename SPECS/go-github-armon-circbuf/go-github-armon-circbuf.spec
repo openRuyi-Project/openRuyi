@@ -14,15 +14,13 @@ Release:        %autorelease
 Summary:        Golang circular (ring) buffer
 License:        MIT
 URL:            https://github.com/armon/circbuf
-#!RemoteAsset
+#!RemoteAsset:  sha256:8931a743bdf18ab8cb68cf740b417e18bef76b2af686040200c7f26dcf1599eb
 Source0:        https://github.com/armon/circbuf/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/armon/circbuf) = %{version}
 
 %description
 This repository provides the circbuf package. This provides a Buffer
@@ -36,4 +34,4 @@ retained. The buffer implements the io.Writer interface.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

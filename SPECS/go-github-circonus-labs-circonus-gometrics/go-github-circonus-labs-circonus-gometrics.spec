@@ -29,8 +29,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/circonus-labs/circonusllhist)
 BuildRequires:  go(github.com/hashicorp/go-retryablehttp)
 
-Provides:       go(github.com/circonus-labs/circonus-gometrics) = %{version}
-
 Requires:       go(github.com/circonus-labs/circonusllhist)
 Requires:       go(github.com/hashicorp/go-retryablehttp)
 

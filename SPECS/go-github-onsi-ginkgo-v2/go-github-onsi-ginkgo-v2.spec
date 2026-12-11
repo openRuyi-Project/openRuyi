@@ -60,8 +60,6 @@ BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/check.v1)
 
-Provides:       go(github.com/onsi/ginkgo/v2) = %{version}
-
 Requires:       go(github.com/Masterminds/semver/v3)
 Requires:       go(github.com/go-logr/logr)
 Requires:       go(github.com/go-task/slim-sprig/v3)

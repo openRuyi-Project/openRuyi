@@ -38,8 +38,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 # For tests.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/gin-gonic/gin) = %{version}
-
 Requires:       go(github.com/gin-contrib/sse)
 Requires:       go(github.com/go-playground/validator/v10)
 Requires:       go(github.com/mattn/go-isatty)

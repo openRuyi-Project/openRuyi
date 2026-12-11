@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/jlaffaye/ftp) = %{version}
-
 %description
 FTP client library implementing file transfers, directory listings and
 connection management according to RFC 959.

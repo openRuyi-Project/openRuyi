@@ -33,8 +33,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang/freetype)
 BuildRequires:  go(golang.org/x/image)
 
-Provides:       go(github.com/fogleman/gg) = %{version}
-
 Requires:       go(github.com/golang/freetype)
 Requires:       go(golang.org/x/image)
 

@@ -25,8 +25,6 @@ Patch2000:      2000-avoid-printf-directives-in-assert-messages.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/zeebo/errs) = %{version}
-
 %description
 This package provides error handling helpers for Go.
 

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A high performance HTTP request router that scales well
 License:        BSD-3-Clause
 URL:            https://github.com/julienschmidt/httprouter
-#!RemoteAsset
+#!RemoteAsset:  sha256:2999dffc23f8ac3872ea37d108ddec0ba570d2780a42876300bdcdb0744908e2
 Source0:        https://github.com/julienschmidt/httprouter/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/julienschmidt/httprouter) = %{version}
 
 %description
 HttpRouter is a lightweight high performance HTTP request router (also
@@ -46,4 +44,4 @@ efficient matching.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

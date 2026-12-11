@@ -23,7 +23,6 @@ BuildRequires:  go(github.com/alibabacloud-go/tea)
 BuildRequires:  go(golang.org/x/net)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/service) = %{version}
 
 Requires:       go(github.com/alibabacloud-go/tea)
 

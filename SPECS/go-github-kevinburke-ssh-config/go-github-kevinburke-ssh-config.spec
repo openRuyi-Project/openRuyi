@@ -26,8 +26,6 @@ Patch2000:      2000-make-fixture-tests-ignore-system-config.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/kevinburke/ssh_config) = %{version}
-
 %description
 ssh_config parses OpenSSH client configuration files while preserving comments,
 making it useful for reading and editing SSH configuration from Go programs.

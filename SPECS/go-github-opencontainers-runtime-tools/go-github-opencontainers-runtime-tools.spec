@@ -31,7 +31,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
 
 Provides:       go(github.com/opencontainers/runtime-tools) = %{version}
-Provides:       go(github.com/opencontainers/runtime-tools/generate) = %{version}
 
 Requires:       go(golang.org/x/sys)
 

@@ -32,20 +32,9 @@ BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gotest.tools/v3)
 
-Provides:       go(go.einride.tech/aip) = %{version}
 Provides:       go(go.einride.tech/aip/examples/examplelibrary) = %{version}
-Provides:       go(go.einride.tech/aip/fieldbehavior) = %{version}
-Provides:       go(go.einride.tech/aip/fieldmask) = %{version}
-Provides:       go(go.einride.tech/aip/filtering) = %{version}
-Provides:       go(go.einride.tech/aip/filtering/exprs) = %{version}
-Provides:       go(go.einride.tech/aip/ordering) = %{version}
-Provides:       go(go.einride.tech/aip/pagination) = %{version}
 Provides:       go(go.einride.tech/aip/proto/gen/einride/example/freight/v1) = %{version}
 Provides:       go(go.einride.tech/aip/proto/gen/einride/example/syntax/v1) = %{version}
-Provides:       go(go.einride.tech/aip/reflect/aipreflect) = %{version}
-Provides:       go(go.einride.tech/aip/resourceid) = %{version}
-Provides:       go(go.einride.tech/aip/resourcename) = %{version}
-Provides:       go(go.einride.tech/aip/validation) = %{version}
 
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/google/uuid)

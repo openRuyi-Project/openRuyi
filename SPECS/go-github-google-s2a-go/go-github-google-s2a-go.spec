@@ -55,8 +55,6 @@ BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/google/s2a-go) = %{version}
-
 Requires:       go(cloud.google.com/go/compute/metadata)
 Requires:       go(github.com/felixge/httpsnoop)
 Requires:       go(github.com/go-logr/logr)

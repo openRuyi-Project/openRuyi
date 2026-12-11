@@ -28,7 +28,6 @@ BuildRequires:  go(google.golang.org/protobuf/proto)
 BuildRequires:  go(google.golang.org/protobuf/reflect)
 BuildRequires:  go(google.golang.org/protobuf/runtime)
 
-Provides:       go(k8s.io/cri-api) = %{version}
 Provides:       go(k8s.io/cri-api/pkg) = %{version}
 
 Requires:       go(github.com/stretchr/testify)

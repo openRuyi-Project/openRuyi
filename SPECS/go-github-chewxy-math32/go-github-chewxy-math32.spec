@@ -27,8 +27,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/chewxy/math32) = %{version}
-
 %description
 A float32 version of Go's math package. The majority of code in this
 library is a thin float32 wrapper over the results of the math package

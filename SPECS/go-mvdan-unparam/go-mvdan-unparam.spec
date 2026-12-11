@@ -29,7 +29,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(mvdan.cc/unparam) = %{version}
-Provides:       go(mvdan.cc/unparam/check) = %{version}
 
 Requires:       go(golang.org/x/tools)
 

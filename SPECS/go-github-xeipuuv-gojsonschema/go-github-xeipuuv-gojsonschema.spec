@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/xeipuuv/gojsonreference)
 
-Provides:       go(github.com/xeipuuv/gojsonschema) = %{version}
-
 Requires:       go(github.com/stretchr/testify)
 Requires:       go(github.com/xeipuuv/gojsonreference)
 

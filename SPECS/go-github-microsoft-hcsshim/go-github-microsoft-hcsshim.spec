@@ -23,7 +23,6 @@ BuildRequires:  go(github.com/containerd/cgroups)
 BuildRequires:  go(github.com/gogo/protobuf)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/cmd/containerd-shim-runhcs-v1/stats) = %{version}
 
 Requires:       go(github.com/containerd/cgroups)
 Requires:       go(github.com/gogo/protobuf)

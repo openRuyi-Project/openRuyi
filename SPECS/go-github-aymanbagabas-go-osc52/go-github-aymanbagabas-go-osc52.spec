@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        Golang terminal ANSI OSC52 wrapper. Copy text to clipboard from anywhere.
 License:        MIT
 URL:            https://github.com/aymanbagabas/go-osc52
-#!RemoteAsset
+#!RemoteAsset:  sha256:dad92f43db3cd17e7395db59533283b5888c2780fa1b2cb67344a9feaa3291e0
 Source0:        https://github.com/aymanbagabas/go-osc52/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/aymanbagabas/go-osc52) = %{version}
 
 %description
 A Go library to work with the ANSI OSC52 (https://invisible-
@@ -34,4 +32,4 @@ terminal sequence.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -23,9 +23,6 @@ Patch2000:      2000-tests-use-valid-example-names.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/dave/jennifer) = %{version}
-Provides:       go(github.com/dave/jennifer/jen) = %{version}
-
 %description
 Jennifer builds and formats Go source files with automatic import
 management and a fluent code-generation API.

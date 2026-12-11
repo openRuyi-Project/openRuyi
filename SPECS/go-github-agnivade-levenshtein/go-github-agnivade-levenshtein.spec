@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go implementation to calculate Levenshtein Distance.
 License:        MIT
 URL:            https://github.com/agnivade/levenshtein
-#!RemoteAsset
+#!RemoteAsset:  sha256:0c6b22d98ac06a8087d4cf93f73ee56fdffe915665e83e2b14223ad003f0d18d
 Source0:        https://github.com/agnivade/levenshtein/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -26,8 +26,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/agnivade/levenshtein) = %{version}
-
 %description
 The library is fully capable of working with non-ascii strings. But the
 strings are not normalized. That is left as a user-dependant use case.
@@ -39,4 +37,4 @@ have such a requirement.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

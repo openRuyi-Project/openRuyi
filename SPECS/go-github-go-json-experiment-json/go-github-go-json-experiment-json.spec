@@ -23,15 +23,11 @@ BuildOption(prep):  -n %{_name}-%{commit}
 BuildRequires:  go >= 1.26
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
 Provides:       go(%{go_import_path}/internal) = %{version}
 Provides:       go(%{go_import_path}/internal/jsonflags) = %{version}
 Provides:       go(%{go_import_path}/internal/jsonopts) = %{version}
 Provides:       go(%{go_import_path}/internal/jsontest) = %{version}
 Provides:       go(%{go_import_path}/internal/jsonwire) = %{version}
-Provides:       go(%{go_import_path}/internal/zstd) = %{version}
-Provides:       go(%{go_import_path}/jsontext) = %{version}
-Provides:       go(%{go_import_path}/v1) = %{version}
 
 %description
 This experimental JSON implementation explores APIs for a future version

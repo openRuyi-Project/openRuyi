@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/kisielk/sqlstruct)
 
-Provides:       go(github.com/DATA-DOG/go-sqlmock) = %{version}
-
 Requires:       go(github.com/kisielk/sqlstruct)
 
 %description

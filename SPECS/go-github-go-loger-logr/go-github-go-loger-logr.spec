@@ -25,8 +25,6 @@ Patch2000:      2000-Preserve-json.RawMessage-rendering-with-Go-1.27.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-logr/logr) = %{version}
-
 %description
 logr offers an(other) opinion on how Go programs and libraries can do
 logging without becoming coupled to a particular logging implementation.

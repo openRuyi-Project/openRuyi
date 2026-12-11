@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Simple error handling primitives
 License:        BSD-2-Clause
 URL:            https://github.com/pkg/errors
-#!RemoteAsset
+#!RemoteAsset:  sha256:56bfd893023daa498508bfe161de1be83299fcf15376035e7df79cbd7d6fa608
 Source0:        https://github.com/pkg/errors/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -27,8 +27,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pkg/errors) = %{version}
-
 %description
 This package provides simple error handling primitives.
 
@@ -38,4 +36,4 @@ This package provides simple error handling primitives.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

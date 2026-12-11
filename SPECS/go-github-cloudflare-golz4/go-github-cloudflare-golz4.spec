@@ -28,8 +28,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  pkgconfig(liblz4)
 
-Provides:       go(github.com/cloudflare/golz4) = %{version}
-
 Requires:       pkgconfig(liblz4)
 
 %description

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        k-means clustering algorithm implementation written in Go
 License:        MIT
 URL:            https://github.com/muesli/kmeans
-#!RemoteAsset
+#!RemoteAsset:  sha256:3e1d9309f35cf21cf22320218d9b48f609fd783e955a75bd5fb0cbb3a4fec253
 Source0:        https://github.com/muesli/kmeans/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/wcharczuk/go-chart)
 BuildRequires:  go(github.com/golang/freetype)
 BuildRequires:  go(golang.org/x/image)
 BuildRequires:  go(github.com/lucasb-eyer/go-colorful)
-
-Provides:       go(github.com/muesli/kmeans) = %{version}
 
 Requires:       go(github.com/muesli/clusters)
 Requires:       go(github.com/wcharczuk/go-chart)
@@ -45,4 +43,4 @@ prototype of the cluster.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

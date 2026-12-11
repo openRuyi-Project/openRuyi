@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Golang port of simdjson: parsing gigabytes of JSON per second
 License:        Apache-2.0
 URL:            https://github.com/minio/simdjson-go
-#!RemoteAsset
+#!RemoteAsset:  sha256:08bd619b0a9a44e0b1ea95eb77c96f14b8a695099657a3ed25540106c8c10eb4
 Source0:        https://github.com/minio/simdjson-go/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/klauspost/compress)
 BuildRequires:  go(github.com/klauspost/cpuid/v2)
 BuildRequires:  go(github.com/buger/jsonparser)
-
-Provides:       go(github.com/minio/simdjson-go) = %{version}
 
 %description
 This is a Golang port of simdjson (https://github.com/lemire/simdjson),
@@ -44,4 +42,4 @@ simdjson-go is about 10x faster.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

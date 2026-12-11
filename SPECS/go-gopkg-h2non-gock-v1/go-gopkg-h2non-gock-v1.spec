@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/h2non/parth)
 BuildRequires:  go(github.com/nbio/st)
 
-Provides:       go(gopkg.in/h2non/gock.v1) = %{version}
-
 Requires:       go(github.com/h2non/parth)
 
 %description

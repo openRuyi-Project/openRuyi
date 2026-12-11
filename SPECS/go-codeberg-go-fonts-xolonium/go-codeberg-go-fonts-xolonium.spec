@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Xolonium fonts for Go
 License:        BSD-3-Clause
 URL:            https://codeberg.org/go-fonts/xolonium
-#!RemoteAsset
+#!RemoteAsset:  sha256:299c564e7f6537c776a890d1d53f5d2ef9ab5fdcf5b1d9afd2ca8b7de3602d76
 Source0:        https://codeberg.org/go-fonts/xolonium/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/image)
-
-Provides:       go(codeberg.org/go-fonts/xolonium) = %{version}
 
 Requires:       go(golang.org/x/image)
 
@@ -42,4 +40,4 @@ sed -i 's|codeberg\.org/go-fonts/xonolonium|codeberg.org/go-fonts/xolonium|g' $(
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/objx)
 BuildRequires:  go(go.yaml.in/yaml/v4)
 
-Provides:       go(github.com/pb33f/testify) = %{version}
-
 Requires:       go(github.com/stretchr/objx)
 Requires:       go(go.yaml.in/yaml/v4)
 

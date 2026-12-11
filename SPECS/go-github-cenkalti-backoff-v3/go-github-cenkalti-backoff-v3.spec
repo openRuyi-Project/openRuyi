@@ -23,8 +23,6 @@ Patch2000:      2000-fix-context-example-name.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cenkalti/backoff/v3) = %{version}
-
 %description
 Backoff provides exponential retry delays, configurable retry policies,
 and context-aware cancellation for Go applications using the v3 API.

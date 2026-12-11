@@ -41,8 +41,6 @@ BuildRequires:  go(github.com/pion/transport/v2)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/pion/webrtc/v3) = %{version}
-
 Requires:       go(github.com/pion/datachannel)
 Requires:       go(github.com/pion/dtls/v2)
 Requires:       go(github.com/pion/ice/v2)

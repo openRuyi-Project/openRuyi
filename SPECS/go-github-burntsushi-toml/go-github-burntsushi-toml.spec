@@ -24,7 +24,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/BurntSushi/toml) = %{version}
 Provides:       go(github.com/burntsushi/toml) = %{version}
 
 %description

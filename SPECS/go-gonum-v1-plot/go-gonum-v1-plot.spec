@@ -47,8 +47,6 @@ BuildRequires:  go(github.com/ajstarks/svgo)
 BuildRequires:  go(golang.org/x/image)
 BuildRequires:  go(rsc.io/pdf)
 
-Provides:       go(gonum.org/v1/plot) = %{version}
-
 Requires:       go(codeberg.org/go-fonts/latin-modern)
 Requires:       go(codeberg.org/go-fonts/liberation)
 Requires:       go(codeberg.org/go-latex/latex)

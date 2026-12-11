@@ -36,8 +36,6 @@ BuildRequires:  go(github.com/mitchellh/copystructure)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/Masterminds/sprig) = %{version}
-
 Requires:       go(github.com/Masterminds/goutils)
 Requires:       go(github.com/Masterminds/semver)
 Requires:       go(github.com/google/uuid)
