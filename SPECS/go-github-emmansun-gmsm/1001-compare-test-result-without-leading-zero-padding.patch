@@ -1,0 +1,21 @@
+From b70f6bb3749fc9303f72b53c8bc78fd97acb778f Mon Sep 17 00:00:00 2001
+From: Sun Yimin <emmansun@users.noreply.github.com>
+Date: Thu, 9 Mar 2023 14:52:55 +0800
+Subject: [PATCH] internal/sm2ec: fix test assert bug
+
+
+Upstream-Status: Backport [https://github.com/emmansun/gmsm/commit/b70f6bb3749fc9303f72b53c8bc78fd97acb778f]
+---
+diff --git a/internal/sm2ec/sm2p256_mqv_test.go b/internal/sm2ec/sm2p256_mqv_test.go
+index 3a2b6e00..ef77a492 100644
+--- a/internal/sm2ec/sm2p256_mqv_test.go
++++ b/internal/sm2ec/sm2p256_mqv_test.go
+@@ -42,7 +42,7 @@ func TestImplicitSig(t *testing.T) {
+ 	res2.Mul(ePriv, k)
+ 	res2.Add(res2, sPriv)
+ 	res2.Mod(res2, n)
+-	if !bytes.Equal(res1, res2.Bytes()) {
++	if !bytes.Equal(new(big.Int).SetBytes(res1).Bytes(), res2.Bytes()) {
+ 		t.Errorf("expected %s, got %s", hex.EncodeToString(res1), hex.EncodeToString(res2.Bytes()))
+ 	}
+ }
