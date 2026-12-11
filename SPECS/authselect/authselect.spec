@@ -108,38 +108,25 @@ fi
 if [ $1 == 0 ] ; then
     current_profile="$("%{_bindir}/authselect" current --raw 2>/dev/null || :)"
     case "$current_profile" in
-        openruyi-*)
+        openruyi-local|openruyi-local\ *)
             %{_bindir}/authselect opt-out || exit 1
             ;;
     esac
 fi
 
 %posttrans -n openruyi-authselect-profiles
-current_profile="$("%{_bindir}/authselect" current --raw 2>/dev/null)"
+current_profile="$("%{_bindir}/authselect" current --raw)"
 case "$?" in
     0)
-        current_profile=${current_profile%% *}
+        case "$current_profile" in
+            openruyi-local|openruyi-local\ *)
+                %{_bindir}/authselect apply-changes
+                ;;
+        esac
         ;;
     2)
-        current_profile=
-        ;;
-    *)
-        exit 0
-        ;;
-esac
-
-case "$current_profile" in
-    ""|local)
-        # Fresh system or legacy default profile: activate the vendor policy.
-        %{_bindir}/authselect select openruyi-local --force --nobackup >/dev/null 2>&1 || :
-        ;;
-    openruyi-*)
-        # Already on an openRuyi-owned profile: regenerate managed files.
-        %{_bindir}/authselect apply-changes >/dev/null 2>&1 || :
-        ;;
-    *)
-        # sssd / winbind / custom profile: do not override user choice.
-        :
+        # Do not overwrite unmanaged PAM or NSS configuration.
+        %{_bindir}/authselect select openruyi-local
         ;;
 esac
 
