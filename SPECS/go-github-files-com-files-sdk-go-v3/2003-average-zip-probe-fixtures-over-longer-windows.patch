@@ -1,0 +1,93 @@
+From 7b06ac4cf38d65e6dff87dd8e910a445c643f3ac Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 16:17:37 +0800
+Subject: [PATCH] Measure ZIP throughput across batches in decision tests.
+
+A worker can pause between ZIP batches long enough to leave only
+one file in the trailing 100 ms, even after many completions.
+For the fast ZIP case, measure the whole post-warmup sample up to
+the hard cap. Limit per-file concurrency and pace ZIP responses
+so both phases cover multiple waves.
+
+For the slow ZIP case, delay each direct download by 10 ms. With
+16 workers the 512 files cannot all finish within the 100 ms
+baseline. Keep ZIP chunks slower so both phases are exercised.
+Exercise initial decisions separately from the reprobe tests.
+Keep all rate, decision and downloaded-content assertions.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ file/zipbatchprobe_test.go | 23 ++++++++++++++++++++---
+ 1 file changed, 20 insertions(+), 3 deletions(-)
+
+diff --git a/file/zipbatchprobe_test.go b/file/zipbatchprobe_test.go
+index b9fc5f6..4f96dd9 100644
+--- a/file/zipbatchprobe_test.go
++++ b/file/zipbatchprobe_test.go
+@@ -42,6 +42,13 @@ func TestZipBatchDownloaderDefaultsEngageEndToEnd(t *testing.T) {
+ 
+ func TestZipBatchProbeChoosesZip(t *testing.T) {
+ 	withZipBatchProbeTestWindows(t)
++	// Measure multiple waves and include the full ZIP sample, even if
++	// the last batch starts after a scheduler stall.
++	zipBatchTuning.ProbePhaseAMinDuration = 500 * time.Millisecond
++	zipBatchTuning.ProbePhaseAWindow = 500 * time.Millisecond
++	zipBatchTuning.ProbePhaseAHardCap = 3 * time.Second
++	zipBatchTuning.ProbePhaseBWindow = 3 * time.Second
++	zipBatchTuning.ProbePhaseBHardCap = 3 * time.Second
+ 	root := t.TempDir()
+ 	server := newZipBatchMockServer(t, zipBatchTestFiles(512), nil)
+ 	server.DownloadDelay = func(path string) time.Duration {
+@@ -49,18 +56,20 @@ func TestZipBatchProbeChoosesZip(t *testing.T) {
+ 		_, _ = fmt.Sscanf(filepath.Base(path), "file-%03d.txt", &idx)
+ 		return 200*time.Millisecond + time.Duration(idx%64)*10*time.Millisecond
+ 	}
++	server.ZipDownloadDelay = func(int, []string) time.Duration { return 10 * time.Millisecond }
+ 	defer server.Shutdown()
+ 
+ 	job := runZipBatchDownloadWithParams(t, server, DownloaderParams{
+ 		RemotePath:  "batch",
+ 		LocalPath:   root + string(os.PathSeparator),
+-		Manager:     manager.New(64, 1, 1),
++		Manager:     manager.New(8, 1, 1),
+ 		RetryPolicy: RetryPolicy{},
+ 		ZipBatch: ZipBatchParams{
+ 			MinFiles:          32,
+ 			MaxFiles:          16,
+ 			BatchSize:         16,
+ 			ConcurrentBatches: 8,
++			ReprobeInterval:   -1,
+ 		},
+ 	})
+ 
+@@ -124,10 +133,17 @@ func TestZipBatchProbeLargeJobUsesThreeBaselineWindows(t *testing.T) {
+ 
+ func TestZipBatchProbeChoosesPerFile(t *testing.T) {
+ 	withZipBatchProbeTestWindows(t)
++	// Average enough completions to avoid measuring scheduler-sized bursts.
++	zipBatchTuning.ProbePhaseAMinDuration = 100 * time.Millisecond
++	zipBatchTuning.ProbePhaseAWindow = 100 * time.Millisecond
++	zipBatchTuning.ProbePhaseAHardCap = 3 * time.Second
++	zipBatchTuning.ProbePhaseBWindow = 100 * time.Millisecond
++	zipBatchTuning.ProbePhaseBHardCap = 3 * time.Second
+ 	root := t.TempDir()
+ 	server := newZipBatchMockServer(t, zipBatchTestFiles(512), nil)
+-	server.DownloadDelay = func(string) time.Duration { return time.Millisecond }
+-	server.ZipDownloadChunkDelay = func(int, []string) time.Duration { return 30 * time.Millisecond }
++	// Even at full concurrency, leave files for the ZIP phase.
++	server.DownloadDelay = func(string) time.Duration { return 10 * time.Millisecond }
++	server.ZipDownloadChunkDelay = func(int, []string) time.Duration { return 100 * time.Millisecond }
+ 	defer server.Shutdown()
+ 
+ 	job := runZipBatchDownloadWithParams(t, server, DownloaderParams{
+@@ -140,6 +156,7 @@ func TestZipBatchProbeChoosesPerFile(t *testing.T) {
+ 			MaxFiles:          8,
+ 			BatchSize:         8,
+ 			ConcurrentBatches: 8,
++			ReprobeInterval:   -1,
+ 		},
+ 	})
+ 
+-- 
+2.39.5 (Apple Git-154)
+
