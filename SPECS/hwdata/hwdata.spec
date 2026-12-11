@@ -4,16 +4,17 @@
 # SPDX-FileContributor: jchzhou <zhoujiacheng@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           hwdata
-Version:        0.407
+Version:        0.413
 Release:        %autorelease
 Summary:        Hardware identification and configuration data
 License:        GPL-2.0-or-later
 URL:            https://github.com/vcrhonek/hwdata
-#!RemoteAsset:  sha256:6a88f6f5cb510fbfaa9c49488348b7fcd7aa209b0a331f24dfebb1c8c339568b
+#!RemoteAsset:  sha256:5a71ab7a48c668ef912fcfdbec046949087019f8dd7fb967445d36fbeb778350
 Source0:        https://github.com/vcrhonek/hwdata/archive/v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    autotools
