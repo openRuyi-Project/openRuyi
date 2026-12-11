@@ -1,26 +1,25 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           aspell
-Version:        0.60.8.2
+Version:        0.60.8.3
 Release:        %autorelease
 Summary:        Spell checker
 License:        LGPL-2.0-or-later AND LGPL-2.1-only AND GPL-2.0-or-later AND BSD-2-Clause
 URL:            https://github.com/GNUAspell/aspell
-#!RemoteAsset:  sha256:57fe4863eae6048f72245a8575b44b718fb85ca14b9f8c0afc41b254dfd76919
+#!RemoteAsset:  sha256:0534eae11132405120d11e46bf595bd5dd189bc124ba77a5dd6aae861b48a162
 Source:         https://ftpmirror.gnu.org/aspell/aspell-%{version}.tar.gz
 BuildSystem:    autotools
 
+# one patch is from opensuse.
+Patch0001:      0001-aspell-quotes.patch
+
 BuildOption(conf):  --enable-curses="-lncursesw"
 BuildOption(conf):  --disable-rpath
-
-# just for fix compile error.
-# two patches is from opensuse.
-Patch0:         0001-aspell-strict-aliasing.patch
-Patch1:         0002-aspell-quotes.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  gettext
@@ -52,12 +51,12 @@ and header files needed for Aspell development.
 
 %conf -p
 autoreconf -fiv
-export CXXFLAGS="%{optflags} `ncursesw6-config --cflags`"
+export CXXFLAGS="%{optflags} -Werror=strict-aliasing `ncursesw6-config --cflags`"
 export LDFLAGS="`ncursesw6-config --libs`"
 
 %install -a
-ln -s ../%{_libdir}/aspell-0.60/ispell %{buildroot}%{_bindir}/ispell
-ln -s ../%{_libdir}/aspell-0.60/spell %{buildroot}%{_bindir}/spell
+ln -s %{_libdir}/aspell-0.60/ispell %{buildroot}%{_bindir}/ispell
+ln -s %{_libdir}/aspell-0.60/spell %{buildroot}%{_bindir}/spell
 %find_lang %{name} --generate-subpackages
 
 %files -f %{name}.lang
