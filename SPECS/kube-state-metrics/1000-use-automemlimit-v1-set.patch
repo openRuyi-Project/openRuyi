@@ -1,0 +1,23 @@
+From e9b9399b9f7954a7a62b9d1e79d05a84f03f6ad7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Manuel=20R=C3=BCger?= <manuel@rueg.eu>
+Date: Mon, 31 Aug 2026 21:44:20 +0200
+Subject: [PATCH] build(deps): Adapt to automemlimit v1 API
+
+automemlimit v1.0.0 replaced SetGoMemLimitWithOpts with Set.
+---
+ pkg/app/server.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pkg/app/server.go b/pkg/app/server.go
+index 430076e1ce..f5c18a58e5 100644
+--- a/pkg/app/server.go
++++ b/pkg/app/server.go
+@@ -170,7 +170,7 @@ func RunKubeStateMetrics(ctx context.Context, opts *options.Options) error {
+ 	}
+ 
+ 	if opts.AutoGoMemlimit {
+-		if _, err := memlimit.SetGoMemLimitWithOpts(
++		if _, err := memlimit.Set(
+ 			memlimit.WithRatio(opts.AutoGoMemlimitRatio),
+ 			memlimit.WithProvider(
+ 				memlimit.ApplyFallback(

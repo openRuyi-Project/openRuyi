@@ -1,0 +1,80 @@
+Check recorded events after reconciliation without a late watch.
+
+The controller can publish either event before the test establishes its
+watch, leaving the test blocked on a receive. Poll the two event APIs with
+the same reason filters and keep the assertions on both payloads.
+
+Reference: https://github.com/kubernetes-sigs/controller-runtime/blob/v0.24.1/pkg/internal/recorder/recorder_integration_test.go
+Status: Downstream test race fix.
+
+diff --git a/pkg/internal/recorder/recorder_integration_test.go b/pkg/internal/recorder/recorder_integration_test.go
+--- a/pkg/internal/recorder/recorder_integration_test.go
++++ b/pkg/internal/recorder/recorder_integration_test.go
+@@ -18,13 +18,13 @@
+ 
+ import (
+ 	"context"
++	"time"
+ 
+ 	appsv1 "k8s.io/api/apps/v1"
+ 	corev1 "k8s.io/api/core/v1"
+ 	eventsv1 "k8s.io/api/events/v1"
+ 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+ 	"k8s.io/apimachinery/pkg/fields"
+-	"k8s.io/apimachinery/pkg/watch"
+ 	"k8s.io/client-go/kubernetes/scheme"
+ 	ref "k8s.io/client-go/tools/reference"
+ 	"sigs.k8s.io/controller-runtime/pkg/controller"
+@@ -93,17 +93,18 @@
+ 			deployment, err = clientset.AppsV1().Deployments("default").Create(ctx, deployment, metav1.CreateOptions{})
+ 			Expect(err).NotTo(HaveOccurred())
+ 
+-			// watch both deprecated and new events based on the reason
++			// Events can already be stored by the time the deployment creation returns.
++			waitCtx, cancel := context.WithTimeout(ctx, time.Minute)
++			defer cancel()
+ 			By("Validate deprecated event is published as expected")
+-			deprecatedEvtWatcher, err := clientset.CoreV1().Events("default").Watch(ctx,
+-				metav1.ListOptions{FieldSelector: fields.OneTermEqualSelector("reason", "deprecated-test-reason").String()})
+-			Expect(err).NotTo(HaveOccurred())
+-
+-			resultEvent := <-deprecatedEvtWatcher.ResultChan()
+-
+-			Expect(resultEvent.Type).To(Equal(watch.Added))
+-			deprecatedEvt, isEvent := resultEvent.Object.(*corev1.Event)
+-			Expect(isEvent).To(BeTrue())
++			var deprecatedEvt corev1.Event
++			Eventually(func(g Gomega) {
++				items, err := clientset.CoreV1().Events("default").List(waitCtx,
++					metav1.ListOptions{FieldSelector: fields.OneTermEqualSelector("reason", "deprecated-test-reason").String()})
++				g.Expect(err).NotTo(HaveOccurred())
++				g.Expect(items.Items).To(HaveLen(1))
++				deprecatedEvt = items.Items[0]
++			}).WithContext(waitCtx).WithTimeout(30 * time.Second).Should(Succeed())
+ 
+ 			dpRef, err := ref.GetReference(scheme.Scheme, deployment)
+ 			Expect(err).NotTo(HaveOccurred())
+@@ -114,15 +115,14 @@
+ 			Expect(deprecatedEvt.Message).To(Equal("deprecated-test-msg"))
+ 
+ 			By("Validate event is published as expected")
+-			evtWatcher, err := clientset.EventsV1().Events("default").Watch(ctx,
+-				metav1.ListOptions{FieldSelector: fields.OneTermEqualSelector("reason", "test-reason").String()})
+-			Expect(err).NotTo(HaveOccurred())
+-
+-			resultEvent = <-evtWatcher.ResultChan()
+-
+-			Expect(resultEvent.Type).To(Equal(watch.Added))
+-			evt, isEvent := resultEvent.Object.(*eventsv1.Event)
+-			Expect(isEvent).To(BeTrue())
++			var evt eventsv1.Event
++			Eventually(func(g Gomega) {
++				items, err := clientset.EventsV1().Events("default").List(waitCtx,
++					metav1.ListOptions{FieldSelector: fields.OneTermEqualSelector("reason", "test-reason").String()})
++				g.Expect(err).NotTo(HaveOccurred())
++				g.Expect(items.Items).To(HaveLen(1))
++				evt = items.Items[0]
++			}).WithContext(waitCtx).WithTimeout(30 * time.Second).Should(Succeed())
+ 
+ 			Expect(evt.Regarding).To(Equal(*dpRef))
+ 			Expect(evt.Type).To(Equal(corev1.EventTypeNormal))
