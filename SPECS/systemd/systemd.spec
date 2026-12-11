@@ -1053,7 +1053,6 @@ fi
 %{pkgdir}/systemd-boot-check-no-failures
 %{pkgdir}/systemd-clonesetup
 %{pkgdir}/systemd-coredump
-%{pkgdir}/systemd-cryptsetup
 %{pkgdir}/systemd-executor
 %{pkgdir}/systemd-export
 %{pkgdir}/systemd-factory-reset
@@ -1622,6 +1621,7 @@ fi
 %files cryptsetup
 %{_bindir}/systemd-cryptenroll
 %{_bindir}/systemd-cryptsetup
+%{pkgdir}/systemd-cryptsetup
 %{bash_completions_dir}/systemd-cryptenroll
 %{zsh_completions_dir}/_systemd-cryptenroll
 %{_datadir}/polkit-1/actions/io.systemd.cryptenroll.policy
