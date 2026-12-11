@@ -1,0 +1,53 @@
+From 1cba921aa399dec02e3733fc0274e241bcce9ed2 Mon Sep 17 00:00:00 2001
+From: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:52:37 +0800
+Subject: [PATCH] Use slice-compatible formatting in template tests
+
+---
+ .../internal/genopenapi/template_test.go               | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/protoc-gen-openapiv2/internal/genopenapi/template_test.go b/protoc-gen-openapiv2/internal/genopenapi/template_test.go
+index 783a395..a699b40 100644
+--- a/protoc-gen-openapiv2/internal/genopenapi/template_test.go
++++ b/protoc-gen-openapiv2/internal/genopenapi/template_test.go
+@@ -2260,13 +2260,13 @@ func TestApplyTemplateExtensions(t *testing.T) {
+ 		if want, is, name := []extension{
+ 			{key: "x-security-baz", value: json.RawMessage("true")},
+ 		}, scheme.extensions, "SecurityScheme.Extensions"; !reflect.DeepEqual(is, want) {
+-			t.Errorf("applyTemplate(%#v).%s = %s want to be %s", file, name, is, want)
++			t.Errorf("applyTemplate(%#v).%s = %v want to be %v", file, name, is, want)
+ 		}
+ 
+ 		if want, is, name := []extension{
+ 			{key: "x-info-extension", value: json.RawMessage("\"bar\"")},
+ 		}, result.Info.extensions, "Info.Extensions"; !reflect.DeepEqual(is, want) {
+-			t.Errorf("applyTemplate(%#v).%s = %s want to be %s", file, name, is, want)
++			t.Errorf("applyTemplate(%#v).%s = %v want to be %v", file, name, is, want)
+ 		}
+ 
+ 		var operation *openapiOperationObject
+@@ -2278,12 +2278,12 @@ func TestApplyTemplateExtensions(t *testing.T) {
+ 		if want, is, name := []extension{
+ 			{key: "x-op-foo", value: json.RawMessage("\"baz\"")},
+ 		}, operation.extensions, "operation.Extensions"; !reflect.DeepEqual(is, want) {
+-			t.Errorf("applyTemplate(%#v).%s = %s want to be %s", file, name, is, want)
++			t.Errorf("applyTemplate(%#v).%s = %v want to be %v", file, name, is, want)
+ 		}
+ 		if want, is, name := []extension{
+ 			{key: "x-resp-id", value: json.RawMessage("\"resp1000\"")},
+ 		}, response.extensions, "response.Extensions"; !reflect.DeepEqual(is, want) {
+-			t.Errorf("applyTemplate(%#v).%s = %s want to be %s", file, name, is, want)
++			t.Errorf("applyTemplate(%#v).%s = %v want to be %v", file, name, is, want)
+ 		}
+ 
+ 		if len(result.Tags) == 0 {
+@@ -2294,7 +2294,7 @@ func TestApplyTemplateExtensions(t *testing.T) {
+ 		if want, is, name := []extension{
+ 			{key: "x-traitTag", value: json.RawMessage("true")},
+ 		}, tag.extensions, "Tags[0].Extensions"; !reflect.DeepEqual(is, want) {
+-			t.Errorf("applyTemplate(%#v).%s = %s want to be %s", file, name, is, want)
++			t.Errorf("applyTemplate(%#v).%s = %v want to be %v", file, name, is, want)
+ 		}
+ 	}
+ 	t.Run("verify template options set via proto options", func(t *testing.T) {
