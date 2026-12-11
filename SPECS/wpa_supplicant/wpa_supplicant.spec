@@ -22,6 +22,7 @@ Source4:        wpa_supplicant.logrotate
 BuildSystem:    autotools
 
 BuildOption(build):  -C wpa_supplicant
+BuildOption(build):  BINDIR=%{_sbindir}
 BuildOption(build):  CXXFLAGS="${CXXFLAGS:-%optflags} -fPIE -DPIE"
 BuildOption(build):  LDFLAGS="${LDFLAGS:-%optflags} -pie -Wl,-z,now"
 BuildOption(install):  -C wpa_supplicant
