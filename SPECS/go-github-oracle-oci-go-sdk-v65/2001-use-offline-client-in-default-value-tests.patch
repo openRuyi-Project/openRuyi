@@ -1,0 +1,55 @@
+From 705d8351cc9452ff56607abe185b828af4889c5d Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:51:10 +0800
+Subject: [PATCH] Test upload defaults without depending on OCI credentials.
+
+Provide an unused client when testing request defaults so the unit
+tests do not read the builder account OCI configuration. Keep all
+default-value assertions and stop immediately on initialization errors
+instead of dereferencing fields after a failed nonfatal assertion.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ objectstorage/transfer/upload_manager_req_resp_test.go | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/objectstorage/transfer/upload_manager_req_resp_test.go b/objectstorage/transfer/upload_manager_req_resp_test.go
+index ae01496..ab55187 100644
+--- a/objectstorage/transfer/upload_manager_req_resp_test.go
++++ b/objectstorage/transfer/upload_manager_req_resp_test.go
+@@ -7,6 +7,8 @@ import (
+ 	"testing"
+ 
+ 	"github.com/oracle/oci-go-sdk/v65/common"
++	"github.com/oracle/oci-go-sdk/v65/objectstorage"
++	"github.com/stretchr/testify/require"
+ 	"github.com/stretchr/testify/assert"
+ )
+ 
+@@ -50,9 +52,9 @@ func TestUploadReqest_validate(t *testing.T) {
+ }
+ 
+ func TestUploadReqest_initDefaultValues(t *testing.T) {
+-	req := UploadRequest{}
++	req := UploadRequest{ObjectStorageClient: &objectstorage.ObjectStorageClient{}}
+ 	err := req.initDefaultValues()
+-	assert.NoError(t, err)
++	require.NoError(t, err)
+ 	assert.Equal(t, defaultNumberOfGoroutines, *req.NumberOfGoroutines)
+ 	assert.Equal(t, true, *req.AllowMultipartUploads)
+ 	assert.Equal(t, true, *req.AllowParrallelUploads)
+@@ -60,9 +62,9 @@ func TestUploadReqest_initDefaultValues(t *testing.T) {
+ }
+ 
+ func TestUploadFileReqest_initDefaultValues(t *testing.T) {
+-	req := UploadFileRequest{}
++	req := UploadFileRequest{UploadRequest: UploadRequest{ObjectStorageClient: &objectstorage.ObjectStorageClient{}}}
+ 	err := req.initDefaultValues()
+-	assert.NoError(t, err)
++	require.NoError(t, err)
+ 	assert.Equal(t, int64(defaultFilePartSize), *req.PartSize)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

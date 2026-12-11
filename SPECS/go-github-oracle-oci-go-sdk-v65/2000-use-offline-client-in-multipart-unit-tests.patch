@@ -1,0 +1,61 @@
+From 1ffaec4bd9c2092325afefa152c5aa3111870d1a Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:26:08 +0800
+Subject: [PATCH] Initialize multipart unit tests without cloud credentials.
+
+The multipart tests use a fake uploader, but default initialization
+tries to create an authenticated OCI client. Its ignored configuration
+error leaves NumberOfGoroutines unset and causes a nil dereference.
+Provide the unused client explicitly and check initialization errors.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ objectstorage/transfer/file_uploader_test.go   | 6 +++++-
+ objectstorage/transfer/stream_uploader_test.go | 7 ++++++-
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/objectstorage/transfer/file_uploader_test.go b/objectstorage/transfer/file_uploader_test.go
+index 24cadcf..c4ed84d 100644
+--- a/objectstorage/transfer/file_uploader_test.go
++++ b/objectstorage/transfer/file_uploader_test.go
+@@ -123,7 +123,11 @@ func TestUploadFileMultiparts(t *testing.T) {
+ 			FilePath:      filePath,
+ 		}
+ 
+-		request.initDefaultValues()
++		// Multipart operations use the fake uploader, not a credentialed client.
++		request.ObjectStorageClient = &objectstorage.ObjectStorageClient{}
++		if err := request.initDefaultValues(); err != nil {
++			t.Fatal(err)
++		}
+ 		resp, err := fileUpload.UploadFileMultiparts(ctx, request)
+ 		assert.Equal(t, testData.expectedUploadID, *resp.UploadID)
+ 		assert.NotEmpty(t, fileUpload.fileUploadReqs[testData.uploadID])
+diff --git a/objectstorage/transfer/stream_uploader_test.go b/objectstorage/transfer/stream_uploader_test.go
+index 9aa31af..dadeafa 100644
+--- a/objectstorage/transfer/stream_uploader_test.go
++++ b/objectstorage/transfer/stream_uploader_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"github.com/stretchr/testify/assert"
+ 
+ 	"github.com/oracle/oci-go-sdk/v65/common"
++	"github.com/oracle/oci-go-sdk/v65/objectstorage"
+ 	"github.com/oracle/oci-go-sdk/v65/example/helpers"
+ )
+ 
+@@ -63,7 +64,11 @@ func TestUploadStreamMultiparts(t *testing.T) {
+ 			StreamReader:  file,
+ 		}
+ 
+-		request.initDefaultValues()
++		// Multipart operations use the fake uploader, not a credentialed client.
++		request.ObjectStorageClient = &objectstorage.ObjectStorageClient{}
++		if err := request.initDefaultValues(); err != nil {
++			t.Fatal(err)
++		}
+ 		streamUpload.UploadStream(ctx, request)
+ 		assert.NotEmpty(t, streamUpload.manifest.parts)
+ 
+-- 
+2.52.0
+
