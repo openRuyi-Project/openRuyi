@@ -1,4 +1,1 @@
-auth        include       system-auth
-account     include       system-auth
-password    include       system-auth
-session     include       system-auth
+auth required pam_debug.so auth=authinfo_unavail
