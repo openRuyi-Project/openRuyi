@@ -1,0 +1,43 @@
+From 9f72c03b095aff4ef376da889454d009683ec066 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:27:25 +0800
+Subject: [PATCH] tests: format container structures as values
+
+Use value formatting for Container structures and slices so Go vet can check the complete offline Swift suite.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ swift_test.go | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/swift_test.go b/swift_test.go
+index 1c71fd4..2e1f937 100644
+--- a/swift_test.go
++++ b/swift_test.go
+@@ -734,7 +734,7 @@ func TestContainerNames(t *testing.T) {
+ 		}
+ 	}
+ 	if !ok {
+-		t.Errorf("Didn't find container %q in listing %q", CONTAINER, containers)
++		t.Errorf("Didn't find container %q in listing %+v", CONTAINER, containers)
+ 	}
+ }
+ 
+@@ -1533,12 +1533,12 @@ func TestContainers(t *testing.T) {
+ 			if container.Count == 1 && container.Bytes == CONTENT_SIZE {
+ 				break
+ 			}
+-			t.Errorf("Bad size of Container %q: %q", CONTAINER, container)
++			t.Errorf("Bad size of Container %q: %+v", CONTAINER, container)
+ 			break
+ 		}
+ 	}
+ 	if !ok {
+-		t.Errorf("Didn't find container %q in listing %q", CONTAINER, containers)
++		t.Errorf("Didn't find container %q in listing %+v", CONTAINER, containers)
+ 	}
+ }
+ 
+-- 
+2.52.0
+
