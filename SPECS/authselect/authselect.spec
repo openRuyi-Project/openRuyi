@@ -96,6 +96,7 @@ install -m 0644 %{SOURCE8} %{buildroot}%{_datadir}/authselect/vendor/openruyi-lo
 install -m 0644 %{SOURCE9} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/smartcard-auth
 install -m 0644 %{SOURCE10} %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/system-auth
 
+ln -s ../../default/local/switchable-auth %{buildroot}%{_datadir}/authselect/vendor/openruyi-local/switchable-auth
 install -m 0644 %{SOURCE11} %{buildroot}%{_datadir}/authselect/authselect.conf
 
 %preun
