@@ -1,0 +1,64 @@
+From 2d8ef6be2491bd5033d2469569941ca807d456d0 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:22:37 +0800
+Subject: [PATCH] Compare infinite values before calculating ULP distance.
+
+Equal infinities have zero distance, but subtracting them produces NaN.
+Converting NaN to int64 is implementation-dependent and caused false
+failures on RISC-V. Handle equality and non-finite mismatches explicitly,
+and retain the existing four-ULP tolerance for finite values.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ arrow/decimal128/decimal128_test.go | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/arrow/decimal128/decimal128_test.go b/arrow/decimal128/decimal128_test.go
+index f975898..0233855 100644
+--- a/arrow/decimal128/decimal128_test.go
++++ b/arrow/decimal128/decimal128_test.go
+@@ -389,11 +389,25 @@ func TestDecimalToBigInt(t *testing.T) {
+ }
+ 
+ func ulps64(actual, expected float64) int64 {
++	if actual == expected {
++		return 0
++	}
++	if math.IsNaN(float64(actual)) || math.IsNaN(float64(expected)) ||
++		math.IsInf(float64(actual), 0) || math.IsInf(float64(expected), 0) {
++		return math.MaxInt64
++	}
+ 	ulp := math.Nextafter(actual, math.Inf(1)) - actual
+ 	return int64(math.Abs((expected - actual) / ulp))
+ }
+ 
+ func ulps32(actual, expected float32) int64 {
++	if actual == expected {
++		return 0
++	}
++	if math.IsNaN(float64(actual)) || math.IsNaN(float64(expected)) ||
++		math.IsInf(float64(actual), 0) || math.IsInf(float64(expected), 0) {
++		return math.MaxInt64
++	}
+ 	ulp := math.Nextafter32(actual, float32(math.Inf(1))) - actual
+ 	return int64(math.Abs(float64((expected - actual) / ulp)))
+ }
+@@ -707,3 +721,15 @@ func TestFromStringDecimal128b(t *testing.T) {
+ 	require.NoError(t, err)
+ 	assert.Equal(t, decStr, num.ToString(19))
+ }
++
++func TestULPsNonFiniteValues(t *testing.T) {
++	inf := math.Inf(1)
++	assert.Zero(t, ulps64(inf, inf))
++	assert.Zero(t, ulps32(float32(inf), float32(inf)))
++	assert.Equal(t, int64(math.MaxInt64), ulps64(inf, -inf))
++	assert.Equal(t, int64(math.MaxInt64), ulps32(float32(inf), float32(-inf)))
++	assert.Equal(t, int64(math.MaxInt64), ulps64(math.NaN(), 0))
++	assert.Equal(t, int64(math.MaxInt64), ulps32(float32(math.NaN()), 0))
++	assert.Equal(t, int64(math.MaxInt64), ulps64(inf, math.MaxFloat64))
++	assert.Equal(t, int64(math.MaxInt64), ulps32(float32(inf), math.MaxFloat32))
++}
+-- 
+2.52.0
+
