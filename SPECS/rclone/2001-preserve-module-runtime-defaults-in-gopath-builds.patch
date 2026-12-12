@@ -1,0 +1,34 @@
+From bcdde22ed94c8f289753712557d56204b18b8d9c Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:33:40 +0800
+Subject: [PATCH] Preserve the module runtime defaults in GOPATH builds.
+
+Copy the Go version and explicit GODEBUG settings from go.mod into
+the main package. GOPATH builds otherwise use older defaults,
+including the legacy HTTP ServeMux without wildcard routes. The
+directives are equivalent to upstream module-mode builds and also
+retain the upstream multipath TCP and certificate settings.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ rclone.go | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/rclone.go b/rclone.go
+index 74fde16..5b56d87 100644
+--- a/rclone.go
++++ b/rclone.go
+@@ -1,6 +1,10 @@
+ // Sync files and directories to and from local and remote object stores
+ //
+ // Nick Craig-Wood <nick@craig-wood.com>
++//go:debug default=go1.26
++//go:debug multipathtcp=0
++//go:debug x509negativeserial=1
++
+ package main
+ 
+ import (
+-- 
+2.52.0
+
