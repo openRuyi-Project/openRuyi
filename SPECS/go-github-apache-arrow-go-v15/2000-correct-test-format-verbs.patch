@@ -1,0 +1,94 @@
+From 8b6603fb5bf0d9555a3dfb9a955bee542fd92a41 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:08:08 +0800
+Subject: [PATCH] Use value format verbs for numeric array diagnostics.
+
+Use value formatting for integer offsets and interval structs while
+retaining all existing assertions under current Go vet checks.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ go/arrow/array/decimal128_test.go       | 2 +-
+ go/arrow/array/decimal256_test.go       | 2 +-
+ go/arrow/array/fixedsize_binary_test.go | 2 +-
+ go/arrow/array/interval_test.go         | 2 +-
+ go/arrow/array/string_test.go           | 4 ++--
+ 5 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/go/arrow/array/decimal128_test.go b/go/arrow/array/decimal128_test.go
+index 8c26d00..43f36bc 100644
+--- a/go/arrow/array/decimal128_test.go
++++ b/go/arrow/array/decimal128_test.go
+@@ -175,7 +175,7 @@ func TestDecimal128Slice(t *testing.T) {
+ 	assert.Equal(t, "-7.378697629e+18", v.ValueStr(1))
+ 
+ 	if got, want := v.NullN(), 1; got != want {
+-		t.Fatalf("got=%q, want=%q", got, want)
++		t.Fatalf("got=%v, want=%v", got, want)
+ 	}
+ 
+ 	if got, want := v.Data().Offset(), 2; got != want {
+diff --git a/go/arrow/array/decimal256_test.go b/go/arrow/array/decimal256_test.go
+index 6085d6b..32a3bd7 100644
+--- a/go/arrow/array/decimal256_test.go
++++ b/go/arrow/array/decimal256_test.go
+@@ -176,7 +176,7 @@ func TestDecimal256Slice(t *testing.T) {
+ 	assert.Equal(t, "2.510840694e+57", v.ValueStr(1))
+ 
+ 	if got, want := v.NullN(), 1; got != want {
+-		t.Fatalf("got=%q, want=%q", got, want)
++		t.Fatalf("got=%v, want=%v", got, want)
+ 	}
+ 
+ 	if got, want := v.Data().Offset(), 2; got != want {
+diff --git a/go/arrow/array/fixedsize_binary_test.go b/go/arrow/array/fixedsize_binary_test.go
+index 7857255..534d3d2 100644
+--- a/go/arrow/array/fixedsize_binary_test.go
++++ b/go/arrow/array/fixedsize_binary_test.go
+@@ -109,7 +109,7 @@ func TestFixedSizeBinarySlice(t *testing.T) {
+ 	}
+ 
+ 	if got, want := v.NullN(), 1; got != want {
+-		t.Fatalf("got=%q, want=%q", got, want)
++		t.Fatalf("got=%v, want=%v", got, want)
+ 	}
+ }
+ 
+diff --git a/go/arrow/array/interval_test.go b/go/arrow/array/interval_test.go
+index f83fc52..48f2c12 100644
+--- a/go/arrow/array/interval_test.go
++++ b/go/arrow/array/interval_test.go
+@@ -406,7 +406,7 @@ func TestMonthDayNanoArray(t *testing.T) {
+ 		default:
+ 			got := arr.Value(i)
+ 			if got != want[i] {
+-				t.Fatalf("arr[%d]: got=%q, want=%q", i, got, want[i])
++				t.Fatalf("arr[%d]: got=%v, want=%v", i, got, want[i])
+ 			}
+ 		}
+ 	}
+diff --git a/go/arrow/array/string_test.go b/go/arrow/array/string_test.go
+index 3df56a2..af0dca0 100644
+--- a/go/arrow/array/string_test.go
++++ b/go/arrow/array/string_test.go
+@@ -139,7 +139,7 @@ func TestStringArray(t *testing.T) {
+ 
+ 	for i := 0; i < v.Len(); i++ {
+ 		if got, want := v.ValueOffset(0), int(offsets[i+slice.Offset()]); got != want {
+-			t.Fatalf("val-offset-with-offset[%d]: got=%q, want=%q", i, got, want)
++			t.Fatalf("val-offset-with-offset[%d]: got=%v, want=%v", i, got, want)
+ 		}
+ 	}
+ 
+@@ -421,7 +421,7 @@ func TestLargeStringArray(t *testing.T) {
+ 
+ 	for i := 0; i < v.Len(); i++ {
+ 		if got, want := v.ValueOffset(0), offsets[i+slice.Offset()]; got != want {
+-			t.Fatalf("val-offset-with-offset[%d]: got=%q, want=%q", i, got, want)
++			t.Fatalf("val-offset-with-offset[%d]: got=%v, want=%v", i, got, want)
+ 		}
+ 	}
+ 
+-- 
+2.52.0
+

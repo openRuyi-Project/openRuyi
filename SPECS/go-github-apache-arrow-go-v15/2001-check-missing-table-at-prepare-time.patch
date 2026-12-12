@@ -1,0 +1,39 @@
+From 0e0ba7f6cd95a95df1cec3760f92a9d7a5d2ad5d Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:13:13 +0800
+Subject: [PATCH] Check missing tables at statement preparation time.
+
+Current modernc SQLite rejects the invalid statement during Prepare,
+as accounted for by the corresponding Arrow 18 test. Check the nil
+statement and missing-table error before attempting to execute it.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ go/arrow/flight/flightsql/sqlite_server_test.go | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)
+
+diff --git a/go/arrow/flight/flightsql/sqlite_server_test.go b/go/arrow/flight/flightsql/sqlite_server_test.go
+index e6fa798..7c3750c 100644
+--- a/go/arrow/flight/flightsql/sqlite_server_test.go
++++ b/go/arrow/flight/flightsql/sqlite_server_test.go
+@@ -569,13 +569,10 @@ func (s *FlightSqliteServerSuite) TestCommandPreparedStatementQueryWithParams()
+ func (s *FlightSqliteServerSuite) TestCommandPreparedStatementUpdateNoTable() {
+ 	ctx := context.Background()
+ 	stmt, err := s.cl.Prepare(ctx, "INSERT INTO thisTableDoesNotExist (keyName, value) VALUES ('new_value', 2)")
+-	s.NoError(err)
+-	defer stmt.Close(ctx)
+-
+-	_, err = stmt.ExecuteUpdate(context.Background())
+-	s.Error(err)
+-	s.Equal(codes.NotFound, status.Code(err), "%#v", err.Error())
+-	s.Contains(err.Error(), "no such table")
++	// Current SQLite drivers validate table names while preparing statements.
++	s.Nil(stmt)
++	s.Require().Error(err)
++	s.Contains(err.Error(), "no such table: thisTableDoesNotExist")
+ }
+ 
+ func (s *FlightSqliteServerSuite) TestCommandPreparedStatementUpdateWithParams() {
+-- 
+2.52.0
+
