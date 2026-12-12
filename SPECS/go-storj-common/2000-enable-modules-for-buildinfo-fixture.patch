@@ -1,0 +1,40 @@
+From 781fb34f3cd0d24cd1ae29ab8638c26c50b79ee7 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:01:57 +0800
+Subject: [PATCH] Enable module mode for the build information fixture.
+
+The child program checks an embedded module version, which is absent
+in a GOPATH build. Explicitly run this module fixture with modules
+enabled while leaving the parent package build mode unchanged.
+The package recipe supplies its small dependency from installed source
+and disables module downloads for the offline check.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ version/buildinfo/build_test.go | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/version/buildinfo/build_test.go b/version/buildinfo/build_test.go
+index 4f6ea11..75faab9 100644
+--- a/version/buildinfo/build_test.go
++++ b/version/buildinfo/build_test.go
+@@ -4,6 +4,7 @@
+ package buildinfo_test
+ 
+ import (
++	"os"
+ 	"os/exec"
+ 	"testing"
+ 
+@@ -17,6 +18,8 @@ func TestFromBuild(t *testing.T) {
+ 
+ 	cmd := exec.CommandContext(ctx, "go", "run", ".")
+ 	cmd.Dir = "testbuild"
++	// This fixture verifies module build metadata even when the parent uses GOPATH.
++	cmd.Env = append(os.Environ(), "GO111MODULE=on")
+ 
+ 	data, err := cmd.CombinedOutput()
+ 	require.NoError(t, err)
+-- 
+2.39.5 (Apple Git-154)
+
