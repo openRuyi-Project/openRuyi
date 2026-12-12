@@ -3,7 +3,9 @@
   <id>org.mozilla.firefox</id>
   <launchable type="desktop-id">firefox.desktop</launchable>
   <name>Firefox</name>
-  <developer_name>Mozilla</developer_name>
+  <developer id="org.mozilla">
+    <name>Mozilla</name>
+  </developer>
   <summary>Fast, Private &amp; Safe Web Browser</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MPL-2.0</project_license>
@@ -38,7 +40,4 @@
       <caption>The “Welcome to Firefox” page: “Open up an amazing internet”</caption>
     </screenshot>
   </screenshots>
-  <custom>
-    <value key="flathub::manifest">https://hg.mozilla.org/mozilla-central/file/tip/browser/installer/linux/app/flatpak</value>
-  </custom>
 </component>

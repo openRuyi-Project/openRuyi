@@ -6,22 +6,27 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define major_version 3
-%define minor_version 131
-%define patch_version 1
-
 # Check https://searchfox.org/nss/source/automation/release/nspr-version.txt
-%define nspr_version 4.39
+%define nspr_version 4.41
+
+# Generate integrity checks for the final RPM libraries.
+%global __spec_install_post %{macrobody:__spec_install_post} \
+    cd %{buildroot}%{_libdir} \
+    export LD_LIBRARY_PATH="$PWD" \
+    for lib in libsoftokn3 libfreebl3 libfreeblpriv3 libnssdbm3; do \
+        %{buildroot}%{_bindir}/shlibsign -i "./$lib.so" || exit 1 \
+    done \
+%{nil}
 
 Name:           nss
-Version:        %{major_version}.%{minor_version}.%{patch_version}
+Version:        3.134
 Release:        %autorelease
 Summary:        Network Security Services
 License:        MPL-2.0
 URL:            https://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS
 VCS:            hg:https://hg.mozilla.org/projects/nss
-#!RemoteAsset:  sha256:ca0005bc77e9255d9942103e6f9756cfe311a3df72afa99860709e386eb3c167
-Source:         https://ftp.mozilla.org/pub/security/nss/releases/NSS_%{major_version}_%{minor_version}_RTM/src/nss-%{major_version}.%{minor_version}.tar.gz
+#!RemoteAsset:  sha256:bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50
+Source:         https://ftp.mozilla.org/pub/security/nss/releases/NSS_%{gsub %{version} [.] _}_RTM/src/nss-%{version}.tar.gz
 BuildSystem:    autotools
 
 # We don't have network in our build environment
@@ -49,8 +54,15 @@ Requires:       nspr >= %{nspr_version}
 
 %description
 Network Security Services (NSS) is a set of libraries for developing
-security-enabled client and server applications. This all-in-one package
-contains the runtime libraries, development files, and command-line tools.
+security-enabled client and server applications. This package contains the runtime libraries and
+command-line tools.
+
+%package        devel
+Summary:        Development files for NSS
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description    devel
+Header files and pkg-config metadata for building applications with NSS.
 
 # No configure
 %conf
@@ -72,9 +84,16 @@ cp -L $DIST_DIR/bin/* %{buildroot}%{_bindir}/
 
 cp -aL dist/public/nss/*.h %{buildroot}%{_includedir}/nss3/
 
-# Install .so and .chk files from nss/lib only (exclude nspr), following symlinks
+# Install .so files from nss/lib only (exclude nspr), following symlinks
 find nss/lib -name "*.so" -path "*${TARGET_DIR}*" ! -name "libnspr*" ! -name "libplc*" ! -name "libplds*" -exec sh -c 'cp -L "$1" %{buildroot}%{_libdir}/' _ {} \;
-find nss/lib -name "*.chk" -path "*${TARGET_DIR}*" -exec sh -c 'cp -L "$1" %{buildroot}%{_libdir}/' _ {} \;
+
+sed -e 's|%%prefix%%|%{_prefix}|g' \
+    -e 's|%%exec_prefix%%|%{_exec_prefix}|g' \
+    -e 's|%%libdir%%|%{_libdir}|g' \
+    -e 's|%%includedir%%|%{_includedir}/nss3|g' \
+    -e 's|%%NSPR_VERSION%%|%{nspr_version}|g' \
+    -e 's|%%NSS_VERSION%%|%{version}|g' \
+    nss/pkg/pkg-config/nss.pc.in > %{buildroot}%{_libdir}/pkgconfig/nss.pc
 
 cd %{buildroot}%{_libdir}
 ln -snf libnss3.so libnss3.so.3
@@ -83,10 +102,8 @@ ln -snf libsmime3.so libsmime3.so.3
 ln -snf libssl3.so libssl3.so.3
 ln -snf libsoftokn3.so libsoftokn3.so.3
 
-rm -f %{buildroot}%{_bindir}/{gtests,nss-gtest-all}
-
-# need create pc
-install -d -m 755 %{buildroot}%{_libdir}/pkgconfig
+rm -f %{buildroot}%{_bindir}/{*_gtest,nss_bogo_shim}
+rm -f %{buildroot}%{_libdir}/libnssckbi-testlib.so
 
 cat > %{buildroot}%{_libdir}/pkgconfig/nss-util.pc << EOF
 prefix=%{_prefix}
@@ -99,20 +116,6 @@ Description: Network Security Services Utility Library
 Version: %{version}
 Requires: nspr >= %{nspr_version}
 Libs: -L\${libdir} -lnssutil3
-Cflags: -I\${includedir}
-EOF
-
-cat > %{buildroot}%{_libdir}/pkgconfig/nss.pc << EOF
-prefix=%{_prefix}
-exec_prefix=%{_exec_prefix}
-libdir=%{_libdir}
-includedir=%{_includedir}/nss3
-
-Name: NSS
-Description: Network Security Services
-Version: %{version}
-Requires: nspr >= %{nspr_version}, nss-util
-Libs: -L\${libdir} -lssl3 -lsmime3 -lnss3
 Cflags: -I\${includedir}
 EOF
 
@@ -140,6 +143,8 @@ export NSS_SKIP_BADSSL_OCSP=1
 %{_libdir}/lib*.so*
 %{_libdir}/*.chk
 %{_bindir}/*
+
+%files devel
 %{_includedir}/nss3
 %{_libdir}/pkgconfig/nss-util.pc
 %{_libdir}/pkgconfig/nss.pc
