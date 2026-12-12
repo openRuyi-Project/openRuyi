@@ -1,0 +1,43 @@
+From 229aa2e793139c8a3ad028cd4c27511de49f8d31 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:52:56 +0800
+Subject: [PATCH] fuse: load the current FUSE 3 shared library soname
+
+libfuse 3.18 uses libfuse3.so.4. Try the current soname first and retain
+the previous soname as a fallback. Both export the compatibility entry
+points used by cgofuse.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ fuse/host_cgo.go | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/fuse/host_cgo.go b/fuse/host_cgo.go
+index 682d239..3c3bf25 100644
+--- a/fuse/host_cgo.go
++++ b/fuse/host_cgo.go
+@@ -185,7 +185,9 @@ static void *cgofuse_init_fuse(void)
+ #if FUSE_USE_VERSION < 30
+ 	h = dlopen("libfuse.so.2", RTLD_NOW);
+ #else
+-	h = dlopen("libfuse3.so.3", RTLD_NOW);
++	h = dlopen("libfuse3.so.4", RTLD_NOW);
++	if (0 == h)
++		h = dlopen("libfuse3.so.3", RTLD_NOW);
+ #endif
+ #elif defined(__NetBSD__)
+ 	h = dlopen("librefuse.so.2", RTLD_NOW);
+@@ -195,7 +197,9 @@ static void *cgofuse_init_fuse(void)
+ #if FUSE_USE_VERSION < 30
+ 	h = dlopen("libfuse.so.2", RTLD_NOW);
+ #else
+-	h = dlopen("libfuse3.so.3", RTLD_NOW);
++	h = dlopen("libfuse3.so.4", RTLD_NOW);
++	if (0 == h)
++		h = dlopen("libfuse3.so.3", RTLD_NOW);
+ #endif
+ #endif
+ 	if (0 == h)
+-- 
+2.52.0
+

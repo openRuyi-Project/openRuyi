@@ -1,0 +1,41 @@
+From d5a340ffeb503b3d5be4a21d59b287d2d6dea88f Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:09:43 +0800
+Subject: [PATCH] Keep the ZIP probe fixture running beyond warmup.
+
+With instantaneous fast waves, all downloads can finish during the
+20 ms warmup, producing no measured ZIP rate. Give the fast waves a
+small delay and allow slower workers enough time to finish the probe.
+Retain both the decision and throughput advantage assertions.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ file/zipbatchprobe_test.go | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/file/zipbatchprobe_test.go b/file/zipbatchprobe_test.go
+index b9fc5f6..385f5d8 100644
+--- a/file/zipbatchprobe_test.go
++++ b/file/zipbatchprobe_test.go
+@@ -324,7 +324,7 @@ func TestZipBatchProbeRampSkipIgnoresSlowFirstZipWave(t *testing.T) {
+ 	withZipBatchProbeTestWindows(t)
+ 	zipBatchTuning.ProbePhaseBWarmup = 20 * time.Millisecond
+ 	zipBatchTuning.ProbePhaseBWindow = 30 * time.Millisecond
+-	zipBatchTuning.ProbePhaseBHardCap = 500 * time.Millisecond
++	zipBatchTuning.ProbePhaseBHardCap = 3 * time.Second
+ 	root := t.TempDir()
+ 	server := newZipBatchMockServer(t, zipBatchTestFiles(256), nil)
+ 	server.DownloadDelay = func(string) time.Duration { return 50 * time.Millisecond }
+@@ -332,7 +332,8 @@ func TestZipBatchProbeRampSkipIgnoresSlowFirstZipWave(t *testing.T) {
+ 		if attempt <= 2 {
+ 			return 300 * time.Millisecond
+ 		}
+-		return 0
++		// Keep fast waves running past the warmup even on fast local disks.
++		return 10 * time.Millisecond
+ 	}
+ 	defer server.Shutdown()
+ 
+-- 
+2.52.0
+

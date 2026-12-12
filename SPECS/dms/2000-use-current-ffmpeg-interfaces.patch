@@ -1,0 +1,107 @@
+From 75a3ebb83e13f1284cebddc5657b38b7df4ae951 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:24:33 +0800
+Subject: [PATCH] transcode: use current FFmpeg interfaces
+
+Use FFmpeg for the WebM profile and replace the removed -async option with the aresample audio filter. Exercise both affected profiles against generated local media.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ transcode/transcode.go      |  6 ++---
+ transcode/transcode_test.go | 45 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 48 insertions(+), 3 deletions(-)
+ create mode 100644 transcode/transcode_test.go
+
+diff --git a/transcode/transcode.go b/transcode/transcode.go
+index 05fc276..73ea07c 100644
+--- a/transcode/transcode.go
++++ b/transcode/transcode.go
+@@ -76,7 +76,6 @@ func Transcode(path string, start, length time.Duration, stderr io.Writer) (r io
+ 	args := []string{
+ 		"ffmpeg",
+ 		"-threads", strconv.FormatInt(int64(runtime.NumCPU()), 10),
+-		"-async", "1",
+ 		"-ss", FormatDurationSexagesimal(start),
+ 	}
+ 	if length >= 0 {
+@@ -86,6 +85,7 @@ func Transcode(path string, start, length time.Duration, stderr io.Writer) (r io
+ 	}
+ 	args = append(args, []string{
+ 		"-i", path,
++		"-af", "aresample=async=1",
+ 	}...)
+ 	info, err := ffprobe.Run(path)
+ 	if err != nil {
+@@ -101,9 +101,8 @@ func Transcode(path string, start, length time.Duration, stderr io.Writer) (r io
+ // Returns a stream of Chromecast supported VP8.
+ func VP8Transcode(path string, start, length time.Duration, stderr io.Writer) (r io.ReadCloser, err error) {
+ 	args := []string{
+-		"avconv",
++		"ffmpeg",
+ 		"-threads", strconv.FormatInt(int64(runtime.NumCPU()), 10),
+-		"-async", "1",
+ 		"-ss", FormatDurationSexagesimal(start),
+ 	}
+ 	if length > 0 {
+@@ -113,6 +112,7 @@ func VP8Transcode(path string, start, length time.Duration, stderr io.Writer) (r
+ 	}
+ 	args = append(args, []string{
+ 		"-i", path,
++		"-af", "aresample=async=1",
+ 		// "-deadline", "good",
+ 		// "-c:v", "libvpx", "-crf", "10",
+ 		"-f", "webm",
+diff --git a/transcode/transcode_test.go b/transcode/transcode_test.go
+new file mode 100644
+index 0000000..e2057ef
+--- /dev/null
++++ b/transcode/transcode_test.go
+@@ -0,0 +1,45 @@
++package transcode
++
++import (
++	"bytes"
++	"io"
++	"os/exec"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++func TestFFmpegTranscodes(t *testing.T) {
++	input := filepath.Join(t.TempDir(), "input.mkv")
++	command := exec.Command("ffmpeg", "-hide_banner", "-loglevel", "error",
++		"-f", "lavfi", "-i", "testsrc=size=64x64:rate=5",
++		"-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
++		"-t", "0.4", "-c:v", "ffv1", "-c:a", "pcm_s16le", input)
++	if output, err := command.CombinedOutput(); err != nil {
++		t.Fatalf("generate media: %v: %s", err, output)
++	}
++	cases := []struct {
++		name string
++		run  func(string, time.Duration, time.Duration, io.Writer) (io.ReadCloser, error)
++	}{
++		{"mpeg", Transcode},
++		{"vp8", VP8Transcode},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			var stderr bytes.Buffer
++			stream, err := tc.run(input, 0, 400*time.Millisecond, &stderr)
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer stream.Close()
++			output, err := io.ReadAll(stream)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if len(output) == 0 {
++				t.Fatalf("empty media output: %s", stderr.String())
++			}
++		})
++	}
++}
+-- 
+2.52.0
+

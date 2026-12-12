@@ -1,0 +1,32 @@
+From 257e992e55d8336330f2c9996a3d92f3f9d8906b Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:46:37 +0800
+Subject: [PATCH] tests: allow offline test selection without account setup
+
+Do not log in or create remote directories when account credentials are
+absent. Still run the selected tests; distribution checks explicitly
+exclude the integration entries that need the authenticated client.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ main_test.go | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/main_test.go b/main_test.go
+index b7eb918..488d444 100644
+--- a/main_test.go
++++ b/main_test.go
+@@ -78,6 +78,10 @@ func cleanupEnv() error {
+ }
+ 
+ func TestMain(m *testing.M) {
++	// Offline package checks select only tests that do not need a live account.
++	if os.Getenv("TEST_EMAIL") == "" || os.Getenv("TEST_PASSWORD") == "" {
++		os.Exit(m.Run())
++	}
+ 	// prep client
+ 	err := setupEnv()
+ 	if err != nil {
+-- 
+2.52.0
+

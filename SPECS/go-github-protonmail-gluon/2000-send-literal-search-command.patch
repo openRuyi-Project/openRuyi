@@ -1,0 +1,29 @@
+From f1079b7f5d06d29ca20ddff0dfd85ad66aa56f76 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:54:46 +0800
+Subject: [PATCH] tests: send the charset search command as literal text
+
+The direct ISO-8859-1 search command contains no format arguments. Use
+the literal command helper so the test remains valid under modern Go vet.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ tests/search_test.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/search_test.go b/tests/search_test.go
+index 474f854..344cb59 100644
+--- a/tests/search_test.go
++++ b/tests/search_test.go
+@@ -43,7 +43,7 @@ func TestSearchCharSetISO88591(t *testing.T) {
+ 		c.Cf(`TAG SEARCH CHARSET ISO-8859-1 BODY {%v}`, len(b)).Continue().Cb(b).S("* SEARCH 1").OK("TAG")
+ 
+ 		// Search for it with ISO-8859-1 encoding (direct).
+-		c.Cf(`TAG SEARCH CHARSET ISO-8859-1 BODY ` + string(b)).S("* SEARCH 1").OK("TAG")
++		c.C(`TAG SEARCH CHARSET ISO-8859-1 BODY ` + string(b)).S("* SEARCH 1").OK("TAG")
+ 	})
+ }
+ 
+-- 
+2.52.0
+
