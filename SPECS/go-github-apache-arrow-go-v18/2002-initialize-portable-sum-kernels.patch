@@ -1,0 +1,95 @@
+From ce6d10c28941dd3b9f198c5dd7f0243b2c1d5d97 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:29:20 +0800
+Subject: [PATCH] Initialize portable sum kernels on unsupported SIMD
+ architectures.
+
+Select the existing pure Go sum initializers on architectures without
+specialized dispatch, including RISC-V. This prevents nil calls from
+the public Float64, Int64 and Uint64 sum functions.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ arrow/math/float64_noasm.go   | 4 ++--
+ arrow/math/int64_noasm.go     | 4 ++--
+ arrow/math/math_noasm.go      | 4 ++--
+ arrow/math/type_noasm.go.tmpl | 2 +-
+ arrow/math/uint64_noasm.go    | 4 ++--
+ 5 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/arrow/math/float64_noasm.go b/arrow/math/float64_noasm.go
+index bfa3e6e..21cd777 100644
+--- a/arrow/math/float64_noasm.go
++++ b/arrow/math/float64_noasm.go
+@@ -16,8 +16,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/arrow/math/int64_noasm.go b/arrow/math/int64_noasm.go
+index 09e945d..8f524fb 100644
+--- a/arrow/math/int64_noasm.go
++++ b/arrow/math/int64_noasm.go
+@@ -16,8 +16,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/arrow/math/math_noasm.go b/arrow/math/math_noasm.go
+index 5527ebf..43a631e 100644
+--- a/arrow/math/math_noasm.go
++++ b/arrow/math/math_noasm.go
+@@ -14,8 +14,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/arrow/math/type_noasm.go.tmpl b/arrow/math/type_noasm.go.tmpl
+index 66802f0..4bba889 100644
+--- a/arrow/math/type_noasm.go.tmpl
++++ b/arrow/math/type_noasm.go.tmpl
+@@ -14,7 +14,7 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-// +build noasm
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/arrow/math/uint64_noasm.go b/arrow/math/uint64_noasm.go
+index c40ecc4..c7196b0 100644
+--- a/arrow/math/uint64_noasm.go
++++ b/arrow/math/uint64_noasm.go
+@@ -16,8 +16,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+-- 
+2.52.0
+
