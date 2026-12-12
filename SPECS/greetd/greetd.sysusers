@@ -1,0 +1,3 @@
+u greeter - "Greeter daemon account" /var/lib/greetd -
+m greeter video
+m greeter render

@@ -1,0 +1,10 @@
+[terminal]
+# The VT to run the greeter on.
+vt = 1
+
+[default_session]
+# agreety is the bundled text-mode greeter and works without a compositor.
+# For a graphical login, install gtkgreet and use for example:
+#   command = "labwc -s \"gtkgreet -l; labwc --exit\""
+command = "agreety --cmd /bin/sh"
+user = "greeter"
