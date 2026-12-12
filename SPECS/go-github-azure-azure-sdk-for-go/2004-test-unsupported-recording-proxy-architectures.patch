@@ -1,0 +1,37 @@
+From 4a5b3d1c9ba9bdf4a8b723466513beaf98d66ac4 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:16:58 +0800
+Subject: [PATCH] Test the unsupported recording proxy platform contract.
+
+Azure publishes recording proxy binaries for Windows and amd64/arm64
+Linux and macOS only. On other platforms, including Linux riscv64,
+verify the documented error and empty filename instead of requiring
+a nonexistent download. Keep the test enabled on every architecture
+and retain the original success assertions on supported platforms.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ sdk/internal/recording/server_test.go | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/sdk/internal/recording/server_test.go b/sdk/internal/recording/server_test.go
+index b5fb6da..f1bfe7b 100644
+--- a/sdk/internal/recording/server_test.go
++++ b/sdk/internal/recording/server_test.go
+@@ -31,6 +31,13 @@ func (s *serverTests) SetupSuite() {
+ 
+ func (s *serverTests) TestProxyDownloadFile() {
+ 	file, err := getTestProxyDownloadFile()
++	if runtime.GOOS != "windows" &&
++		((runtime.GOOS != "linux" && runtime.GOOS != "darwin") ||
++			(runtime.GOARCH != "amd64" && runtime.GOARCH != "arm64")) {
++		require.EqualError(s.T(), err, "unsupported OS/Arch combination: "+runtime.GOOS+"/"+runtime.GOARCH)
++		require.Empty(s.T(), file)
++		return
++	}
+ 	require.NoError(s.T(), err)
+ 	require.NotEmpty(s.T(), file)
+ }
+-- 
+2.52.0
+
