@@ -1,0 +1,70 @@
+From 5124b5a9b5de85e4d137464a58532d7e13b91060 Mon Sep 17 00:00:00 2001
+From: Robert Kroeger <rjkroege@liqui.org>
+Date: Fri, 30 Oct 2026 06:07:49 +0900
+Subject: [PATCH] internal: fix build on 32-bit and non-amd64/arm64 platforms
+
+internal/barrier only has assembly for amd64 and arm64, so on every
+other GOARCH (arm, 386, riscv64, mips, ...) its bodyless declarations
+fail with "missing function body". Add a sync/atomic fallback for
+those architectures; Go's atomics are sequentially consistent, so an
+atomic add serves as a full barrier.
+
+internal/vhostuser compared Statfs_t.Type, an int32 on 32-bit
+platforms, against _HUGETLBFS_MAGIC, which overflows int32. Compare as
+uint32 instead.
+
+internal/ioctl's test passed unix.FS_IOC_GETFLAGS to a %#x verb, which
+overflows int on 32-bit platforms and fails go vet.
+
+With these, "GOOS=linux GOARCH=arm go build ./..." and go vet pass
+again; together with 2d50fff (splice) this restores 32-bit builds.
+
+Change-Id: I7583df5ab92e9ef7dc3954ec6be0fb67f6815fb6
+
+[Downstream: retain only the internal/barrier changes needed for RISC-V.]
+(cherry picked from commit 5124b5a9b5de85e4d137464a58532d7e13b91060)
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ internal/barrier/barrier.go         |  2 ++
+ internal/barrier/barrier_generic.go | 22 ++++++++++++++++++++++
+ 2 files changed, 24 insertions(+)
+ create mode 100644 internal/barrier/barrier_generic.go
+
+diff --git a/internal/barrier/barrier.go b/internal/barrier/barrier.go
+index 6aa557d40..26c1ef97c 100644
+--- a/internal/barrier/barrier.go
++++ b/internal/barrier/barrier.go
+@@ -1,3 +1,5 @@
++//go:build amd64 || arm64
++
+ package barrier
+ 
+ func Write()
+diff --git a/internal/barrier/barrier_generic.go b/internal/barrier/barrier_generic.go
+new file mode 100644
+index 000000000..b0df0fbb6
+--- /dev/null
++++ b/internal/barrier/barrier_generic.go
+@@ -0,0 +1,22 @@
++// Copyright 2026 the Go-FUSE Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build !amd64 && !arm64
++
++package barrier
++
++import "sync/atomic"
++
++// sync/atomic operations are sequentially consistent, so any of them
++// acts as a full barrier.
++var fence uint32
++
++func Write() { atomic.AddUint32(&fence, 1) }
++func Read()  { atomic.AddUint32(&fence, 1) }
++func Full()  { atomic.AddUint32(&fence, 1) }
++
++//go:noinline
++func LoadUint16(ptr *uint16) uint16 {
++	return *ptr
++}
