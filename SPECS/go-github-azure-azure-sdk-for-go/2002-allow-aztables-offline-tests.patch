@@ -1,0 +1,29 @@
+From fdc4552a076131b96f511c9651991987407877d0 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:02:45 +0800
+Subject: [PATCH] aztables: allow offline tests without starting the recording
+ proxy.
+
+The package build selects offline tests explicitly. Let those tests run
+without the external Azure recording proxy, which requires a development
+checkout and certificate. Preserve the default upstream harness behavior.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ sdk/data/aztables/proxy_test.go | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/sdk/data/aztables/proxy_test.go b/sdk/data/aztables/proxy_test.go
+index 0d58787..1372edd 100644
+--- a/sdk/data/aztables/proxy_test.go
++++ b/sdk/data/aztables/proxy_test.go
+@@ -24,6 +24,9 @@ const recordingDirectory = "sdk/data/aztables/testdata"
+ const fakeAccount = recording.SanitizedValue
+ 
+ func TestMain(m *testing.M) {
++	if os.Getenv("OPENRUYI_AZURE_OFFLINE") == "1" {
++		os.Exit(m.Run())
++	}
+ 	code := run(m)
+ 	os.Exit(code)
+ }
