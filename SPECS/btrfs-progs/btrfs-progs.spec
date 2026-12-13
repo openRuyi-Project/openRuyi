@@ -7,16 +7,23 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Some 'make test' cases need root for mounts and loop devices.
+%global _test_target test
+%bcond tests 0
+
 Name:           btrfs-progs
-Version:        7.1
+Version:        7.3
 Release:        %autorelease
 Summary:        Userspace programs for btrfs
 License:        GPL-2.0-only AND LGPL-2.1-or-later
 URL:            https://btrfs.wiki.kernel.org/index.php/Main_Page
 VCS:            git:https://github.com/kdave/btrfs-progs
-#!RemoteAsset:  sha256:d1f55cc2971398c9142eaa79d203e63d586a3b4b867f956664a1d68322cd4e34
+#!RemoteAsset:  sha256:d37b63403d25fe025704c758e6a3da0979ae50c30c5f02aa78e4410e7b346e3a
 Source:         https://www.kernel.org/pub/linux/kernel/people/kdave/btrfs-progs/btrfs-progs-v%{version}.tar.xz
 BuildSystem:    autotools
+
+# https://github.com/kdave/btrfs-progs/pull/1241
+Patch2000:      2000-mkfs-validate-epoch.patch
 
 BuildOption(conf):  --disable-documentation
 BuildOption(conf):  CFLAGS="%{optflags} -fno-strict-aliasing"
@@ -25,6 +32,8 @@ BuildOption(install):  mandir=%{_mandir}
 BuildOption(install):  bindir=%{_sbindir}
 BuildOption(install):  libdir=%{_libdir}
 BuildOption(install):  incdir=%{_includedir}
+# The test suites share tests/test.img.
+BuildOption(check):  -j1
 
 BuildRequires:  gcc
 BuildRequires:  autoconf
@@ -72,6 +81,7 @@ develop btrfs filesystem-specific programs.
 
 %package     -n python-btrfsutil
 Summary:        Python bindings for libbtrfsutil
+License:        LGPL-2.1-or-later
 Requires:       libbtrfsutil%{?_isa} = %{version}-%{release}
 Provides:       python3-btrfsutil
 %python_provide python3-btrfsutil
@@ -94,6 +104,10 @@ rm -v %{buildroot}%{_libdir}/*.a
 cd libbtrfsutil/python
 %pyproject_install
 %pyproject_save_files -L btrfsutil
+
+%if %{without tests}
+%check
+%endif
 
 %files
 %license COPYING
