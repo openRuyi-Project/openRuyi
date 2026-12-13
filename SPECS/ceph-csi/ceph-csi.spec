@@ -4,20 +4,23 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 1
+
 Name:           ceph-csi
-Version:        3.17.0
+Version:        3.18.2
 Release:        %autorelease
 Summary:        Container Storage Interface driver for Ceph
 License:        Apache-2.0
 URL:            https://github.com/ceph/ceph-csi
-#!RemoteAsset:  sha256:bc5655bc0511bba6e990daa58a59aba3fd656989f9968e35d2199f4a7b4ac50b
+#!RemoteAsset:  sha256:66956ce93b8bb545f9a4f236febaf6127a69236362cb5081bedeb14478460e5f
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 
 BuildRequires:  ceph-devel
-BuildRequires:  go >= 1.26.0
+BuildRequires:  go >= 1.26.4
 BuildRequires:  go-rpm-macros
 
 Requires:       ceph-common
+Requires:       e2fsprogs
 
 Recommends:     kubernetes
 
@@ -44,13 +47,22 @@ export GOCACHE=%{_builddir}/go-build-cache
 %install
 install -Dpm0755 cephcsi %{buildroot}%{_bindir}/cephcsi
 
-install -dpm0755 %{buildroot}%{_datadir}/kubernetes/%{name}
-cp -a deploy %{buildroot}%{_datadir}/kubernetes/%{name}/
-cp -a examples/rbd %{buildroot}%{_datadir}/kubernetes/%{name}/examples-rbd
+data=%{buildroot}%{_datadir}/kubernetes/%{name}
+install -d "$data"
+cp -a --parents deploy examples/rbd \
+    docs/cephfs/deploy.md docs/rbd/deploy.md docs/snap-clone.md \
+    examples/kms/vault/vault.yaml examples/kms/vault/kms-config.yaml \
+    examples/kms/vault/csi-vaulttokenreview-rbac.yaml "$data/"
 
 %check
+%if %{with tests}
+export GOFLAGS="-mod=vendor"
+export GOTOOLCHAIN=local
+CGO_ENABLED=1 %{__go} test -short -tags=tentacle,ceph_preview \
+    ./internal/... ./pkg/...
 %{buildroot}%{_bindir}/cephcsi --version
 %{buildroot}%{_bindir}/cephcsi --help >/dev/null
+%endif
 
 %files
 %doc README.md PendingReleaseNotes.md vendor/modules.txt
