@@ -7,7 +7,7 @@
 %define kf6_version 6.18.0
 %define qt6_version 6.9.0
 
-%bcond fwupd 0
+%bcond fwupd 1
 %bcond flatpak 0
 
 Name:           discover
@@ -105,6 +105,7 @@ applications and repositories.
 %package        backend-fwupd
 Summary:        fwupd Backend for Discover
 Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       fwupd
 
 %description    backend-fwupd
 A plugin for Discover to support updates of system firmware using fwupd.
