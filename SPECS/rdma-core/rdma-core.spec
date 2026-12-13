@@ -10,12 +10,12 @@
 %bcond pyverbs 1
 
 Name:           rdma-core
-Version:        65.0
+Version:        66.0
 Release:        %autorelease
 Summary:        RDMA core userspace libraries and daemons
 License:        BSD-2-Clause OR GPL-2.0-only
 URL:            https://github.com/linux-rdma/rdma-core
-#!RemoteAsset:  sha256:714881af1c875f335aee55e94e770894963af3b9bbb6c1248e4a279058dcba58
+#!RemoteAsset:  sha256:385a3f2e7a919fedcf6c9c4bece4d40717c5627b6dbb1fedc805a50dd819c1a1
 Source:         https://github.com/linux-rdma/rdma-core/archive/v%{version}/rdma-core-%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -72,6 +72,7 @@ Provides:       libibnetdisc = %{version}-%{release}
 Provides:       libibmad = %{version}-%{release}
 Provides:       libibumad = %{version}-%{release}
 Provides:       librdmacm = %{version}-%{release}
+Provides:       libbnxt_re = %{version}-%{release}
 Provides:       libefa = %{version}-%{release}
 Provides:       libhns = %{version}-%{release}
 Provides:       libionic = %{version}-%{release}
@@ -93,9 +94,10 @@ This package also includes all RDMA runtime libraries:
 - libibumad: InfiniBand userspace management datagram library
 - libibnetdisc: InfiniBand net discovery library
 - libibmad: Low layer IB functions library
-- Hardware-specific libraries: libefa, libhns, libionic, libmana, libmlx4, libmlx5
+- Hardware-specific libraries: libbnxt_re, libefa, libhns, libionic, libmana, libmlx4, libmlx5
 
 Device-specific plug-in ibverbs userspace drivers included:
+- libbnxt_re: Broadcom NetXtreme-E RoCE
 - libcxgb4: Chelsio T4 iWARP HCA
 - libefa: Amazon Elastic Fabric Adapter
 - libhfi1: Intel Omni-Path HFI
@@ -305,6 +307,7 @@ fi
 %{_modprobedir}/truescale.conf
 %{_unitdir}/rdma-hw.target
 %{_unitdir}/rdma-load-modules@.service
+%{_unitdir}/rdma-load-modules@.service.d/
 %dir %{dracutlibdir}
 %dir %{dracutlibdir}/modules.d
 %dir %{dracutlibdir}/modules.d/50rdma
@@ -341,6 +344,9 @@ fi
 %{_libdir}/libibnetdisc.so.*
 %{_libdir}/libibmad.so.*
 
+# hardware-specific libs - Broadcom NetXtreme-E
+%{_libdir}/libbnxt_re.so.*
+
 # hardware-specific libs - Amazon EFA
 %{_libdir}/libefa*.so.*
 
@@ -366,6 +372,7 @@ fi
 %{_includedir}/infiniband/*
 %{_includedir}/rdma/*
 %{_libdir}/lib*.so
+%{_libdir}/pkgconfig/libbnxt_re.pc
 %{_libdir}/pkgconfig/libefa.pc
 %{_libdir}/pkgconfig/libhns.pc
 %{_libdir}/pkgconfig/libibmad.pc
