@@ -37,6 +37,14 @@ BuildRequires:  pkgconfig(libsystemd)
 
 %{?systemd_requires}
 
+%patchlist
+# https://github.com/open-iscsi/open-iscsi/commit/5a8ed88ecb73c730cabf51f9a3b8a63f21bd180b
+1000-iscsiuio-dhcpv4-option-bounds.patch
+# https://github.com/open-iscsi/open-iscsi/commit/5ed3a6429bc294028b0dd10b785ba2bb698822b3
+1001-iscsiuio-dhcpv6-vendor-option-bounds.patch
+# https://github.com/open-iscsi/open-iscsi/commit/8ab29dd92f835be82113e01cb2745362d2b141df
+1002-iscsiuio-ipv6-neighbor-discovery.patch
+
 %description
 This is a transport independent implementation of RFC 3720 iSCSI.
 This package contains the user-space control plane, including the iscsid
