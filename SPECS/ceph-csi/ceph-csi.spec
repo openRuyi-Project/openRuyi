@@ -24,13 +24,25 @@ Requires:       e2fsprogs
 
 Recommends:     kubernetes
 
+%patchlist
+# https://github.com/ceph/ceph-csi/pull/6733
+1000-deploy-fix-http-endpoint-for-IPv6-pod-IPs.patch
+# https://github.com/ceph/ceph-csi/commit/922bad063526056e2b60a2b8b46b70595a0eddcd
+1001-util-fix-the-panic-at-start-with-enableprofiling.patch
+# https://github.com/ceph/ceph-csi/commit/8d7a3767cdf3b8324cb14ce8fe8b2957483873a9
+1002-rbd-take-pod-lock-only-while-applying-cgroup-QoS.patch
+# https://github.com/ceph/ceph-csi/commit/c3461a532b8dd4907dc7e00d307613811f28b6ce
+1003-rbd-connect-static-volumes-before-reading-cgroup-QoS.patch
+# https://github.com/ceph/ceph-csi/pull/6849
+1004-rbd-block-restore-example.patch
+
 %description
 Ceph-CSI provides Container Storage Interface drivers for Ceph RBD, CephFS,
 NFS, and NVMe-oF backends. This package installs the cephcsi binary and the
 upstream Kubernetes deployment manifests.
 
 %prep
-%autosetup -n %{name}-%{version}
+%autosetup -p1 -n %{name}-%{version}
 
 %build
 export CGO_ENABLED=1

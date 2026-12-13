@@ -1,0 +1,115 @@
+From 922bad063526056e2b60a2b8b46b70595a0eddcd Mon Sep 17 00:00:00 2001
+From: Uman Shahzad <uman@mslm.io>
+Date: Mon, 23 Nov 2026 18:58:55 +0000
+Subject: [PATCH] util: fix the panic at start with --enableprofiling
+
+Since Go 1.22, http.Handle() panics on the bare profile names that
+addPath() registered ("allocs", "heap", ...). They never served a request
+anyway: before Go 1.22 such a pattern only matched a host of that name, and
+net/http/pprof's init() already serves every profile under /debug/pprof/ on
+http.DefaultServeMux, which the metrics server uses.
+
+Fixes: #6756
+Assisted-by: Claude Code <noreply@anthropic.com>
+Signed-off-by: Uman Shahzad <uman@mslm.io>
+(cherry picked from commit d4d7ada7bee0324fa4c6acda0351c6f7b019cc7b)
+---
+ internal/cephfs/driver.go        |  2 --
+ internal/nfs/driver/driver.go    |  2 --
+ internal/nvmeof/driver/driver.go |  1 -
+ internal/rbd/driver/driver.go    |  2 --
+ internal/util/httpserver.go      | 23 +----------------------
+ 5 files changed, 1 insertion(+), 29 deletions(-)
+
+diff --git a/internal/cephfs/driver.go b/internal/cephfs/driver.go
+index 3adc371..f8c610e 100644
+--- a/internal/cephfs/driver.go
++++ b/internal/cephfs/driver.go
+@@ -211,8 +211,6 @@ func (fs *cephfsDriver) Run(conf *util.Config) {
+ 
+ 	if conf.EnableProfiling {
+ 		go util.StartMetricsServer(conf)
+-		log.DebugLogMsg("Registering profiling handler")
+-		go util.EnableProfiling()
+ 	}
+ 	server.Wait()
+ }
+diff --git a/internal/nfs/driver/driver.go b/internal/nfs/driver/driver.go
+index 16d1350..2a6f35a 100644
+--- a/internal/nfs/driver/driver.go
++++ b/internal/nfs/driver/driver.go
+@@ -97,8 +97,6 @@ func (fs *nfsDriver) Run(conf *util.Config) {
+ 
+ 	if conf.EnableProfiling {
+ 		go util.StartMetricsServer(conf)
+-		log.DebugLogMsg("Registering profiling handler")
+-		go util.EnableProfiling()
+ 	}
+ 	server.Wait()
+ }
+diff --git a/internal/nvmeof/driver/driver.go b/internal/nvmeof/driver/driver.go
+index 2a9f210..f0baaba 100644
+--- a/internal/nvmeof/driver/driver.go
++++ b/internal/nvmeof/driver/driver.go
+@@ -122,7 +122,6 @@ func (d *nvmeofDriver) Run(conf *util.Config) {
+ 
+ 	if conf.EnableProfiling {
+ 		go util.StartMetricsServer(conf)
+-		go util.EnableProfiling()
+ 	}
+ 
+ 	server.Wait()
+diff --git a/internal/rbd/driver/driver.go b/internal/rbd/driver/driver.go
+index 85d0744..efc1f90 100644
+--- a/internal/rbd/driver/driver.go
++++ b/internal/rbd/driver/driver.go
+@@ -278,7 +278,5 @@ func (r *rbdDriver) setupCSIAddonsServer(conf *util.Config) error {
+ func (r *rbdDriver) startProfiling(conf *util.Config) {
+ 	if conf.EnableProfiling {
+ 		go util.StartMetricsServer(conf)
+-		log.DebugLogMsg("Registering profiling handler")
+-		go util.EnableProfiling()
+ 	}
+ }
+diff --git a/internal/util/httpserver.go b/internal/util/httpserver.go
+index f784ac2..01e2b4a 100644
+--- a/internal/util/httpserver.go
++++ b/internal/util/httpserver.go
+@@ -3,9 +3,8 @@ package util
+ import (
+ 	"net"
+ 	"net/http"
+-	"net/http/pprof"
++	_ "net/http/pprof" //nolint:gosec // G108, serves /debug/pprof/ on the metrics server
+ 	"net/url"
+-	runtime_pprof "runtime/pprof"
+ 	"strconv"
+ 
+ 	"github.com/prometheus/client_golang/prometheus/promhttp"
+@@ -31,23 +30,3 @@ func StartMetricsServer(c *Config) {
+ 		log.FatalLogMsg("failed to listen on address %v: %s", addr, err)
+ 	}
+ }
+-
+-func addPath(name string, handler http.Handler) {
+-	http.Handle(name, handler)
+-	log.DebugLogMsg("DEBUG: registered profiling handler on /debug/pprof/%s\n", name)
+-}
+-
+-// EnableProfiling enables golang profiling.
+-func EnableProfiling() {
+-	for _, profile := range runtime_pprof.Profiles() {
+-		name := profile.Name()
+-		handler := pprof.Handler(name)
+-		addPath(name, handler)
+-	}
+-
+-	// static profiles as listed in net/http/pprof/pprof.go:init()
+-	addPath("cmdline", http.HandlerFunc(pprof.Cmdline))
+-	addPath("profile", http.HandlerFunc(pprof.Profile))
+-	addPath("symbol", http.HandlerFunc(pprof.Symbol))
+-	addPath("trace", http.HandlerFunc(pprof.Trace))
+-}
+-- 
+2.56.1
+
