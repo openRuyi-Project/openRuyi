@@ -21,11 +21,6 @@ URL:            https://github.com/facebook/rocksdb
 Source:         https://github.com/facebook/rocksdb/archive/refs/tags/v10.5.1.tar.gz
 BuildSystem:    cmake
 
-Patch0:         0001-no_rpath.patch
-Patch1:         0002-disable_static.patch
-# https://github.com/facebook/rocksdb/pull/14604
-Patch1000:      1000-util-sync-xxhash.h-with-upstream-dev-for-RISC-V-RVV.patch
-
 BuildOption(conf):  -DWITH_BZ2=ON
 BuildOption(conf):  -DWITH_SNAPPY=ON
 BuildOption(conf):  -DWITH_LZ4=ON
@@ -51,6 +46,16 @@ BuildRequires:  pkgconfig(gflags)
 BuildRequires:  pkgconfig(libzstd)
 BuildRequires:  perl
 BuildRequires:  pkgconfig(python3)
+
+%patchlist
+# Omit build paths from benchmark executables.
+0001-no_rpath.patch
+# Build only the shared library.
+0002-disable_static.patch
+# https://github.com/facebook/rocksdb/pull/14604
+1000-util-sync-xxhash.h-with-upstream-dev-for-RISC-V-RVV.patch
+# https://github.com/meta/rocksdb/pull/15500
+1001-riscv-range-lock-rdtime.patch
 
 %description
 RocksDB is a library that forms the core building block for a fast key value
