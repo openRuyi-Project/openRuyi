@@ -8,23 +8,18 @@
 
 %global appstream_id org.kernel.software.network.ethtool
 
+%bcond tests 1
+
 Name:           ethtool
-Version:        6.15
+Version:        7.2
 Release:        %autorelease
 Summary:        Settings tool for Ethernet NICs
 License:        GPL-2.0-only AND GPL-2.0-or-later
 URL:            https://www.kernel.org/pub/software/network/ethtool
 VCS:            git:https://git.kernel.org/pub/scm/network/ethtool/ethtool.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:44256ddf4631ed08d816b7b8725f4b2e0f05e96b8c7ca64ee5c81449da2b6507
 Source0:        https://www.kernel.org/pub/software/network/%{name}/%{name}-%{version}.tar.xz
-#!RemoteAsset
-Source1:        https://www.kernel.org/pub/software/network/%{name}/%{name}-%{version}.tar.sign
 BuildSystem:    autotools
-
-Patch1:         0001-netlink-fix-missing-headers-in-text-output.patch
-Patch2:         0002-netlink-fix-print_string-when-the-value-is-NULL.patch
-
-BuildOption(conf):  --disable-static
 
 BuildRequires:  xz
 BuildRequires:  gcc
@@ -42,8 +37,9 @@ hardware, particularly for wired Ethernet devices. It can be used to:
   - Control receive queue selection for multiqueue devices
   - Upgrade firmware in flash memory
 
-# TODO: make test pass.
+%if %{without tests}
 %check
+%endif
 
 %files
 %defattr(-,root,root)
@@ -57,4 +53,4 @@ hardware, particularly for wired Ethernet devices. It can be used to:
 %{_datadir}/metainfo/%{appstream_id}.metainfo.xml
 
 %changelog
-%{?autochangelog}
+%autochangelog
