@@ -1,0 +1,58 @@
+From: Sandro Mani <manisandro@gmail.com>
+Subject: [PATCH] build: install configs below TESSDATA_PREFIX and build training helpers statically
+
+Install the configs and tessconfigs data below TESSDATA_PREFIX so that
+they sit next to the language data in /usr/share/tesseract/tessdata.
+Build the training helper libraries statically because only the training
+tools use them.
+
+This is the Linux-relevant part of the Fedora tesseract_cmake.patch.
+
+Reference: https://src.fedoraproject.org/rpms/tesseract/blob/rawhide/f/tesseract_cmake.patch
+Upstream-Status: Inappropriate [distribution file layout]
+---
+diff -urN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -970,9 +970,9 @@
+ 
+ if(INSTALL_CONFIGS)
+   install(FILES ${TESSERACT_CONFIGS}
+-          DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/tessdata/configs)
++          DESTINATION ${TESSDATA_PREFIX}/tessdata/configs)
+   install(FILES ${TESSERACT_TESSCONFIGS}
+-          DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/tessdata/tessconfigs)
++          DESTINATION ${TESSDATA_PREFIX}/tessdata/tessconfigs)
+ endif()
+ 
+ # ##############################################################################
+diff -urN a/src/training/CMakeLists.txt b/src/training/CMakeLists.txt
+--- a/src/training/CMakeLists.txt
++++ b/src/training/CMakeLists.txt
+@@ -107,7 +107,7 @@
+     common/trainingsampleset.h)
+ endif()
+ 
+-add_library(common_training ${COMMON_TRAINING_SRC})
++add_library(common_training STATIC ${COMMON_TRAINING_SRC})
+ target_include_directories(common_training PUBLIC common
+                                                   ${CMAKE_CURRENT_BINARY_DIR})
+ target_link_libraries(common_training PUBLIC libtesseract)
+@@ -279,7 +279,7 @@
+ 
+   file(GLOB unicharset_training_src unicharset/*)
+ 
+-  add_library(unicharset_training ${unicharset_training_src})
++  add_library(unicharset_training STATIC ${unicharset_training_src})
+   if(PKG_CONFIG_FOUND)
+     target_link_libraries(unicharset_training PUBLIC common_training PkgConfig::ICU)
+   else()
+@@ -427,7 +427,7 @@
+ 
+     file(GLOB pango_training_src pango/*)
+ 
+-    add_library(pango_training ${pango_training_src})
++    add_library(pango_training STATIC ${pango_training_src})
+     target_link_libraries(pango_training PUBLIC unicharset_training)
+     target_include_directories(pango_training BEFORE
+                                PUBLIC ${PANGO_INCLUDE_DIRS})
