@@ -1,0 +1,66 @@
+From b6de05c1755fa66b84ec77b0529959471eb0316a Mon Sep 17 00:00:00 2001
+From: I3eg1nner <liutong@iscas.ac.cn>
+Date: Wed, 28 Oct 2026 00:16:36 +0800
+Subject: [PATCH] Fix SIGILL in range locking on RISC-V Linux >= 6.6: use
+ rdtime instead of rdcycle
+
+toku_time_now() read the cycle counter with rdcycle/rdcycleh on RISC-V.
+Since Linux 6.6, kernel.perf_user_access defaults to 1 on riscv, which
+makes a direct user-mode read of the cycle CSR raise an illegal-instruction
+trap, so any process using the range lock manager is killed with SIGILL the
+first time lock escalation or the single-txn-optimization exit path runs.
+
+Read the time CSR (rdtime/rdtimeh) instead. It is always readable from user
+mode and ticks at a constant rate. Callers only subtract two readings to
+accumulate internal escalation / sto_end_early durations, which are not
+exported through RangeLockManagerHandle::Counters, so no observable value
+changes besides removing the trap.
+---
+ .../bug_fixes/riscv_range_lock_rdtime.md           |  1 +
+ .../range/range_tree/lib/portability/toku_time.h   | 14 ++++++++++----
+ 2 files changed, 11 insertions(+), 4 deletions(-)
+ create mode 100644 unreleased_history/bug_fixes/riscv_range_lock_rdtime.md
+
+diff --git a/unreleased_history/bug_fixes/riscv_range_lock_rdtime.md b/unreleased_history/bug_fixes/riscv_range_lock_rdtime.md
+new file mode 100644
+index 000000000..c481a5d9d
+--- /dev/null
++++ b/unreleased_history/bug_fixes/riscv_range_lock_rdtime.md
+@@ -0,0 +1 @@
++Fix SIGILL in range locking (`RangeLockManager`) on RISC-V Linux 6.6 and later, where user-mode `rdcycle` traps by default; use `rdtime` instead.
+diff --git a/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h b/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h
+index 8a9769dfa..bbc6e28da 100644
+--- a/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h
++++ b/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h
+@@ -138,12 +138,17 @@ static inline tokutime_t toku_time_now(void) {
+   asm volatile("stckf %0" : "=Q"(result) : : "cc");
+   return result;
+ #elif defined(__riscv) && __riscv_xlen == 32
++  // Use rdtime, not rdcycle. Since Linux 6.6 the default
++  // kernel.perf_user_access=1 makes a direct user-mode rdcycle trap with
++  // SIGILL; the time CSR is always readable from user mode and ticks at a
++  // constant rate, which is all toku_time_now() callers need (they only
++  // subtract two readings).
+   uint32_t cycles_lo, cycles_hi0, cycles_hi1;
+   // Implemented in assembly because Clang insisted on branching.
+   asm volatile(
+-      "rdcycleh %0\n"
+-      "rdcycle %1\n"
+-      "rdcycleh %2\n"
++      "rdtimeh %0\n"
++      "rdtime %1\n"
++      "rdtimeh %2\n"
+       "sub %0, %0, %2\n"
+       "seqz %0, %0\n"
+       "sub %0, zero, %0\n"
+@@ -151,8 +156,9 @@ static inline tokutime_t toku_time_now(void) {
+       : "=r"(cycles_hi0), "=r"(cycles_lo), "=r"(cycles_hi1));
+   return (static_cast<uint64_t>(cycles_hi1) << 32) | cycles_lo;
+ #elif defined(__riscv) && __riscv_xlen == 64
++  // rdtime, not rdcycle: see the 32-bit case above.
+   uint64_t cycles;
+-  asm volatile("rdcycle %0" : "=r"(cycles));
++  asm volatile("rdtime %0" : "=r"(cycles));
+   return cycles;
+ #elif defined(__loongarch64)
+   unsigned long result;
