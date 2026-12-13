@@ -5,13 +5,15 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 1
+
 Name:           dracut
-Version:        112
+Version:        113
 Release:        %autorelease
 Summary:        Tools to create Linux initramfs images
 License:        GPL-2.0-or-later AND LGPL-2.0-or-later
 URL:            https://github.com/dracut-ng/dracut-ng
-#!RemoteAsset:  sha256:839d21eb4bd27bb0ee40d74c9da46df088c2e1425fcd8c3ea62b7e3a3dd28a91
+#!RemoteAsset:  sha256:a476ed20c8675ab6fd760a8210b2393afca0321d411747f3976f54fbb4b436b3
 Source:         %{url}/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -21,7 +23,7 @@ BuildOption(conf):  --libdir=%{_prefix}/lib
 BuildOption(conf):  --disable-dracut-cpio
 BuildOption(conf):  --disable-documentation
 # We can't run the whole test suite in the build environment
-BuildOption(check):  TESTS="80 81"
+BuildOption(check):  TESTS="80 83"
 
 BuildRequires:  bash
 BuildRequires:  git-core
@@ -30,6 +32,7 @@ BuildRequires:  systemd
 BuildRequires:  bash-completion
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(libkmod)
+BuildRequires:  pkgconfig(libsystemd)
 
 Requires:       bash
 Requires:       coreutils
@@ -78,21 +81,23 @@ rm -rf -- %{buildroot}%{_prefix}/lib/dracut/modules.d/74znet
 # We don't want example configs
 rm -rf -- %{buildroot}%{_prefix}/lib/dracut/dracut.conf.d
 
-# We don't ship tests
-rm -rf -- %{buildroot}%{_prefix}/lib/dracut/test
-rm -rf -- %{buildroot}/%{_prefix}/lib/dracut/modules.d/80test*
-
 mkdir -p %{buildroot}/boot/dracut
 mkdir -p %{buildroot}/var/lib/dracut/overlay
 mkdir -p %{buildroot}%{_localstatedir}/log
 touch %{buildroot}%{_localstatedir}/log/dracut.log
 mkdir -p %{buildroot}%{_sharedstatedir}/initramfs
-mkdir -p %{buildroot}%{_prefix}/lib/dracutdracut.conf.d
+mkdir -p %{buildroot}%{_prefix}/lib/dracut/dracut.conf.d
 
 rm -f %{buildroot}%{_mandir}/man?/*suse*
 
+%if %{without tests}
+%check
+%endif
+
 %files
 %{_bindir}/dracut
+%{_bindir}/dracut-extractinitrd
+%{_bindir}/dracut-install
 %{_datadir}/bash-completion/completions/dracut
 %{_datadir}/bash-completion/completions/lsinitrd
 %{_bindir}/lsinitrd
@@ -103,15 +108,13 @@ rm -f %{buildroot}%{_mandir}/man?/*suse*
 %{_prefix}/lib/dracut/dracut-version.sh
 %{_prefix}/lib/dracut/dracut-logger.sh
 %{_prefix}/lib/dracut/dracut-initramfs-restore
-%{_prefix}/lib/dracut/dracut-install
 %{_prefix}/lib/dracut/dracut-util
-%{_prefix}/lib/dracut/skipcpio
-# %%{_prefix}/lib/dracut/dracut-cpio
 %config(noreplace) %{_sysconfdir}/dracut.conf
 %dir %{_sysconfdir}/dracut.conf.d
 %dir %{_datadir}/pkgconfig
 %{_datadir}/pkgconfig/dracut.pc
 %{_prefix}/lib/dracut/modules.d/10bash
+%{_prefix}/lib/dracut/modules.d/10busybox
 %{_prefix}/lib/dracut/modules.d/10systemd
 %{_prefix}/lib/dracut/modules.d/10systemd-network-management
 %{_prefix}/lib/dracut/modules.d/10warpclock
@@ -245,7 +248,6 @@ rm -f %{buildroot}%{_mandir}/man?/*suse*
 %{_prefix}/lib/dracut/modules.d/77initqueue
 %{_prefix}/lib/dracut/modules.d/78systemd-sysusers
 %{_prefix}/lib/dracut/modules.d/80base
-%{_prefix}/lib/dracut/modules.d/81busybox
 %{_prefix}/lib/dracut/modules.d/84memstrack
 %{_prefix}/lib/dracut/modules.d/85shell-interpreter
 %{_prefix}/lib/dracut/modules.d/86shutdown
