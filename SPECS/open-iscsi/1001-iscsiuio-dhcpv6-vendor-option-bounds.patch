@@ -1,0 +1,113 @@
+From 5ed3a6429bc294028b0dd10b785ba2bb698822b3 Mon Sep 17 00:00:00 2001
+From: Chris Leech <cleech@redhat.com>
+Date: Thu, 3 Dec 2026 13:09:23 -0800
+Subject: [PATCH] iscsiuio: fix DHCPv6 vendor option out-of-bounds read and
+ write
+
+The DHCPv6 vendor option parser called strlen() on the raw data of
+every sub-option of a Vendor-Specific Information option.  Nothing
+guarantees a NUL terminator within the option, so strlen() walked
+past the received message and off the end of the packet buffer
+allocation into adjacent heap memory (ASAN: heap-buffer-overflow
+READ in strlen called from dhcpv6_parse_vendor_option).
+
+The length found this way was then used in three unsafe ways for
+sub-option 203, the iSCSI initiator name:
+
+1. data[data_len] = '\0' wrote a NUL byte at the (to 128 capped)
+   strlen result, which can be past the end of the packet buffer
+   allocation, a one byte heap out-of-bounds write.
+
+2. strcpy(context->initiatorName, data) copied the heap-derived
+   data into the iSCSI initiator name, corrupting the iSCSI
+   identity with whatever the strlen() walk found.
+
+3. the copy itself wrote up to 129 bytes (128 name bytes plus the
+   terminator) into the 128 byte initiatorName buffer, clobbering
+   the first byte of the following dhcp_server field.
+
+The sub-option loop also read the sub-option header without
+checking that a complete header remained, and trusted the declared
+sub-option length without validating it against the vendor option
+size.
+
+The fix bounds the loop by the sub-option header size, validates
+that the declared sub-option length fits within the vendor option,
+searches the name length with strnlen() bounded by the declared
+option length, and copies it with a bounded memcpy() and explicit
+termination into initiatorName, truncating names longer than the
+buffer.  The received packet is never written to anymore.
+
+An attacker on the same L2 segment as a system running iscsiuio
+with DHCPv6 enabled can trigger this during the SOLICIT_SENT window
+of every DHCPv6 boot by spoofing an ADVERTISE with a matching
+vendor class; no authentication or user interaction is required.
+Impact is heap information disclosure into the iSCSI initiator
+name, corruption of the DHCPv6 context, and process crash.
+
+This is distinct from CVE-2026-18727, which fixed an integer
+underflow in the DHCPv6 packet length handling in
+ipv6_udp_handle_dhcp(); this bug is in the vendor option parser
+itself.
+
+Security: CVE-2026-115485
+Signed-off-by: Chris Leech <cleech@redhat.com>
+---
+ iscsiuio/src/apps/dhcpc/dhcpv6.c | 33 ++++++++++++++++++++++++++------
+ 1 file changed, 27 insertions(+), 6 deletions(-)
+
+diff --git a/iscsiuio/src/apps/dhcpc/dhcpv6.c b/iscsiuio/src/apps/dhcpc/dhcpv6.c
+index 88d05f6..cdd8c06 100644
+--- a/iscsiuio/src/apps/dhcpc/dhcpv6.c
++++ b/iscsiuio/src/apps/dhcpc/dhcpv6.c
+@@ -515,12 +515,23 @@ static void dhcpv6_parse_vendor_option(struct dhcpv6_context *context,
+ 	int i;
+ 	u8_t *data;
+ 
+-	for (i = 0; i < len; i += opt_len + sizeof(struct dhcpv6_opt_hdr)) {
++	for (i = 0; i + (int)sizeof(struct dhcpv6_opt_hdr) <= len;
++	     i += opt_len + sizeof(struct dhcpv6_opt_hdr)) {
+ 		opt = (struct dhcpv6_option *)((u8_t *)option + i);
+ 		type = HOST_TO_NET16(opt->hdr.type);
+ 		opt_len = HOST_TO_NET16(opt->hdr.length);
+ 		data = &opt->type.data[0];
+-		data_len = strlen((char *)data);
++
++		/*  The sub-option data must fit within the vendor
++		 *  option, a longer declared length would make the
++		 *  parser read past the received message */
++		if (i + (int)sizeof(struct dhcpv6_opt_hdr) + opt_len > len) {
++			ILOG_WARN("DHCPv6: vendor sub-option %d length %d exceeds remaining %d bytes",
++				  type, opt_len,
++				  len - i -
++				  (int)sizeof(struct dhcpv6_opt_hdr));
++			break;
++		}
+ 
+ 		switch (type) {
+ 		case 201:
+@@ -532,10 +543,20 @@ static void dhcpv6_parse_vendor_option(struct dhcpv6_context *context,
+ 			break;
+ 
+ 		case 203:
+-			if (data_len > ISCSI_MAX_ISCSI_NAME_LENGTH)
+-				data_len = ISCSI_MAX_ISCSI_NAME_LENGTH;
+-			data[data_len] = '\0';
+-			strcpy(context->initiatorName, (char *)data);
++			/*  iSCSI initiator name, a string within the
++			 *  option data.  There is no guarantee that it
++			 *  is NUL terminated, so bound the length
++			 *  search by the declared option length instead
++			 *  of walking the heap, and never write back
++			 *  into the received packet */
++			data_len = strnlen((char *)data, opt_len);
++			if (data_len > ISCSI_MAX_ISCSI_NAME_LENGTH - 1) {
++				ILOG_WARN("DHCPv6: iSCSI initiator name truncated to %d bytes",
++					  ISCSI_MAX_ISCSI_NAME_LENGTH - 1);
++				data_len = ISCSI_MAX_ISCSI_NAME_LENGTH - 1;
++			}
++			memcpy(context->initiatorName, data, data_len);
++			context->initiatorName[data_len] = '\0';
+ 			break;
+ 
+ 		default:
