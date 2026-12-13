@@ -8,7 +8,7 @@
 Name:           dracut
 Version:        112
 Release:        %autorelease
-Summary:        Library to create ISO 9660 disk images
+Summary:        Tools to create Linux initramfs images
 License:        GPL-2.0-or-later AND LGPL-2.0-or-later
 URL:            https://github.com/dracut-ng/dracut-ng
 #!RemoteAsset:  sha256:839d21eb4bd27bb0ee40d74c9da46df088c2e1425fcd8c3ea62b7e3a3dd28a91
@@ -47,12 +47,10 @@ Requires:       systemd-udev
 Requires:       iproute2
 
 %description
-dracut contains tools to create bootable initramfses for the Linux
-kernel. Unlike other implementations, dracut hard-codes as little
-as possible into the initramfs. dracut contains various modules which
-are driven by the event-based udev. Having root on MD, DM, LVM2, LUKS
-is supported as well as NFS, iSCSI, NBD, FCoE with the dracut-network
-package.
+dracut creates initramfs images for booting Linux. This package includes
+lsinitrd for inspecting these images and modules for accessing root
+filesystems on MD RAID, device mapper, LVM and LUKS volumes. It also
+includes modules for NFS, iSCSI, NBD, FCoE and NVMe over Fabrics.
 
 %package        tools
 Summary:        dracut tools to build the local initramfs
