@@ -1,0 +1,43 @@
+From: Kiritake Kumi <pujingyu@iscas.ac.cn>
+Date: Sun, 13 Dec 2026 17:40:00 +0800
+Subject: [PATCH] build: make the QMK keyboard helper optional
+
+The Kameleon QMK helper is written in Rust and requires Corrosion plus
+the qmk-via-api, easy_color and zbus_polkit crates, which openRuyi does
+not package. Treat Corrosion as an optional dependency and skip the
+helper when it is unavailable. The Kameleon module keeps working for
+sysfs keyboard backlights; only accent coloring of QMK keyboards is
+unavailable.
+
+Reference: https://invent.kde.org/plasma/kdeplasma-addons/-/blob/v6.8.2/kdeds/kameleon/CMakeLists.txt
+Upstream-Status: Inappropriate [missing Rust crate dependencies in the distribution]
+Signed-off-by: Kiritake Kumi <pujingyu@iscas.ac.cn>
+---
+diff -ru a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -111,7 +111,12 @@
+     TYPE RUNTIME
+ )
+ 
+-find_package(Corrosion REQUIRED)
++find_package(Corrosion)
++set_package_properties(Corrosion PROPERTIES
++    DESCRIPTION "Rust integration for CMake"
++    PURPOSE "Required to build the QMK keyboard helper of the Kameleon module"
++    TYPE OPTIONAL
++)
+ 
+ add_definitions(
+     -DQT_DEPRECATED_WARNINGS
+diff -ru a/kdeds/kameleon/CMakeLists.txt b/kdeds/kameleon/CMakeLists.txt
+--- a/kdeds/kameleon/CMakeLists.txt
++++ b/kdeds/kameleon/CMakeLists.txt
+@@ -52,6 +52,6 @@
+                   )
+ 
+ # FreeBSD is missing dependencies to CI.
+-if(NOT CMAKE_SYSTEM_NAME MATCHES FreeBSD)
++if(NOT CMAKE_SYSTEM_NAME MATCHES FreeBSD AND Corrosion_FOUND)
+     add_subdirectory(qmk/kameleon-qmk-helper)
+ endif()
