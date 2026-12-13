@@ -86,7 +86,11 @@ check_mkinitrd()
 	  'XZ' )
 	     xz -d -c $TD/initrd | cpio -i --force-local --no-absolute-filenames 2>/dev/null ;;
 	  'ASCII' )
-	    /usr/lib/dracut/skipcpio $TD/initrd | zstd -d | cpio -i --force-local --no-absolute-filenames 2>/dev/null ;;
+	    if ! lsinitrd --unpack "$TD/initrd"; then
+	        popd >/dev/null
+	        printf "\tcheck_mkinitrd: ERR. Error while extracting initrd file.\n"
+	        return 2
+	    fi ;;
 	  'gzip' )
 	    gzip -d -c $TD/initrd | cpio -i --force-local --no-absolute-filenames 2>/dev/null ;;
           'Zstandard' )
