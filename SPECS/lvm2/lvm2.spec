@@ -5,23 +5,26 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global device_mapper_version 1.02.209
+%global device_mapper_version 1.02.218
+# Run unit tests because integration tests require root.
+%global _test_target run-unit-test
 
+%bcond tests 1
 # If we want to enable, change this to 1
 %bcond lvmdbusd 0
 %bcond lvmpolld 0
 %bcond dmfilemapd 0
 
 Name:           lvm2
-Version:        2.03.35
+Version:        2.03.44
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
 Release:        %autorelease
 Summary:        Userland logical volume management tools
-License:        LicenseRef-DMIT
+License:        GPL-2.0-only AND LGPL-2.1-only
 URL:            https://sourceware.org/lvm2
 VCS:            git:https://gitlab.com/lvmteam/lvm2.git
-#!RemoteAsset:  sha256:ebf28b3427535e2b5abd9991cd839b61622a0dbfb8c86df0f7af1f69dcaa8371
+#!RemoteAsset:  sha256:42f829927d2d459f5733fcdb38a5bf2455a8b84072193092450a9c69d6596eca
 Source0:        https://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 BuildSystem:    autotools
 
@@ -29,7 +32,7 @@ BuildOption(conf):  --with-default-dm-run-dir=%{_rundir}
 BuildOption(conf):  --with-default-run-dir=%{_rundir}/lvm
 BuildOption(conf):  --with-default-locking-dir=%{_rundir}/lock/lvm
 BuildOption(conf):  --with-default-pid-dir=%{_rundir}
-BuildOption(conf):  --with-udev-dir=%{_prefix}/lib/udev/rules.d
+BuildOption(conf):  --with-udevdir=%{_prefix}/lib/udev/rules.d
 BuildOption(conf):  --with-usrlibdir=%{_libdir}
 BuildOption(conf):  --enable-fsadm
 BuildOption(conf):  --enable-write_install
@@ -59,9 +62,9 @@ BuildRequires:  pkgconfig(libselinux)
 BuildRequires:  pkgconfig(libsepol)
 BuildRequires:  util-linux-devel
 BuildRequires:  pkgconfig(ncurses)
-BuildRequires:  pkgconfig(libedit)
 BuildRequires:  libaio
 BuildRequires:  pkgconfig(libaio)
+BuildRequires:  pkgconfig(liburing)
 BuildRequires:  pkgconfig
 BuildRequires:  kmod
 BuildRequires:  pkgconfig(systemd)
@@ -162,6 +165,7 @@ This package contains the device-mapper shared library, libdevmapper.
 %package     -n device-mapper-event
 Summary:        Device-mapper event daemon
 Version:        %{device_mapper_version}
+License:        LGPL-2.1-only
 Requires:       device-mapper = %{device_mapper_version}-%{release}
 Requires:       device-mapper-event-libs = %{device_mapper_version}-%{release}
 Requires(post): systemd-units
@@ -199,6 +203,10 @@ make install_systemd_generators DESTDIR=%{buildroot}
 make install_tmpfiles_configuration DESTDIR=%{buildroot}
 
 install -m 700 -d %{buildroot}%{_sharedstatedir}/lvm
+
+%if %{without tests}
+%check
+%endif
 
 %post
 %systemd_post blk-availability.service lvm2-monitor.service
@@ -320,6 +328,9 @@ fi
 %{_sbindir}/vgsplit
 %attr(755, -, -) %{_libexecdir}/lvresize_fs_helper
 %{_mandir}/man5/lvm.conf.5.gz
+%{_mandir}/man7/lvm-args.7.gz
+%{_mandir}/man7/lvm-categories.7.gz
+%{_mandir}/man7/lvm-index.7.gz
 %{_mandir}/man7/lvmautoactivation.7.gz
 %{_mandir}/man7/lvmcache.7.gz
 %{_mandir}/man7/lvmraid.7.gz
@@ -455,8 +466,10 @@ fi
 %{_sbindir}/dmsetup
 %{_sbindir}/blkdeactivate
 %{_sbindir}/dmstats
+%{_sbindir}/dmvdostats
 %{_mandir}/man8/dmsetup.8.gz
 %{_mandir}/man8/dmstats.8.gz
+%{_mandir}/man8/dmvdostats.8.gz
 %{_mandir}/man8/blkdeactivate.8.gz
 %if %{with dmfilemapd}
 %{_sbindir}/dmfilemapd
