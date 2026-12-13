@@ -139,8 +139,7 @@
 # All modules should be listed here.
 %bcond have_block_rbd 1
 
-# Not supported on x86_64 and riscv64
-%bcond have_block_iscsi 0
+%bcond have_block_iscsi 1
 
 # Not supported on x86_64 and riscv64
 %bcond have_block_nfs 0
