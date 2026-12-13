@@ -15,7 +15,9 @@ URL:            https://github.com/dosfstools/dosfstools
 Source:         https://github.com/%{name}/%{name}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
-Patch:          0001-Fix-vasprintf-implementation.patch
+Patch0:         0001-Fix-vasprintf-implementation.patch
+# https://github.com/dosfstools/dosfstools/commit/ae94d63c46092bf95683dd964e4c1dc5c393458e
+Patch1:         0002-fsck-fat-cluster-chain-size.patch
 
 BuildOption(conf):   --enable-compat-symlinks
 BuildOption(build):  CFLAGS="%{optflags} -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -fno-strict-aliasing"
