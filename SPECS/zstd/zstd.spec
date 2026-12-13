@@ -7,16 +7,26 @@
 
 %global _vpath_srcdir build/cmake
 %bcond pzstd 0
+%bcond tests 1
 
 Name:           zstd
-Version:        1.5.7
+Version:        1.6.0
 Release:        %autorelease
 Summary:        A fast lossless compression algorithm
-License:        BSD-3-Clause AND GPL-2.0-only
-URL:            https://github.com/facebook/zstd
-#!RemoteAsset:  sha256:37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3
-Source:         https://github.com/facebook/zstd/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Buildsystem:    cmake
+License:        BSD-3-Clause OR GPL-2.0-only
+URL:            https://github.com/meta/zstd
+#!RemoteAsset:  sha256:289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e
+Source:         https://github.com/meta/zstd/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+BuildSystem:    cmake
+
+%if %{with tests}
+# Exercise streaming and multithreaded compression without the benchmark suite.
+BuildOption(conf):  -DZSTD_BUILD_TESTS=ON
+BuildOption(conf):  -DZSTD_ZSTREAM_FLAGS="--no-big-tests;-s1;-i1"
+BuildOption(check):  -R '^zstreamtest$' --no-tests=error
+%else
+BuildOption(conf):  -DZSTD_BUILD_TESTS=OFF
+%endif
 
 BuildRequires:  cmake
 BuildRequires:  gzip
@@ -57,6 +67,10 @@ This package contains the header files for zstd library.
 %if %{with pzstd}
 install -D -m755 contrib/pzstd/pzstd %{buildroot}%{_bindir}/pzstd
 install -D -m644 programs/zstd.1 %{buildroot}%{_mandir}/man1/pzstd.1
+%endif
+
+%if %{without tests}
+%check
 %endif
 
 %files
