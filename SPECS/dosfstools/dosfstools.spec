@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 1
+
 Name:           dosfstools
 Version:        4.2
 Release:        %autorelease
@@ -25,10 +27,17 @@ BuildOption(build):  CFLAGS="%{optflags} -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS
 BuildRequires:  gcc
 BuildRequires:  autoconf
 BuildRequires:  automake
+%if %{with tests}
+BuildRequires:  xxd
+%endif
 
 %description
 The dosfstools package contains programs mkfs.fat, fsck.fat and fatlabel to
 create, check and label FAT family file systems.
+
+%if %{without tests}
+%check
+%endif
 
 %files
 %doc %{_docdir}/%{name}
