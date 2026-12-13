@@ -11,7 +11,7 @@ Summary:        A library for changing configuration files
 License:        LGPL-2.1-or-later
 URL:            https://augeas.net/
 VCS:            git:https://github.com/hercules-team/augeas
-#!RemoteAsset
+#!RemoteAsset:  sha256:368bfdd782e4b9c7163baadd621359c82b162734864b667051ff6bcb57b9edff
 Source0:        https://github.com/hercules-team/augeas/releases/download/release-%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -58,11 +58,6 @@ Requires:      %{name} = %{version}-%{release}
 Install this package if you want intelligent bash tab-completion
 for %{name}.
 
-%ifarch riscv64
-# TODO: make tests pass.
-%check
-%endif
-
 %files
 %license COPYING
 %doc AUTHORS NEWS
@@ -88,4 +83,4 @@ for %{name}.
 %{bash_completions_dir}/augtool
 
 %changelog
-%{?autochangelog}
+%autochangelog
