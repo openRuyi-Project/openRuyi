@@ -1,0 +1,133 @@
+From 3a92f75bdabca0293b744925a51381fa902f3e36 Mon Sep 17 00:00:00 2001
+From: Brian Bunker <brian@purestorage.com>
+Date: Sat, 21 Nov 2026 10:28:09 -0800
+Subject: [PATCH] iscsid: scan for new luns when the I_T nexus is
+ re-established (#558)
+
+When a target is disconnected the I_T nexus is torn down, and SAM leaves
+the initiator's cached logical unit inventory invalid across that loss.
+iscsid relogins when the target returns, but it only brings the devices
+it already had back online and rescans them for size changes, so a lun
+mapped while the path was down is never discovered. There is no periodic
+rescan, so it stays invisible until an administrator runs "iscsiadm -m
+session -R" by hand.
+
+This is common with distributed storage where not all resources are
+available at all times. For example, a volume may be created while one
+controller of an array is offline; when that controller comes back, the
+paths through it should pick the volume up. A target has no way to
+announce what changed while it was gone, because the notification would
+have needed a connection that was down, so the initiator has to go and
+look.
+
+Scan for new luns on relogin as well. Bringing existing devices back
+online and rescanning them is unconditional, as before: those devices
+may be mounted or sitting in a multipath map. Attaching luns the
+initiator has not seen before honors node.session.scan, like every other
+scan trigger, so "manual" still means the administrator scans when they
+choose.
+
+Signed-off-by: Brian Bunker <brian@purestorage.com>
+Signed-off-by: Krishna Kant <krishna.kant@purestorage.com>
+---
+ etc/iscsid.conf   |  8 ++++++--
+ usr/initiator.c   | 20 +++++++-------------
+ usr/iscsi_sysfs.h |  7 +++++++
+ 3 files changed, 20 insertions(+), 15 deletions(-)
+
+diff --git a/etc/iscsid.conf b/etc/iscsid.conf
+index 6b3beb0..a75c9d6 100644
+--- a/etc/iscsid.conf
++++ b/etc/iscsid.conf
+@@ -388,8 +388,12 @@ node.session.iscsi.FastAbort = Yes
+ 
+ # To prevent doing automatic scans that would add unwanted luns to the system,
+ # we can disable them and have sessions only do manually requested scans.
+-# Automatic scans are performed on startup, on login, and on AEN/AER reception
+-# on devices supporting it. For HW drivers, all sessions will use the value
++# Automatic scans are performed on startup, on login, on relogin after the
++# I_T nexus is re-established, and on AEN/AER reception on devices supporting
++# it. The relogin scan picks up luns mapped while a path was down. Luns
++# already attached are brought back online and rescanned on relogin whatever
++# this is set to; only attaching new ones is gated here.
++# For HW drivers, all sessions will use the value
+ # defined in the configuration file. This configuration option is independent
+ # of the scsi_mod.scan parameter. The default is auto.
+ node.session.scan = auto
+diff --git a/usr/initiator.c b/usr/initiator.c
+index 89df99b..613a47b 100644
+--- a/usr/initiator.c
++++ b/usr/initiator.c
+@@ -1039,7 +1039,7 @@ void free_initiator(void)
+ 
+ /*
+  * Attaching a lun we have not seen before honors node.session.scan at every
+- * trigger: startup, login and AEN.
++ * trigger: startup, login, relogin after nexus loss, and AEN.
+  */
+ static unsigned int session_autoscan_flag(struct iscsi_session *session)
+ {
+@@ -1107,10 +1107,7 @@ setup_full_feature_phase(iscsi_conn_t *conn)
+ 	conn->state = ISCSI_CONN_STATE_LOGGED_IN;
+ 	if (session->r_stage == R_STAGE_NO_CHANGE ||
+ 	    session->r_stage == R_STAGE_SESSION_REDIRECT) {
+-		/*
+-		 * scan host is one-time deal. We
+-		 * don't want to re-scan it on recovery.
+-		 */
++		/* first login: no nexus to restore, just scan */
+ 		if (conn->id == 0)
+ 			session_scan_host(session, session->hostno, session->id,
+ 					  c->qtask,
+@@ -1126,8 +1123,8 @@ setup_full_feature_phase(iscsi_conn_t *conn)
+ 		session->notify_qtask = NULL;
+ 
+ 		session_scan_host(session, session->hostno, session->id,
+-				  NULL, ISCSI_SCAN_ONLINE_DEVS |
+-				  ISCSI_SCAN_RESCAN_DEVS);
++				  NULL, ISCSI_SCAN_NEXUS_RESTORED |
++				  session_autoscan_flag(session));
+ 		mgmt_ipc_write_rsp(c->qtask, ISCSI_SUCCESS);
+ 		log_warning("connection%d:%d is operational after recovery "
+ 			    "(%d attempts)", session->id, conn->id,
+@@ -1773,10 +1770,7 @@ static void session_conn_process_login(void *data)
+ 
+ 	if (session->r_stage == R_STAGE_NO_CHANGE ||
+ 	    session->r_stage == R_STAGE_SESSION_REDIRECT) {
+-		/*
+-		 * scan host is one-time deal. We
+-		 * don't want to re-scan it on recovery.
+-		 */
++		/* first login: no nexus to restore, just scan */
+ 		session_scan_host(session, session->hostno, session->id,
+ 				  c->qtask, session_autoscan_flag(session));
+ 		session->notify_qtask = NULL;
+@@ -1789,8 +1783,8 @@ static void session_conn_process_login(void *data)
+ 			    session->nrec.iface.name);
+ 	} else {
+ 		session_scan_host(session, session->hostno, session->id,
+-				  NULL, ISCSI_SCAN_ONLINE_DEVS |
+-				  ISCSI_SCAN_RESCAN_DEVS);
++				  NULL, ISCSI_SCAN_NEXUS_RESTORED |
++				  session_autoscan_flag(session));
+ 		session->notify_qtask = NULL;
+ 		mgmt_ipc_write_rsp(c->qtask, ISCSI_SUCCESS);
+ 	}
+diff --git a/usr/iscsi_sysfs.h b/usr/iscsi_sysfs.h
+index c4b6273..c49c315 100644
+--- a/usr/iscsi_sysfs.h
++++ b/usr/iscsi_sysfs.h
+@@ -96,6 +96,13 @@ extern void iscsi_sysfs_get_negotiated_conn_conf(int sid,
+ #define ISCSI_SCAN_ONLINE_DEVS	0x2	/* bring the session's devices online */
+ #define ISCSI_SCAN_RESCAN_DEVS	0x4	/* rescan devices for size changes */
+ 
++/*
++ * I_T nexus regained. Restore the devices we already have whatever
++ * node.session.scan says; callers OR in ISCSI_SCAN_NEW_LUNS to re-enumerate.
++ */
++#define ISCSI_SCAN_NEXUS_RESTORED	(ISCSI_SCAN_ONLINE_DEVS | \
++					 ISCSI_SCAN_RESCAN_DEVS)
++
+ extern pid_t iscsi_sysfs_scan_host(int hostno, int sid, int async,
+ 				   unsigned int scan_flags);
+ extern int iscsi_sysfs_get_session_state(char *state, int sid);

@@ -6,11 +6,13 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 1
+
 Name:           open-iscsi
 Version:        2.1.13
 Release:        %autorelease
 Summary:        Linux iSCSI Software Initiator
-License:        GPL-2.0-or-later
+License:        GPL-2.0-only AND GPL-2.0-or-later AND LGPL-3.0-or-later
 URL:            https://github.com/open-iscsi/open-iscsi
 #!RemoteAsset:  sha256:1c3a8ad7d86e57d247a08c013f5055ef695b3a07ed760d1aea7d90b9f9011602
 Source:         https://github.com/open-iscsi/open-iscsi/archive/refs/tags/%{version}.tar.gz
@@ -44,6 +46,10 @@ BuildRequires:  pkgconfig(libsystemd)
 1001-iscsiuio-dhcpv6-vendor-option-bounds.patch
 # https://github.com/open-iscsi/open-iscsi/commit/8ab29dd92f835be82113e01cb2745362d2b141df
 1002-iscsiuio-ipv6-neighbor-discovery.patch
+# https://github.com/open-iscsi/open-iscsi/commit/a65ce4b1858c175d0351c5760015a9ab70212c93
+1003-iscsid-honor-lun-change-notifications.patch
+# https://github.com/open-iscsi/open-iscsi/commit/3a92f75bdabca0293b744925a51381fa902f3e36
+1004-iscsid-discover-new-luns-on-relogin.patch
 
 %description
 This is a transport independent implementation of RFC 3720 iSCSI.
@@ -52,6 +58,7 @@ daemon and the iscsiadm management utility.
 
 %package     -n iscsiuio
 Summary:        Linux Broadcom NetXtreme II iSCSI server helper
+License:        BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later
 Requires:       logrotate
 
 %description -n iscsiuio
@@ -60,6 +67,7 @@ to provide ARP and DHCP functionality for iSCSI offload.
 
 %package        devel
 Summary:        Development files for the iSCSI User-level Library
+License:        LGPL-3.0-or-later
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description    devel
@@ -67,6 +75,7 @@ This package contains the open-iscsi user-level library include files
 and development libraries.
 
 %install -a
+cp -p libopeniscsiusr/COPYING COPYING.LIB
 ln -sf iscsiuio %{buildroot}%{_sbindir}/brcm_iscsiuio
 (cd %{buildroot}%{_sysconfdir}; ln -sf iscsi/iscsid.conf iscsid.conf)
 touch %{buildroot}%{_sysconfdir}/iscsi/initiatorname.iscsi
@@ -95,11 +104,16 @@ fi
 %postun -n iscsiuio
 %systemd_postun_with_restart iscsiuio.service iscsiuio.socket
 
-# TODO: fix tests.
 %check
+%if %{with tests}
+# The build user needs writable database and lock directories.
+mkdir -p "$PWD/iscsi-db"
+meson configure %{_vpath_builddir} -Dlockdir="$PWD/iscsi-lock" -Ddbroot="$PWD/iscsi-db"
+%meson_test
+%endif
 
 %files
-%license COPYING
+%license COPYING COPYING.LIB
 %doc README
 %dir %{_sysconfdir}/iscsi
 %{_sysconfdir}/iscsid.conf
