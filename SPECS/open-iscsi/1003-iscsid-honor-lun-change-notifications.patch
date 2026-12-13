@@ -1,0 +1,257 @@
+From a65ce4b1858c175d0351c5760015a9ab70212c93 Mon Sep 17 00:00:00 2001
+From: Brian Bunker <brian@purestorage.com>
+Date: Tue, 6 Oct 2026 08:40:19 -0700
+Subject: [PATCH] iscsid: honor REPORT LUNS DATA HAS CHANGED again (#557)
+
+Commit 48e683c858fa ("iscsid: Rescan devices on relogin (#444)") made
+the per-device rescan and the host-wide "- - -" scan mutually exclusive:
+the scan sits in the else branch of the new rescan flag. Its intent was
+the relogin path, but the AEN handler shares session_scan_host() and was
+switched to rescan=true as well, silently disabling REPORT LUNS DATA HAS
+CHANGED (ASC/ASCQ 0x3f/0x0e).
+
+A target sending that now gets only a capacity refresh of the luns the
+initiator already has. iscsi_sysfs_rescan_device() writes to
+/sys/class/scsi_device/H:0:T:L/device/rescan, which exists only for luns
+that already have a device node, so a newly mapped lun is never found.
+Only the host scan issues a REPORT LUNS.
+
+The worst case is a target that maps its first lun to an already
+connected initiator: with no luns mapped there are no H:0:T:L entries at
+all, iscsi_sysfs_for_each_device() iterates an empty set, and the AEN
+produces no sysfs writes whatsoever. The session never drops, so nothing
+else recovers it and the lun stays invisible until an administrator runs
+"iscsiadm -m session -R" by hand.
+
+Make the three operations independent flags rather than an either/or so
+the AEN path can refresh existing devices and scan for new ones. Every
+other caller keeps its current behavior. Attaching luns the initiator
+has not seen before stays subject to node.session.scan, as it was
+before.
+
+While here, pass the sid to session_scan_host() explicitly.
+iscsi_async_session_creation() calls it with a NULL session for sessions
+the HBA firmware created, and 48e683c858fa added a session->id
+dereference below the early return that used to cover that case, so
+iscsid would crash on those transports whenever node.session.scan was
+auto.
+
+Fixes: 48e683c858fa ("iscsid: Rescan devices on relogin (#444)")
+
+Signed-off-by: Brian Bunker <brian@purestorage.com>
+Signed-off-by: Krishna Kant <krishna.kant@purestorage.com>
+---
+ usr/initiator.c   | 53 +++++++++++++++++++++++++++++++++++------------
+ usr/iscsi_sysfs.c | 10 ++++++---
+ usr/iscsi_sysfs.h |  9 +++++++-
+ usr/iscsiadm.c    |  8 +++----
+ usr/iscsid.c      |  3 ++-
+ 5 files changed, 60 insertions(+), 23 deletions(-)
+
+diff --git a/usr/initiator.c b/usr/initiator.c
+index 1b7fc95..89df99b 100644
+--- a/usr/initiator.c
++++ b/usr/initiator.c
+@@ -1037,24 +1037,39 @@ void free_initiator(void)
+ 	free_transports();
+ }
+ 
++/*
++ * Attaching a lun we have not seen before honors node.session.scan at every
++ * trigger: startup, login and AEN.
++ */
++static unsigned int session_autoscan_flag(struct iscsi_session *session)
++{
++	return idbm_session_autoscan(session) ? ISCSI_SCAN_NEW_LUNS :
++						ISCSI_SCAN_NONE;
++}
++
++/*
++ * session is NULL for sessions the HBA firmware created, which iscsid has no
++ * record of, so the sid is passed separately.
++ */
+ static void session_scan_host(struct iscsi_session *session, int hostno,
+-			      queue_task_t *qtask, bool rescan)
++			      int sid, queue_task_t *qtask,
++			      unsigned int scan_flags)
+ {
+ 	pid_t pid;
+ 
+-	if (!rescan && !idbm_session_autoscan(session)) {
++	if (scan_flags == ISCSI_SCAN_NONE) {
+ 		mgmt_ipc_write_rsp(qtask, ISCSI_SUCCESS);
+ 		return;
+ 	}
+ 
+-	pid = iscsi_sysfs_scan_host(hostno, session->id, 1, rescan);
++	pid = iscsi_sysfs_scan_host(hostno, sid, 1, scan_flags);
+ 	if (pid == 0) {
+ 		mgmt_ipc_write_rsp(qtask, ISCSI_SUCCESS);
+ 
+ 		if (session)
+ 			iscsi_sysfs_for_each_device(
+ 					&session->nrec.session.queue_depth,
+-					hostno, session->id,
++					hostno, sid,
+ 					iscsi_sysfs_set_queue_depth);
+ 		exit(0);
+ 	} else if (pid > 0) {
+@@ -1097,8 +1112,9 @@ setup_full_feature_phase(iscsi_conn_t *conn)
+ 		 * don't want to re-scan it on recovery.
+ 		 */
+ 		if (conn->id == 0)
+-			session_scan_host(session, session->hostno, c->qtask,
+-					   false);
++			session_scan_host(session, session->hostno, session->id,
++					  c->qtask,
++					  session_autoscan_flag(session));
+ 
+ 		log_warning("Connection%d:%d to [target: %s, portal: %s,%d] "
+ 			    "through [iface: %s] is operational now",
+@@ -1109,7 +1125,9 @@ setup_full_feature_phase(iscsi_conn_t *conn)
+ 	} else {
+ 		session->notify_qtask = NULL;
+ 
+-		session_scan_host(session, session->hostno, NULL, true);
++		session_scan_host(session, session->hostno, session->id,
++				  NULL, ISCSI_SCAN_ONLINE_DEVS |
++				  ISCSI_SCAN_RESCAN_DEVS);
+ 		mgmt_ipc_write_rsp(c->qtask, ISCSI_SUCCESS);
+ 		log_warning("connection%d:%d is operational after recovery "
+ 			    "(%d attempts)", session->id, conn->id,
+@@ -1260,9 +1278,14 @@ static void iscsi_recv_async_msg(iscsi_conn_t *conn, struct iscsi_hdr *hdr)
+ 			break;
+ 		}
+ 
+-		if (sshdr.asc == 0x3f && sshdr.ascq == 0x0e
+-		    && idbm_session_autoscan(session))
+-			session_scan_host(session, session->hostno, NULL, true);
++		if (sshdr.asc == 0x3f && sshdr.ascq == 0x0e)
++			/*
++			 * REPORT LUNS DATA HAS CHANGED. The nexus is
++			 * intact, so just refresh what we have.
++			 */
++			session_scan_host(session, session->hostno, session->id,
++					  NULL, ISCSI_SCAN_RESCAN_DEVS |
++					  session_autoscan_flag(session));
+ 		break;
+ 	case ISCSI_ASYNC_MSG_REQUEST_LOGOUT:
+ 		conn_warn(conn, "Target requests logout within %u seconds" , ntohs(async_hdr->param3));
+@@ -1754,7 +1777,8 @@ static void session_conn_process_login(void *data)
+ 		 * scan host is one-time deal. We
+ 		 * don't want to re-scan it on recovery.
+ 		 */
+-		session_scan_host(session, session->hostno, c->qtask, false);
++		session_scan_host(session, session->hostno, session->id,
++				  c->qtask, session_autoscan_flag(session));
+ 		session->notify_qtask = NULL;
+ 
+ 		log_warning("Connection%d:%d to [target: %s, portal: %s,%d] "
+@@ -1764,7 +1788,9 @@ static void session_conn_process_login(void *data)
+ 			    session->nrec.conn[conn->id].port,
+ 			    session->nrec.iface.name);
+ 	} else {
+-		session_scan_host(session, session->hostno, NULL, true);
++		session_scan_host(session, session->hostno, session->id,
++				  NULL, ISCSI_SCAN_ONLINE_DEVS |
++				  ISCSI_SCAN_RESCAN_DEVS);
+ 		session->notify_qtask = NULL;
+ 		mgmt_ipc_write_rsp(c->qtask, ISCSI_SUCCESS);
+ 	}
+@@ -2263,7 +2289,8 @@ static void iscsi_async_session_creation(uint32_t host_no, uint32_t sid)
+ 
+ 	log_debug(3, "session created sid %u host no %d", sid, host_no);
+ 	session_online_devs(host_no, sid);
+-	session_scan_host(NULL, host_no, NULL, false);
++	session_scan_host(NULL, host_no, sid, NULL,
++			  session_autoscan_flag(NULL));
+ }
+ 
+ static void iscsi_async_session_destruction(uint32_t host_no, uint32_t sid)
+diff --git a/usr/iscsi_sysfs.c b/usr/iscsi_sysfs.c
+index e001743..3a564b7 100644
+--- a/usr/iscsi_sysfs.c
++++ b/usr/iscsi_sysfs.c
+@@ -1979,7 +1979,8 @@ void iscsi_sysfs_rescan_device(__attribute__((unused))void *data,
+ 			strlen(write_buf));
+ }
+ 
+-pid_t iscsi_sysfs_scan_host(int hostno, int sid, int async, bool rescan)
++pid_t iscsi_sysfs_scan_host(int hostno, int sid, int async,
++			    unsigned int scan_flags)
+ {
+ 	char id[NAME_SIZE];
+ 	char *write_buf = "- - -";
+@@ -1998,14 +1999,17 @@ pid_t iscsi_sysfs_scan_host(int hostno, int sid, int async, bool rescan)
+ 		 */
+ 		set_thread_io_flusher(0);
+ 
+-		if (rescan) {
++		if (scan_flags & ISCSI_SCAN_ONLINE_DEVS)
+ 			iscsi_sysfs_for_each_device(NULL, hostno, sid,
+ 					iscsi_sysfs_set_device_online);
+ 
++		if (scan_flags & ISCSI_SCAN_RESCAN_DEVS)
+ 			/* rescan each device to pick up size changes */
+ 		        iscsi_sysfs_for_each_device(NULL, hostno, sid,
+ 						    iscsi_sysfs_rescan_device);
+-		} else {
++
++		/* last, so new luns are not rescanned right after appearing */
++		if (scan_flags & ISCSI_SCAN_NEW_LUNS) {
+ 			snprintf(id, sizeof(id), ISCSI_HOST_ID, hostno);
+ 			sysfs_set_param(id, SCSI_HOST_SUBSYS, "scan", write_buf,
+ 					strlen(write_buf));
+diff --git a/usr/iscsi_sysfs.h b/usr/iscsi_sysfs.h
+index 899ad8f..c4b6273 100644
+--- a/usr/iscsi_sysfs.h
++++ b/usr/iscsi_sysfs.h
+@@ -90,7 +90,14 @@ extern void iscsi_sysfs_get_negotiated_session_conf(int sid,
+ 				struct iscsi_session_operational_config *conf);
+ extern void iscsi_sysfs_get_negotiated_conn_conf(int sid,
+ 				struct iscsi_conn_operational_config *conf);
+-extern pid_t iscsi_sysfs_scan_host(int hostno, int sid, int async, bool rescan);
++/* iscsi_sysfs_scan_host() flags */
++#define ISCSI_SCAN_NONE		0x0	/* nothing to do */
++#define ISCSI_SCAN_NEW_LUNS	0x1	/* scan for luns we have not seen yet */
++#define ISCSI_SCAN_ONLINE_DEVS	0x2	/* bring the session's devices online */
++#define ISCSI_SCAN_RESCAN_DEVS	0x4	/* rescan devices for size changes */
++
++extern pid_t iscsi_sysfs_scan_host(int hostno, int sid, int async,
++				   unsigned int scan_flags);
+ extern int iscsi_sysfs_get_session_state(char *state, int sid);
+ extern int iscsi_sysfs_get_host_state(char *state, int host_no);
+ extern int iscsi_sysfs_get_device_state(char *state, int host_no, int target,
+diff --git a/usr/iscsiadm.c b/usr/iscsiadm.c
+index 887add5..0b77a3f 100644
+--- a/usr/iscsiadm.c
++++ b/usr/iscsiadm.c
+@@ -878,11 +878,9 @@ static int rescan_portal(void *data, struct session_info *info)
+ 		log_error("Could not rescan session sid %d.", info->sid);
+ 		return err;
+ 	}
+-	/* rescan each device to pick up size changes */
+-	iscsi_sysfs_for_each_device(NULL, host_no, info->sid,
+-				    iscsi_sysfs_rescan_device);
+-	/* now scan for new devices */
+-	iscsi_sysfs_scan_host(host_no, info->sid, 0, false);
++	/* rescan for size changes, then scan for new devices */
++	iscsi_sysfs_scan_host(host_no, info->sid, 0,
++			      ISCSI_SCAN_RESCAN_DEVS | ISCSI_SCAN_NEW_LUNS);
+ 	return 0;
+ }
+ 
+diff --git a/usr/iscsid.c b/usr/iscsid.c
+index a74f641..56161c4 100644
+--- a/usr/iscsid.c
++++ b/usr/iscsid.c
+@@ -223,7 +223,8 @@ static int sync_session(__attribute__((unused))void *data,
+ 		}
+ 
+ 		if (idbm_session_autoscan(NULL))
+-			iscsi_sysfs_scan_host(host_no, info->sid, 0, false);
++			iscsi_sysfs_scan_host(host_no, info->sid, 0,
++					      ISCSI_SCAN_NEW_LUNS);
+ 		return 0;
+ 	}
+ 
