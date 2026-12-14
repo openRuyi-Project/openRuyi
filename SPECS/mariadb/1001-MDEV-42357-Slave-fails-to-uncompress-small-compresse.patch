@@ -1,0 +1,123 @@
+From 5d20056fd2dfbe15fa4f6c66d37d464d9625dfd3 Mon Sep 17 00:00:00 2001
+From: Rabari9999 <rabarikrishramjibhai2905@gmail.com>
+Date: Sat, 21 Nov 2026 09:46:59 +0530
+Subject: [PATCH] MDEV-42357 Slave fails to uncompress small compressed row
+ events
+
+row_log_event_uncompress() rejected a compressed row event when its
+column count was larger than the event length in bytes ("width >
+src_len"). The two are different units: the column bitmap takes only
+(width + 7) / 8 bytes, so a valid event of a wide table can be shorter
+than its column count, for example a mostly-zero row of a 100-column
+table compresses to about 70 bytes. The slave IO thread then stopped
+with "Uncompress the compressed binlog failed" (error 1595). The check
+was added by MDEV-41732. mysqlbinlog was not affected, as it passes
+UINT_MAX32 as src_len.
+
+Compare the width with the bits available in the rest of the event
+instead. That rejects only widths whose bitmap cannot fit, which the
+bm_size checks that follow would reject as well, and it still keeps
+(width + 7) / 8 and 2*bm_size from overflowing.
+
+Analysis and test case by the reporter of MDEV-42357.
+---
+ .../suite/rpl/r/rpl_binlog_compress.result    | 20 ++++++++++++
+ .../suite/rpl/t/rpl_binlog_compress.test      | 31 +++++++++++++++++++
+ sql/log_event.cc                              |  7 +++--
+ 3 files changed, 55 insertions(+), 3 deletions(-)
+
+diff --git a/mysql-test/suite/rpl/r/rpl_binlog_compress.result b/mysql-test/suite/rpl/r/rpl_binlog_compress.result
+index d729611e8..fd848e344 100644
+--- a/mysql-test/suite/rpl/r/rpl_binlog_compress.result
++++ b/mysql-test/suite/rpl/r/rpl_binlog_compress.result
+@@ -69,6 +69,26 @@ pr_id	pr_page	pr_type	test
+ 146	6	six	2
+ connection master;
+ drop table t1;
++#
++# MDEV-42357 Slave IO thread fails with "Uncompress the compressed
++# binlog failed" on small compressed row events of wide tables
++#
++set binlog_format=row;
++set binlog_row_image=full;
++insert into t1 (id) values (1);
++update t1 set c1= 1 where id= 1;
++insert into t1 (id) values (2);
++delete from t1 where id= 2;
++select id, c1, c99 from t1;
++id	c1	c99
++1	1	0
++connection slave;
++connection slave;
++select id, c1, c99 from t1;
++id	c1	c99
++1	1	0
++connection master;
++drop table t1;
+ set global log_bin_compress=@old_log_bin_compress;
+ set global log_bin_compress_min_len=@old_log_bin_compress_min_len;
+ set binlog_format=@old_binlog_format;
+diff --git a/mysql-test/suite/rpl/t/rpl_binlog_compress.test b/mysql-test/suite/rpl/t/rpl_binlog_compress.test
+index ef1e45084..58af8b3ae 100644
+--- a/mysql-test/suite/rpl/t/rpl_binlog_compress.test
++++ b/mysql-test/suite/rpl/t/rpl_binlog_compress.test
+@@ -54,6 +54,37 @@ select * from t1;
+ connection master;
+ drop table t1;
+ 
++--echo #
++--echo # MDEV-42357 Slave IO thread fails with "Uncompress the compressed
++--echo # binlog failed" on small compressed row events of wide tables
++--echo #
++
++# A row event of a table with more columns than the compressed event
++# has bytes must be accepted: the column bitmap is (width+7)/8 bytes.
++set binlog_format=row;
++set binlog_row_image=full;
++--let $cols= id INT PRIMARY KEY
++--let $i= 1
++while ($i < 100)
++{
++  --let $cols= $cols, c$i BIGINT NOT NULL DEFAULT 0
++  --inc $i
++}
++--disable_query_log
++eval CREATE TABLE t1 ($cols);
++--enable_query_log
++insert into t1 (id) values (1);
++update t1 set c1= 1 where id= 1;
++insert into t1 (id) values (2);
++delete from t1 where id= 2;
++
++select id, c1, c99 from t1;
++sync_slave_with_master;
++connection slave;
++select id, c1, c99 from t1;
++connection master;
++drop table t1;
++
+ set global log_bin_compress=@old_log_bin_compress;
+ set global log_bin_compress_min_len=@old_log_bin_compress_min_len;
+ set binlog_format=@old_binlog_format;
+diff --git a/sql/log_event.cc b/sql/log_event.cc
+index 5a59bc0ae..8fb7dd6b9 100644
+--- a/sql/log_event.cc
++++ b/sql/log_event.cc
+@@ -528,10 +528,11 @@ row_log_event_uncompress(bool contain_checksum, const uchar *src, ulong src_len,
+       (type - WRITE_ROWS_COMPRESSED_EVENT_V1 + WRITE_ROWS_EVENT_V1);
+   }
+ 
+-  ulong width= (ulong)safe_net_field_length_ll((uchar **)&tmp, end - tmp);
+-  if (unlikely(!tmp || width > src_len /* overflow guard */))
++  ulonglong width= safe_net_field_length_ll((uchar **)&tmp, end - tmp);
++  /* Avoid overflow in bm_size and 2*bm_size below */
++  if (unlikely(!tmp || width > 8ULL * (ulonglong) (end - tmp)))
+     return ER_BINLOG_UNCOMPRESS_ERROR;
+-  size_t bm_size= (width + 7) / 8;
++  size_t bm_size= (size_t) ((width + 7) / 8);
+   if (type == UPDATE_ROWS_EVENT_V1 || type == UPDATE_ROWS_EVENT)
+   {
+     if (unlikely(2*bm_size >= (size_t)(end - tmp)))
+-- 
+2.53.0
+

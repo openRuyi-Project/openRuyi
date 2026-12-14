@@ -1,0 +1,226 @@
+From de3974e0ee8ab91cc032a2e4360d0e7233594a70 Mon Sep 17 00:00:00 2001
+From: Alessandro Vetere <iminelink@gmail.com>
+Date: Thu, 29 Oct 2026 12:13:22 +0100
+Subject: [PATCH] MDEV-41939 Rollback may leave a delete-marked secondary index
+ record that purge does not remove
+
+row_undo_mod_sec_is_unsafe() freezes purge_sys.view across the dereference
+of externally stored columns, and under the freeze it tests whether purge
+can see the transaction whose undo log record rebuilt the older version.
+If the view advanced between the walk and the freeze, it reported the
+secondary index entry as still needed, and the rollback delete-marked the
+entry. No undo log record refers to that entry, so purge does not remove
+it, unless a later write of the same key value reuses it.
+CHECK TABLE ... EXTENDED reports it as missing its clustered index record
+once purge_sys.end_view moves past the transaction that rolled back.
+
+When purge can see that same transaction, trx_undo_prev_version_build()
+ends the walk with no older version, and row_purge_is_unsafe() treats the
+end of the versions in the same way. Report the entry as not needed in this
+case too, so that the rollback removes it: no read view needs the rebuilt
+version, and the walk found no match among the newer versions.
+
+row_undo_mod_sec_is_unsafe_keep: a debug keyword that restores the previous
+answer, as a negative control. With
+--mysqld=--debug-dbug=+d,row_undo_mod_sec_is_unsafe_keep,
+innodb.old_blob_purgeable fails with the orphan report.
+
+innodb.old_blob_purgeable: force a purge batch after the rollback, so that
+CHECK TABLE ... EXTENDED would report the orphan regardless of purge timing.
+Use MEDIUMTEXT, because with innodb_page_size=64k the value
+REPEAT('x', @@innodb_page_size) does not fit in TEXT.
+
+innodb.old_blob_updel: wait until the rows that the test inserts first are
+purged, before the test holds a purge batch. Otherwise purge_hold_cleanup
+can hold the batch that purges the history of those rows, instead of the
+batch that the test expects. This failed under Valgrind.
+
+Assisted-by: Claude:claude-opus-5-5
+---
+ .../suite/innodb/r/old_blob_purgeable.result  | 18 ++++++++------
+ .../suite/innodb/r/old_blob_updel.result      |  1 +
+ .../suite/innodb/t/old_blob_purgeable.test    | 24 +++++++++++++------
+ mysql-test/suite/innodb/t/old_blob_updel.test |  2 ++
+ storage/innobase/row/row0umod.cc              | 24 ++++++++++++++-----
+ 5 files changed, 49 insertions(+), 20 deletions(-)
+
+diff --git a/mysql-test/suite/innodb/r/old_blob_purgeable.result b/mysql-test/suite/innodb/r/old_blob_purgeable.result
+index c6b665b55..869f75db8 100644
+--- a/mysql-test/suite/innodb/r/old_blob_purgeable.result
++++ b/mysql-test/suite/innodb/r/old_blob_purgeable.result
+@@ -10,7 +10,7 @@ SET @old_dbug= @@SESSION.debug_dbug;
+ #
+ # row_vers_impl_x_locked_purgeable: report no implicit lock.
+ #
+-CREATE TABLE t(a INT PRIMARY KEY, b TEXT, UNIQUE(b(700)))
++CREATE TABLE t(a INT PRIMARY KEY, b MEDIUMTEXT, UNIQUE(b(700)))
+ ENGINE=InnoDB STATS_PERSISTENT=0 ROW_FORMAT=DYNAMIC;
+ INSERT INTO t VALUES (1, REPEAT('x', @@innodb_page_size));
+ BEGIN;
+@@ -35,11 +35,12 @@ Table	Op	Msg_type	Msg_text
+ test.t	check	status	OK
+ DROP TABLE t;
+ #
+-# row_undo_mod_sec_is_unsafe_purgeable: report the secondary index entry
+-# as still needed, which only makes the rollback delete-mark an entry it
+-# could have removed.
++# row_undo_mod_sec_is_unsafe_purgeable: end the walk as if purge had
++# seen the writer before the walk got there, so that the rollback removes
++# the secondary index entry. Delete-marking it instead would leave an entry
++# that no undo log record refers to, which purge never removes.
+ #
+-CREATE TABLE t(a INT PRIMARY KEY, pad INT, b TEXT, UNIQUE(b(700)))
++CREATE TABLE t(a INT PRIMARY KEY, pad INT, b MEDIUMTEXT, UNIQUE(b(700)))
+ ENGINE=InnoDB STATS_PERSISTENT=0 ROW_FORMAT=DYNAMIC;
+ INSERT INTO t VALUES (1, 0, REPEAT('x', @@innodb_page_size));
+ UPDATE t SET pad = 1 WHERE a = 1;
+@@ -52,14 +53,17 @@ SET SESSION debug_dbug= @old_dbug;
+ SELECT a, pad, LEFT(b, 2) FROM t FORCE INDEX(b) WHERE b LIKE 'yy%';
+ a	pad	LEFT(b, 2)
+ 1	1	yy
++CREATE TABLE t2(a INT) ENGINE=InnoDB STATS_PERSISTENT=0;
++INSERT INTO t2 VALUES (1);
++InnoDB		0 transactions not purged
+ CHECK TABLE t EXTENDED;
+ Table	Op	Msg_type	Msg_text
+ test.t	check	status	OK
+-DROP TABLE t;
++DROP TABLE t, t2;
+ #
+ # row_check_index_purgeable: stop the walk and report nothing.
+ #
+-CREATE TABLE t(a INT PRIMARY KEY, b TEXT, UNIQUE(b(700)))
++CREATE TABLE t(a INT PRIMARY KEY, b MEDIUMTEXT, UNIQUE(b(700)))
+ ENGINE=InnoDB STATS_PERSISTENT=0 ROW_FORMAT=DYNAMIC;
+ INSERT INTO t VALUES (1, REPEAT('x', @@innodb_page_size));
+ connect  purge_control,localhost,root,,;
+diff --git a/mysql-test/suite/innodb/r/old_blob_updel.result b/mysql-test/suite/innodb/r/old_blob_updel.result
+index 68e252c86..264f375c4 100644
+--- a/mysql-test/suite/innodb/r/old_blob_updel.result
++++ b/mysql-test/suite/innodb/r/old_blob_updel.result
+@@ -12,6 +12,7 @@ INSERT INTO t VALUES (1, CONCAT('x', REPEAT('x', @@innodb_page_size)));
+ INSERT INTO t
+ SELECT 100 + seq, CONCAT('y~', LPAD(seq, 3, '0'), REPEAT('-', 800))
+ FROM seq_60_to_1;
++InnoDB		0 transactions not purged
+ SET GLOBAL innodb_monitor_reset_all='purge_del_mark_records';
+ SET GLOBAL innodb_monitor_reset_all='purge_upd_exist_or_extern_records';
+ SET GLOBAL innodb_monitor_enable='purge_del_mark_records';
+diff --git a/mysql-test/suite/innodb/t/old_blob_purgeable.test b/mysql-test/suite/innodb/t/old_blob_purgeable.test
+index aef0c3655..9230f3bc2 100644
+--- a/mysql-test/suite/innodb/t/old_blob_purgeable.test
++++ b/mysql-test/suite/innodb/t/old_blob_purgeable.test
+@@ -17,7 +17,7 @@ SET @old_dbug= @@SESSION.debug_dbug;
+ --echo # row_vers_impl_x_locked_purgeable: report no implicit lock.
+ --echo #
+ 
+-CREATE TABLE t(a INT PRIMARY KEY, b TEXT, UNIQUE(b(700)))
++CREATE TABLE t(a INT PRIMARY KEY, b MEDIUMTEXT, UNIQUE(b(700)))
+ ENGINE=InnoDB STATS_PERSISTENT=0 ROW_FORMAT=DYNAMIC;
+ INSERT INTO t VALUES (1, REPEAT('x', @@innodb_page_size));
+ 
+@@ -47,12 +47,13 @@ CHECK TABLE t EXTENDED;
+ DROP TABLE t;
+ 
+ --echo #
+---echo # row_undo_mod_sec_is_unsafe_purgeable: report the secondary index entry
+---echo # as still needed, which only makes the rollback delete-mark an entry it
+---echo # could have removed.
++--echo # row_undo_mod_sec_is_unsafe_purgeable: end the walk as if purge had
++--echo # seen the writer before the walk got there, so that the rollback removes
++--echo # the secondary index entry. Delete-marking it instead would leave an entry
++--echo # that no undo log record refers to, which purge never removes.
+ --echo #
+ 
+-CREATE TABLE t(a INT PRIMARY KEY, pad INT, b TEXT, UNIQUE(b(700)))
++CREATE TABLE t(a INT PRIMARY KEY, pad INT, b MEDIUMTEXT, UNIQUE(b(700)))
+ ENGINE=InnoDB STATS_PERSISTENT=0 ROW_FORMAT=DYNAMIC;
+ INSERT INTO t VALUES (1, 0, REPEAT('x', @@innodb_page_size));
+ # The pad update produces a version that merely inherits the reference to the
+@@ -67,14 +68,23 @@ ROLLBACK;
+ SET SESSION debug_dbug= @old_dbug;
+ 
+ SELECT a, pad, LEFT(b, 2) FROM t FORCE INDEX(b) WHERE b LIKE 'yy%';
++
++# CHECK TABLE ... EXTENDED would report such an entry as an orphan only once
++# purge_sys.end_view sees the transaction that rolled back. A purge batch for a
++# later transaction makes it so; without one, the report depends on timing.
++# Under --debug-dbug=+d,row_undo_mod_sec_is_unsafe_keep the rollback leaves the
++# entry delete-marked, and the check below reports it.
++CREATE TABLE t2(a INT) ENGINE=InnoDB STATS_PERSISTENT=0;
++INSERT INTO t2 VALUES (1);
++--source include/wait_all_purged.inc
+ CHECK TABLE t EXTENDED;
+-DROP TABLE t;
++DROP TABLE t, t2;
+ 
+ --echo #
+ --echo # row_check_index_purgeable: stop the walk and report nothing.
+ --echo #
+ 
+-CREATE TABLE t(a INT PRIMARY KEY, b TEXT, UNIQUE(b(700)))
++CREATE TABLE t(a INT PRIMARY KEY, b MEDIUMTEXT, UNIQUE(b(700)))
+ ENGINE=InnoDB STATS_PERSISTENT=0 ROW_FORMAT=DYNAMIC;
+ INSERT INTO t VALUES (1, REPEAT('x', @@innodb_page_size));
+ 
+diff --git a/mysql-test/suite/innodb/t/old_blob_updel.test b/mysql-test/suite/innodb/t/old_blob_updel.test
+index 402046618..209f37c3a 100644
+--- a/mysql-test/suite/innodb/t/old_blob_updel.test
++++ b/mysql-test/suite/innodb/t/old_blob_updel.test
+@@ -24,6 +24,8 @@ INSERT INTO t VALUES (1, CONCAT('x', REPEAT('x', @@innodb_page_size)));
+ INSERT INTO t
+ SELECT 100 + seq, CONCAT('y~', LPAD(seq, 3, '0'), REPEAT('-', 800))
+ FROM seq_60_to_1;
++# Purge the history of the above, so that the batch held below is T1's.
++--source include/wait_all_purged.inc
+ 
+ # The counters are cumulative over the lifetime of the server.
+ SET GLOBAL innodb_monitor_reset_all='purge_del_mark_records';
+diff --git a/storage/innobase/row/row0umod.cc b/storage/innobase/row/row0umod.cc
+index 190917699..ce6365d73 100644
+--- a/storage/innobase/row/row0umod.cc
++++ b/storage/innobase/row/row0umod.cc
+@@ -599,22 +599,34 @@ nochange_index:
+ 				/* Freeze purge_sys.view across the
+ 				dereference and confirm that purge cannot see
+ 				the writer of version, the oldest one this
+-				walk has applied. If it can, stop and report
+-				the secondary index entry as still needed,
+-				which is the conservative answer. Only the
+-				dereference needs the freeze: the prefixes end
+-				up copied into heap. */
++				walk has applied. If it can, no read view
++				needs prev_version, the walk found no match
++				among the newer versions, and it ends as
++				trx_undo_prev_version_build() would have ended
++				it: the secondary index entry is not needed.
++				Reporting it as needed would leave it
++				delete-marked with no undo log record that
++				lets purge remove it. Only the dereference
++				needs the freeze: the prefixes end up copied
++				into heap. */
+ 				purge_sys_t::view_guard freeze{
+ 					purge_sys_t::view_guard::VIEW};
+ 
+ 				/* row_undo_mod_sec_is_unsafe_purgeable forces
+ 				this branch, which is otherwise reached only
+ 				when the view advances between the walk
+-				starting and the freeze. */
++				starting and the freeze.
++				row_undo_mod_sec_is_unsafe_keep reports the
++				entry as needed, which is how this branch
++				behaved before. */
+ 				if (freeze.view().changes_visible(
+ 					    version_trx_id)
+ 				    || DBUG_IF(
+ 				    "row_undo_mod_sec_is_unsafe_purgeable")) {
++					if (!DBUG_IF(
++					    "row_undo_mod_sec_is_unsafe_keep")) {
++						prev_version = nullptr;
++					}
+ 					break;
+ 				}
+ 
+-- 
+2.53.0
+

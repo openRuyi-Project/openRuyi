@@ -1,0 +1,138 @@
+From 03c72a522fa7433bd5abe0a19b78fad901fe8cd6 Mon Sep 17 00:00:00 2001
+From: Thirunarayanan Balathandayuthapani <thiru@mariadb.com>
+Date: Mon, 30 Nov 2026 13:19:28 +0530
+Subject: [PATCH] MDEV-42382 ALTER IGNORE TABLE ADD PRIMARY KEY / UNIQUE
+ removes every row of a duplicate group, not just the extra rows
+
+Problem:
+========
+ALTER IGNORE TABLE ... ALGORITHM=COPY (IGNORE_UNDO mode) keeps only
+the latest insert undo log record. When an insert fails,
+row_insert_for_mysql() rolls back to savept=0 to remove that
+surviving record, assuming it belongs to the failed row.
+
+That holds for a duplicate in a secondary index, which is reported
+after the clustered index record and its undo log record were
+written. A duplicate in the clustered index is detected before any
+undo log record is written for the failed row. The surviving record
+then belongs to the previous row, and rolling it back deletes a row
+that must be kept.
+
+Solution:
+=========
+row_insert_bulk_error(): new function, ATTRIBUTE_NOINLINE
+ATTRIBUTE_COLD, which chooses the savepoint of a failed insert in
+bulk insert or IGNORE_UNDO mode. In IGNORE_UNDO mode, if the
+duplicate is in the clustered index (trx->error_info), return
+trx->undo_no, so that nothing is rolled back because the failed row
+left no undo log record. Otherwise return 0 as before.
+---
+ mysql-test/suite/innodb/r/alter_crash.result | 22 +++++++++++++++
+ mysql-test/suite/innodb/t/alter_crash.test   | 17 ++++++++++++
+ storage/innobase/row/row0mysql.cc            | 28 ++++++++++++++++++--
+ 3 files changed, 65 insertions(+), 2 deletions(-)
+
+diff --git a/mysql-test/suite/innodb/r/alter_crash.result b/mysql-test/suite/innodb/r/alter_crash.result
+index bd7dcae90..d3858fa9d 100644
+--- a/mysql-test/suite/innodb/r/alter_crash.result
++++ b/mysql-test/suite/innodb/r/alter_crash.result
+@@ -275,3 +275,25 @@ CREATE TABLE t (a INT) ENGINE=InnoDB;
+ INSERT INTO t VALUES (1),(2),(1),(2);
+ ALTER IGNORE TABLE t ADD UNIQUE(a);
+ DROP TABLE t;
++#
++# MDEV-42382 ALTER IGNORE TABLE ADD PRIMARY KEY removes every row
++# of a duplicate group, not just the extra rows
++#
++CREATE TABLE t1 (a INT NOT NULL, b CHAR(1)) ENGINE=InnoDB;
++INSERT INTO t1 VALUES (1,'x'),(2,'y'),(3,'p'),(3,'q');
++ALTER IGNORE TABLE t1 ADD PRIMARY KEY (a);
++SELECT * FROM t1 ORDER BY a;
++a	b
++1	x
++2	y
++3	p
++DROP TABLE t1;
++CREATE TABLE t1 (a INT NOT NULL, b CHAR(1)) ENGINE=InnoDB;
++INSERT INTO t1 VALUES (1,'x'),(2,'y'),(3,'p'),(3,'q');
++ALTER IGNORE TABLE t1 ADD UNIQUE KEY (a);
++SELECT * FROM t1 ORDER BY a;
++a	b
++1	x
++2	y
++3	p
++DROP TABLE t1;
+diff --git a/mysql-test/suite/innodb/t/alter_crash.test b/mysql-test/suite/innodb/t/alter_crash.test
+index c3e7d1310..6a4c0fcdd 100644
+--- a/mysql-test/suite/innodb/t/alter_crash.test
++++ b/mysql-test/suite/innodb/t/alter_crash.test
+@@ -275,3 +275,20 @@ CREATE TABLE t (a INT) ENGINE=InnoDB;
+ INSERT INTO t VALUES (1),(2),(1),(2);
+ ALTER IGNORE TABLE t ADD UNIQUE(a);
+ DROP TABLE t;
++
++--echo #
++--echo # MDEV-42382 ALTER IGNORE TABLE ADD PRIMARY KEY removes every row
++--echo # of a duplicate group, not just the extra rows
++--echo #
++CREATE TABLE t1 (a INT NOT NULL, b CHAR(1)) ENGINE=InnoDB;
++INSERT INTO t1 VALUES (1,'x'),(2,'y'),(3,'p'),(3,'q');
++ALTER IGNORE TABLE t1 ADD PRIMARY KEY (a);
++SELECT * FROM t1 ORDER BY a;
++DROP TABLE t1;
++
++# Duplicate in a unique index promoted to clustered index
++CREATE TABLE t1 (a INT NOT NULL, b CHAR(1)) ENGINE=InnoDB;
++INSERT INTO t1 VALUES (1,'x'),(2,'y'),(3,'p'),(3,'q');
++ALTER IGNORE TABLE t1 ADD UNIQUE KEY (a);
++SELECT * FROM t1 ORDER BY a;
++DROP TABLE t1;
+diff --git a/storage/innobase/row/row0mysql.cc b/storage/innobase/row/row0mysql.cc
+index b70b1d6b1..72840e6c9 100644
+--- a/storage/innobase/row/row0mysql.cc
++++ b/storage/innobase/row/row0mysql.cc
+@@ -1219,6 +1219,29 @@ static dberr_t row_mysql_get_table_error(trx_t *trx, dict_table_t *table)
+   return DB_TABLESPACE_NOT_FOUND;
+ }
+ 
++/** Determine the savepoint for rolling back a failed row insert
++in bulk insert mode or in ALTER IGNORE...ALGORITHM=COPY.
++@param trx    transaction
++@param table  table being inserted into
++@return undo log number to roll back to */
++ATTRIBUTE_NOINLINE ATTRIBUTE_COLD
++static undo_no_t row_insert_bulk_error(const trx_t *trx,
++                                       const dict_table_t *table) noexcept
++{
++  if (!(trx->bulk_insert & 2) &&
++      table->skip_alter_undo == dict_table_t::IGNORE_UNDO &&
++      trx->error_info && trx->error_info->is_clust())
++    /* In ALTER IGNORE, a duplicate in the clustered index is detected
++    before any undo log record is written for the failed row. The
++    surviving record belongs to the previous row and must be kept. */
++    return trx->undo_no;
++  /* A duplicate in a secondary index is reported after the clustered
++  index record and its undo log record were written for this row.
++  In bulk insert mode we must roll back to the start of the
++  transaction. */
++  return 0;
++}
++
+ /** Does an insert for MySQL.
+ @param[in]	mysql_rec	row in the MySQL format
+ @param[in,out]	prebuilt	prebuilt struct in MySQL handle
+@@ -1318,8 +1341,9 @@ error_exit:
+ 		static_assert(TRX_DML_BULK & 2, "");
+ 		static_assert(TRX_DDL_BULK & 2, "");
+ 		static_assert(dict_table_t::IGNORE_UNDO == 2, "");
+-		if ((trx->bulk_insert | table->skip_alter_undo) & 2) {
+-			savept = 0;
++		if (UNIV_UNLIKELY((trx->bulk_insert | table->skip_alter_undo)
++				  & 2)) {
++			savept = row_insert_bulk_error(trx, table);
+ 		}
+ 
+ 		was_lock_wait = row_mysql_handle_errors(
+-- 
+2.53.0
+
