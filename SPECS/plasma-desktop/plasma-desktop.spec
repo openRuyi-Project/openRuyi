@@ -197,6 +197,16 @@ Conflicts:      plasma-kimpanel-ibus
 Plasma Input Method Backend for SCIM (Smart Chinese/Common Input Method) support.
 %endif
 
+%package     -n sddm-breeze
+Summary:        Breeze theme for SDDM
+BuildArch:      noarch
+Requires:       sddm
+Requires:       plasma-workspace >= %{_plasma6_bugfix}
+Supplements:    (sddm and %{name})
+
+%description -n sddm-breeze
+Breeze theme for the SDDM display manager, matching the Plasma desktop.
+
 %install -a
 # Use langpacks macro to auto-split translations
 %find_lang %{name} --with-qt --all-name --with-html --generate-subpackages
@@ -321,9 +331,6 @@ Plasma Input Method Backend for SCIM (Smart Chinese/Common Input Method) support
 %{_kf6_sharedir}/locale/sr@latin/LC_SCRIPTS/kfontinst/kfontinst.js
 %{_kf6_sharedir}/kglobalaccel/org.kde.screenreader.desktop
 %{_kf6_sharedir}/kglobalaccel/org.kde.touchpadshortcuts.desktop
-%dir %{_kf6_sharedir}/sddm
-%dir %{_kf6_sharedir}/sddm/themes
-%{_kf6_sharedir}/sddm/themes/breeze/
 %{_kf6_sharedir}/solid/
 %{_kf6_iconsdir}/hicolor/*/devices/input-touchpad.*
 %{_kf6_sharedir}/kcmmouse/
@@ -344,6 +351,9 @@ Plasma Input Method Backend for SCIM (Smart Chinese/Common Input Method) support
 %files -n plasma-kimpanel-scim
 %{_libexecdir}/kimpanel-scim-panel
 %endif
+
+%files -n sddm-breeze
+%{_kf6_sharedir}/sddm/themes/breeze/
 
 %changelog
 %autochangelog
