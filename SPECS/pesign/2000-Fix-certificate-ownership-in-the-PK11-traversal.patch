@@ -1,0 +1,49 @@
+Fix certificate ownership in the PK11 traversal callbacks
+
+PK11_TraverseCertsForNicknameInSlot() lends the certificate it passes to the
+callback and releases its own reference when the traversal ends.  Both
+is_valid_cert() and is_valid_cert_without_private_key() release that
+reference as well, so when it is the last one the NSSCertificate is torn
+down and the later nssCertificateArray_Destroy() locks the destroyed
+object's NULL monitor.
+
+Stop releasing the borrowed certificate, and drop the reference the callback
+took once it has been copied into cms->cert.
+
+Reproduced with nss 3.131 and 3.135; nss 3.94 held extra references to the
+same certificate objects and masked the fault.
+
+Bug: https://github.com/rhboot/pesign/issues/143
+Upstream-Status: Submitted [https://github.com/rhboot/pesign/pull/144]
+
+diff --git a/src/cms_common.c b/src/cms_common.c
+--- a/src/cms_common.c
++++ b/src/cms_common.c
+@@ -466,7 +466,6 @@
+ 		if (cbd->cert)
+ 			CERT_DestroyCertificate(cbd->cert);
+ 		cbd->cert = CERT_DupCertificate(cert);
+-		CERT_DestroyCertificate(cert);
+ 		SECKEY_DestroyPrivateKey(privkey);
+ 		PORT_SetError(0);
+ 		return SECSuccess;
+@@ -500,11 +499,9 @@
+ 			CERT_DestroyCertificate(cbd->cert);
+ 		PORT_SetError(0);
+ 		cbd->cert = CERT_DupCertificate(cert);
+-		CERT_DestroyCertificate(cert);
+ 		return SECSuccess;
+ 	} else {
+ 		SECKEY_DestroyPrivateKey(privkey);
+-		CERT_DestroyCertificate(cert);
+ 	}
+ 	return SECFailure;
+ }
+@@ -785,6 +782,7 @@
+ 	if (status != SECSuccess || cms->cert == NULL)
+ 		cnreterr(-1, cms, "could not find certificate");
+ 
++	CERT_DestroyCertificate(cbd.cert);
+ 	return 0;
+ }
+ 
