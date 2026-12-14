@@ -1,0 +1,36 @@
+From ba844ae7ff1eff78cae0a94a565dafb329e63558 Mon Sep 17 00:00:00 2001
+From: Matthew Boyle <132790785+mcboyle@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 15:27:58 +0000
+Subject: [PATCH] numactl: guard NULL and free sysfs_read() buffer in
+ show_weighted_interleave_weights()
+
+sysfs_read() returns NULL on open/read failure or allocation error, so
+passing its return value directly to sscanf() dereferences NULL. On
+success, the 4 KiB buffer allocated by sysfs_read() was never freed,
+leaking memory for every node in the weighted interleave mask.
+
+Check weight != NULL before calling sscanf() and free(weight) afterward.
+
+Signed-off-by: Matthew Boyle <132790785+mcboyle@users.noreply.github.com>
+---
+ numactl.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/numactl.c b/numactl.c
+index afcb60e..2d2bf0d 100755
+--- a/numactl.c
++++ b/numactl.c
+@@ -165,8 +165,11 @@ static void show_weighted_interleave_weights(void)
+ 			snprintf(buf, sizeof(buf),
+ 				"/sys/kernel/mm/mempolicy/weighted_interleave/node%d", i);
+ 			weight = sysfs_read(buf);
+-			if (sscanf(weight, "%d", &w) == 1)
+-				printf(" %d", w);
++			if (weight) {
++				if (sscanf(weight, "%d", &w) == 1)
++					printf(" %d", w);
++				free(weight);
++			}
+ 		}
+ 	}
+ 	printf("\n");

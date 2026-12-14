@@ -1,0 +1,32 @@
+From 278f735ebaa911af00f6f67db3c4beb6efdbc7d3 Mon Sep 17 00:00:00 2001
+From: Andi Kleen <andi@firstfloor.org>
+Date: Tue, 30 Jun 2026 15:53:53 -0700
+Subject: [PATCH] Use constant string for snprintf in weightened code path
+
+This avoids a warning with some static checkers.
+---
+ numactl.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/numactl.c b/numactl.c
+index 15d9877..b23cd50 100755
+--- a/numactl.c
++++ b/numactl.c
+@@ -148,7 +148,6 @@ static void show_weighted_interleave_weights(void)
+ {
+ 	struct bitmask *weighted_interleave_mask;
+ 	int maxnode = numa_max_node();
+-	const char *sysfs_path = "/sys/kernel/mm/mempolicy/weighted_interleave/node%d";
+ 	char buf[64];
+ 	int i;
+ 	char *weight;
+@@ -162,7 +161,8 @@ static void show_weighted_interleave_weights(void)
+ 		if (numa_bitmask_isbitset(weighted_interleave_mask, i)) {
+ 			int w;
+ 
+-			snprintf(buf, sizeof(buf), sysfs_path, i);
++			snprintf(buf, sizeof(buf),
++				"/sys/kernel/mm/mempolicy/weighted_interleave/node%d", i);
+ 			weight = sysfs_read(buf);
+ 			if (sscanf(weight, "%d", &w) == 1)
+ 				printf(" %d", w);

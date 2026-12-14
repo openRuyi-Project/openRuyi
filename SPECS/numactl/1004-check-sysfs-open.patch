@@ -1,0 +1,30 @@
+From 6603ccc4f15129d5dba1f08e052bb324f53f5d78 Mon Sep 17 00:00:00 2001
+From: litenglong <litenglong@kylinos.cn>
+Date: Tue, 17 Nov 2026 17:41:09 +0800
+Subject: [PATCH] fix: check open() return value before read() in sysfs_read
+
+sysfs_read() called read(fd, ...) and close(fd) without verifying
+that open() succeeded. On failure, fd == -1 would be passed to both
+read() and close(), operating on an invalid file descriptor.
+
+Add an explicit fd < 0 check after open(), freeing the buffer and
+returning NULL on failure.
+---
+ sysfs.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/sysfs.c b/sysfs.c
+index 02c0375..185a45d 100644
+--- a/sysfs.c
++++ b/sysfs.c
+@@ -21,6 +21,10 @@ hidden char *sysfs_read(char *name)
+ 	if (!buf)
+ 		return NULL;
+ 	fd = open(name, O_RDONLY);
++	if (fd < 0) {
++		free(buf);
++		return NULL;
++	}
+ 	n = read(fd, buf, SYSFS_BLOCK - 1);
+ 	close(fd);
+ 	if (n <= 0) {

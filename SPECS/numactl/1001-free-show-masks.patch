@@ -1,0 +1,25 @@
+From e5d9db6dbf559790be9773f7f807726207c9a353 Mon Sep 17 00:00:00 2001
+From: Hyeonggon Yoo <hyeonggon.yoo@sk.com>
+Date: Tue, 31 Dec 2024 11:13:20 +0900
+Subject: [PATCH] nuamctl: Free bitmasks allocated in show() properly
+
+Signed-off-by: Hyeonggon Yoo <hyeonggon.yoo@sk.com>
+---
+ numactl.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/numactl.c b/numactl.c
+index 9eb52c0..db1217b 100755
+--- a/numactl.c
++++ b/numactl.c
+@@ -198,7 +198,10 @@ static void show(void)
+ 	printmask("nodebind", cpubind);
+ 	printmask("membind", membind);
+ 	printmask("preferred", preferred);
++	numa_bitmask_free(cpubind);
++	numa_bitmask_free(membind);
+ 	numa_bitmask_free(preferred);
++	numa_bitmask_free(interleave);
+ }
+ 
+ static char *fmt_mem(unsigned long long mem, char *buf)
