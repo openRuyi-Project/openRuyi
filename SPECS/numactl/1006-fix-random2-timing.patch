@@ -1,0 +1,158 @@
+From d19d0b95dc2b4b73616cb830bf2d9e7b590f2e54 Mon Sep 17 00:00:00 2001
+From: Hailiang Ma <mahailiang@uniontech.com>
+Date: Sun, 22 Nov 2026 14:03:34 +0800
+Subject: [PATCH] numademo: fix random2 timing fallthrough
+
+The RANDOM2 case fell through into the default arm, which took fresh
+timestamps immediately before they were read. Every pass therefore
+measured only the cost of two clock reads; with microsecond resolution
+that was usually zero and the reported bandwidth turned into inf.
+
+Add the missing break. Time the passes with CLOCK_MONOTONIC at
+nanosecond resolution as well, so small buffer sizes no longer collapse
+to a zero interval, and scale the bandwidth for the new unit.
+
+Fixes: https://github.com/numactl/numactl/issues/220
+
+Signed-off-by: Hailiang Ma <mahailiang@uniontech.com>
+---
+Context adjusted for the fixed-size result title in 2.0.19.
+
+diff --git a/numademo.c b/numademo.c
+--- a/numademo.c
++++ b/numademo.c
+@@ -22,7 +22,7 @@
+ #include <string.h>
+ #include <stdlib.h>
+ #include <ctype.h>
+-#include <sys/time.h>
++#include <time.h>
+ #include "numa.h"
+ #include "util.h"
+ #ifdef HAVE_STREAM_LIB
+@@ -140,9 +140,9 @@
+ 	return (void **)nodes;
+ }
+ 
+-static inline unsigned long long timerfold(struct timeval *tv)
+-{
+-	return tv->tv_sec * 1000000ULL + tv->tv_usec;
++static inline unsigned long long timerfold(struct timespec *ts)
++{
++	return ts->tv_sec * 1000000000ULL + ts->tv_nsec;
+ }
+ 
+ #define LOOPS 10
+@@ -150,7 +150,7 @@
+ static void memtest(char *name, unsigned char *mem)
+ {
+ 	long k;
+-	struct timeval start, end, res;
++	struct timespec start, end;
+ 	unsigned long long max, min, sum, r;
+ 	int i;
+ 	char title[128], result[128];
+@@ -171,7 +171,7 @@
+ #endif
+ 
+ 	max = 0;
+-	min = ~0UL;
++	min = ~0ULL;
+ 	sum = 0;
+ 
+ 	/*
+@@ -184,42 +184,42 @@
+ 		{
+ 			void **ptr;
+ 			ptr = ptrchase_init(mem);
+-			gettimeofday(&start,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &start);
+ 			while (*ptr)
+ 				ptr = (void **)*ptr;
+-			gettimeofday(&end,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &end);
+ 			/* Side effect to trick the optimizer */
+ 			*ptr = "bla";
+ 			break;
+ 		}
+ 
+ 		case MEMSET:
+-			gettimeofday(&start,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &start);
+ 			memset(mem, 0xff, msize);
+-			gettimeofday(&end,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &end);
+ 			break;
+ 
+ 		case MEMCPY:
+-			gettimeofday(&start,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &start);
+ 			memcpy(mem, mem + msize/2, msize/2);
+-			gettimeofday(&end,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &end);
+ 			factor = 2;
+ 			break;
+ 
+ 		case FORWARD:
+ 			/* simple kernel to just fetch cachelines and write them back.
+ 			   will trigger hardware prefetch */
+-			gettimeofday(&start,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &start);
+ 			for (k = 0; k < msize; k+=CACHELINESIZE)
+ 				mem[k]++;
+-			gettimeofday(&end,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &end);
+ 			break;
+ 
+ 		case BACKWARD:
+-			gettimeofday(&start,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &start);
+ 			for (k = msize-5; k > 0; k-=CACHELINESIZE)
+ 				mem[k]--;
+-			gettimeofday(&end,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &end);
+ 			break;
+ 
+ #ifdef HAVE_MT
+@@ -238,34 +238,34 @@
+ 			 * we assume (hope) that the distribution of the MT
+ 			 * is good enough to touch most.
+ 			 */
+-			gettimeofday(&start,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &start);
+ 			for (k = 0; k < max; k++) {
+ 				unsigned idx = mt_random() & mask;
+ 				if (idx >= max)
+ 					idx -= max;
+ 				m[idx]++;
+ 			}
+-			gettimeofday(&end,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &end);
++			break;
+ 		}
+ 
+ #endif
+ 		default:
+-			gettimeofday(&start,NULL);
+-			gettimeofday(&end,NULL);
++			clock_gettime(CLOCK_MONOTONIC, &start);
++			clock_gettime(CLOCK_MONOTONIC, &end);
+ 			break;
+ 		}
+ 
+ 		if (!i)
+ 			continue;  /* don't count allocation pass */
+ 
+-		timersub(&end, &start, &res);
+-		r = timerfold(&res);
++		r = timerfold(&end) - timerfold(&start);
+ 		if (r > max) max = r;
+ 		if (r < min) min = r;
+ 		sum += r;
+ 	}
+ 	sprintf(title, "%s%s%s", name, delim, testname[thistest]);
+-#define H(t) (((double)msize/factor) / ((double)t))
++#define H(t) (((double)msize/factor * 1000.0) / ((double)t))
+ #define D3 delim,delim,delim
+ 	sprintf(result, "Avg%s%.2f%sMB/s%sMax%s%.2f%sMB/s%sMin%s%.2f%sMB/s",
+ 		delim,

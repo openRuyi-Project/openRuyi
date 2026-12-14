@@ -33,6 +33,8 @@ BuildRequires:  make
 1004-check-sysfs-open.patch
 # https://github.com/numactl/numactl/commit/ba844ae7ff1eff78cae0a94a565dafb329e63558
 1005-check-weight-read.patch
+# https://github.com/numactl/numactl/commit/d19d0b95dc2b4b73616cb830bf2d9e7b590f2e54
+1006-fix-random2-timing.patch
 
 %description
 Simple NUMA policy support. It consists of a numactl program to run
