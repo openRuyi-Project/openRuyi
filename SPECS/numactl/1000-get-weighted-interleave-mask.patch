@@ -1,0 +1,102 @@
+From c371fd39e539a2c8068e5fb6a7fe8b92fd4edbc9 Mon Sep 17 00:00:00 2001
+From: Hyeonggon Yoo <hyeonggon.yoo@sk.com>
+Date: Tue, 31 Dec 2024 09:52:47 +0900
+Subject: [PATCH] Add numa_get_weighted_interleave_mask() API
+
+Implement numa_get_weighted_interleave_mask() and document it
+in the man page. Also, add missing description for
+numa_set_weighted_interleave_mask() as well.
+
+Signed-off-by: Hyeonggon Yoo <hyeonggon.yoo@sk.com>
+---
+Adjusted context for 2.0.19 without the weighted allocation APIs.
+
+diff --git a/libnuma.c b/libnuma.c
+--- a/libnuma.c
++++ b/libnuma.c
+@@ -1082,6 +1082,21 @@
+ 	return bmp;
+ }
+ 
++struct bitmask *
++numa_get_weighted_interleave_mask(void)
++{
++	int oldpolicy = 0;
++	struct bitmask *bmp;
++
++	bmp = numa_allocate_nodemask();
++	if (!bmp)
++		return NULL;
++	getpol(&oldpolicy, bmp);
++	if (oldpolicy != MPOL_WEIGHTED_INTERLEAVE)
++		copy_bitmask_to_bitmask(numa_no_nodes_ptr, bmp);
++	return bmp;
++}
++
+ /* (undocumented) */
+ int numa_get_interleave_node(void)
+ {
+diff --git a/numa.3 b/numa.3
+--- a/numa.3
++++ b/numa.3
+@@ -84,6 +84,10 @@
+ .br
+ .BI "void numa_interleave_memory(void *" start ", size_t " size ", struct bitmask *" nodemask );
+ .br
++.B struct bitmask *numa_get_weighted_interleave_mask(void);
++.br
++.BI "void numa_set_weighted_interleave_mask(struct bitmask *" nodemask );
++.br
+ .BI "void numa_bind(struct bitmask *" nodemask );
+ .br
+ .BI "void numa_set_localalloc(void);
+@@ -504,6 +508,25 @@
+ .\" .BR numa_alloc_interleaved ()
+ .\" or
+ .\" .BR numa_alloc_interleaved_subset ().
++
++.BR numa_get_weighted_interleave_mask ()
++returns the current weighted interleave mask if the task's memory
++allocation policy is weighted interleaving.
++Otherwise, this function returns an empty mask.
++
++.BR numa_set_weighted_interleave_mask ()
++sets the memory weighted interleave mask for the current task to
++.IR nodemask .
++All new memory allocations
++are weighted-interleaved over all nodes in the weighted interleave mask,
++according to the weights in
++.I /sys/kernel/mm/mempolicy/weighted_interleave/node*.
++Interleaving can be turned off again by passing an empty mask
++.RI ( numa_no_nodes ) .
++The weighted interleaving only occurs on the actual page fault that puts a
++new page into the current address space. It is also only a hint: the kernel
++will fall back to other nodes if no memory is available on the weighted
++interleave target.
+ 
+ .BR numa_interleave_memory ()
+ interleaves
+diff --git a/numa.h b/numa.h
+--- a/numa.h
++++ b/numa.h
+@@ -178,6 +178,9 @@
+ /* Return the current interleaving mask */
+ struct bitmask *numa_get_interleave_mask(void);
+ 
++/* Return the current weighted interleaving mask */
++struct bitmask *numa_get_weighted_interleave_mask(void);
++
+ /* allocate a bitmask big enough for all nodes */
+ struct bitmask *numa_allocate_nodemask(void);
+ 
+diff --git a/versions.ldscript b/versions.ldscript
+--- a/versions.ldscript
++++ b/versions.ldscript
+@@ -176,6 +176,7 @@
+ libnuma_2.1{
+   global:
+     numa_set_weighted_interleave_mask;
++    numa_get_weighted_interleave_mask;
+   local:
+     *;
+ } libnuma_1.7;

@@ -1,0 +1,170 @@
+From 548e9ea464d63ea08e97191db14ba61238e807e6 Mon Sep 17 00:00:00 2001
+From: Hyeonggon Yoo <hyeonggon.yoo@sk.com>
+Date: Tue, 31 Dec 2024 11:01:09 +0900
+Subject: [PATCH] numactl: Add --show option support for
+ MPOL_WEIGHTED_INTERLEAVE
+
+Currently, numactl does not properly support MPOL_WEIGHTED_INTERLEAVE:
+
+  $ ./numactl --weighted-interleave=0,2,3 ./numactl --show
+  policy: [6]
+  preferred node: physcpubind: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+  cpubind: 0
+  nodebind: 0
+  membind: 0 2 3
+  preferred: 0 2 3
+
+Compared to what numactl --show shows for MPOL_INTERLEAVE:
+
+  $ ./numactl --interleave=0,2,3 ./numactl --show
+  policy: interleave
+  preferred node: 0 (interleave next)
+  interleavemask: 0 2 3
+  interleavenode: 0
+  physcpubind: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+  cpubind: 0
+  nodebind: 0
+  membind: 0 2 3
+  preferred: 0 2 3
+
+It does not show policy name, preferred node, interleavemask,
+and interleavenode properly for MPOL_WEIGHTED_INTERLEAVE.
+Properly support the above fields for MPOL_WEIGHTED_INTERLEAVE.
+In addition to that, add 'interleaveweights' field to show users
+the weights specified in
+/sys/kernel/mm/mempolicy/weighted_interleave/node*.
+
+After this patch, the output looks like this:
+
+  $ ./numactl --weighted-interleave=0,2,3 ./numactl --show
+  policy: weighted-interleave
+  preferred node: 2 (interleave next)
+  interleavemask: 0 2 3
+  interleaveweights: 1 1 1
+  interleavenode: 2
+  physcpubind: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+  cpubind: 0
+  nodebind: 0
+  membind: 0 2 3
+  preferred: 0 2 3
+
+Signed-off-by: Hyeonggon Yoo <hyeonggon.yoo@sk.com>
+Signed-off-by: Honggyu Kim <honggyu.kim@sk.com>
+---
+ Makefile.am |  2 +-
+ numactl.c   | 38 +++++++++++++++++++++++++++++++++++++-
+ util.c      |  2 +-
+ 3 files changed, 39 insertions(+), 3 deletions(-)
+
+diff --git a/Makefile.am b/Makefile.am
+index da01d27..d86ce7e 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -16,7 +16,7 @@ dist_man_MANS = move_pages.2 numa.3 numactl.8 numastat.8 migratepages.8 migspeed
+ 
+ EXTRA_DIST = README.md INSTALL.md LICENSE.GPL2 LICENSE.LGPL2.1
+ 
+-numactl_SOURCES = numactl.c util.c shm.c shm.h VERSION
++numactl_SOURCES = numactl.c util.c sysfs.c shm.c shm.h VERSION
+ numactl_LDADD = libnuma.la
+ numactl_CFLAGS = $(AM_CFLAGS) -DVERSION=\"$(shell cat ${srcdir}/VERSION)\"
+ 
+diff --git a/numactl.c b/numactl.c
+index db1217b..15d9877 100755
+--- a/numactl.c
++++ b/numactl.c
+@@ -28,6 +28,7 @@
+ #include "numaint.h"
+ #include "util.h"
+ #include "shm.h"
++#include "sysfs.h"
+ 
+ #define CPUSET 0
+ #define ALL 1
+@@ -143,9 +144,37 @@ static void show_physcpubind(void)
+ 	}
+ }
+ 
++static void show_weighted_interleave_weights(void)
++{
++	struct bitmask *weighted_interleave_mask;
++	int maxnode = numa_max_node();
++	const char *sysfs_path = "/sys/kernel/mm/mempolicy/weighted_interleave/node%d";
++	char buf[64];
++	int i;
++	char *weight;
++
++	weighted_interleave_mask = numa_get_weighted_interleave_mask();
++	if (!weighted_interleave_mask)
++		return;
++
++	printf("interleaveweights:");
++	for (i = 0; i <= maxnode; i++) {
++		if (numa_bitmask_isbitset(weighted_interleave_mask, i)) {
++			int w;
++
++			snprintf(buf, sizeof(buf), sysfs_path, i);
++			weight = sysfs_read(buf);
++			if (sscanf(weight, "%d", &w) == 1)
++				printf(" %d", w);
++		}
++	}
++	printf("\n");
++	numa_bitmask_free(weighted_interleave_mask);
++}
++
+ static void show(void)
+ {
+-	struct bitmask *membind, *interleave, *cpubind, *preferred;
++	struct bitmask *membind, *interleave, *cpubind, *preferred, *weighted_interleave;
+ 	unsigned long cur;
+ 	int policy;
+ 
+@@ -159,6 +188,7 @@ static void show(void)
+ 
+ 	preferred = numa_preferred_many();
+ 	interleave = numa_get_interleave_mask();
++	weighted_interleave = numa_get_weighted_interleave_mask();
+ 	membind = numa_get_membind();
+ 	cur = numa_get_interleave_node();
+ 
+@@ -180,6 +210,7 @@ static void show(void)
+ 		printf("current\n");
+ 		break;
+ 	case MPOL_INTERLEAVE:
++	case MPOL_WEIGHTED_INTERLEAVE:
+ 		printf("%ld (interleave next)\n",cur);
+ 		break;
+ 	case MPOL_BIND:
+@@ -192,6 +223,10 @@ static void show(void)
+ 	if (policy == MPOL_INTERLEAVE) {
+ 		printmask("interleavemask", interleave);
+ 		printf("interleavenode: %ld\n", cur);
++	} else if (policy == MPOL_WEIGHTED_INTERLEAVE) {
++		printmask("interleavemask", weighted_interleave);
++		show_weighted_interleave_weights();
++		printf("interleavenode: %ld\n", cur);
+ 	}
+ 	show_physcpubind();
+ 	printmask("cpubind", cpubind);  // for compatibility
+@@ -202,6 +237,7 @@ static void show(void)
+ 	numa_bitmask_free(membind);
+ 	numa_bitmask_free(preferred);
+ 	numa_bitmask_free(interleave);
++	numa_bitmask_free(weighted_interleave);
+ }
+ 
+ static char *fmt_mem(unsigned long long mem, char *buf)
+diff --git a/util.c b/util.c
+index 627744e..2c42284 100644
+--- a/util.c
++++ b/util.c
+@@ -96,7 +96,7 @@ static struct policy {
+ 	{ NULL },
+ };
+ 
+-static char *policy_names[] = { "default", "preferred", "bind", "interleave", "local", "preferred-many" };
++static char *policy_names[] = { "default", "preferred", "bind", "interleave", "local", "preferred-many", "weighted-interleave" };
+ 
+ char *policy_name(int policy)
+ {
