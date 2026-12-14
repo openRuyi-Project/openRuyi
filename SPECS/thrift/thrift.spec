@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           thrift
-Version:        0.22.0
+Version:        0.25.0
 Release:        %autorelease
 Summary:        Software framework for scalable cross-language services development
 License:        Apache-2.0
 URL:            https://thrift.apache.org
 VCS:            git:https://github.com/apache/thrift
-#!RemoteAsset:  sha256:c4649c5879dd56c88f1e7a1c03e0fbfcc3b2a2872fb81616bffba5aa8a225a37
+#!RemoteAsset:  sha256:f6aa5fadd01320e17c73e0c1f3b22c858bd235fe5214a5dd9cd5c830822c4529
 Source0:        https://github.com/apache/thrift/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
