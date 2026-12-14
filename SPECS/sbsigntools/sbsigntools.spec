@@ -18,6 +18,11 @@ Source0:        https://git.kernel.org/pub/scm/linux/kernel/git/jejb/sbsigntools
 Source1:        https://github.com/rustyrussell/ccan/archive/b1f28e17227f2320d07fe052a8a48942fe17caa5.tar.gz
 BuildSystem:    autotools
 
+# OpenSSL 4 removed the ENGINE API. Build without it and load keys through
+# providers instead.
+# https://git.kernel.org/pub/scm/linux/kernel/git/jejb/sbsigntools.git/commit/?h=next&id=53922bc1b084922a7434f634ca4a0715a12f65cc
+Patch1000:      1000-Add-support-for-openssl-3-providers-and-building-wit.patch
+
 # Fix the following compile-time errors
 # [   13s] gcc -Wall -Wextra --std=gnu99 -DOPENSSL_API_COMPAT=0x10100000L -I../lib/ccan/ -Werror -O2 -g -fno-omit-frame-pointer -pipe -flto=auto -ffat-lto-objects -funwind-tables -fasynchronous-unwind-tables -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fstack-clash-protection -Wformat -Werror=format-security  -Wl,-z,relro,-z,now,-z,noexecstack -o sbkeysync sbkeysync-sbkeysync.o sbkeysync-idc.o sbkeysync-image.o sbkeysync-fileio.o  ../lib/ccan/libccan.a -lcrypto -luuid
 # [   13s] In function ‘_talloc_set_name_const’,
