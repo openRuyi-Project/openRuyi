@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           capnproto
-Version:        1.5.0
+Version:        1.6.1
 Release:        %autorelease
 Summary:        Data interchange format and capability-based RPC system
 License:        MIT
 URL:            https://capnproto.org/
 VCS:            git:https://github.com/capnproto/capnproto.git
-#!RemoteAsset:  sha256:77dbc13ca82d9c87ddb4581dd49559d45b63096433d3dadea08b7f31b360a5ba
+#!RemoteAsset:  sha256:7df1c88ff3923b90355186751f6cbe0a4720965229c86602ab2dc24dd0e7ac50
 Source0:        https://capnproto.org/capnproto-c++-%{version}.tar.gz
 BuildSystem:    autotools
 
