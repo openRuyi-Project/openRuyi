@@ -33,9 +33,9 @@ Summary:        Network exploration tool and security scanner
 License:        LicenseRef-GPL-2.0-with-Nmap-Exception
 URL:            https://nmap.org
 VCS:            git:https://github.com/nmap/nmap
-#!RemoteAsset
+#!RemoteAsset:  sha256:a5479f2f8a6b0b2516767d2f7189c386c1dc858d997167d7ec5cfc798c7571a1
 Source0:        https://nmap.org/dist/%{name}-%{version}.tar.bz2
-#!RemoteAsset
+#!RemoteAsset:  sha256:114910e8384d90115544f6eef73d7541eaf91faefa48d213cdada6ea6dec87f8
 Source1:        https://nmap.org/dist/sigs/%{name}-%{version}.tar.bz2.asc
 BuildSystem:    autotools
 
@@ -81,6 +81,10 @@ nmap-pcre2.patch
 nmap-ems-ssl-enum-ciphers.patch
 # Fix build with libpcap 1.10.5
 nmap-libpcap.patch
+# Fix build with OpenSSL 4, from Fedora. The upstream fix is only available
+# under the NPSL, so it cannot be used with 7.92.
+# https://src.fedoraproject.org/rpms/nmap/blob/rawhide/f/nmap-openssl4.patch
+2000-Fix-OpenSSL-4.0-compatibility.patch
 
 %description
 Nmap ("Network Mapper") is a utility for network exploration or security
@@ -125,4 +129,4 @@ ln -s ncat %{buildroot}%{_bindir}/nc
 %{_mandir}/man1/*.1.gz
 
 %changelog
-%{?autochangelog}
+%autochangelog
