@@ -5,16 +5,20 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# CPAN developer release
+%global cpan_version 1.97_01
+
 Name:           perl-Net-SSLeay
-Version:        1.96
+Version:        1.97~01
 Release:        %autorelease
 Summary:        Perl bindings for OpenSSL and LibreSSL
 License:        Artistic-2.0
 URL:            https://metacpan.org/dist/Net-SSLeay
-#!RemoteAsset:  sha256:ab213691685fb2a576c669cbc8d9266f8165a31563ad15b7c4030b94adfc0753
-Source0:        https://www.cpan.org/authors/id/C/CH/CHRISN/Net-SSLeay-%{version}.tar.gz
+#!RemoteAsset:  sha256:1b6463d0a5b736ecda393310c5e4bd05508314937117b7f49b4c90ecf1a46cde
+Source0:        https://www.cpan.org/authors/id/C/CH/CHRISN/Net-SSLeay-%{cpan_version}.tar.gz
 BuildSystem:    perlmaker
 
+BuildOption(prep):  -n Net-SSLeay-%{cpan_version}
 BuildOption(build):  INSTALLDIRS=vendor OPTIMIZE="%{optflags}"
 
 BuildRequires:  make
