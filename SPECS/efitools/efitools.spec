@@ -25,6 +25,9 @@ Patch2000:      2000-fix-build-error.diff
 
 # binutils >= 2.46 requires --output-target instead of --target when converting between different target formats
 Patch2001:      2001-fix-build-error-with-binutils-2.46.patch
+# OpenSSL 4 removed the ENGINE API, so drop the options that depend on it.
+# https://src.fedoraproject.org/rpms/efitools/blob/rawhide/f/drop-engine-options.patch
+Patch2002:      2002-Drop-engine-options.patch
 
 BuildOption(build):  LD=ld.bfd
 BuildOption(install):  DESTDIR=%{buildroot}
