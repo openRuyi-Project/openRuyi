@@ -1,0 +1,60 @@
+From c4414b3018181fb646567171a3b7b988123e1dfc Mon Sep 17 00:00:00 2001
+From: Nathan Moin Vaziri <nathan@nathanm.com>
+Date: Fri, 10 Jul 2026 10:59:51 -0700
+Subject: [PATCH] Use alignment-safe reads in RVV chunkmemset
+
+CHUNK_MEMSET_RVV_IMPL read the broadcast value through a plain pointer
+cast, but "from" can be at any byte offset in the output window, so the
+read may be misaligned. Read the value with zng_memread_* like every
+other chunkset implementation. Targets with fast unaligned loads
+generate identical code; strict-align targets now get byte-wise loads
+instead of a wide load that may trap.
+
+Fixes #1670
+
+Assisted-By: Claude Fable 5 <noreply@anthropic.com>
+
+[openRuyi: Adapt to the single-argument macro in 2.3.3.]
+---
+--- a/arch/riscv/chunkset_rvv.c
++++ b/arch/riscv/chunkset_rvv.c
+@@ -5,6 +5,7 @@
+  */
+ #include <riscv_vector.h>
+ #include "zbuild.h"
++#include "zmemory.h"
+ 
+ /*
+  * RISC-V glibc would enable RVV optimized memcpy at runtime by IFUNC,
+@@ -16,10 +17,10 @@
+ #define HAVE_CHUNKMEMSET_4
+ #define HAVE_CHUNKMEMSET_8
+ 
+-#define CHUNK_MEMSET_RVV_IMPL(elen)                                     \
++#define CHUNK_MEMSET_RVV_IMPL(v, elen)                                  \
+ do {                                                                    \
+     size_t vl, len = CHUNK_SIZE / sizeof(uint##elen##_t);               \
+-    uint##elen##_t val = *(uint##elen##_t*)from;                        \
++    uint##elen##_t val = (v);                                           \
+     uint##elen##_t* chunk_p = (uint##elen##_t*)chunk;                   \
+     do {                                                                \
+         vl = __riscv_vsetvl_e##elen##m4(len);                           \
+@@ -35,15 +36,15 @@
+ } chunk_t;
+ 
+ static inline void chunkmemset_2(uint8_t *from, chunk_t *chunk) {
+-    CHUNK_MEMSET_RVV_IMPL(16);
++    CHUNK_MEMSET_RVV_IMPL(zng_memread_2(from), 16);
+ }
+ 
+ static inline void chunkmemset_4(uint8_t *from, chunk_t *chunk) {
+-    CHUNK_MEMSET_RVV_IMPL(32);
++    CHUNK_MEMSET_RVV_IMPL(zng_memread_4(from), 32);
+ }
+ 
+ static inline void chunkmemset_8(uint8_t *from, chunk_t *chunk) {
+-    CHUNK_MEMSET_RVV_IMPL(64);
++    CHUNK_MEMSET_RVV_IMPL(zng_memread_8(from), 64);
+ }
+ 
+ static inline void loadchunk(uint8_t const *s, chunk_t *chunk) {
