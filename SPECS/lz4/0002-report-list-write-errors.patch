@@ -1,0 +1,23 @@
+From afebcee2c09c453951237f04f03475f53cf95de6 Mon Sep 17 00:00:00 2001
+From: Lee Sang Gyu <andy53295774@gmail.com>
+Date: Wed, 25 Nov 2026 07:05:07 +0900
+Subject: [PATCH] cli: report list output write failures
+
+---
+ programs/lz4io.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/programs/lz4io.c b/programs/lz4io.c
+index 9a79f32a7..df29c2590 100644
+--- a/programs/lz4io.c
++++ b/programs/lz4io.c
+@@ -3464,5 +3464,9 @@ int LZ4IO_displayCompressedFilesInfo(const char** inFileNames, size_t ifnIdx)
+         }   }  /* if (g_displayLevel < 3) */
+     }  /* for (; idx < ifnIdx; idx++) */
+ 
++    if (fflush(stdout) != 0 || ferror(stdout)) {
++        DISPLAYLEVEL(1, "Write error : cannot write file information\n");
++        return 1;
++    }
+     return result;
+ }

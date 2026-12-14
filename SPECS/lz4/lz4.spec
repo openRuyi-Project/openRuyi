@@ -5,23 +5,29 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+# Keep the target CPU flags when make rebuilds the CLI during installation.
+%global lz4_flags CFLAGS="%{build_cflags}" LDFLAGS="%{build_ldflags}"
+
 Name:           lz4
-Version:        1.10.0
+Version:        1.11.1
 Release:        %autorelease
 Summary:        Hash-based Predictive Lempel–Ziv compressor
 License:        BSD-2-Clause AND GPL-2.0-or-later
 URL:            https://lz4.github.io/lz4/
 VCS:            git:https://github.com/lz4/lz4
-#!RemoteAsset:  sha256:537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b
+#!RemoteAsset:  sha256:683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7
 Source:         https://github.com/lz4/lz4/releases/download/v%{version}/lz4-%{version}.tar.gz
 BuildSystem:    autotools
 
 Patch0:         lz4-export.diff
-# Submitted to upstream: https://github.com/lz4/lz4/pull/1739
-Patch1:         Enable-LZ4_FAST_DEC_LOOP-for-RISC-V.patch
+# https://github.com/lz4/lz4/commit/48ec72d712061a4710698fb2a7be59bd4697eb80
+Patch1:         0001-fail-on-multiple-errors.patch
+# https://github.com/lz4/lz4/commit/afebcee2c09c453951237f04f03475f53cf95de6
+Patch2:         0002-report-list-write-errors.patch
 
-BuildOption(build):  PREFIX=%{_prefix}
-BuildOption(install):  PREFIX=%{_prefix} LIBDIR=%{_libdir}
+BuildOption(build):  PREFIX=%{_prefix} %{lz4_flags}
+BuildOption(install):  PREFIX=%{_prefix} LIBDIR=%{_libdir} %{lz4_flags}
+BuildOption(check):  %{lz4_flags}
 
 BuildRequires:  pkgconfig
 BuildRequires:  make
@@ -50,6 +56,7 @@ applications that want to make use of liblz4.
 
 %package        static
 Summary:        Static version of %{name} library
+License:        BSD-2-Clause
 Requires:       %{name}-devel = %{version}-%{release}
 
 %description    static
@@ -59,6 +66,7 @@ Static library for the %{name} library
 %conf
 
 %files
+%license lib/LICENSE programs/COPYING
 %_bindir/lz4*
 %_bindir/unlz4
 %_mandir/man1/*.1*
