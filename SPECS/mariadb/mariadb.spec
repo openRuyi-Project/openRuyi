@@ -22,13 +22,13 @@
 %define srcdir %{_builddir}/%{name}-%{version}
 
 Name:           mariadb
-Version:        11.8.6
+Version:        11.8.10
 Release:        %autorelease
 Summary:        Server part of MariaDB
 License:        GPL-2.0-only
 URL:            https://www.mariadb.org
 VCS:            git:https://github.com/MariaDB/server.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:77d62a86477d5b836da960f5228eb4e13458692ab775f2ad95d55fd4a4d3b117
 Source:         https://archive.mariadb.org/%{name}-%{version}/source/%{name}-%{version}.tar.gz
 Source1:        mysql-user.sysusers
 Source2:        my.ini
@@ -38,8 +38,6 @@ Source5:        mysql-systemd-helper
 Source6:        mariadb@.service.in
 Source7:        mariadb.tmpfiles
 BuildSystem:    cmake
-
-Patch0:         fix-pamdir.patch
 
 BuildOption(conf):  -DWITH_SSL=system
 BuildOption(conf):  -DENABLED_PROFILING=ON
@@ -120,6 +118,17 @@ Requires:       perl
 # myrocks_hotbackup needs MySQLdb - if we want to use it under python3, we need python3-mysqlclient
 # Requires:       python3-mysqlclient
 
+%patchlist
+# Backports of upstream fixes for bugs that affect 11.8.10. They are on the
+# 11.8 branch and will be in 11.8.11.
+# https://github.com/MariaDB/server/commit/de3974e0ee8ab91cc032a2e4360d0e7233594a70
+1000-MDEV-41939-Rollback-may-leave-a-delete-marked-second.patch
+# https://github.com/MariaDB/server/commit/5d20056fd2dfbe15fa4f6c66d37d464d9625dfd3
+1001-MDEV-42357-Slave-fails-to-uncompress-small-compresse.patch
+# https://github.com/MariaDB/server/commit/03c72a522fa7433bd5abe0a19b78fad901fe8cd6
+1002-MDEV-42382-ALTER-IGNORE-TABLE-ADD-PRIMARY-KEY-UNIQUE.patch
+# Install the PAM module under the install prefix
+fix-pamdir.patch
 
 %description
 MariaDB is an open-source, multi-threaded, relational database management
@@ -337,16 +346,15 @@ rm %{buildroot}%{_mandir}/man1/mytop.1*
 rm -r %{buildroot}%{_includedir}/mysql
 # Devel man pages
 rm -rf %{buildroot}%{_mandir}/man3/*
-
-# Rename the wsrep README so it corresponds with the other README names
-cp %{srcdir}/Docs/README-wsrep %{srcdir}/Docs/README.wsrep
+# CMake files for external plugins, unusable without the headers removed above
+rm -r %{buildroot}%{_datadir}/cmake/mariadb-plugin
 
 # Generate various filelists (binaries and manpages)
 # mariadb.files
 filelist mariabackup mariadb-backup mbstream innochecksum mariadb-service-convert my_print_defaults myisam_ftdump myisamchk myisamlog myisampack mysql_fix_extensions mariadb-fix-extensions mysql_install_db mariadb-install-db mysql_secure_installation mariadb-secure-installation mysql_upgrade mariadb-upgrade mysqld mariadbd mysqld_multi mariadbd-multi mysqld_safe mariadbd-safe mysqlbinlog mariadb-binlog mysqldumpslow mariadb-dumpslow resolve_stack_dump resolveip {m,}aria_chk {m,}aria_dump_log {m,}aria_ftdump {m,}aria_pack {m,}aria_read_log tokuft_logprint tokuft_logdump tokuftdump mysql_ldb mariadb-ldb sst_dump myrocks_hotbackup >mariadb.files
 
 # mariadb-client.files
-filelist mysql mariadb mysqladmin mariadb-admin mysqlcheck mariadb-check mysqldump mariadb-dump mysqlimport mariadb-import mysqlshow mariadb-show mysql_config_editor mysqld_safe_helper mariadbd-safe-helper >mariadb-client.files
+filelist mysql mariadb mysqladmin mariadb-admin mysqlcheck mariadb-check mysqldump mariadb-dump mysqlimport mariadb-import mysqlshow mariadb-show mysql_config_editor mysqld_safe_helper mariadbd-safe-helper mariadb-migrate-config-file >mariadb-client.files
 
 # Mysql has configuration file in _bindir
 if [ -f %{srcdir}/scripts/mysqlaccess.conf ] ; then
@@ -533,6 +541,8 @@ chmod 4755 %{_libdir}/mysql/plugin/auth_pam_tool_dir/auth_pam_tool 2>/dev/null |
 %{_datadir}/%{name}/mini-benchmark
 
 %files test -f mariadb-test.files
+%dir %{_libdir}/mysql/plugin/test_pam_modules
+%{_libdir}/mysql/plugin/test_pam_modules/pam_mariadb_mtr.so
 %{_bindir}/test-connect-t
 %{_mandir}/man1/my_safe_process.1%{?ext_man}
 %{_mandir}/man1/mysql-test-run.pl.1%{?ext_man}
@@ -545,4 +555,4 @@ chmod 4755 %{_libdir}/mysql/plugin/auth_pam_tool_dir/auth_pam_tool 2>/dev/null |
 %files tools -f mariadb-tools.files
 
 %changelog
-%{?autochangelog}
+%autochangelog
