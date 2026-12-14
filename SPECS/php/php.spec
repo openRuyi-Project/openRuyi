@@ -14,13 +14,13 @@
 %global _test_target test
 
 Name:           php
-Version:        8.5.12
+Version:        8.6.1
 Release:        %autorelease
 Summary:        The PHP Interpreter
 License:        PHP-3.01
 URL:            https://www.php.net
 VCS:            git:https://github.com/php/php-src
-#!RemoteAsset:  sha256:81a0f450349e84b08eb43faa85f8a4c835684f3cc1c50471775d1317a046c525
+#!RemoteAsset:  sha256:32684d9c10e9a412d7eec42697010f08eeef7fa225f28fef20fda95740c24018
 Source0:        https://www.php.net/distributions/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
