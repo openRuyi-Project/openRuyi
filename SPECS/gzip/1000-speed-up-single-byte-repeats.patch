@@ -1,0 +1,24 @@
+From 3c44961ec300520b115a9055c30c1169bd29273e Mon Sep 17 00:00:00 2001
+From: Paul Eggert <eggert@cs.ucla.edu>
+Date: Sun, 15 Nov 2026 18:28:53 -0800
+Subject: [PATCH] gzip: memset speedup in inflate_codes
+
+* inflate.c (inflate_codes): Use memset to speed up common
+case where w - d == 1.
+[openRuyi: Keep 1.15's non-overlapping copy path and advance both indices.]
+---
+--- a/inflate.c
++++ b/inflate.c
+@@ -593,6 +593,12 @@
+         if (e <= (d < w ? w - d : d - w))
+         {
+           memcpy(slide + w, slide + d, e);
++          w += e;
++          d += e;
++        }
++        else if (w - d == 1)
++        {
++          memset (slide + w, slide[d], e);
+           w += e;
+           d += e;
+         }
