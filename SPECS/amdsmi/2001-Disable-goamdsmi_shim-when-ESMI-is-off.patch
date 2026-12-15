@@ -1,4 +1,4 @@
-From 855daebc8432654b3e5d2173ca2d2cd18e47928b Mon Sep 17 00:00:00 2001
+From 83dba4ac9fdff6e80de127bb6c26e6a2c416ba37 Mon Sep 17 00:00:00 2001
 From: CHEN Xuan <chenxuan@iscas.ac.cn>
 Date: Sat, 6 Jun 2026 20:38:13 +0800
 Subject: [PATCH 1/2] Disable goamdsmi_shim when ESMI is off
@@ -15,12 +15,12 @@ errors.
  1 file changed, 4 insertions(+), 2 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 444ec4e5..be6b5bb6 100644
+index 1ab9b2d..0617038 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -374,8 +374,10 @@ install(
-     PATTERN "build*" EXCLUDE
-     PATTERN ".cache*" EXCLUDE)
+@@ -475,8 +475,10 @@ install(
+     PATTERN ".cache*" EXCLUDE
+ )
  
 -# Make for goamdsmi_shim library
 -add_subdirectory(goamdsmi_shim)
@@ -30,7 +30,7 @@ index 444ec4e5..be6b5bb6 100644
 +endif()
  
  #Debian package specific variables
- set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "python3-argcomplete, libdrm-dev, libdrm-amdgpu-dev")
+ # some distros like Debian10 don't ship libdrm-amdgpu-dev, keep as recommends
 -- 
 2.53.0
 
