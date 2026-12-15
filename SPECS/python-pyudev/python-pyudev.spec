@@ -41,7 +41,7 @@ Provides:       python3-%{srcname} = %{version}-%{release}
 %python_provide python3-%{srcname}
 
 # Needed for libudev, loaded through ctypes
-Requires:       systemd-libs
+Requires:       systemd-udev
 
 %description
 pyudev is a LGPL licensed, pure Python binding for libudev, the device
