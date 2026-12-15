@@ -1,0 +1,91 @@
+From fba55e2c737c5ec4349fc2421247430facace34e Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Tue, 15 Dec 2026 17:32:02 +0800
+Subject: [PATCH] comgr: adapt standalone build to system LLVM 23 and libc++
+
+Adapt COMGR to build standalone against the distribution's LLVM 23 and
+installed libc++ headers:
+
+- Drop `-Xclang -mlink-builtin-bitcode-postopt`, which is an AMD-fork
+  Clang flag not present in upstream LLVM.
+- Prepend `COMGR_LIBCXX_INCLUDE_DIR` to `LIBCXX_SEARCH_PATHS` so CMake
+  can locate installed libc++ headers without an LLVM source tree.
+- Add missing explicit includes (`<unordered_set>`,
+  `AMDGPUTargetParser.h`, `OffloadBundle.h`) and qualify
+  `llvm::object::CompressedOffloadBundle` for LLVM 23.
+---
+ amd/comgr/cmake/LibcxxHeaders.cmake      | 1 +
+ amd/comgr/src/comgr-compiler.cpp         | 3 +--
+ amd/comgr/src/comgr-unbundle-command.cpp | 3 ++-
+ amd/comgr/src/hotswap/raiser.cpp         | 1 +
+ 4 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/amd/comgr/cmake/LibcxxHeaders.cmake b/amd/comgr/cmake/LibcxxHeaders.cmake
+index 6c99c8c..aa5985e 100644
+--- a/amd/comgr/cmake/LibcxxHeaders.cmake
++++ b/amd/comgr/cmake/LibcxxHeaders.cmake
+@@ -22,6 +22,7 @@ set(LIBCXX_USER_HEADERS
+ 
+ # Find libc++ headers from the LLVM source tree
+ set(LIBCXX_SEARCH_PATHS
++  "${COMGR_LIBCXX_INCLUDE_DIR}"
+   "${CMAKE_SOURCE_DIR}/libcxx/include"
+   "${CMAKE_SOURCE_DIR}/../libcxx/include"
+   "${CMAKE_SOURCE_DIR}/../../libcxx/include"  # amd/comgr -> libcxx
+diff --git a/amd/comgr/src/comgr-compiler.cpp b/amd/comgr/src/comgr-compiler.cpp
+index b225f53..e8ed8ad 100644
+--- a/amd/comgr/src/comgr-compiler.cpp
++++ b/amd/comgr/src/comgr-compiler.cpp
+@@ -78,6 +78,7 @@
+ 
+ #include <csignal>
+ #include <sstream>
++#include <unordered_set>
+ 
+ LLD_HAS_DRIVER(elf)
+ 
+@@ -1580,8 +1581,6 @@ amd_comgr_status_t AMDGPUCompiler::compileToBitcode(bool WithDeviceLibs) {
+     // necessary for HIP (for example if HIP adopts the same AMDGPUSimplifyLibs
+     // strategy that potentially introduces undefined device-library symbols),
+     // we will need also apply this option in compileToRelocatable().
+-    Args.push_back("-Xclang");
+-    Args.push_back("-mlink-builtin-bitcode-postopt");
+   }
+ 
+   return processFiles(AMD_COMGR_DATA_KIND_BC, ".bc");
+diff --git a/amd/comgr/src/comgr-unbundle-command.cpp b/amd/comgr/src/comgr-unbundle-command.cpp
+index 779cab6..e23a417 100644
+--- a/amd/comgr/src/comgr-unbundle-command.cpp
++++ b/amd/comgr/src/comgr-unbundle-command.cpp
+@@ -16,6 +16,7 @@
+ 
+ #include <clang/Driver/OffloadBundler.h>
+ #include <llvm/BinaryFormat/Magic.h>
++#include <llvm/Object/OffloadBundle.h>
+ 
+ namespace COMGR {
+ using namespace llvm;
+@@ -143,7 +144,7 @@ Error UnbundleCommand::addInputIdentifier(HashAlgorithm &H) const {
+ 
+   MemoryBuffer &InputBuffer = **MaybeInputBuffer;
+ 
+-  using Header = CompressedOffloadBundle::CompressedBundleHeader;
++  using Header = llvm::object::CompressedOffloadBundle::CompressedBundleHeader;
+   Expected<Header> MaybeHeader = Header::tryParse(InputBuffer.getBuffer());
+   if (!MaybeHeader)
+     return MaybeHeader.takeError();
+diff --git a/amd/comgr/src/hotswap/raiser.cpp b/amd/comgr/src/hotswap/raiser.cpp
+index 91bc9b9..e4c93c8 100644
+--- a/amd/comgr/src/hotswap/raiser.cpp
++++ b/amd/comgr/src/hotswap/raiser.cpp
+@@ -15,6 +15,7 @@
+ #include "llvm/IR/IRBuilder.h"
+ #include "llvm/IR/LLVMContext.h"
+ #include "llvm/IR/Module.h"
++#include "llvm/TargetParser/AMDGPUTargetParser.h"
+ #include "llvm/TargetParser/TargetParser.h"
+ #include "llvm/TargetParser/Triple.h"
+ 
+-- 
+2.53.0
+

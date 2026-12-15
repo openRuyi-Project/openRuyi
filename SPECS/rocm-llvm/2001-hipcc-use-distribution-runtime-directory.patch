@@ -1,0 +1,61 @@
+From 3e4c5fe89b0b364a656e7547f3d7a20de5090a13 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Tue, 15 Dec 2026 17:32:02 +0800
+Subject: [PATCH] hipcc: resolve HIP runtime in the distribution multilib
+ directory
+
+Clang's implicit `--hip-link` runtime lookup assumes `$HIP_PATH/lib`,
+which fails on multilib distributions that install libraries under
+`/usr/lib64`.
+
+- Fix the `HIP_PATH` fallback in `getHipLibPath()` (it previously read
+  `hipLibPathEnv_` instead of `hipPathEnv_`) and fall back to
+  `@HIP_LIBDIR@` when neither environment variable is set.
+- Pass `-no-hip-rt` alongside `--hip-link` to disable Clang's hardcoded
+  `lib/` lookup, and append `-lamdhip64` after user objects so
+  `--as-needed` does not drop the runtime library.
+---
+ amd/hipcc/src/hipBin_amd.h | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/amd/hipcc/src/hipBin_amd.h b/amd/hipcc/src/hipBin_amd.h
+index 60af1e6..bf4db4b 100644
+--- a/amd/hipcc/src/hipBin_amd.h
++++ b/amd/hipcc/src/hipBin_amd.h
+@@ -372,10 +372,11 @@ string HipBinAmd::getHipLibPath() const {
+     hipLibPath = env.hipLibPathEnv_;
+   }
+   else if (!env.hipPathEnv_.empty()) {
+-    fs::path p = env.hipLibPathEnv_;
++    fs::path p = env.hipPathEnv_;
+     p /= "lib";
+     hipLibPath = p.string();
+   }
++  if (hipLibPath.empty()) hipLibPath = "@HIP_LIBDIR@";
+   return hipLibPath;
+ }
+ 
+@@ -872,7 +873,7 @@ void HipBinAmd::executeHipCCCmd(vector<string> argv) {
+     if (!hip_path.empty()) {
+       HIPLDFLAGS += " -L" + hip_path;
+     }
+-    HIPLDFLAGS += " --hip-link";
++    HIPLDFLAGS += " --hip-link -no-hip-rt";
+     if (rdc) {
+       HIPLDFLAGS += HIPLDARCHFLAGS;
+     }
+@@ -903,6 +904,11 @@ void HipBinAmd::executeHipCCCmd(vector<string> argv) {
+   }
+ 
+   CMD += " " + toolArgs;
++  // Link the HIP runtime after user objects so --as-needed keeps it,
++  // using -L from hipLibPath instead of Clang's hardcoded prefix/lib.
++  if (needLDFLAGS && !compileOnly) {
++    CMD += " -lamdhip64";
++  }
+   if ((needCFLAGS || needCXXFLAGS) &&
+       !var.hipccCompileFlagsAppendEnv_.empty()) {
+     CMD.append(" ");
+-- 
+2.53.0
+
