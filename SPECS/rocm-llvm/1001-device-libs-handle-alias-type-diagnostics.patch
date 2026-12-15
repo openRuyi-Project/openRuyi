@@ -1,0 +1,82 @@
+From d7a844328d1ef210df92c8149dac2812fff54029 Mon Sep 17 00:00:00 2001
+From: Jacob Lambert <jacob.lambert@amd.com>
+Date: Wed, 13 May 2026 23:57:45 -0700
+Subject: [PATCH] Reland #195550 (alias type check) and silence
+ -Wattribute-alias in device-libs (#2523)
+
+Reland upstream PR llvm/llvm-project#195550 ("[Clang][CodeGen] Report
+when an alias points to an incompatible target") on amd-staging, and
+fix the device-libs build break that caused it to be reverted.
+
+The reland was reverted on amd-staging in 80d9f4d07a7b because the new
+`-Wattribute-alias` warning fires on intentional sign-pun aliases in
+`amd/device-libs` (which builds with `-Werror`).
+
+[Backport note: only the amd/device-libs changes are included here, as
+system Clang 23 already implements the alias type diagnostic.]
+---
+ amd/device-libs/opencl/src/async/awgcpy.cl       | 3 +++
+ amd/device-libs/opencl/src/misc/shuffle.cl       | 3 +++
+ amd/device-libs/opencl/src/relational/bselect.cl | 3 +++
+ amd/device-libs/opencl/src/relational/select.cl  | 3 +++
+ 4 files changed, 12 insertions(+)
+
+diff --git a/amd/device-libs/opencl/src/async/awgcpy.cl b/amd/device-libs/opencl/src/async/awgcpy.cl
+index bc12c51..8218543 100644
+--- a/amd/device-libs/opencl/src/async/awgcpy.cl
++++ b/amd/device-libs/opencl/src/async/awgcpy.cl
+@@ -14,6 +14,9 @@
+ #define IATTR
+ #define AATTR(A) __attribute__((overloadable, alias(A)))
+ 
++// Aliases below intentionally sign-pun unsigned OpenCL overloads.
++#pragma clang diagnostic ignored "-Wattribute-alias"
++
+ #define BODY(D,S) \
+     size_t i; \
+     size_t d = mul24(mul24((int)get_local_size(0), (int)get_local_size(1)), (int)get_local_size(2)); \
+diff --git a/amd/device-libs/opencl/src/misc/shuffle.cl b/amd/device-libs/opencl/src/misc/shuffle.cl
+index 1735b14..07b111f 100644
+--- a/amd/device-libs/opencl/src/misc/shuffle.cl
++++ b/amd/device-libs/opencl/src/misc/shuffle.cl
+@@ -25,6 +25,9 @@
+ #define IATTR __attribute__((const))
+ #define AATTR(A) __attribute__((overloadable, const, alias(A)))
+ 
++// Aliases below intentionally sign-pun unsigned OpenCL overloads.
++#pragma clang diagnostic ignored "-Wattribute-alias"
++
+ #define LIST2 t[m.s0], t[m.s1]
+ #define LIST4 LIST2, t[m.s2], t[m.s3]
+ #define LIST8 LIST4, t[m.s4], t[m.s5], t[m.s6], t[m.s7]
+diff --git a/amd/device-libs/opencl/src/relational/bselect.cl b/amd/device-libs/opencl/src/relational/bselect.cl
+index 34e20de..3e359fc 100644
+--- a/amd/device-libs/opencl/src/relational/bselect.cl
++++ b/amd/device-libs/opencl/src/relational/bselect.cl
+@@ -15,6 +15,9 @@
+ #define IATTR __attribute__((const))
+ #define AATTR(S) __attribute__((overloadable, const, alias(S)))
+ 
++// Aliases below intentionally sign-pun unsigned OpenCL overloads.
++#pragma clang diagnostic ignored "-Wattribute-alias"
++
+ #pragma OPENCL EXTENSION cl_khr_fp16 : enable
+ 
+ #define char_utype uchar
+diff --git a/amd/device-libs/opencl/src/relational/select.cl b/amd/device-libs/opencl/src/relational/select.cl
+index 62b528a..b81acbe 100644
+--- a/amd/device-libs/opencl/src/relational/select.cl
++++ b/amd/device-libs/opencl/src/relational/select.cl
+@@ -15,6 +15,9 @@
+ #define IATTR __attribute__((const))
+ #define AATTR(S) __attribute__((overloadable, const, alias(S)))
+ 
++// Aliases below intentionally sign-pun unsigned/signed OpenCL overloads.
++#pragma clang diagnostic ignored "-Wattribute-alias"
++
+ #pragma OPENCL EXTENSION cl_khr_fp16 : enable
+ 
+ #define char_mask ((char)1 << 7)
+-- 
+2.53.0
+

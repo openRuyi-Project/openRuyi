@@ -1,0 +1,31 @@
+From 18140f2084c41e912afdd1ce4c5276cb769bef30 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Tue, 15 Dec 2026 17:32:02 +0800
+Subject: [PATCH] hipcc: set a complete default host target triple
+
+Pass `--target=@HIP_HOST_TARGET@` before user flags so Clang's offload
+bundler always sees a full host triple including the GNU environment
+field (required by LLVM 23). Any explicit `--target=` passed by the
+user appears later on the command line and overrides this default.
+---
+ amd/hipcc/src/hipBin_amd.h | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/amd/hipcc/src/hipBin_amd.h b/amd/hipcc/src/hipBin_amd.h
+index bf4db4b..67f7661 100644
+--- a/amd/hipcc/src/hipBin_amd.h
++++ b/amd/hipcc/src/hipBin_amd.h
+@@ -891,6 +891,10 @@ void HipBinAmd::executeHipCCCmd(vector<string> argv) {
+     CMD = "\"" + var.hipClangLauncher_ + "\" \"" + compiler + "\"";
+   }
+ 
++  // Default to the full host triple for the LLVM 23 offload bundler;
++  // any user-supplied --target option appears later and takes precedence.
++  CMD += " --target=@HIP_HOST_TARGET@";
++
+   if (needCFLAGS) {
+     CMD += " " + HIPCFLAGS;
+   }
+-- 
+2.53.0
+
