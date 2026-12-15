@@ -1,0 +1,29 @@
+From 2e73d50ebd08f76be8daaa8201e684946a09a553 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Sun, 20 Dec 2026 19:31:31 +0800
+Subject: [PATCH] rocm-smi: load libdrm_amdgpu.so.1 instead of libdrm_amdgpu.so
+
+rsmi_dev_market_name_get() dynamically loads libdrm_amdgpu.so to query
+the GPU marketing name, but the unversioned .so symlink is only provided
+by development packages (such as libdrm-devel) and is usually absent at
+runtime.
+
+Load libdrm_amdgpu.so.1 instead so marketing name queries work with only
+the runtime libdrm package installed.
+---
+ src/rocm_smi.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/rocm_smi.cc b/src/rocm_smi.cc
+index acabbff..1c751fa 100644
+--- a/src/rocm_smi.cc
++++ b/src/rocm_smi.cc
+@@ -2350,7 +2350,7 @@ rsmi_status_t rsmi_dev_market_name_get(uint32_t dv_ind, char* market_name, uint3
+ 
+   rsmi_status_t status = RSMI_STATUS_NOT_SUPPORTED;
+   amd::smi::ROCmSmiLibraryLoader libdrm_amdgpu_;
+-  status = libdrm_amdgpu_.load("libdrm_amdgpu.so");
++  status = libdrm_amdgpu_.load("libdrm_amdgpu.so.1");
+   if (status != RSMI_STATUS_SUCCESS) {
+     close(gpu_fd);
+     libdrm_amdgpu_.ROCmSmiLibraryLoader::unload();

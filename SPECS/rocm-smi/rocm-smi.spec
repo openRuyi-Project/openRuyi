@@ -6,10 +6,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global rocm_release 7.2
-%global rocm_patch 4
+%global rocm_release 7.14
+%global rocm_patch 1
 %global rocm_version %{rocm_release}.%{rocm_patch}
-%global upstreamname rocm_smi_lib
 
 %bcond test 0
 %bcond doc 0
@@ -19,10 +18,13 @@ Version:        %{rocm_version}
 Release:        %{autorelease}
 Summary:        ROCm System Management Interface Library
 License:        MIT AND NCSA
-URL:            https://github.com/ROCm/rocm_smi_lib
-#!RemoteAsset:  sha256:bf28d4ae385aad841474240510b6c52c44cc387bad30749b464b2b0cb8f59626
-Source0:        %{url}/archive/refs/tags/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-systems
+#!RemoteAsset:  sha256:8f0ad7a13ce1fe810d3d55efbc89d4d50f6a22669d8357dead05401d97b6895f
+Source0:        %{url}/releases/download/therock-%{version}/rocm-smi-lib.tar.gz
 BuildSystem:    cmake
+
+# Load libdrm_amdgpu.so.1 instead of libdrm_amdgpu.so so libdrm-devel is not needed at runtime
+Patch2000:      2000-load-libdrm-amdgpu-by-soname.patch
 
 BuildOption(conf):  -DFILE_REORG_BACKWARD_COMPATIBILITY=OFF
 BuildOption(conf):  -DCMAKE_SKIP_INSTALL_RPATH=TRUE
@@ -37,6 +39,9 @@ BuildRequires:  doxygen-latex >= 1.9.7
 BuildRequires:  pkgconfig(gtest)
 %endif
 BuildRequires:  pkgconfig(libdrm)
+
+# libdrm_amdgpu.so.1 is loaded dynamically via dlopen
+Requires:       libdrm%{?_isa}
 
 %description
 The ROCm System Management Interface Library, or ROCm SMI library, is part of
