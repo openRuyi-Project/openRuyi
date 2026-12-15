@@ -1,0 +1,121 @@
+From cb1bd1751a9ea02e671cd248cca183950cbc9a40 Mon Sep 17 00:00:00 2001
+From: Strahinja Stamenkovic <sstamenk@amd.com>
+Date: Tue, 10 Nov 2026 00:40:48 +0100
+Subject: [PATCH] fix(hsakmt): don't report AIS out-args when the ioctl fails
+ (#13263)
+
+## Motivation
+
+`kfd_ioctl_ais_args` is a union of the `in` and `out` args. When the KFD
+rejects `AMDKFD_IOC_AIS_OP` before running the AIS handler (e.g.
+`ENOTTY` on a kernel whose amdgpu driver has no AIS support, such as the
+inbox driver), nothing is copied back. `hsaKmtAisReadWriteFile` then
+reported the input args as output: `in.handle` as `size_copied` and the
+low 32 bits of `in.handle_offset` as `status`.
+
+hipFile treats a non-zero `status` as an errno, so GPU-direct I/O failed
+with `Unknown error <N>`, where N was the buffer's offset in its
+allocation (seen as PyTorch `TestGDS` failures on a gfx1103 APU).
+
+## Technical Details
+
+Decide from the ioctl result and `errno` only, without relying on the
+input bytes surviving in the union:
+
+```c
+if (ret < 0 && (errno == ENOTTY || args.out.status != -errno)) {
+	args.out.status = -errno;
+	args.out.size_copied = 0;
+}
+```
+
+- **`ENOTTY`** (no AIS ioctl) only comes from the rejection path.
+- **Handler ran:** the KFD copies `out` back with `status == -errno`, so
+the check doesn't fire. Kernel-written results, including a partial
+`size_copied` after a mid-transfer `-EIO`, are kept unchanged.
+- **`status != -errno`** catches other pre-handler failures (`EBADF`
+from a wrong-process KFD fd, `EINVAL`, `EFAULT`, ...) at almost every
+offset.
+- **Known limitation:** if a pre-handler failure happens at a buffer
+offset whose low half equals `-errno` (offset `N * 4 GiB - errno`), the
+untouched `out.status` matches and the memory handle is still reported
+as `size_copied`. This was accepted in review, since avoiding it would
+mean relying on the input bytes.
+
+The companion hipFile change (#13261) relies on this fix: it only uses
+`status` and no longer reads `errno`, so on ROCr without this fix it
+can't tell the missing ioctl apart from a real error.
+
+## Issue Tracking
+
+JIRA ID: ROCM-32413
+
+## Test Plan
+
+Table-driven scratch harness: `ais.c` linked with `hsakmt_ioctl` and
+`hsakmt_fmm_get_handle` stubbed (handle `0xab9e00000007`, 16 KiB
+request). 15 cases: pre-handler `ENOTTY`/`EBADF`/`EINVAL`/`EFAULT` at
+normal offsets and at offsets where `status == -errno` collides (`N * 4
+GiB - errno`), kernel-written `ENODEV`, `EBADF`, partial and full-size
+`EIO`, success, and handle 0 (address-only allocation) with `ENOTTY`, a
+kernel-written `-EINVAL`, and `EBADF` at a colliding offset. Also
+compiled with `-Wall -Wextra`. Not run against a full ROCr build or an
+AIS-capable driver.
+
+## Test Result
+
+| Case (`status`, `size_copied`) | develop | This PR |
+|---|---|---|
+| `ENOTTY` (no AIS ioctl) | 16384, `0xab9e00000007` | **-25, 0** |
+| Pre-handler `EBADF` at a normal offset | 16384, `0xab9e00000007` |
+**-9, 0** |
+| Pre-handler `EBADF`/`EINVAL`/`EFAULT` at colliding offsets | -errno,
+`0xab9e00000007` | -errno, `0xab9e00000007` (known limitation) |
+| Handle 0, `ENOTTY` | 16384, 0 | **-25, 0** |
+| Kernel `ENODEV` | -19, 0 | -19, 0 |
+| Partial transfer, then `EIO` | -5, 8192 | -5, 8192 |
+| Success | 0, 16384 | 0, 16384 |
+
+12 of 15 harness cases correct; the 3 remaining are the colliding-offset
+cases above (develop: 7 wrong). No new compiler warnings.
+
+## Submission Checklist
+
+- [x] Look over the contributing guidelines at
+https://github.com/ROCm/rocm-systems/blob/develop/CONTRIBUTING.md.
+
+Signed-off-by: sstamenk <strahinja.stamenkovic@amd.com>
+
+[Backport note: Strip projects/rocr-runtime/ for the 7.14.1 archive,
+refresh the ioctl context and include errno.h explicitly.]
+---
+ libhsakmt/src/ais.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/libhsakmt/src/ais.c b/libhsakmt/src/ais.c
+index dc7f6a1..84a5372 100644
+--- a/libhsakmt/src/ais.c
++++ b/libhsakmt/src/ais.c
+@@ -23,6 +23,7 @@
+  * DEALINGS IN THE SOFTWARE.
+  */
+ 
++#include <errno.h>
+ #include "libhsakmt.h"
+ #include "hsakmt/linux/kfd_ioctl.h"
+ #include "fmm.h"
+@@ -66,6 +67,14 @@ HSAKMT_STATUS HSAKMTAPI hsaKmtAisReadWriteFile(void *MemoryAddress,
+ 	args.in.handle_offset = size_offset;
+ 	ret = hsakmt_ioctl(hsakmt_primary_kfd_ctx.fd, AMDKFD_IOC_AIS_OP, &args);
+ 
++	/* out is only written if the AIS handler ran, with status == -errno.
++	 * ENOTTY means no AIS ioctl.
++	 */
++	if (ret < 0 && (errno == ENOTTY || args.out.status != -errno)) {
++		args.out.status = -errno;
++		args.out.size_copied = 0;
++	}
++
+ 	if (SizeCopiedInBytes)
+ 		*SizeCopiedInBytes = args.out.size_copied;
+ 	if (status)
