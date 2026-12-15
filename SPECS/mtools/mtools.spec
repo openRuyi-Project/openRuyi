@@ -23,6 +23,9 @@ BuildRequires:  texinfo
 BuildRequires:  autoconf
 BuildRequires:  automake
 
+# The default DOS code page (CP850) needs IBM850.so even for ASCII names.
+Requires:       glibc-gconv-modules-extra
+
 %description
 Mtools is a collection of utilities for accessing MS-DOS files.
 Mtools allow you to read, write and move around MS-DOS filesystem
