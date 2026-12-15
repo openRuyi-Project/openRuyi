@@ -143,6 +143,8 @@ cd ..
 %find_lang %{name} --all-name --generate-subpackages
 
 %check
+# Using SOURCE_DATE_EPOCH breaks binutils’ assumptions about testing
+unset SOURCE_DATE_EPOCH
 cd build-dir
 
 # Keep successful builds quiet, but print concise DejaGnu context on failure.
