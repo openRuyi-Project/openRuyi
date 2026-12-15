@@ -8,9 +8,10 @@
 
 %global upstreamname ROCR-Runtime
 
-%global rocm_release 7.2
-%global rocm_patch 4
+%global rocm_release 7.14
+%global rocm_patch 1
 %global rocm_version %{rocm_release}.%{rocm_patch}
+%global llvm_maj_ver 23
 
 #Image support is x86 only
 %ifarch x86_64
@@ -26,33 +27,37 @@ Version:        %{rocm_version}
 Release:        %autorelease
 Summary:        ROCm Runtime Library
 License:        NCSA
-URL:            https://github.com/ROCm/ROCR-Runtime
-#!RemoteAsset:  sha256:60532cd86edce5a603aa18df406ec1f5a3d18f0663d79b3b7822ff721c5a04ec
-Source0:        %{url}/archive/refs/tags/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-systems
+#!RemoteAsset:  sha256:7ed4d0fbbab7498302533675f4f7107748d739d14162c3ff4ce3c2df95fc1313
+Source0:        %{url}/releases/download/therock-%{version}/rocr-runtime.tar.gz
 BuildSystem:    cmake
 
-Patch0:         0001-Add-riscv64-support.patch
-Patch1:         0002-Replace-fence-instructions-for-riscv64.patch
+# https://github.com/ROCm/rocm-systems/pull/13263
+Patch1000:      1000-hsakmt-handle-ais-ioctl-failure.patch
+# Add riscv64 support (pause hint, fence/cache flush instructions, glibc address calculation)
+Patch2000:      2000-Add-riscv64-support.patch
+# Locate clang and llvm-objcopy directly so shader builds do not require LLVM/Clang static libs
+Patch2001:      2001-use-clang-driver-without-clang-package.patch
+
+BuildOption(prep):  -n rocr-runtime
 
 BuildOption(conf):  -DCMAKE_PREFIX_PATH=%{rocmllvm_cmakedir}/..
 BuildOption(conf):  -DCMAKE_SHARED_LINKER_FLAGS=-ldrm_amdgpu
 BuildOption(conf):  -DINCLUDE_PATH_COMPATIBILITY=OFF
 BuildOption(conf):  -DCMAKE_PROGRAM_PATH=%{rocmllvm_bindir}
 
-BuildRequires:  clang22-devel
-BuildRequires:  clang22-static
+BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  cmake
-BuildRequires:  lld22
-BuildRequires:  lld22-devel
-BuildRequires:  llvm22-devel
-BuildRequires:  llvm22-static
+BuildRequires:  libstdc++-devel
+BuildRequires:  lld(major) = %{llvm_maj_ver}
+BuildRequires:  llvm(major) = %{llvm_maj_ver}
 BuildRequires:  pkgconfig(numa)
 BuildRequires:  pkgconfig(libdrm)
 BuildRequires:  pkgconfig(libelf)
 BuildRequires:  pkgconfig(libffi)
 BuildRequires:  pkgconfig(libzstd)
-BuildRequires:  rocm-device-libs
-BuildRequires:  rocm-llvm-macros
+BuildRequires:  rocm-device-libs >= %{rocm_version}
+BuildRequires:  rocm-llvm-macros >= %{rocm_version}
 BuildRequires:  xxd
 
 %description
@@ -102,6 +107,7 @@ cd libhsakmt/tests/kfdtest
 
 rm -f %{buildroot}%{_prefix}/share/doc/hsa-runtime64/LICENSE.md
 rm -f %{buildroot}%{_prefix}/share/doc/hsa-rocr/LICENSE.md
+rm -f %{buildroot}%{_datadir}/doc/rocr/LICENSE.md
 rm -f %{buildroot}%{_prefix}/share/doc/packages/%{name}/LICENSE.md
 rm -f %{buildroot}%{_libdir}/libhsakmt.*
 rm -rf %{buildroot}%{_libdir}/cmake/hsakmt
