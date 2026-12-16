@@ -187,10 +187,8 @@ install -Dm644 %{SOURCE15} %{buildroot}%{_udevrulesdir}/60-rfkill.rules
 
 %find_lang %{name} --generate-subpackages
 
-%ifarch riscv64
-# FIXME: script/options fails on riscv64
 %check -p
-export TS_OPT_script_options_known_fail=yes
+%ifarch riscv64
 export TS_OPT_script_options_show_diff=yes
 %endif
 
