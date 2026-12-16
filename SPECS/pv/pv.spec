@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pv
-Version:        1.10.5
+Version:        1.12.7
 Release:        %autorelease
 Summary:        Flexible operating system image builder
 License:        GPL-3.0-or-later
 URL:            https://www.ivarch.com/programs/pv.shtml
 VCS:            git:https://codeberg.org/ivarch/pv.git
-#!RemoteAsset:  sha256:ab21b4f8662280646b6a02e1b9f096790918f89c952bbe0d06fef75d3b52fb15
+#!RemoteAsset:  sha256:5326ed7ee95ef18039390c0b17891ac28985ac7c7a4235070fab767c1fe37bd8
 Source0:        https://www.ivarch.com/programs/sources/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -33,9 +34,9 @@ rm %{buildroot}/%{_docdir}/%{name}/INSTALL
 
 %files
 %license docs/COPYING
-%{_bindir}/%{name}
-%{_docdir}/%{name}
-%{_mandir}/man1/%{name}.1.gz
+%{_bindir}/pv
+%{_docdir}/pv
+%{_mandir}/man1/pv.1.gz
 
 %changelog
 %autochangelog
