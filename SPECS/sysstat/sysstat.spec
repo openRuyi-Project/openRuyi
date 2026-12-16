@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           sysstat
-Version:        12.7.8
+Version:        12.8.1
 Release:        %autorelease
 Summary:        Performance monitoring tools for Linux
 License:        GPL-2.0-or-later
 URL:            https://sysstat.github.io/
 VCS:            git:https://github.com/sysstat/sysstat.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:d118a925f53633dbb7cbbefa1ea6a0cdcb1d961ee45617fa2179aa4119c33a40
 Source0:        https://github.com/sysstat/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -32,6 +33,7 @@ BuildRequires:  lm_sensors-devel
 BuildRequires:  systemd
 BuildRequires:  make
 BuildRequires:  systemd-rpm-macros
+BuildRequires:  tzdata
 
 Requires:       findutils
 Requires:       xz
@@ -96,4 +98,4 @@ fi
 %{_mandir}/man*/*
 
 %changelog
-%{?autochangelog}
+%autochangelog
