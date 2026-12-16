@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond gtk4 0
 
 Name:           gcr
-Version:        4.4.0.1
+Version:        4.4.1
 Release:        %autorelease
 Summary:        A library for bits of crypto UI and parsing
 License:        LGPL-2.1-or-later
 URL:            https://gitlab.gnome.org/GNOME/gcr
-#!RemoteAsset:  sha256:be1fd6ec369ed4eb42e309ef7933a6fb925b08296e0a04a21bb979954d5586e3
+#!RemoteAsset:  sha256:1ed7b40293dfe4db0c330456ffc5dafcdf80a656457b0720a41a1b4f1b0b99bc
 Source0:        https://gitlab.gnome.org/GNOME/gcr/-/archive/%{version}/gcr-%{version}.tar.gz
 BuildSystem:    meson
 

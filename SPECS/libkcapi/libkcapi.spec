@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond systemd 1
 
 Name:           libkcapi
-Version:        1.5.0
+Version:        1.5.1
 Release:        %autorelease
 Summary:        Linux Kernel Crypto API User Space Interface Library
 License:        BSD-3-Clause OR GPL-2.0-only
 URL:            https://www.chronox.de/libkcapi/
 VCs:            git:https://github.com/smuellerDD/libkcapi
-#!RemoteAsset
+#!RemoteAsset:  sha256:bd2e4c5731380922a8a6a45cc6dce0477bab000c917086f802d983d65441599a
 Source0:        https://www.chronox.de/libkcapi/releases/%{version}/libkcapi-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -88,7 +89,7 @@ done
 
 %files
 %license COPYING*
-%doc %{_docdir}/%{name}
+%doc %{_docdir}/libkcapi
 %if %{with systemd}
 %{_sysctldir}/50-libkcapi-optmem_max.conf
 %endif
@@ -99,10 +100,10 @@ done
 %{_libexecdir}/libkcapi
 %{_mandir}/man*/*
 
-%files          devel
+%files devel
 %{_includedir}/kcapi.h
 %{_libdir}/libkcapi.so
 %{_libdir}/pkgconfig/libkcapi.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
