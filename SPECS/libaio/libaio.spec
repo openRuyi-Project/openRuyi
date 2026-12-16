@@ -63,8 +63,11 @@ rm %{buildroot}%{_libdir}/*.a
 mkdir -p %{buildroot}%{_mandir}/man3
 install -p -m 0644 man/*.3 %{buildroot}%{_mandir}/man3/
 
-# qemu-linux-user does not emulate io_setup syscall, so none of the testsuite makes sense
+# The full check target needs mount -o loop for extracheck. Run partcheck
+# in the build chroot. partcheck covers io_setup, io_submit, and the event
+# tests. The full check runs as root on real hardware.
 %check
+make partcheck
 
 %files
 %license COPYING
