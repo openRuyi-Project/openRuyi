@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libqb
-Version:        2.0.9
+Version:        2.0.10
 Release:        %autorelease
 Summary:        Library providing high performance logging, tracing, ipc, and poll
 License:        LGPL-2.1-or-later
 URL:            https://github.com/ClusterLabs/libqb
-#!RemoteAsset:  sha256:57288f02c64a67b096fc73641f90db5b885dc1edcdb0e66b6d861c600d4e000d
+#!RemoteAsset:  sha256:6609cd68f225b6380b17de5bf48071db670b7e8ee6743f7dfa64547394b0ef07
 Source:         %{url}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
