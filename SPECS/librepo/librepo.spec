@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,12 +11,12 @@
 %bcond zchunk 1
 
 Name:           librepo
-Version:        1.21.1
+Version:        1.22.1
 Release:        %autorelease
 Summary:        Library for downloading repository metadata
 License:        LGPL-2.0-or-later
 URL:            https://github.com/rpm-software-management/librepo
-#!RemoteAsset:  sha256:85a9dec2f48976b0d800aa7692346fc2967b6195c0e524195f02a110535010e0
+#!RemoteAsset:  sha256:158b78704e09462c58668cd47b2e97678d4e0e1f41b5e6407cdd9d85e54e5619
 Source:         %{url}/archive/%{version}/librepo-%{version}.tar.gz
 BuildSystem:    cmake
 
