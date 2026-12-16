@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           os-prober
-Version:        1.83
+Version:        1.85
 Release:        %autorelease
 Summary:        Probes disks on the system for installed operating systems
 License:        GPL-2.0-or-later
 URL:            https://joeyh.name/code/os-prober/
 VCS:            git:https://salsa.debian.org/installer-team/os-prober
-#!RemoteAsset
+#!RemoteAsset:  sha256:6e28b794b997bf02a77142eb8363169c957aab02c2c7d3e7e2c790241d6c2917
 Source0:        https://salsa.debian.org/installer-team/os-prober/-/archive/%{version}/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
@@ -71,8 +72,8 @@ done
 %license debian/copyright
 %{_bindir}/*
 %{_libexecdir}/*
-%{_datadir}/%{name}
-%{_localstatedir}/lib/%{name}
+%{_datadir}/os-prober
+%{_localstatedir}/lib/os-prober
 
 %changelog
-%{?autochangelog}
+%autochangelog

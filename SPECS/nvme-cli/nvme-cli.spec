@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           nvme-cli
-Version:        3.1
+Version:        3.3
 Release:        %autorelease
 Summary:        NVMe management command line interface
 License:        GPL-2.0-only AND LGPL-2.1-or-later
 URL:            https://github.com/linux-nvme/nvme-cli
-#!RemoteAsset:  sha256:8a6879f1f2af53743c03a8f77f247261306300d3f3b0edfd242c5f646bdfdccb
+#!RemoteAsset:  sha256:41cb53ccc6aa2c7678fefef5a047f7920f0c31dee34e3cc96ea4389d236d6fe5
 Source0:        https://github.com/linux-nvme/nvme-cli/archive/v%{version}.tar.gz
 BuildSystem:    meson
 
@@ -19,6 +20,10 @@ BuildOption(conf):  -Dudevrulesdir=%{_udevrulesdir}
 BuildOption(conf):  -Dsystemddir=%{_unitdir}
 BuildOption(conf):  -Ddocs=man
 BuildOption(conf):  -Dpython=disabled
+BuildOption(conf):  -Dkmip=disabled
+BuildOption(conf):  -Dnvme-discoverd=disabled
+BuildOption(conf):  -Dmdns=disabled
+BuildOption(conf):  -Dplugin-modules=disabled
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -26,6 +31,7 @@ BuildRequires:  make
 BuildRequires:  meson
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  pkgconfig(json-c) >= 0.13
+BuildRequires:  pkgconfig(libarchive)
 BuildRequires:  pkgconfig(libkeyutils)
 BuildRequires:  pkgconfig(libudev)
 BuildRequires:  pkgconfig(openssl)
@@ -92,17 +98,15 @@ fi
 %dir %{_sysconfdir}/nvme
 %{_sysconfdir}/nvme/nvme-fabrics.conf.sample
 %{_prefix}/lib/NetworkManager/dispatcher.d/80-nvmf-connect-nbft.sh
+%{_prefix}/lib/nvme/vendor.d/
 %{_unitdir}/nvmefc-boot-connections.service
 %{_unitdir}/nvmf-autoconnect.service
 %{_unitdir}/nvmf-connect.target
 %{_unitdir}/nvmf-connect@.service
 %{_unitdir}/nvmf-connect-nbft.service
-%{_udevrulesdir}/71-nvmf-hpe.rules
 %{_udevrulesdir}/70-nvmf-autoconnect.rules
 %{_udevrulesdir}/70-nvmf-keys.rules
-%{_udevrulesdir}/70-nvmf-registry.rules
-%{_udevrulesdir}/71-nvmf-netapp.rules
-%{_udevrulesdir}/71-nvmf-vastdata.rules
+%{_udevrulesdir}/80-nvmf-storage_arrays.rules
 %{_udevrulesdir}/65-persistent-net-nbft.rules
 %{_mandir}/man1/nvme*
 %{_mandir}/man5/nvme*
