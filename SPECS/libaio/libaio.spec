@@ -21,6 +21,10 @@ Patch0:         libaio-fix-test-off64_t.patch
 
 BuildSystem:    autotools
 
+# The full check target needs mount -o loop for extracheck. partcheck
+# covers io_setup, io_submit, and the event tests.
+%global _test_target partcheck
+
 BuildOption(install):  libdir=%{_libdir}
 
 BuildRequires:  gcc
@@ -62,9 +66,6 @@ EOF
 rm %{buildroot}%{_libdir}/*.a
 mkdir -p %{buildroot}%{_mandir}/man3
 install -p -m 0644 man/*.3 %{buildroot}%{_mandir}/man3/
-
-# qemu-linux-user does not emulate io_setup syscall, so none of the testsuite makes sense
-%check
 
 %files
 %license COPYING
