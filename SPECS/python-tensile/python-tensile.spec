@@ -7,16 +7,16 @@
 
 %global srcname tensile
 %global upstreamname Tensile
-%global rocm_version 7.2.4
+%global rocm_version 7.14.1
 
 Name:           python-%{srcname}
 Version:        %{rocm_version}
 Release:        %autorelease
 Summary:        Tool for creating benchmark-driven backend libraries for GEMMs
 License:        MIT
-URL:            https://github.com/ROCm/Tensile
-#!RemoteAsset:  sha256:a514e11ea6a53ab41d68e335c1dd730d1a480c74d49084450fbeef09f2df2b39
-Source0:        %{url}/archive/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-libraries
+#!RemoteAsset:  sha256:ab722d21fbc2d36c36999cb86a50956afb3a45d0e85e4073ddf9687d4f7cfac7
+Source0:        %{url}/releases/download/therock-%{version}/%{srcname}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
 
@@ -25,25 +25,28 @@ BuildOption(install):  -l %{upstreamname}
 BuildRequires:  pyproject-rpm-macros
 BuildRequires:  pkgconfig(python3)
 
+Provides:       python3-%{srcname} = %{version}-%{release}
+%python_provide python3-%{srcname}
+
 Requires:       cmake-filesystem
 Requires:       hipcc
 Requires:       rocminfo
 Requires:       python3dist(msgpack)
 Requires:       python3dist(pyyaml)
 
-Provides:       python3-%{srcname} = %{version}-%{release}
-%python_provide python3-%{srcname}
-
 %patchlist
-0001-fix-python-shebang.patch
-0002-fix-tensile-get-path.patch
-# TODO: joblib is not enabled on openRuyi
-0003-reduce-requirements.patch
-0004-ignore-asm-cap-cache.patch
+# Use /usr/bin/python3 in script shebangs
+2000-fix-python-shebang.patch
+# Invoke TensileGetPath from PATH instead of Tensile_PREFIX/bin
+2001-fix-tensile-get-path.patch
+# Ignore cached assembler capabilities when using system LLVM
+2002-ignore-asm-cap-cache.patch
 # no bundled clang is used on openRuyi
-0005-no-amdclang-when-rocm-llvm-is-unbundled.patch
+2003-no-amdclang-when-rocm-llvm-is-unbundled.patch
 # /opt is not used on openRuyi packaging
-0006-use-system-path-instead-of-default.patch
+2004-use-system-path-instead-of-default.patch
+# Detect and emit true16 destination operands for half conversion on newer LLVM
+2005-support-true16-register-syntax.patch
 
 %description
 Tensile is a tool for creating benchmark-driven backend libraries for GEMMs,
@@ -76,7 +79,6 @@ mv %{buildroot}%{_datadir}/cmake/Tensile/*.cmake %{buildroot}%{python3_sitelib}/
 
 %check
 # 1. tensile requires GPU hardware at runtime
-# 2. optional dependencies (joblib) are intentionally excluded
 
 %files -f %{pyproject_files}
 %doc README.md
