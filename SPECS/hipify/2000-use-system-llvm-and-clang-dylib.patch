@@ -1,0 +1,85 @@
+From 22d6d275e002a7e52d8dad804caa255425ec7f19 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 12:00:52 +0800
+Subject: [PATCH] CMake: link against system LLVM and Clang shared libraries
+
+Upstream HIPIFY links hipify-clang against individual static Clang
+libraries and calls find_package(Clang), which causes ClangTargets.cmake
+to verify that every static Clang archive exists on disk.
+
+On openRuyi, LLVM and Clang are shipped as shared libraries (libLLVM.so
+and libclang-cpp.so) under the same prefix. Link hipify-clang directly
+against clang-cpp and LLVM, remove the redundant static library links,
+and declare an imported clang-cpp target pointing to libclang-cpp.so so
+find_package(Clang) and clang-static are no longer required.
+---
+ CMakeLists.txt | 38 ++++++++------------------------------
+ 1 file changed, 8 insertions(+), 30 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4a27940..8acca73 100755
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -38,8 +38,13 @@ if(HIPIFY_INCLUDE_IN_HIP_SDK)
+     message(FATAL_ERROR "HIPIFY_INCLUDE_IN_HIP_SDK is not targeting Visual Studio")
+   endif()
+ else()
+-  find_package(Clang REQUIRED CONFIG PATHS ${CMAKE_PREFIX_PATH})
+   find_package(LLVM REQUIRED CONFIG PATHS ${CMAKE_PREFIX_PATH})
++  set(CLANG_INCLUDE_DIRS "${LLVM_INCLUDE_DIRS}")
++  if(NOT TARGET clang-cpp)
++    add_library(clang-cpp SHARED IMPORTED)
++    set_target_properties(clang-cpp PROPERTIES
++      IMPORTED_LOCATION "${LLVM_LIBRARY_DIRS}/libclang-cpp.so")
++  endif()
+ 
+   message(STATUS "Found LLVM ${LLVM_PACKAGE_VERSION}:")
+   message(STATUS "   - CMake module path     : ${LLVM_CMAKE_DIR}")
+@@ -78,20 +83,6 @@ if (NOT HIPIFY_CLANG_TESTS_ONLY)
+     Core
+   )
+   
+-  if(LLVM_PACKAGE_VERSION VERSION_GREATER "6.0.1")
+-    list(APPEND HIPIFY_ADDL_LINK_LIBS clangToolingInclusions)
+-  endif()
+-
+-  if(LLVM_PACKAGE_VERSION VERSION_GREATER "9.0.1")
+-    list(APPEND LLVM_LINK_COMPONENTS FrontendOpenMP)
+-  endif()
+-
+-  if(LLVM_PACKAGE_VERSION VERSION_EQUAL "15.0.0" OR LLVM_PACKAGE_VERSION VERSION_GREATER "15.0.0")
+-    list(APPEND LLVM_LINK_COMPONENTS WindowsDriver)
+-    list(APPEND HIPIFY_ADDL_LINK_LIBS clangSupport)
+-  endif()
+-
+-
+   add_llvm_executable(hipify-clang
+     ${HIPIFY_SOURCES} ${HIPIFY_HEADERS}
+   )
+@@ -129,21 +120,8 @@ if (NOT HIPIFY_CLANG_TESTS_ONLY)
+ 
+   # Link against LLVM and CLANG libraries.
+   target_link_libraries(hipify-clang PRIVATE
+-    clangASTMatchers
+-    clangFrontend
+-    clangTooling
+-    clangParse
+-    clangSerialization
+-    clangSema
+-    clangEdit
+-    clangFormat
+-    clangLex
+-    clangAnalysis
+-    clangDriver
+-    clangAST
+-    clangToolingCore
+-    clangRewrite
+-    clangBasic
++    clang-cpp
++    LLVM
+     ${HIPIFY_ADDL_LINK_LIBS}
+   )
+ 
+-- 
+2.53.0
+

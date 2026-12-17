@@ -1,0 +1,38 @@
+From 2abfe4686bf8f6e06ee8e911de4486ce34fa17cf Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 12:00:52 +0800
+Subject: [PATCH] hipify-clang: locate system Clang resource directory on Linux
+
+When --clang-resource-directory is not specified, hipify-clang on Linux
+searches ../lib/llvm/lib/clang/<version> to match ROCm's bundled LLVM
+layout.
+
+On openRuyi, the system clang-libs package provides Clang resource
+headers under /usr/lib/clang/<major>, and hipify does not ship a
+duplicate copy. Use ../lib/clang/<version> on Linux as well so
+hipify-clang finds the distribution headers out of the box.
+---
+ src/main.cpp | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/src/main.cpp b/src/main.cpp
+index 0675bdf..7ff9d9c 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -157,13 +157,7 @@ bool setLLVM(ct::RefactoringTool &Tool, const char *hipify_exe) {
+   }
+   // 2. Check for ROCm LLVM
+   if (!bExist) {
+-#if defined(_WIN32)
+-    // HIP SDK for Windows
+     clang_res_path = hipify_parent_path + "/../lib/clang/" + clang_ver;
+-#else
+-    // ROCm Linux
+-    clang_res_path = hipify_parent_path + "/../lib/llvm/lib/clang/" + clang_ver;
+-#endif
+     clang_inc_path = clang_res_path + "/" + include_dir;
+     bExist = checkLLVM(clang_inc_path);
+   }
+-- 
+2.53.0
+
