@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: jingyupu <pujingyu@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,13 +9,13 @@
 %define qt6_version 6.9.0
 
 Name:           kpmcore
-Version:        26.08.1
+Version:        26.08.3
 Release:        %autorelease
 Summary:        KDE Partition Manager core library
 License:        GPL-3.0-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/system/kpmcore
-#!RemoteAsset:  sha256:22cac5b6432c4ad606aef72bf884983d9cb7d5245c43e75edd1c5a36f9058668
+#!RemoteAsset:  sha256:de84307a2233e761a9d37ac1ab411363613312a5abc2ce348b366ae081da644b
 Source0:        https://download.kde.org/stable/release-service/%{version}/src/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
