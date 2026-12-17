@@ -1,0 +1,43 @@
+From cc32e683ead48dff76ad632fa366f50ebf877cd6 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 16:56:02 +0800
+Subject: [PATCH] rocisa: use stinkytofu_ROCISA_SOURCE_DIR for standalone builds
+
+The _rocisa Python extension compiles AllHwMappings.cpp and
+ToStinkyTofuUtils.cpp directly from StinkyTofu. Upstream CMakeLists.txt
+hardcodes the rocm-libraries monorepo path (../../../../shared/stinkytofu),
+which does not exist when building hipBLASLt from its standalone tarball.
+
+When stinkytofu_ROCISA_SOURCE_DIR is provided by the installed
+stinkytofu-devel CMake config, read those two source files from that
+directory; otherwise fall back to the original monorepo path.
+---
+ tensilelite/rocisa/CMakeLists.txt | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/tensilelite/rocisa/CMakeLists.txt b/tensilelite/rocisa/CMakeLists.txt
+index acedfbf..509dc50 100644
+--- a/tensilelite/rocisa/CMakeLists.txt
++++ b/tensilelite/rocisa/CMakeLists.txt
+@@ -155,10 +155,15 @@ if(HIPBLASLT_BUNDLE_PYTHON_DEPS OR ROCISA_STANDALONE)
+     # define init_stinkytofu), so they compile into _rocisa, not libstinkytofu.
+     # rocisa owns them directly here rather than relying on stinkytofu to inject
+     # them, so the de-bundled (find_package) build links them too.
+-    set(_stinkytofu_src_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../../../shared/stinkytofu")
++    if(stinkytofu_ROCISA_SOURCE_DIR)
++        set(_stinkytofu_rocisa_dir "${stinkytofu_ROCISA_SOURCE_DIR}")
++    else()
++        set(_stinkytofu_rocisa_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../../../shared/stinkytofu/src/conversion/rocisa")
++    endif()
++    set(_stinkytofu_src_dir "${_stinkytofu_rocisa_dir}")
+     target_sources(_rocisa PRIVATE
+-        "${_stinkytofu_src_dir}/src/conversion/rocisa/AllHwMappings.cpp"
+-        "${_stinkytofu_src_dir}/src/conversion/rocisa/ToStinkyTofuUtils.cpp"
++        "${_stinkytofu_rocisa_dir}/AllHwMappings.cpp"
++        "${_stinkytofu_rocisa_dir}/ToStinkyTofuUtils.cpp"
+     )
+ 
+     if(_stinkytofu_from_subdirectory)
+-- 
+2.53.0
+

@@ -1,0 +1,136 @@
+From 1c5db69e89bea0ae64cbaa9960b157a9f67c46e6 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 17:20:21 +0800
+Subject: [PATCH] rocisa: emit explicit .l operands for LLVM 23 true16
+
+LLVM 23 enforces real-true16 operand syntax on RDNA3/4 (gfx11/gfx12),
+requiring explicit .l/.h half-register suffixes on scalar 16-bit
+instructions instead of omitting them.
+
+Default scalar f16 conversions (v_cvt_f32_f16 / v_cvt_f16_f32) and
+VOP1/VOP2 f16/b16 ops to the low half (.l) on NoSDWA targets, and pass
++real-true16 when assembling extops for gfx11/gfx12. Packed, VOP3, and
+legacy SDWA forms remain unchanged.
+
+Upstream fixed this properly in:
+https://github.com/ROCm/rocm-libraries/pull/10052
+https://github.com/ROCm/rocm-libraries/commit/bf56af2e53b7ba22b4ac86e8d8cd25df8040b0f2
+But we need to backport too many changes from the upstream to fix this.
+
+Use this patch temporarily and retire this patch when upgrading to ROCm 10.2.
+---
+ device-library/extops/CMakeLists.txt          |  5 ++++
+ .../rocisa/rocisa/include/instruction/cvt.hpp | 12 ++++++++
+ .../include/instruction/instruction.hpp       | 30 ++++++++++++++++---
+ 3 files changed, 43 insertions(+), 4 deletions(-)
+
+diff --git a/device-library/extops/CMakeLists.txt b/device-library/extops/CMakeLists.txt
+index 759620d..96050c6 100644
+--- a/device-library/extops/CMakeLists.txt
++++ b/device-library/extops/CMakeLists.txt
+@@ -25,6 +25,11 @@ foreach(arch IN LISTS archs)
+         PRIVATE
+             -Wno-unused-command-line-argument -x assembler -target amdgcn-amd-amdhsa -mcode-object-version=4 -mcpu=${offload_arch} ${WAVEFRONT} -c
+     )
++    # Match the explicit half-register syntax emitted by rocISA on RDNA3/4.
++    if(arch MATCHES "^gfx(11[0-9][0-9]|120[01])$")
++        target_compile_options(extop-obj-${arch} PRIVATE
++            "SHELL:-Xclangas -target-feature -Xclangas +real-true16")
++    endif()
+     target_sources(extop-obj-${arch}
+         PRIVATE
+             "${CMAKE_CURRENT_BINARY_DIR}/L_256_4_1_${arch}.s"
+diff --git a/tensilelite/rocisa/rocisa/include/instruction/cvt.hpp b/tensilelite/rocisa/rocisa/include/instruction/cvt.hpp
+index ac5bd36..7fc0c4a 100644
+--- a/tensilelite/rocisa/rocisa/include/instruction/cvt.hpp
++++ b/tensilelite/rocisa/rocisa/include/instruction/cvt.hpp
+@@ -122,6 +122,13 @@ namespace rocisa
+             : VCvtInstruction(CvtType::CVT_F16_to_F32, dst, {src}, sdwa, std::nullopt, true16, comment)
+         {
+             setInst("v_cvt_f32_f16");
++            // LLVM 23 requires explicit low-half operands in real-true16 mode.
++            if(this->true16.empty() && rocIsa::getInstance().getArchCaps()["NoSDWA"])
++            {
++                this->true16.emplace_back(-1);
++                this->true16.emplace_back(-1);
++                this->true16.emplace_back(0);
++            }
+         }
+ 
+         VCvtF16toF32(const VCvtF16toF32& other)
+@@ -145,6 +152,11 @@ namespace rocisa
+             : VCvtInstruction(CvtType::CVT_F32_to_F16, dst, {src}, sdwa, std::nullopt, true16, comment)
+         {
+             setInst("v_cvt_f16_f32");
++            // LLVM 23 requires explicit low-half operands in real-true16 mode.
++            if(this->true16.empty() && rocIsa::getInstance().getArchCaps()["NoSDWA"])
++            {
++                this->true16.emplace_back(0);
++            }
+         }
+ 
+         VCvtF32toF16(const VCvtF32toF16& other)
+diff --git a/tensilelite/rocisa/rocisa/include/instruction/instruction.hpp b/tensilelite/rocisa/rocisa/include/instruction/instruction.hpp
+index 96b1375..6fd1ae6 100644
+--- a/tensilelite/rocisa/rocisa/include/instruction/instruction.hpp
++++ b/tensilelite/rocisa/rocisa/include/instruction/instruction.hpp
+@@ -435,10 +435,32 @@ namespace rocisa
+ 
+         virtual std::string getArgStr() const
+         {
++            // VOP1/VOP2 scalar-half instructions need explicit VGPR halves in
++            // LLVM 23 real-true16 mode. Packed and VOP3 instructions keep their
++            // existing operand-selection syntax; gfx9/10 still use SDWA.
++            const bool scalarHalf = getArchCaps()["NoSDWA"]
++                && (instStr == "v_add_f16" || instStr == "v_mul_f16"
++                    || instStr == "v_exp_f16" || instStr == "v_rcp_f16"
++                    || instStr == "v_rsq_f16" || instStr == "v_max_f16"
++                    || instStr == "v_min_f16" || instStr == "v_lshlrev_b16");
++            const auto operand = [scalarHalf](const InstructionInput& input) {
++                auto text = InstructionInputToString(input);
++                if(scalarHalf && std::holds_alternative<std::shared_ptr<Container>>(input))
++                {
++                    auto reg = std::dynamic_pointer_cast<RegisterContainer>(
++                        std::get<std::shared_ptr<Container>>(input));
++                    if(reg && reg->regType == "v" && !reg->isOff)
++                    {
++                        // Preserve abs(-vN) modifiers around the selected half.
++                        text.insert(text.size() - (reg->isAbs ? 1 : 0), ".l");
++                    }
++                }
++                return text;
++            };
+             std::string kStr;
+             if(dst && !dst->toString().empty())
+             {
+-                kStr += dst->toString();
++                kStr += operand(dst);
+             }
+             if(dst1 && !dst1->toString().empty())
+             {
+@@ -446,7 +468,7 @@ namespace rocisa
+                 {
+                     kStr += ", ";
+                 }
+-                kStr += dst1->toString();
++                kStr += operand(dst1);
+             }
+             if(!srcs.empty())
+             {
+@@ -454,11 +476,11 @@ namespace rocisa
+                 {
+                     kStr += ", ";
+                 }
+-                kStr += InstructionInputToString(srcs[0]);
++                kStr += operand(srcs[0]);
+             }
+             for(size_t i = 1; i < srcs.size(); ++i)
+             {
+-                kStr += ", " + InstructionInputToString(srcs[i]);
++                kStr += ", " + operand(srcs[i]);
+             }
+             return kStr;
+         }
+-- 
+2.53.0
+
