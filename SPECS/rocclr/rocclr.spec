@@ -5,7 +5,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 # ROCclr loads comgr at run time by soversion, so this needs to be checked when
 # updating this package as it's used for the comgr requires for opencl and hip:
@@ -14,8 +14,8 @@
 # https://github.com/ROCm-Developer-Tools/ROCclr/blob/develop/device/comgrctx.cpp#L62
 
 %global rocm_major 7
-%global rocm_minor 2
-%global rocm_patch 4
+%global rocm_minor 14
+%global rocm_patch 1
 %global rocm_release %{rocm_major}.%{rocm_minor}
 %global rocm_version %{rocm_release}.%{rocm_patch}
 %global upstreamname clr
@@ -26,10 +26,10 @@ Release:        %autorelease
 Summary:        ROCm Compute Language Runtime
 License:        MIT
 URL:            https://github.com/ROCm/rocm-systems
-#!RemoteAsset:  sha256:c9670697ee47b2d33dde84e4c815a62f594061da9ff184b133b87a227a1a1f02
-Source0:        %{url}/releases/download/rocm-%{version}/%{upstreamname}.tar.gz
-#!RemoteAsset:  sha256:76c3d6909e531f30b84c908984891559d221d8c427d44abc88be5dbb123f9ad6
-Source1:        %{url}/releases/download/rocm-%{version}/hip.tar.gz
+#!RemoteAsset:  sha256:c667d644a52b1cbcb4cd12687aa2b79c6a1d5c1c1a4467ea057d7b2e7b369364
+Source0:        %{url}/releases/download/therock-%{version}/%{upstreamname}.tar.gz
+#!RemoteAsset:  sha256:30b71e77b8ff27fc4916d6c5b249952490d39519b793c710299d26ef7c3e4214
+Source1:        %{url}/releases/download/therock-%{version}/hip.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DCMAKE_CXX_COMPILER=%{rocmllvm_bindir}/clang++
@@ -54,7 +54,7 @@ BuildOption(conf):  -DCMAKE_PREFIX_PATH=%{rocmllvm_cmakedir}/..
 BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(hsa-runtime64)
+BuildRequires:  cmake(hsa-runtime64) >= 1.21
 BuildRequires:  llvm-devel(major) = %{llvm_maj_ver}
 BuildRequires:  llvm-static(major) = %{llvm_maj_ver}
 BuildRequires:  cmake(rocprofiler-register)
@@ -70,6 +70,8 @@ BuildRequires:  python3dist(cppheaderparser)
 BuildRequires:  rocm-llvm-macros
 
 %patchlist
+# https://github.com/ROCm/rocm-systems/pull/15766
+1000-fix-gcc-fp6-storage-sizes.patch
 # Add riscv64 support
 2001-fix-riscv64-abi.patch
 2002-add-lp64d-target-to-llvm-mc.patch
@@ -92,9 +94,6 @@ Summary:        ROCm HIP development package
 Requires:       rocm-hip = %{version}-%{release}
 Requires:       rocm-comgr-devel
 Requires:       rocr-runtime-devel >= %{rocm_release}
-# For roc-obj-ls
-Requires:       binutils
-Requires:       gawk
 
 %description -n rocm-hip-devel
 ROCm HIP development package.
@@ -137,6 +136,11 @@ sed -i "/install(PROGRAMS.*{[Hh][Ii][Pp][Cc]/d" hipamd/CMakeLists.txt
 sed -i -e 's@add_subdirectory(packaging)@#add_subdirectory(packaging)@' hipamd/CMakeLists.txt
 sed -i -e 's@add_subdirectory(packaging)@#add_subdirectory(packaging)@' opencl/CMakeLists.txt
 
+# Disable Clang's implicit HIP runtime lookup (which assumes prefix/lib);
+# the CMake targets already link against libamdhip64 in %{_libdir}.
+sed -i 's/--hip-link/--hip-link -no-hip-rt/g' hipamd/hip-config-amd.cmake.in
+sed -i 's/--hip-link>/--hip-link;-no-hip-rt>/g' hip/hip-lang-config.cmake.in
+
 # cmake version
 sed -i -e 's@cmake_minimum_required(VERSION 3.3)@cmake_minimum_required(VERSION 3.5)@' hipamd/src/hiprtc/cmake/hiprtc-config.cmake.in
 
@@ -147,8 +151,9 @@ chmod 755 %{buildroot}%{_libdir}/lib*.so*
 # Unnecessary file and is not FHS compliant:
 rm %{buildroot}%{_libdir}/.hipInfo
 
-# Windows files:
-rm %{buildroot}%{_bindir}/*.bat
+# Install helper tools manually since we disable upstream's packaging/ subdir above.
+install -m 0755 hip/bin/hipdemangleatp \
+    hip/bin/hipcc_cmake_linker_helper %{buildroot}%{_bindir}/
 
 rm -f %{buildroot}%{_prefix}/share/doc/packages/rocclr*/LICENSE.md
 rm -f %{buildroot}%{_prefix}/share/doc/opencl*/LICENSE.md
@@ -163,11 +168,11 @@ rm -f %{buildroot}%{_prefix}/share/doc/hip/LICENSE.md
 %{_datadir}/hip
 
 %files -n rocm-hip-devel
-%{_bindir}/roc-*
 %{_libdir}/libamdhip64.so
 %{_libdir}/libhiprtc.so
 %{_libdir}/libhiprtc-builtins.so
 %{_libdir}/cmake/hip*
+%{_bindir}/hrr-playback
 %{_bindir}/hipdemangleatp
 %{_bindir}/hipcc_cmake_linker_helper
 %{_includedir}/hip

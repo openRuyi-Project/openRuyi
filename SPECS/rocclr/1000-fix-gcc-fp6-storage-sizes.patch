@@ -1,0 +1,57 @@
+From 8ab1b731868e82ff5c72aeca2f58cd4aed731c92 Mon Sep 17 00:00:00 2001
+From: Jatin Chaudhary <51944368+cjatin@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 09:42:42 +0000
+Subject: [PATCH] fix(clr): allow fp8 headers to be used with clang and gcc
+ (#15766)
+
+## Motivation
+
+make the fp headers compileable with cpp sources
+
+## Technical Details
+
+at the moment fp headers fail with user invokes `-x cpp`. even though we
+might not support full set of features on non hip path, it should still
+compile.
+
+## Issue Tracking
+
+#15533
+
+## Test Plan
+
+Tested locally
+
+## Test Result
+
+test passes
+
+## Submission Checklist
+
+- [x] Look over the contributing guidelines at
+https://github.com/ROCm/rocm-systems/blob/develop/CONTRIBUTING.md.
+
+[Backport note: Take only the two GCC FP6 storage sizes and their
+size checks from 3a9ccb349d294cd3bf18fa97461eca60b96d6970. Other
+FP header changes target newer CLR sources and HIP tests are packaged
+separately. Strip projects/clr/ for the 7.14.1 release archive.]
+---
+ hipamd/include/hip/amd_detail/amd_hip_ocp_types.h | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/hipamd/include/hip/amd_detail/amd_hip_ocp_types.h b/hipamd/include/hip/amd_detail/amd_hip_ocp_types.h
+index f0ec61b..93d98c6 100644
+--- a/hipamd/include/hip/amd_detail/amd_hip_ocp_types.h
++++ b/hipamd/include/hip/amd_detail/amd_hip_ocp_types.h
+@@ -80,4 +80,4 @@ typedef _Float16 __attribute__((vector_size(32))) __amd_fp16x16_storage_t;
+ typedef _Float16 __attribute__((vector_size(64))) __amd_fp16x32_storage_t;
+-typedef uint32_t __attribute__((vector_size(12))) __amd_fp6x16_storage_t;
+-typedef uint32_t __attribute__((vector_size(24))) __amd_fp6x32_storage_t;
++typedef __hip_uint32_t __attribute__((vector_size(16))) __amd_fp6x16_storage_t;
++typedef __hip_uint32_t __attribute__((vector_size(32))) __amd_fp6x32_storage_t;
+ typedef short __attribute__((vector_size(4))) __amd_shortx2_storage_t;
+@@ -88,2 +88,4 @@ typedef short __attribute__((vector_size(4))) __amd_shortx2_storage_t;
+ static_assert(sizeof(__amd_uintx2_storage_t) == sizeof(__amd_fp8x8_storage_t), "");
++static_assert(sizeof(__amd_fp6x16_storage_t) == 16, "");
++static_assert(sizeof(__amd_fp6x32_storage_t) == 32, "");
+ #endif
