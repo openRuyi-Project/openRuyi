@@ -7,23 +7,24 @@
 
 %bcond test 1
 
-%global rocm_release 7.2
-%global rocm_patch   4
+%global rocm_release 7.14
+%global rocm_patch   1
 %global rocm_version %{rocm_release}.%{rocm_patch}
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 Name:           hipfft
 Version:        %{rocm_version}
 Release:        %autorelease
 Summary:        ROCm FFT marshalling library
-URL:            https://github.com/ROCm/rocm-libraries
-VCS:            git:https://github.com/ROCm/hipFFT.git
 License:        MIT
-#!RemoteAsset:  sha256:65d08232b0f83dda214c96e869db4b68380a12a7f6526ae008ec5faf19ec30e9
-Source:         %{url}/releases/download/rocm-%{version}/hipfft.tar.gz
-Patch1:         0001-hipfft-hipfftw-soversion.patch
+URL:            https://github.com/ROCm/rocm-libraries
+#!RemoteAsset:  sha256:1f9e7e3248c635894917785e14522294a5107a30bac67764696d75687552a22e
+Source0:        %{url}/releases/download/therock-%{version}/hipfft.tar.gz
 BuildSystem:    cmake
+
+# https://github.com/ROCm/rocm-libraries/pull/12713
+Patch1000:      1000-fix-signed-hipfftw-test-distance-range.patch
 
 BuildOption(conf):  -G Ninja
 BuildOption(conf):  -DGPU_TARGETS=%{rocm_gpu_list_default}
@@ -38,7 +39,7 @@ BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
 BuildRequires:  cmake(GTest)
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hiprand)
 BuildRequires:  cmake(hsa-runtime64)
 BuildRequires:  cmake(rocfft)

@@ -1,0 +1,127 @@
+From c3325b4ec4a89bd3f1fff3a28d13023e85c5cf4f Mon Sep 17 00:00:00 2001
+From: trixirt <Tom.Rix@amd.com>
+Date: Tue, 13 Oct 2026 20:16:46 -0700
+Subject: [PATCH] hipfft: fix unsigned wraparound in get_random_dist causing
+ assertion failure on Fedora
+
+SUMMARY OF THE PROBLEM
+======================
+On Fedora with GCC 16 / strict libstdc++, the hipfft-test harness
+crashes during parameterized test registration instead of running its
+normal validation.
+
+The root cause is in clients/tests/hipfftw_test.cpp, inside the lambda
+get_random_dist defined within
+test_scope_for_arg_validation_of_plan_many_dft.
+
+The function max_byte_size_for_hipfftw_tests() returns size_t
+(unsigned). The existing code applies unary negation directly to an
+unsigned value:
+
+    -max_byte_size_for_hipfftw_tests() / (...)
+
+In C++, unary negation of an unsigned type does NOT produce a negative
+number. Instead it produces a massive positive value via two's
+complement wraparound (~0ULL - N + 1). Consequently, the
+uniform_int_distribution is constructed with a lower bound that is
+astronomically large (> 1.8e19) while the upper bound remains a small
+positive integer.
+
+When Fedora's libstdc++ enables _GLIBCXX_ASSERTIONS (default in
+production packages), std::uniform_int_distribution's constructor
+checks:
+    assert(_M_a <= _M_b)
+
+This fails immediately, aborting the test binary with SIGABRT during
+gtest parameterization registration. On typical development builds
+(non-debug libstdc++, MSVC/Clang debug defaults, or relaxed assertions),
+this bug is silently masked, which is why it escapes most CI/testers but
+manifests on Fedora.
+
+GDB BACKTRACE (Fedora 46 / GCC 16 / hipFFT 10.0.0)
+===================================================
+/usr/lib/gcc/x86_64-redhat-linux/16/../../../../include/c++/16/bits/
+uniform_int_dist.h:108:
+std::uniform_int_distribution<long>::param_type:: param_type(_IntType,
+_IntType) [_IntType = long]: Assertion '_M_a <= _M_b' failed.
+
+Thread 1 hipfft-test received signal SIGABRT, Aborted. (gdb) bt
+    param_type(__a=<optimized>, __b=0) at uniform_int_dist.h:108
+    at uniform_int_dist.h:145
+    <L13fft_precision1EEE.::operator()()(...)
+    at clients/tests/hipfftw_test.cpp:1498  <-- get_random_dist lambda
+    (random_dist_func=...) at clients/tests/hipfftw_test.cpp:1389
+    at clients/tests/hipfftw_test.cpp:1569
+
+THE FIX
+=======
+Explicitly cast the unsigned max_byte_size_for_hipfftw_tests() and
+max_nbatch_for_hipfftw_test to ptrdiff_t before performing the
+arithmetic. This forces the compiler to use signed 64-bit arithmetic,
+yielding the intended symmetric range [-max, +max].
+
+The range value is computed once as a static const local variable inside
+the lambda to avoid redundant divisions on each call while remaining
+compatible with non-constexpr runtime evaluation
+(max_byte_size_for_hipfftw_tests() depends on system/memory queries and
+cannot be constexpr).
+
+This patch produces no compiler warnings, fixes the
+Fedora/_GLIBCXX_ASSERTIONS crash, and remains portable to all C++
+standards/libstdc++ configurations.
+
+TESTED: Build and run on Fedora 46 x86_64 with GCC 16, hipRTC 7.x,
+rocFFT 0. The parameterized input validation tests now register and
+execute normally.
+
+## Motivation
+
+Allow hipfft-test to run on Fedora
+
+## Technical Details
+
+See above
+
+## Test Plan
+
+https://github.com/trixirt/rocm-distro-containers/blob/main/fedora/rawhide/hipfft/check/Dockerfile
+
+## Test Result
+
+hipfft-test runs instead of faulting.
+
+## Submission Checklist
+
+- [ ] Look over the contributing guidelines at
+https://github.com/ROCm/TheRock/blob/main/GOVERNANCE.md#pull-requests.
+
+---------
+
+Signed-off-by: Tom Rix <Tom.Rix@amd.com>
+
+[Backport note: Strip projects/hipfft/ for the standalone 7.14.1 archive. No code changes.]
+---
+ clients/tests/hipfftw_test.cpp | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/clients/tests/hipfftw_test.cpp b/clients/tests/hipfftw_test.cpp
+index 1715004..e5b59f8 100644
+--- a/clients/tests/hipfftw_test.cpp
++++ b/clients/tests/hipfftw_test.cpp
+@@ -1480,11 +1480,11 @@ namespace
+             return ret;
+         };
+         auto get_random_dist = []() {
+-            static std::uniform_int_distribution<ptrdiff_t> dist_rng(
+-                -max_byte_size_for_hipfftw_tests()
+-                    / (max_nbatch_for_hipfftw_test * sizeof(hipfftw_complex_t<prec>)),
+-                max_byte_size_for_hipfftw_tests()
+-                    / (max_nbatch_for_hipfftw_test * sizeof(hipfftw_complex_t<prec>)));
++            static const ptrdiff_t half_range
++                = static_cast<ptrdiff_t>(max_byte_size_for_hipfftw_tests())
++                  / (static_cast<ptrdiff_t>(max_nbatch_for_hipfftw_test)
++                     * sizeof(hipfftw_complex_t<prec>));
++            static std::uniform_int_distribution<ptrdiff_t> dist_rng(-half_range, half_range);
+             return dist_rng(get_pseudo_rng());
+         };
+ 
