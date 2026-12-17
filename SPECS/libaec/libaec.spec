@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libaec
-Version:        1.1.6
+Version:        1.1.8
 Release:        %autorelease
 Summary:        Adaptive Entropy Coding library
 License:        BSD-2-Clause
 URL:            https://gitlab.dkrz.de/k202009/libaec
-#!RemoteAsset:  sha256:e50f323418eb451587891102b6014730e1aa936e763c47f2ae166a4745d1bed2
+#!RemoteAsset:  sha256:ad33164e9922007f6a43b79f998dfd7c3401758e567b5813603cde530aa5d518
 Source0:        https://gitlab.dkrz.de/k202009/libaec/-/archive/v%{version}/libaec-v%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -33,7 +34,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Development files for libaec.
 
 %files
-%doc README.md doc/README.SZIP CHANGELOG.md
+%doc README.md CHANGELOG.md
 %license LICENSE.txt
 %{_libdir}/libaec.so.0*
 %{_libdir}/libsz.so.2*
