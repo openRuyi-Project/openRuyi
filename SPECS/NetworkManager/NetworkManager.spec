@@ -10,13 +10,13 @@
 %global _pppddir %(ls -d %{_libdir}/pppd/2.?.?)
 
 Name:           NetworkManager
-Version:        1.54.3
+Version:        1.54.4
 Release:        %autorelease
 Summary:        Standard Linux network configuration tool suite
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later
 URL:            https://networkmanager.dev/
 VCS:            git:https://gitlab.freedesktop.org/NetworkManager/NetworkManager
-#!RemoteAsset:  sha256:16c1e954a8598a0afc71c9936a7e4f0ad949522438d96fec63aa1abb6f2207fe
+#!RemoteAsset:  sha256:0555a46373d230246d85b61bf3bda3438d4eb7a35ed10d8d9fe1335102617830
 Source0:        https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/archive/%{version}/downloads/%{name}-%{version}.tar.gz
 Source1:        NetworkManager.conf
 Source2:        connectivity.conf
@@ -98,10 +98,11 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       ppp
 # Bluetooth
 Requires:       bluez
-# wwan (Mobile broadband)
+%if %{with modem_manager}
 Requires:       ModemManager
+%endif
 # ovs (Open vSwitch)
-Requires:       openvswitch
+Suggests:       openvswitch
 # Wi-Fi
 Requires:       wpa_supplicant
 
