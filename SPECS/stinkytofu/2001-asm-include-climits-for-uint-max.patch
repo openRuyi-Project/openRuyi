@@ -1,0 +1,28 @@
+From 1b5fa2222ea28c54ef3329041789db40eee79baf Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 22:00:55 +0800
+Subject: [PATCH] asm: include <climits> for UINT_MAX in
+ StinkyWmmaVgprReorderPass
+
+StinkyWmmaVgprReorderPass.cpp uses UINT_MAX directly without including
+<climits>, causing build failures when it is not pulled in transitively
+by other standard headers.
+---
+ src/transforms/asm/StinkyWmmaVgprReorderPass.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/transforms/asm/StinkyWmmaVgprReorderPass.cpp b/src/transforms/asm/StinkyWmmaVgprReorderPass.cpp
+index 0a00d71..3bcdfa3 100644
+--- a/src/transforms/asm/StinkyWmmaVgprReorderPass.cpp
++++ b/src/transforms/asm/StinkyWmmaVgprReorderPass.cpp
+@@ -46,6 +46,7 @@
+ // Read-only: never mutates any instruction or register operand.
+ // ----------------------------------------------------------------------------
+ 
++#include <climits>
+ #include "stinkytofu/transforms/asm/StinkyWmmaVgprReorderPass.hpp"
+ 
+ #include <algorithm>
+-- 
+2.53.0
+
