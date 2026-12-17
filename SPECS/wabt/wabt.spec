@@ -1,23 +1,22 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           wabt
-Version:        1.0.39
+Version:        1.0.42
 Release:        %autorelease
 Summary:        The WebAssembly Binary Toolkit
 License:        Apache-2.0
 URL:            https://github.com/WebAssembly/wabt
-#!RemoteAsset
+#!RemoteAsset:  sha256:a76cda3c174a43097863a07fc0b0c202f770f53e21806ea2636f167d1ffb1e30
 Source0:        https://github.com/WebAssembly/wabt/releases/download/%{version}/wabt-%{version}.tar.xz
 BuildSystem:    cmake
 
-# include cstdint.
-Patch0:         0001-fix-test-include.patch
 # disable some fail or timeout tests.
-Patch1:         0002-exclude-some-tests.patch
+Patch0:         0001-exclude-some-tests.patch
 
 BuildOption(conf):  -DBUILD_TESTS=ON
 BuildOption(conf):  -DUSE_SYSTEM_GTEST=OFF
@@ -52,7 +51,6 @@ Static libraries for %{name}.
 %license LICENSE
 %doc README.md
 %{_bindir}/spectest-interp
-%{_bindir}/wasm-decompile
 %{_bindir}/wasm-interp
 %{_bindir}/wasm-objdump
 %{_bindir}/wasm-stats
@@ -77,4 +75,4 @@ Static libraries for %{name}.
 %{_libdir}/libwasm-rt-impl.a
 
 %changelog
-%{?autochangelog}
+%autochangelog

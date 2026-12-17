@@ -5,13 +5,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           mujs
-Version:        1.3.9
+Version:        1.3.11
 Release:        %autorelease
 Summary:        An embeddable Javascript interpreter
 License:        ISC
 URL:            https://mujs.com/
 VCS:            git:https://cgit.ghostscript.com/cgi-bin/cgit.cgi/mujs.git
-#!RemoteAsset:  sha256:956d5a20dd4efe5aa58673558787b9e2539255f9bf62585e90e1921fa040d89d
+#!RemoteAsset:  sha256:456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4
 Source:         https://mujs.com/downloads/mujs-%{version}.tar.gz
 BuildSystem:    autotools
 
