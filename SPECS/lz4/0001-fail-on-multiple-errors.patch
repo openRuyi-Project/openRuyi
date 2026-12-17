@@ -1,0 +1,47 @@
+From 48ec72d712061a4710698fb2a7be59bd4697eb80 Mon Sep 17 00:00:00 2001
+From: huangwenbin <huangwenbin@kylinos.cn>
+Date: Wed, 11 Nov 2026 17:09:01 +0800
+Subject: [PATCH] cli: avoid successful exit after 256 file failures
+
+Signed-off-by: huangwenbin <huangwenbin@kylinos.cn>
+---
+ programs/lz4cli.c              |  2 +-
+ tests/cli/test-lz4-multiple.sh | 16 ++++++++++++++++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/programs/lz4cli.c b/programs/lz4cli.c
+index 9122cee1d..e6cb6cd01 100644
+--- a/programs/lz4cli.c
++++ b/programs/lz4cli.c
+@@ -1027,5 +1027,5 @@ int main(int argCount, const char** argv)
+     free(fileNamesBuf);
+     LZ4IO_freePreferences(prefs);
+     free((void*)inFileNames);
+-    return operationResult;
++    return operationResult ? 1 : 0;
+ }
+diff --git a/tests/cli/test-lz4-multiple.sh b/tests/cli/test-lz4-multiple.sh
+index 0b6ed9af1..9ba1cb450 100755
+--- a/tests/cli/test-lz4-multiple.sh
++++ b/tests/cli/test-lz4-multiple.sh
+@@ -56,4 +56,20 @@ test ! -f $FPREFIX-concat1  # must not create file artefact
+ test ! -f $FPREFIX-concat2  # must not create file artefact
+ # test multiple lz4 files, one of which is absent (must fail)
+ lz4 -tm $FPREFIX-concat1.lz4 notHere.lz4 $FPREFIX-concat2.lz4 && exit 1
++# a failure count divisible by 256 must still report failure
++(
++    test ! -e "$FPREFIX-missing"
++    set --
++    n=0
++    while [ "$n" -lt 256 ]; do
++        set -- "$@" "$FPREFIX-missing"
++        n=$((n + 1))
++    done
++    for mode in -m -lm -dm; do
++        if lz4 -qq "$mode" -c "$@" > /dev/null 2>&1; then
++            echo "multiple-file failure reported success: $mode" >&2
++            exit 1
++        fi
++    done
++)
+ true
