@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: purofle <yuguo.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 23:14:40 +0800
+Subject: [PATCH] mcp: Handle server/discover in scripted test transport
+
+go-sdk v1.7.0 defaults to protocol version 2026-07-28. Client.Connect
+sends a SEP-2575 server/discover request first and falls back to
+initialize when the server returns an error.
+
+scriptedTransport returned a Write error for unknown methods, which
+closed the connection before the fallback. Reply with a JSON-RPC
+method-not-found error, as a legacy server does.
+---
+ pkg/mcp/manager_test.go | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/pkg/mcp/manager_test.go b/pkg/mcp/manager_test.go
+index 2455a49..064c036 100644
+--- a/pkg/mcp/manager_test.go
++++ b/pkg/mcp/manager_test.go
+@@ -716,6 +716,19 @@ func (t *scriptedTransport) Write(ctx context.Context, msg jsonrpc.Message) erro
+ 			return nil
+ 		}
+ 
++	case "server/discover":
++		// go-sdk v1.7.0 and later probe with server/discover before
++		// initialize. Reject it like a legacy server so the client falls back.
++		select {
++		case <-ctx.Done():
++			return ctx.Err()
++		case t.incoming <- &jsonrpc.Response{
++			ID:    req.ID,
++			Error: &jsonrpc.Error{Code: jsonrpc.CodeMethodNotFound, Message: "method not found"},
++		}:
++			return nil
++		}
++
+ 	case "notifications/initialized":
+ 		return nil
+ 
+-- 
+2.56.0
+
