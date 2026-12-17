@@ -1,0 +1,49 @@
+From bc7ba987508d0329be15980db142117a54ccefe6 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:41:56 +0800
+Subject: [PATCH] tests: use a standard context for the UDP client
+
+Retain the local UDP transport test and its three-minute deadline using
+the standard library. This removes a test-only dependency on storj/common,
+which imports eventkit in its production metrics integration.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ client_test.go | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/client_test.go b/client_test.go
+index 8b2e260..ef9535c 100644
+--- a/client_test.go
++++ b/client_test.go
+@@ -1,11 +1,11 @@
+ package eventkit
+ 
+ import (
++	"context"
+ 	"reflect"
+ 	"testing"
+ 	"time"
+ 
+-	"storj.io/common/testcontext"
+ 	"storj.io/eventkit/pb"
+ 	"storj.io/eventkit/transport"
+ )
+@@ -36,11 +36,12 @@ func BenchmarkOutgoingPacket(b *testing.B) {
+ }
+ 
+ func TestZeroValueType(t *testing.T) {
+-	ctx := testcontext.New(t)
++	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
++	defer cancel()
+ 
+ 	l, err := transport.ListenUDP("127.0.0.1:0")
+ 	requireNoError(t, err)
+-	defer ctx.Check(l.Close)
++	defer func() { requireNoError(t, l.Close()) }()
+ 
+ 	go func() {
+ 		client := NewUDPClient("application", "v1.0.0", "instance", l.LocalAddr().String())
+-- 
+2.52.0
+

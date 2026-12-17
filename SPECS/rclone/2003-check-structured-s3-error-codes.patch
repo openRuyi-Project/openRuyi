@@ -1,0 +1,35 @@
+From cca5572c79b6026817928bf204b2c34a4b5bf551 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:35:32 +0800
+Subject: [PATCH] Check structured S3 error codes in multipart expiry tests.
+
+MinIO client versions differ in whether Error() includes the S3
+error code or only its human-readable message. Check the structured
+NoSuchUpload code for both late upload and abort requests instead.
+Retain the upload-expiry, cleanup, and missing-object assertions.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ cmd/serve/s3/multipart_test.go | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/cmd/serve/s3/multipart_test.go b/cmd/serve/s3/multipart_test.go
+index d8f7826..8e3e3a6 100644
+--- a/cmd/serve/s3/multipart_test.go
++++ b/cmd/serve/s3/multipart_test.go
+@@ -753,10 +753,10 @@ func TestMultipartReaper(t *testing.T) {
+ 	assert.Empty(t, uploads.Uploads)
+ 	_, err = core.PutObjectPart(ctx, bucket, object, uploadID, 2, bytes.NewReader(data), int64(len(data)), minio.PutObjectPartOptions{})
+ 	require.Error(t, err)
+-	assert.Contains(t, err.Error(), "NoSuchUpload")
++	assert.Equal(t, "NoSuchUpload", minio.ToErrorResponse(err).Code)
+ 	err = core.AbortMultipartUpload(ctx, bucket, object, uploadID)
+ 	require.Error(t, err)
+-	assert.Contains(t, err.Error(), "NoSuchUpload")
++	assert.Equal(t, "NoSuchUpload", minio.ToErrorResponse(err).Code)
+ 
+ 	// Nothing is left at the key or as a temporary object.
+ 	_, err = f.NewObject(ctx, path.Join(bucket, object))
+-- 
+2.52.0
+

@@ -1,0 +1,109 @@
+From 436667bf53e7a5f87f7538081589cb6771e67526 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:04:38 +0800
+Subject: [PATCH] Correct test format verbs and registry Go version.
+
+Use value formatting for integer offsets and interval structs. The
+registry uses maps.Keys and slices.Collect introduced in Go 1.23, so its
+file-level Go version must not claim Go 1.22.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ arrow/array/decimal128_test.go       | 2 +-
+ arrow/array/decimal256_test.go       | 2 +-
+ arrow/array/fixedsize_binary_test.go | 2 +-
+ arrow/array/interval_test.go         | 2 +-
+ arrow/array/string_test.go           | 4 ++--
+ arrow/compute/registry.go            | 2 +-
+ 6 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/arrow/array/decimal128_test.go b/arrow/array/decimal128_test.go
+index e642d03..51d70bc 100644
+--- a/arrow/array/decimal128_test.go
++++ b/arrow/array/decimal128_test.go
+@@ -176,7 +176,7 @@ func TestDecimal128Slice(t *testing.T) {
+ 	assert.Equal(t, "-7.378697629e+18", v.ValueStr(1))
+ 
+ 	if got, want := v.NullN(), 1; got != want {
+-		t.Fatalf("got=%q, want=%q", got, want)
++		t.Fatalf("got=%v, want=%v", got, want)
+ 	}
+ 
+ 	if got, want := v.Data().Offset(), 2; got != want {
+diff --git a/arrow/array/decimal256_test.go b/arrow/array/decimal256_test.go
+index b567425..b2ab0ed 100644
+--- a/arrow/array/decimal256_test.go
++++ b/arrow/array/decimal256_test.go
+@@ -176,7 +176,7 @@ func TestDecimal256Slice(t *testing.T) {
+ 	assert.Equal(t, "2.510840694e+57", v.ValueStr(1))
+ 
+ 	if got, want := v.NullN(), 1; got != want {
+-		t.Fatalf("got=%q, want=%q", got, want)
++		t.Fatalf("got=%v, want=%v", got, want)
+ 	}
+ 
+ 	if got, want := v.Data().Offset(), 2; got != want {
+diff --git a/arrow/array/fixedsize_binary_test.go b/arrow/array/fixedsize_binary_test.go
+index 8ebdacb..f287420 100644
+--- a/arrow/array/fixedsize_binary_test.go
++++ b/arrow/array/fixedsize_binary_test.go
+@@ -109,7 +109,7 @@ func TestFixedSizeBinarySlice(t *testing.T) {
+ 	}
+ 
+ 	if got, want := v.NullN(), 1; got != want {
+-		t.Fatalf("got=%q, want=%q", got, want)
++		t.Fatalf("got=%v, want=%v", got, want)
+ 	}
+ }
+ 
+diff --git a/arrow/array/interval_test.go b/arrow/array/interval_test.go
+index baf06fd..e3cf015 100644
+--- a/arrow/array/interval_test.go
++++ b/arrow/array/interval_test.go
+@@ -406,7 +406,7 @@ func TestMonthDayNanoArray(t *testing.T) {
+ 		default:
+ 			got := arr.Value(i)
+ 			if got != want[i] {
+-				t.Fatalf("arr[%d]: got=%q, want=%q", i, got, want[i])
++				t.Fatalf("arr[%d]: got=%v, want=%v", i, got, want[i])
+ 			}
+ 		}
+ 	}
+diff --git a/arrow/array/string_test.go b/arrow/array/string_test.go
+index 087da9f..a3e6d08 100644
+--- a/arrow/array/string_test.go
++++ b/arrow/array/string_test.go
+@@ -137,7 +137,7 @@ func TestStringArray(t *testing.T) {
+ 
+ 	for i := 0; i < v.Len(); i++ {
+ 		if got, want := v.ValueOffset(0), int(offsets[i+slice.Offset()]); got != want {
+-			t.Fatalf("val-offset-with-offset[%d]: got=%q, want=%q", i, got, want)
++			t.Fatalf("val-offset-with-offset[%d]: got=%v, want=%v", i, got, want)
+ 		}
+ 	}
+ 
+@@ -554,7 +554,7 @@ func TestLargeStringArray(t *testing.T) {
+ 
+ 	for i := 0; i < v.Len(); i++ {
+ 		if got, want := v.ValueOffset(0), offsets[i+slice.Offset()]; got != want {
+-			t.Fatalf("val-offset-with-offset[%d]: got=%q, want=%q", i, got, want)
++			t.Fatalf("val-offset-with-offset[%d]: got=%v, want=%v", i, got, want)
+ 		}
+ 	}
+ 
+diff --git a/arrow/compute/registry.go b/arrow/compute/registry.go
+index f1be3b9..fd43803 100644
+--- a/arrow/compute/registry.go
++++ b/arrow/compute/registry.go
+@@ -14,7 +14,7 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build go1.22
++//go:build go1.23
+ 
+ package compute
+ 
+-- 
+2.52.0
+

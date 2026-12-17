@@ -1,0 +1,30 @@
+From 9ab3cdc32509b2ad4cd7ff6cdf221e7c10f4e086 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:05:38 +0800
+Subject: [PATCH] Enable module mode for the separate compile fixture.
+
+Keep the first Compile call in the parent build mode, then enable
+modules only for the independent test/hello module. It has no external
+dependencies and can be built without network access.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ testcontext/compile_test.go | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/testcontext/compile_test.go b/testcontext/compile_test.go
+index 7bb24c3..cad81ae 100644
+--- a/testcontext/compile_test.go
++++ b/testcontext/compile_test.go
+@@ -17,6 +17,8 @@ func TestCompile(t *testing.T) {
+ 	exe := ctx.Compile("storj.io/common/testcontext/testdata/hello")
+ 	assert.NotEmpty(t, exe)
+ 
++	// The second fixture is deliberately a separate Go module.
++	t.Setenv("GO111MODULE", "on")
+ 	exemod := ctx.CompileAt("./testdata/hellomod", "test/hello")
+ 	assert.NotEmpty(t, exemod)
+ }
+-- 
+2.39.5 (Apple Git-154)
+
