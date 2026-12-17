@@ -21,9 +21,6 @@ URL:            https://github.com/zlib-ng/zlib-ng
 Source:         https://github.com/zlib-ng/zlib-ng/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    cmake
 
-# Support V/Zbc detection via riscv_hwprobe syscall
-Patch0:         zlib-ng-2.3.2-riscv-hwprobe.patch
-
 BuildOption(conf):  -DINSTALL_LIB_DIR=%{_libdir}
 BuildOption(conf):  -DWITH_RVV:BOOL=ON
 BuildOption(conf):  -DWITH_GTEST:BOOL=OFF
@@ -37,6 +34,12 @@ BuildRequires:  gcc-c++
 %if %{with systemtap}
 BuildRequires:  systemtap-sdt-devel
 %endif
+
+%patchlist
+# Support V/Zbc detection via riscv_hwprobe syscall
+1000-zlib-ng-2.3.2-riscv-hwprobe.patch
+# https://github.com/zlib-ng/zlib-ng/commit/c4414b3018181fb646567171a3b7b988123e1dfc
+1001-rvv-aligned-reads.patch
 
 %description
 zlib-ng is a zlib replacement with support for CPU intrinsics.
