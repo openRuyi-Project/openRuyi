@@ -5,11 +5,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global rocm_release 7.2
-%global rocm_patch 4
+%global rocm_release 7.14
+%global rocm_patch 1
 %global rocm_version %{rocm_release}.%{rocm_patch}
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 Name:           hipify
 Version:        %{rocm_version}
@@ -17,20 +17,22 @@ Release:        %autorelease
 Summary:        Convert CUDA to HIP
 License:        MIT
 URL:            https://github.com/ROCm/HIPIFY
-#!RemoteAsset:  sha256:3ffe18218c5bd0311e4359064da68f0a1d699bdc3b43472060d346a885bf8229
-Source0:        %{url}/archive/rocm-%{version}.tar.gz
+#!RemoteAsset:  sha256:0d6d373a9d2bbc55fd4ef01aacef482dfe26eff66a09a1192e4dd8fadb4435fd
+Source0:        %{url}/archive/therock-%{version}.tar.gz
 BuildSystem:    cmake
+
+# Link against the system LLVM and Clang shared libraries without clang-static.
+Patch2000:      2000-use-system-llvm-and-clang-dylib.patch
+# Use the resource headers supplied by system clang-libs.
+Patch2001:      2001-locate-system-clang-resource-dir.patch
 
 BuildOption(conf):  -DCMAKE_CXX_COMPILER=%{rocmllvm_bindir}/clang++
 BuildOption(conf):  -DCMAKE_C_COMPILER=%{rocmllvm_bindir}/clang
 BuildOption(conf):  -DCMAKE_PREFIX_PATH=%{rocmllvm_cmakedir}/..
 
-Patch0:         0001-prepare-hipify-cmake.patch
-
 BuildRequires:  chrpath
 BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang-devel(major) = %{llvm_maj_ver}
-BuildRequires:  clang-static(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra-devel
 BuildRequires:  cmake
@@ -42,7 +44,7 @@ BuildRequires:  llvm-devel(major) = %{llvm_maj_ver}
 BuildRequires:  llvm-static(major) = %{llvm_maj_ver}
 BuildRequires:  perl
 BuildRequires:  pkgconfig(zlib)
-BuildRequires:  rocm-llvm-macros
+BuildRequires:  rocm-llvm-macros >= %{rocm_version}
 
 %description
 HIPIFY is a set of tools to translate CUDA source code into portable
@@ -61,9 +63,8 @@ chmod a+x %{buildroot}%{_bindir}/*
 # Fix script shebang (Fedora doesn't allow using "env"):
 sed -i 's|\(/usr/bin/\)env perl|\1perl|' %{buildroot}%{_bindir}//hipify-perl
 
-# Fix
-# /usr/bin/hipify-clang: error while loading shared libraries: libclang-cpp.so.19.0git
-chrpath %{buildroot}%{_bindir}/hipify-clang -r %rocmllvm_libdir
+# The system LLVM libraries are on the default loader search path.
+chrpath -d %{buildroot}%{_bindir}/hipify-clang
 
 rm -rf %{buildroot}%{_includedir}
 
