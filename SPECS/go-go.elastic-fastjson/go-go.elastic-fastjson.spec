@@ -26,8 +26,6 @@ BuildRequires:  go(golang.org/x/mod)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(golang.org/x/tools)
 
 %description

@@ -31,8 +31,6 @@ BuildRequires:  go(github.com/mattn/go-colorable)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/hashicorp/go-retryablehttp) = %{version}
-
 Requires:       go(github.com/hashicorp/go-cleanhttp)
 
 %description

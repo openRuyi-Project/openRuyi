@@ -26,7 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
 Provides:       go(golang.org/x/sys) = %{version}
-Provides:       go(golang.org/x/sys/unix) = %{version}
 Provides:       go(golang.org/x/sys/windows) = %{version}
 
 %description

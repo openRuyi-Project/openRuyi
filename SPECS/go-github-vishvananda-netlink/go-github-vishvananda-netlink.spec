@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/vishvananda/netns)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/vishvananda/netlink) = %{version}
-
 Requires:       go(github.com/vishvananda/netns)
 Requires:       go(golang.org/x/sys)
 

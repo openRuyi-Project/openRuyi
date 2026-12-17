@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/prometheus/procfs) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(golang.org/x/sync)
 Requires:       go(golang.org/x/sys)

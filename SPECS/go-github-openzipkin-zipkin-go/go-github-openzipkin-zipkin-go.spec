@@ -43,8 +43,6 @@ BuildRequires:  go(google.golang.org/protobuf/reflect)
 BuildRequires:  go(google.golang.org/protobuf/runtime)
 BuildRequires:  go(google.golang.org/protobuf/types)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/IBM/sarama)
 Requires:       go(github.com/rabbitmq/amqp091-go)
 Requires:       go(google.golang.org/grpc)

@@ -51,11 +51,6 @@ BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(go.opencensus.io) = %{version}
-Provides:       go(go.opencensus.io/plugin/ochttp) = %{version}
-Provides:       go(go.opencensus.io/trace) = %{version}
-Provides:       go(go.opencensus.io/trace/propagation) = %{version}
-
 Requires:       go(github.com/golang/groupcache)
 Requires:       go(github.com/golang/protobuf)
 Requires:       go(golang.org/x/net)

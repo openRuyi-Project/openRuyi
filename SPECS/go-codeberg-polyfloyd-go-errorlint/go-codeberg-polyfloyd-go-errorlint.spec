@@ -26,7 +26,6 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(codeberg.org/polyfloyd/go-errorlint) = %{version}
-Provides:       go(codeberg.org/polyfloyd/go-errorlint/errorlint) = %{version}
 
 Requires:       go(golang.org/x/tools)
 

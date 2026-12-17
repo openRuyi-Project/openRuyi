@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/apex/log)
 BuildRequires:  go(github.com/smartystreets/go-aws-auth)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/tj/go-elastic) = %{version}
-
 Requires:       go(github.com/smartystreets/go-aws-auth)
 
 %description

@@ -29,8 +29,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/franela/goblin)
 BuildRequires:  go(github.com/onsi/gomega)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 GoReq provides a simple HTTP request API built on the Go standard library.
 

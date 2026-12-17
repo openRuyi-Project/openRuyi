@@ -28,8 +28,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/bitly/go-hostpool)
 BuildRequires:  go(github.com/bmizerany/assert)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This package selects hosts using round-robin or epsilon-greedy strategies and
 temporarily avoids unresponsive hosts.

@@ -33,8 +33,6 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(c2sp.org/CCTV/age)
 Requires:       go(filippo.io/edwards25519)
 Requires:       go(filippo.io/hpke)

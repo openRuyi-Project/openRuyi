@@ -22,8 +22,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go-rpm-macros
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/pkg/api) = %{version}
-Provides:       go(%{go_import_path}/pkg/cli) = %{version}
 
 Requires:       go(golang.org/x/sys)
 

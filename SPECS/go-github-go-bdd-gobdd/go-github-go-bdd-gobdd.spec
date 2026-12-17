@@ -31,8 +31,6 @@ BuildRequires:  go(github.com/cucumber/messages-go/v12)
 BuildRequires:  go(github.com/go-bdd/assert)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/cucumber/gherkin-go/v13)
 Requires:       go(github.com/cucumber/messages-go/v12)
 Requires:       go(github.com/go-bdd/assert)

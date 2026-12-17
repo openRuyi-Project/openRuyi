@@ -43,8 +43,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go)
 Requires:       go(github.com/google/cel-go)
 Requires:       go(google.golang.org/protobuf)

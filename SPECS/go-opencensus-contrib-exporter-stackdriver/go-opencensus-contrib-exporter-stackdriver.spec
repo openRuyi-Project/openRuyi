@@ -62,8 +62,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(honnef.co/go/tools)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(contrib.go.opencensus.io/exporter/stackdriver) = %{version}
-
 Requires:       go(cloud.google.com/go/compute)
 Requires:       go(cloud.google.com/go/monitoring)
 Requires:       go(cloud.google.com/go/trace)

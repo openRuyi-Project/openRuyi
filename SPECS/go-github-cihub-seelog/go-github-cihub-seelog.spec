@@ -27,8 +27,6 @@ Patch2000:      2000-support-current-go-tooling.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/cihub/seelog) = %{version}
-
 %description
 Seelog is a Go logging library with configurable asynchronous dispatching,
 filtering, and formatting.

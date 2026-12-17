@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/google/go-querystring)
 BuildRequires:  go(github.com/google/uuid)
 BuildRequires:  go(github.com/mozillazg/go-httpheader)
 
-Provides:       go(github.com/tencentyun/cos-go-sdk-v5) = %{version}
-
 Requires:       go(github.com/google/go-querystring)
 Requires:       go(github.com/mozillazg/go-httpheader)
 

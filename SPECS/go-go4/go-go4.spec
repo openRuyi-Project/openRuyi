@@ -35,38 +35,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/api)
 
 Provides:       go(go4.org) = %{version}
-Provides:       go(go4.org/bytereplacer) = %{version}
-Provides:       go(go4.org/cloud/cloudlaunch) = %{version}
-Provides:       go(go4.org/cloud/google/gceutil) = %{version}
-Provides:       go(go4.org/cloud/google/gcsutil) = %{version}
-Provides:       go(go4.org/ctxutil) = %{version}
-Provides:       go(go4.org/errorutil) = %{version}
-Provides:       go(go4.org/fault) = %{version}
-Provides:       go(go4.org/jsonconfig) = %{version}
-Provides:       go(go4.org/legal) = %{version}
-Provides:       go(go4.org/lock) = %{version}
-Provides:       go(go4.org/media/heif) = %{version}
-Provides:       go(go4.org/media/heif/bmff) = %{version}
-Provides:       go(go4.org/must) = %{version}
-Provides:       go(go4.org/net/throttle) = %{version}
-Provides:       go(go4.org/oauthutil) = %{version}
-Provides:       go(go4.org/osutil) = %{version}
-Provides:       go(go4.org/readerutil) = %{version}
-Provides:       go(go4.org/readerutil/singlereader) = %{version}
-Provides:       go(go4.org/reflectutil) = %{version}
-Provides:       go(go4.org/rollsum) = %{version}
-Provides:       go(go4.org/sort) = %{version}
-Provides:       go(go4.org/strutil) = %{version}
-Provides:       go(go4.org/syncutil) = %{version}
-Provides:       go(go4.org/syncutil/singleflight) = %{version}
-Provides:       go(go4.org/syncutil/syncdebug) = %{version}
-Provides:       go(go4.org/testing/functest) = %{version}
-Provides:       go(go4.org/types) = %{version}
-Provides:       go(go4.org/wkfs) = %{version}
-Provides:       go(go4.org/wkfs/gcs) = %{version}
-Provides:       go(go4.org/writerutil) = %{version}
-Provides:       go(go4.org/xdgdir) = %{version}
-Provides:       go(go4.org/ziputil) = %{version}
 
 Requires:       go(cloud.google.com/go/compute/metadata)
 Requires:       go(cloud.google.com/go/storage)

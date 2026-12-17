@@ -39,12 +39,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(mvdan.cc/gofumpt) = %{version}
-Provides:       go(mvdan.cc/gofumpt/format) = %{version}
-Provides:       go(mvdan.cc/gofumpt/internal/govendor/diff) = %{version}
-Provides:       go(mvdan.cc/gofumpt/internal/govendor/go/doc/comment) = %{version}
-Provides:       go(mvdan.cc/gofumpt/internal/govendor/go/format) = %{version}
-Provides:       go(mvdan.cc/gofumpt/internal/govendor/go/printer) = %{version}
-Provides:       go(mvdan.cc/gofumpt/internal/version) = %{version}
 
 Requires:       go(golang.org/x/mod)
 Requires:       go(golang.org/x/sync)

@@ -37,10 +37,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(golang.org/x/text) = %{version}
-Provides:       go(golang.org/x/text/width) = %{version}
-Provides:       go(golang.org/x/text/transform) = %{version}
-
 %description
 This repository provides text-related packages, such as character
 encodings, text transformations, and locale-specific text handling.

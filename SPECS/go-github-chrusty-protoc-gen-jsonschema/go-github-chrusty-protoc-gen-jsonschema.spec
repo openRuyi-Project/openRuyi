@@ -39,8 +39,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/check.v1)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/alecthomas/jsonschema)
 Requires:       go(github.com/envoyproxy/protoc-gen-validate)
 Requires:       go(github.com/fatih/camelcase)

@@ -14,15 +14,13 @@ Release:        %autorelease
 Summary:        JsonDiff library
 License:        MIT
 URL:            https://github.com/nsf/jsondiff
-#!RemoteAsset
+#!RemoteAsset:  sha256:f0467b4794e274a90610a61c2e9756716644cbd8108c4be1df64fc0b59b90d2b
 Source0:        https://github.com/nsf/jsondiff/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/nsf/jsondiff) = %{version}
 
 %description
 The main purpose of the library is integration into tests which use json
@@ -37,4 +35,4 @@ comparison.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

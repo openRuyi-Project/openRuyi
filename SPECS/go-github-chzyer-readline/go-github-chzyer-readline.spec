@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Readline is a pure go(golang) implementation for GNU-Readline kind library
 License:        MIT
 URL:            https://github.com/chzyer/readline
-#!RemoteAsset
+#!RemoteAsset:  sha256:9133ffda0d6923d309809baf432c368327f355963d2182e57040b6318c41fcf2
 Source0:        https://github.com/chzyer/readline/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/chzyer/test)
-
-Provides:       go(github.com/chzyer/readline) = %{version}
 
 Requires:       go(github.com/chzyer/test)
 
@@ -36,4 +34,4 @@ powerful line editing capabilities.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

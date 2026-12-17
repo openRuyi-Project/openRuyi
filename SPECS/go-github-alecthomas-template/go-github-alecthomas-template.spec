@@ -27,9 +27,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/parse) = %{version}
-
 %description
 This fork of Go's text/template package supports newline elision after a
 template action. It includes the template engine, parser, examples, and

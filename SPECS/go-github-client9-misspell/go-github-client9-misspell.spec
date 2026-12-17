@@ -25,9 +25,7 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gobwas/glob)
 
 # Export the source module roots and every installed Go package.
-Provides:       go(github.com/client9/misspell) = %{version}
 Provides:       go(github.com/client9/misspell/cmd/misspell) = %{version}
-Provides:       go(github.com/client9/misspell/ignore) = %{version}
 
 Requires:       go(github.com/gobwas/glob)
 

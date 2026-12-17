@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/fsnotify/fsnotify)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/tomb.v1)
 
-Provides:       go(github.com/nxadm/tail) = %{version}
-
 Requires:       go(github.com/fsnotify/fsnotify)
 Requires:       go(golang.org/x/sys)
 Requires:       go(gopkg.in/tomb.v1)

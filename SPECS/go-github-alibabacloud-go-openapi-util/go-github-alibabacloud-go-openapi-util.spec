@@ -24,7 +24,6 @@ BuildRequires:  go(github.com/alibabacloud-go/tea-utils)
 BuildRequires:  go(github.com/tjfoc/gmsm)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/service) = %{version}
 
 Requires:       go(github.com/alibabacloud-go/tea)
 Requires:       go(github.com/alibabacloud-go/tea-utils)

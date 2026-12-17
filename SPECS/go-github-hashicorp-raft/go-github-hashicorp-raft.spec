@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/hashicorp/go-hclog)
 BuildRequires:  go(github.com/hashicorp/go-msgpack)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/hashicorp/raft) = %{version}
-
 Requires:       go(github.com/armon/go-metrics)
 Requires:       go(github.com/hashicorp/go-hclog)
 Requires:       go(github.com/hashicorp/go-msgpack)

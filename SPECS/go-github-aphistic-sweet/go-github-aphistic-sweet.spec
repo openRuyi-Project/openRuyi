@@ -33,8 +33,6 @@ BuildRequires:  go(github.com/onsi/gomega)
 BuildRequires:  go(github.com/sergi/go-diff)
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/aphistic/sweet) = %{version}
-
 Requires:       go(github.com/mgutz/ansi)
 Requires:       go(github.com/sergi/go-diff)
 Requires:       go(golang.org/x/crypto)

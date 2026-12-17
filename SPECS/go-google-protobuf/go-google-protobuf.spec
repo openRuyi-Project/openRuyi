@@ -25,13 +25,9 @@ BuildRequires:  go(github.com/google/go-cmp)
 
 Provides:       go(google.golang.org/protobuf) = %{version}
 Provides:       go(google.golang.org/protobuf/encoding) = %{version}
-Provides:       go(google.golang.org/protobuf/proto) = %{version}
 Provides:       go(google.golang.org/protobuf/reflect) = %{version}
 Provides:       go(google.golang.org/protobuf/runtime) = %{version}
 Provides:       go(google.golang.org/protobuf/types) = %{version}
-Provides:       go(google.golang.org/protobuf/reflect/protoreflect) = %{version}
-Provides:       go(google.golang.org/protobuf/runtime/protoimpl) = %{version}
-Provides:       go(google.golang.org/protobuf/types/gofeaturespb) = %{version}
 
 Requires:       pkgconfig(protobuf)
 

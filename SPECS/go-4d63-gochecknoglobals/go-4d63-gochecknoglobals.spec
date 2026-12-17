@@ -26,7 +26,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(4d63.com/gochecknoglobals) = %{version}
-Provides:       go(4d63.com/gochecknoglobals/checknoglobals) = %{version}
 
 Requires:       go(golang.org/x/tools)
 

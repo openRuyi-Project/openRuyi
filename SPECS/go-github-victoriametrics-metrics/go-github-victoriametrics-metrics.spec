@@ -27,8 +27,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/valyala/histogram)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/VictoriaMetrics/metrics) = %{version}
-
 Requires:       go(github.com/valyala/histogram)
 Requires:       go(golang.org/x/sys)
 

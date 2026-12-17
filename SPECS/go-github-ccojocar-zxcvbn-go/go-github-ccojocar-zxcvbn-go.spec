@@ -26,16 +26,7 @@ BuildRequires:  go(github.com/stretchr/testify/assert)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
 # Export the source module roots and every installed Go package.
-Provides:       go(github.com/ccojocar/zxcvbn-go) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/adjacency) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/data) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/entropy) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/frequency) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/match) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/matching) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/scoring) = %{version}
 Provides:       go(github.com/ccojocar/zxcvbn-go/testapp) = %{version}
-Provides:       go(github.com/ccojocar/zxcvbn-go/utils/math) = %{version}
 
 %description
 Password strength estimator for Go. This package contains the complete

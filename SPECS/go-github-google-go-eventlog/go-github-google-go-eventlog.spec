@@ -29,17 +29,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/protobuf)
 
 Provides:       go(github.com/google/go-eventlog) = %{version}
-Provides:       go(github.com/google/go-eventlog/ccel) = %{version}
-Provides:       go(github.com/google/go-eventlog/cel) = %{version}
-Provides:       go(github.com/google/go-eventlog/extract) = %{version}
-Provides:       go(github.com/google/go-eventlog/extract/gmes) = %{version}
-Provides:       go(github.com/google/go-eventlog/legacy) = %{version}
-Provides:       go(github.com/google/go-eventlog/proto) = %{version}
-Provides:       go(github.com/google/go-eventlog/proto/state) = %{version}
-Provides:       go(github.com/google/go-eventlog/register) = %{version}
-Provides:       go(github.com/google/go-eventlog/tcg) = %{version}
-Provides:       go(github.com/google/go-eventlog/tpmeventlog) = %{version}
-Provides:       go(github.com/google/go-eventlog/wellknown) = %{version}
 
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/google/go-tpm)

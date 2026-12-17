@@ -28,8 +28,6 @@ BuildRequires:  go(github.com/prometheus/client_model)
 BuildRequires:  go(github.com/prometheus/common)
 BuildRequires:  go(github.com/prometheus/prometheus)
 
-Provides:       go(github.com/prometheus/prom2json) = %{version}
-
 Requires:       go(github.com/matttproud/golang_protobuf_extensions)
 Requires:       go(github.com/prometheus/client_model)
 Requires:       go(github.com/prometheus/common)

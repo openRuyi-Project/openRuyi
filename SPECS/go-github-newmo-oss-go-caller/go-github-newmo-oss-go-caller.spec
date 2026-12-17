@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp/cmp)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 go-caller collects stack traces at runtime.
 
