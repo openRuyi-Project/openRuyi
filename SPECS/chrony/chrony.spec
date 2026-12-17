@@ -11,16 +11,16 @@ Release:        %autorelease
 Summary:        An NTP client/server
 License:        GPL-2.0-only
 URL:            https://chrony-project.org
-#!RemoteAsset
+#!RemoteAsset:  sha256:33ea8eb2a4daeaa506e8fcafd5d6d89027ed6f2f0609645c6f149b560d301706
 Source0:        %{url}/releases/chrony-%{version}.tar.gz
-#!RemoteAsset
+#!RemoteAsset:  sha256:8ad52dbe9bacddf391b62c102912421bda08b76c71f92df82369e0931a3a86b9
 Source1:        %{url}/releases/chrony-%{version}-tar-gz-asc.txt
 Source2:        chrony.dhclient
 Source3:        chrony.sysusers
 Source4:        chronyd.sysconfig
+Source5:        chrony.tmpfiles
 BuildSystem:    autotools
 
-# let systemd create /var/lib/chrony and /var/log/chrony
 Patch0:         0001-chrony-nm-dispatcher-dhcp.patch
 
 BuildOption(conf):  --enable-ntp-signd
@@ -59,8 +59,7 @@ touch -r examples/chrony.conf.example2 chrony.conf
 mkdir -p %{buildroot}%{_sysconfdir}/{sysconfig,logrotate.d}
 mkdir -p %{buildroot}%{_localstatedir}/{lib,log}/chrony
 mkdir -p %{buildroot}%{_sysconfdir}/dhcp/dhclient.d
-mkdir -p %{buildroot}%{_libexecdir}
-mkdir -p %{buildroot}%{_sysusersdir}
+mkdir -p %{buildroot}{%{_libexecdir},%{_sysusersdir},%{_tmpfilesdir}}
 mkdir -p %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d
 mkdir -p %{buildroot}{%{_unitdir},%{_prefix}/lib/systemd/ntp-units.d}
 
@@ -74,6 +73,7 @@ install -m 755 -p examples/chrony.nm-dispatcher.dhcp %{buildroot}%{_prefix}/lib/
 install -m 644 -p examples/chrony-wait.service %{buildroot}%{_unitdir}/chrony-wait.service
 install -m 644 -p %{SOURCE3} %{buildroot}%{_sysusersdir}/chrony.conf
 install -Dpm 0644 %{SOURCE4} %{buildroot}%{_sysconfdir}/sysconfig/chronyd
+install -m 644 -p %{SOURCE5} %{buildroot}%{_tmpfilesdir}/chrony.conf
 
 touch %{buildroot}%{_sysconfdir}/chrony.keys
 touch %{buildroot}%{_localstatedir}/lib/chrony/{drift,rtc}
@@ -94,6 +94,7 @@ if test -a %{_libexecdir}/chrony-helper; then
                 sed 's|.*|server &|' < $f > /run/chrony-dhcp/"${f##*servers.}.sources"
         done 2> /dev/null
 fi
+%tmpfiles_create_package %{name} %{SOURCE5}
 %systemd_post chronyd.service chronyd-restricted.service chrony-wait.service
 
 %preun
@@ -117,6 +118,7 @@ fi
 %{_prefix}/lib/systemd/ntp-units.d/*.list
 %{_unitdir}/chrony*.service
 %{_sysusersdir}/chrony.conf
+%{_tmpfilesdir}/chrony.conf
 %{_mandir}/man[158]/%{name}*.[158]*
 %ghost %dir %attr(750,chrony,chrony) %{_localstatedir}/lib/chrony
 %ghost %attr(-,chrony,chrony) %{_localstatedir}/lib/chrony/drift
@@ -124,4 +126,4 @@ fi
 %ghost %dir %attr(750,chrony,chrony) %{_localstatedir}/log/chrony
 
 %changelog
-%{?autochangelog}
+%autochangelog
