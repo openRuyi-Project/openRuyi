@@ -9,22 +9,21 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pesign
-Version:        116
+Version:        117
 Release:        %autorelease
 Summary:        Signing utility for UEFI binaries
 License:        GPL-2.0-only
 URL:            https://github.com/rhboot/pesign
-#!RemoteAsset:  sha256:35331f75689863e5be595f2bb04a8bc934ce734b8d76fa5d6aeb4d85424e8996
+#!RemoteAsset:  sha256:882901ea485c35c26222b72a42972aeeb8cef9212fb7e3306fe276a819f7ce32
 Source0:        https://github.com/rhboot/pesign/releases/download/%{version}/pesign-%{version}.tar.bz2
 Source1:        pesign.py
 Source2:        pesign.sysusers
 BuildSystem:    autotools
 
-Patch0:         0001-cms_common-Fixed-Segmentation-fault.patch
-Patch1:         0002-Fix-reversed-calloc-arguments.patch
-Patch2:         0003-Work-around-OpenSC-changing-token-names-on-fedora-bu.patch
-Patch3:         0004-cms_common-skip-authentication-on-the-Friendly-slot.patch
-Patch4:         0005-pesum-strrchr-should-be-of-type-const.patch
+Patch0001:      0001-Work-around-OpenSC-changing-token-names-on-fedora-bu.patch
+# Certificates lent by the PK11 traversal must not be released (NULL monitor dereference)
+# https://github.com/rhboot/pesign/pull/144
+Patch2000:      2000-Fix-certificate-ownership-in-the-PK11-traversal.patch
 
 BuildOption(build):  PREFIX=%{_prefix}
 BuildOption(build):  LIBDIR=%{_libdir}
