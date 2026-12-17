@@ -17,10 +17,10 @@ index ad57d08..57877b8 100644
 +#else
  #define _PR_HAVE_ATOMIC_OPS
  #define _MD_INIT_ATOMIC()
- extern PRInt32 _PR_x86_AtomicIncrement(PRInt32 *val);
+ extern PRInt32 _PR_x86_AtomicIncrement(PRInt32* val);
 @@ -116,6 +125,7 @@ extern PRInt32 _PR_x86_AtomicAdd(PRInt32 *ptr, PRInt32 val);
- extern PRInt32 _PR_x86_AtomicSet(PRInt32 *val, PRInt32 newval);
- #define _MD_ATOMIC_SET                _PR_x86_AtomicSet
+ extern PRInt32 _PR_x86_AtomicSet(PRInt32* val, PRInt32 newval);
+ #define _MD_ATOMIC_SET _PR_x86_AtomicSet
  #endif
 +#endif
  
@@ -41,10 +41,10 @@ index ad57d08..57877b8 100644
 +#else
  #define _PR_HAVE_ATOMIC_OPS
  #define _MD_INIT_ATOMIC()
- extern PRInt32 _PR_x86_64_AtomicIncrement(PRInt32 *val);
+ extern PRInt32 _PR_x86_64_AtomicIncrement(PRInt32* val);
 @@ -142,6 +161,7 @@ extern PRInt32 _PR_x86_64_AtomicAdd(PRInt32 *ptr, PRInt32 val);
- extern PRInt32 _PR_x86_64_AtomicSet(PRInt32 *val, PRInt32 newval);
- #define _MD_ATOMIC_SET                _PR_x86_64_AtomicSet
+ extern PRInt32 _PR_x86_64_AtomicSet(PRInt32* val, PRInt32 newval);
+ #define _MD_ATOMIC_SET _PR_x86_64_AtomicSet
  #endif
 +#endif
  
