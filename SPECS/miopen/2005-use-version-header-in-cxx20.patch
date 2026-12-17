@@ -1,0 +1,33 @@
+From 30943b6f4db20e311bdf12c98472ac5cc1e7d90d Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 21:04:10 +0800
+Subject: [PATCH] Replace removed <ciso646> with <version> in serializable.hpp
+
+<ciso646> was deprecated in C++17 and removed in C++20. When building
+with GCC 15/16 libstdc++ in C++20 mode, including it triggers a warning
+that fails the build under -Werror.
+
+Include <version> instead, which is the standard C++20 replacement for
+implementation version macros.
+
+Upstream-PR: https://github.com/ROCm/rocm-libraries/pull/9642
+---
+ src/include/miopen/serializable.hpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/include/miopen/serializable.hpp b/src/include/miopen/serializable.hpp
+index f7563f5..ccd4ecc 100644
+--- a/src/include/miopen/serializable.hpp
++++ b/src/include/miopen/serializable.hpp
+@@ -27,7 +27,7 @@
+ #ifndef GUARD_MLOPEN_SERIALIZABLE_HPP
+ #define GUARD_MLOPEN_SERIALIZABLE_HPP
+ 
+-#include <ciso646>
++#include <version>
+ #include <miopen/config.h>
+ #include <iostream>
+ #include <sstream>
+-- 
+2.53.0
+
