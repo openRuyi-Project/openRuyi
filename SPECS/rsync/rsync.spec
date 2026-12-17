@@ -9,16 +9,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           rsync
-Version:        3.5.1
+Version:        3.5.2
 Release:        %autorelease
 Summary:        Fast and versatile file copying tool for remote and local files
-License:        GPL-3.0-or-later
+License:        GPL-3.0-or-later WITH rsync-linking-exception
 URL:            https://rsync.samba.org/
 VCS:            git:https://github.com/RsyncProject/rsync.git
-#!RemoteAsset:  sha256:c55f9c9dc10fb8bec397b399a0fdded53cc9a2d8e30891bb0d63724d25c37bef
+#!RemoteAsset:  sha256:a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
 Source0:        https://rsync.samba.org/ftp/rsync/src/rsync-%{version}.tar.gz
 Source1:        rsyncd.conf
 BuildSystem:    autotools
+
+# https://github.com/RsyncProject/rsync/commit/aee8f3d47424ffb63ce94c3d1875875273df68d5
+Patch0:         0001-preserve-sparse-append-prefix.patch
 
 BuildOption(conf):  --enable-ipv6
 BuildOption(conf):  --disable-debug
@@ -60,6 +63,7 @@ the network. This package provides the `rsync` client utility.
 
 %package        daemon
 Summary:        The rsync daemon for serving files
+License:        GPL-3.0-or-later
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 %{?systemd_requires}
 
@@ -81,10 +85,14 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_sysconfdir}/rsyncd.conf
 # retain the remaining upstream suite.
 export RSYNC_EXCLUDE=protected-regular
 
-# Systemd scriptlets belong to the -daemon package.
-%systemd_post daemon rsync.service
-%systemd_preun daemon rsync.service
-%systemd_postun daemon rsync.service
+%post daemon
+%systemd_post rsync.service rsync.socket
+
+%preun daemon
+%systemd_preun rsync.service rsync.socket
+
+%postun daemon
+%systemd_postun rsync.service rsync.socket
 
 %files
 %doc README.md NEWS.md tech_report.tex support/
