@@ -1,0 +1,315 @@
+From 8d7a3767cdf3b8324cb14ce8fe8b2957483873a9 Mon Sep 17 00:00:00 2001
+From: Praveen M <m.praveen@ibm.com>
+Date: Wed, 4 Nov 2026 11:29:18 +0530
+Subject: [PATCH] rbd: take pod lock only while applying cgroup QoS
+
+NodePublishVolume took a per-pod lock for every volume, even when no QoS
+was configured. Kubelet publishes a pod's volumes in parallel, so all but
+one call failed with Aborted and fell into exponential backoff, making
+pods with many volumes (e.g. KubeVirt hotplug pods) take minutes to start.
+
+Split reading a volume's cgroup QoS settings from applying them, and take
+the pod lock in the node server only around the io.max update, and only
+for volumes that have QoS configured. Wait up to 10s for the lock instead
+of failing immediately. If the lock cannot be acquired, return Aborted so
+kubelet retries instead of publishing the volume without its QoS limits.
+
+Assisted-by: Claude Sonnet 5.5 <noreply@anthropic.com>
+Signed-off-by: Praveen M <m.praveen@ibm.com>
+(cherry picked from commit 8ac6e138f5c2670a04f8e1bd1dd8345e168d4082)
+---
+ internal/rbd/cgroup_qos.go      |  51 ++++++++++------
+ internal/rbd/cgroup_qos_test.go | 105 ++++++++++++++++++++++++++++++++
+ internal/rbd/nodeserver.go      |  41 +++++++------
+ 3 files changed, 159 insertions(+), 38 deletions(-)
+
+diff --git a/internal/rbd/cgroup_qos.go b/internal/rbd/cgroup_qos.go
+index 2496999..49688e7 100644
+--- a/internal/rbd/cgroup_qos.go
++++ b/internal/rbd/cgroup_qos.go
+@@ -26,11 +26,13 @@ import (
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"time"
+ 
+ 	librbd "github.com/ceph/go-ceph/rbd"
+ 	"golang.org/x/sys/unix"
+ 
+ 	rbderrors "github.com/ceph/ceph-csi/internal/rbd/errors"
++	"github.com/ceph/ceph-csi/internal/util"
+ 	"github.com/ceph/ceph-csi/internal/util/log"
+ )
+ 
+@@ -427,44 +429,53 @@ func (rv *rbdVolume) RegenerateCgroupQoS(
+ 	return nil
+ }
+ 
+-// applyCgroupQoSForVolume applies cgroup v2 QoS limits to the pod mounting this volume.
+-func (rv *rbdVolume) applyCgroupQoSForVolume(ctx context.Context, devicePath, podUID string) error {
+-	if podUID == "" {
+-		log.DebugLog(ctx, "pod UID not available, skipping cgroup QoS (podInfoOnMount may not be enabled)")
++const (
++	podLockTimeout  = 10 * time.Second
++	podLockInterval = 100 * time.Millisecond
++)
+ 
+-		return nil
++// acquirePodLock waits up to podLockTimeout for the lock on the pod UID.
++func acquirePodLock(ctx context.Context, locks *util.IDLocker, podUID string) error {
++	ctx, cancel := context.WithTimeout(ctx, podLockTimeout)
++	defer cancel()
++
++	ticker := time.NewTicker(podLockInterval)
++	defer ticker.Stop()
++
++	for !locks.TryAcquire(podUID) {
++		select {
++		case <-ctx.Done():
++			return fmt.Errorf("%w: "+util.PodOperationAlreadyExistsFmt, rbderrors.ErrAborted, podUID)
++		case <-ticker.C:
++		}
+ 	}
+ 
++	return nil
++}
++
++// getCgroupQoSForDevice reads the cgroup QoS parameters of the volume from
++// its image metadata and resolves the device ID of devicePath. It returns nil
++// if no QoS is configured for the volume.
++func (rv *rbdVolume) getCgroupQoSForDevice(ctx context.Context, devicePath string) (*cgroupQoS, error) {
+ 	// Retrieve cgroup QoS parameters from image metadata.
+ 	qosParams, err := rv.getCgroupQoS(ctx)
+ 	if err != nil {
+-		return fmt.Errorf("failed to retrieve cgroup QoS for volume %s: %w", rv.VolID, err)
++		return nil, fmt.Errorf("failed to retrieve cgroup QoS for volume %s: %w", rv.VolID, err)
+ 	}
+ 
+ 	// If no QoS parameters configured, nothing to do.
+ 	if len(qosParams) == 0 {
+ 		log.DebugLog(ctx, "no cgroup QoS configured for volume %s", rv.VolID)
+ 
+-		return nil
++		return nil, nil
+ 	}
+ 
+ 	// Get device ID (major:minor).
+ 	qos := parseCgroupQoSParams(qosParams)
+ 	qos.deviceID, err = getDeviceID(devicePath)
+ 	if err != nil {
+-		return fmt.Errorf("failed to get device ID for %s: %w", devicePath, err)
++		return nil, fmt.Errorf("failed to get device ID for %s: %w", devicePath, err)
+ 	}
+ 
+-	log.UsefulLog(ctx, "applying cgroup QoS for volume %s on device %s to pod %s",
+-		rv.VolID, qos.deviceID, podUID)
+-
+-	// Apply QoS to all containers in the pod.
+-	err = qos.applyCgroupQoS(ctx, podUID)
+-	if err != nil {
+-		return fmt.Errorf("failed to apply cgroup QoS for volume %s: %w", rv.VolID, err)
+-	}
+-
+-	log.UsefulLog(ctx, "successfully applied cgroup QoS for volume %s", rv.VolID)
+-
+-	return nil
++	return qos, nil
+ }
+diff --git a/internal/rbd/cgroup_qos_test.go b/internal/rbd/cgroup_qos_test.go
+index bf51dfb..042e2d7 100644
+--- a/internal/rbd/cgroup_qos_test.go
++++ b/internal/rbd/cgroup_qos_test.go
+@@ -18,10 +18,15 @@ package rbd
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
++
++	rbderrors "github.com/ceph/ceph-csi/internal/rbd/errors"
++	"github.com/ceph/ceph-csi/internal/util"
+ )
+ 
+ func TestParseCgroupQoSParams(t *testing.T) {
+@@ -496,3 +501,103 @@ func TestWriteIOMax(t *testing.T) {
+ 		t.Errorf("writeIOMax() content mismatch: got %q, want %q", string(got), want)
+ 	}
+ }
++
++func TestAcquirePodLock(t *testing.T) {
++	t.Parallel()
++
++	t.Run("acquires free lock immediately", func(t *testing.T) {
++		t.Parallel()
++
++		locks := util.NewIDLocker()
++		if err := acquirePodLock(context.Background(), locks, "pod-a"); err != nil {
++			t.Fatalf("acquirePodLock() error = %v, want nil", err)
++		}
++		if locks.TryAcquire("pod-a") {
++			t.Error("lock for pod-a is not held after acquirePodLock()")
++		}
++	})
++
++	t.Run("acquires after holder releases", func(t *testing.T) {
++		t.Parallel()
++
++		locks := util.NewIDLocker()
++		if !locks.TryAcquire("pod-a") {
++			t.Fatal("failed to take initial lock")
++		}
++
++		released := make(chan struct{})
++		go func() {
++			time.Sleep(5 * podLockInterval)
++			locks.Release("pod-a")
++			close(released)
++		}()
++
++		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++		defer cancel()
++		if err := acquirePodLock(ctx, locks, "pod-a"); err != nil {
++			t.Fatalf("acquirePodLock() error = %v, want nil", err)
++		}
++
++		select {
++		case <-released:
++		default:
++			t.Error("acquirePodLock() returned before the holder released the lock")
++		}
++		if locks.TryAcquire("pod-a") {
++			t.Error("lock for pod-a is not held after acquirePodLock()")
++		}
++	})
++
++	t.Run("different pod UIDs do not block", func(t *testing.T) {
++		t.Parallel()
++
++		locks := util.NewIDLocker()
++		if !locks.TryAcquire("pod-a") {
++			t.Fatal("failed to take initial lock")
++		}
++
++		ctx, cancel := context.WithTimeout(context.Background(), podLockInterval)
++		defer cancel()
++		if err := acquirePodLock(ctx, locks, "pod-b"); err != nil {
++			t.Fatalf("acquirePodLock() error = %v, want nil", err)
++		}
++	})
++
++	t.Run("deadline while contended returns ErrAborted", func(t *testing.T) {
++		t.Parallel()
++
++		locks := util.NewIDLocker()
++		if !locks.TryAcquire("pod-a") {
++			t.Fatal("failed to take initial lock")
++		}
++
++		ctx, cancel := context.WithTimeout(context.Background(), 3*podLockInterval)
++		defer cancel()
++		err := acquirePodLock(ctx, locks, "pod-a")
++		if !errors.Is(err, rbderrors.ErrAborted) {
++			t.Fatalf("acquirePodLock() error = %v, want %v", err, rbderrors.ErrAborted)
++		}
++		if locks.TryAcquire("pod-a") {
++			t.Error("holder's lock for pod-a was released by acquirePodLock()")
++		}
++	})
++
++	t.Run("cancellation while contended returns ErrAborted", func(t *testing.T) {
++		t.Parallel()
++
++		locks := util.NewIDLocker()
++		if !locks.TryAcquire("pod-a") {
++			t.Fatal("failed to take initial lock")
++		}
++
++		ctx, cancel := context.WithCancel(context.Background())
++		cancel()
++		err := acquirePodLock(ctx, locks, "pod-a")
++		if !errors.Is(err, rbderrors.ErrAborted) {
++			t.Fatalf("acquirePodLock() error = %v, want %v", err, rbderrors.ErrAborted)
++		}
++		if locks.TryAcquire("pod-a") {
++			t.Error("holder's lock for pod-a was released by acquirePodLock()")
++		}
++	})
++}
+diff --git a/internal/rbd/nodeserver.go b/internal/rbd/nodeserver.go
+index d762f8d..136be81 100644
+--- a/internal/rbd/nodeserver.go
++++ b/internal/rbd/nodeserver.go
+@@ -908,20 +908,6 @@ func (ns *NodeServer) NodePublishVolume(
+ 	}
+ 	defer ns.VolumeLocks.Release(targetPath)
+ 
+-	// A single pod can have multiple volumes, each triggering a separate
+-	// NodePublishVolume RPC. Serialize operations per pod to prevent
+-	// concurrent calls from racing on the pod's cgroup io.max file
+-	// during QoS application.
+-	podUID := req.GetVolumeContext()[util.VolumeContextPodUIDKey]
+-	if podUID != "" {
+-		if acquired := ns.VolumeLocks.TryAcquire(podUID); !acquired {
+-			log.ErrorLog(ctx, util.PodOperationAlreadyExistsFmt, podUID)
+-
+-			return nil, status.Errorf(codes.Aborted, util.PodOperationAlreadyExistsFmt, podUID)
+-		}
+-		defer ns.VolumeLocks.Release(podUID)
+-	}
+-
+ 	// Check if that target path exists properly
+ 	isMnt, err := ns.createTargetMountPath(ctx, targetPath, isBlock)
+ 	if err != nil {
+@@ -956,6 +942,11 @@ func (ns *NodeServer) NodePublishVolume(
+ 	err = ns.applyCgroupQoSIfConfigured(ctx, req)
+ 	if err != nil {
+ 		log.ErrorLog(ctx, "failed to apply cgroup QoS for volume %s: %v", volID, err)
++		// Timed out waiting for the pod lock; let kubelet retry so QoS
++		// limits are not silently skipped.
++		if errors.Is(err, rbderrors.ErrAborted) {
++			return nil, status.Error(codes.Aborted, err.Error())
++		}
+ 	}
+ 
+ 	return &csi.NodePublishVolumeResponse{}, nil
+@@ -1026,15 +1017,29 @@ func (ns *NodeServer) applyCgroupQoSIfConfigured(
+ 	}
+ 	defer rv.Destroy(ctx)
+ 
+-	// Apply cgroup QoS.
+-	err = rv.applyCgroupQoSForVolume(ctx, devicePath, podUID)
++	qos, err := rv.getCgroupQoSForDevice(ctx, devicePath)
+ 	if err != nil {
+-		log.ErrorLog(ctx, "failed to apply cgroup QoS for volume %s: %v", volID, err)
++		return err
++	}
++	if qos == nil {
++		return nil
++	}
+ 
++	// A pod can have multiple volumes published concurrently; serialize only
++	// the io.max update so volumes without QoS are never blocked.
++	err = acquirePodLock(ctx, ns.VolumeLocks, podUID)
++	if err != nil {
+ 		return err
+ 	}
++	defer ns.VolumeLocks.Release(podUID)
++
++	log.UsefulLog(ctx, "applying cgroup QoS for volume %s on device %s to pod %s", volID, qos.deviceID, podUID)
++	err = qos.applyCgroupQoS(ctx, podUID)
++	if err != nil {
++		return fmt.Errorf("failed to apply cgroup QoS for volume %s: %w", volID, err)
++	}
+ 
+-	log.DebugLog(ctx, "successfully applied cgroup QoS for volume %s", volID)
++	log.UsefulLog(ctx, "successfully applied cgroup QoS for volume %s", volID)
+ 
+ 	return nil
+ }
+-- 
+2.56.1
+
