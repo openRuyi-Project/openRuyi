@@ -18,18 +18,18 @@
 %global variant_name lts
 
 # Managed under kernel-team-tools
-%global patchset_release 2
+%global patchset_release 4
 %global config_version 1
 
 Name:           linux-lts
-Version:        6.18.67
+Version:        6.18.68
 Release:        %{patchset_release}.%{config_version}_%autorelease
 Summary:        The Linux lts Kernel
 License:        GPL-2.0-only
 URL:            https://www.kernel.org/
-#!RemoteAsset:  sha256:5101aecb9198c8153f6915b5f5186333b8e5f01b7f19ae465f39c14dc3a0a54c
+#!RemoteAsset:  sha256:9d7f704852de64d324b3583de3c639762895dfb4a00ef788a7109ac6591e340b
 Source0:        https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-%{version}.tar.xz
-#!RemoteAsset:  sha256:acae7833679be0469eb0ab19a16e0c50fc47931af723e0f8d30a580f9f79516e
+#!RemoteAsset:  sha256:97ba2d81df233e27e2f65820c0b93b31eb856e936d97d05a4cf1fbc1b10345da
 Source1:        https://github.com/openRuyi-Project/kernel-team-tools/releases/download/v%{version}-%{patchset_release}.%{config_version}/linux-lts-v%{version}-%{patchset_release}.tar.gz
 BuildSystem:    linux
 
