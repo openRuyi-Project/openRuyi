@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,17 +11,14 @@
 %global _test_target test
 
 Name:           libfaketime
-Version:        0.9.12
+Version:        0.9.14
 Release:        %autorelease
 Summary:        FakeTime Preload Library
 License:        GPL-2.0-only
 URL:            https://github.com/wolfcw/libfaketime
-#!RemoteAsset:  sha256:4fc32218697c052adcdc5ee395581f2554ca56d086ac817ced2be0d6f1f8a9fa
+#!RemoteAsset:  sha256:d6468957b11bae8e541524ad43f2cdf91e5d87c8996183897c0499856024c90c
 Source:         https://github.com/wolfcw/libfaketime/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
-
-Patch0:         0001-Add-const-qualifiers-to-fix-build-with-ISO-C23.patch
-Patch1:         0002-tests-Silence-an-unused-but-set-variable-warning-with-GCC16.patch
 
 BuildOption(build):  PREFIX=%{_prefix}
 BuildOption(build):  LIBDIRNAME=%{_libdir}/%{name}

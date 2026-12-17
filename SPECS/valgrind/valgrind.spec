@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025, 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -22,13 +23,13 @@
 %endif
 
 Name:           valgrind
-Version:        3.27.0
+Version:        3.28.0
 Release:        %autorelease
 Summary:        Dynamic analysis tools to detect memory or thread bugs
 License:        GPL-2.0-or-later
 URL:            https://www.valgrind.org/
 VCS:            git:https://sourceware.org/git/valgrind.git
-#!RemoteAsset:  sha256:5b5937de8257ee8f51698ea71b9711adce98061aa07daa4a685efc3af9215bef
+#!RemoteAsset:  sha256:9f7a18d128f05d3a80fea53e6953f34aad7200a425ceaee46099a8a798a7dd9c
 Source0:        https://sourceware.org/pub/valgrind/valgrind-%{version}.tar.bz2
 BuildSystem:    autotools
 
@@ -42,7 +43,8 @@ BuildRequires:  make
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  glibc-devel
-BuildRequires:  automake autoconf
+BuildRequires:  automake
+BuildRequires:  autoconf
 BuildRequires:  perl(Getopt::Long)
 BuildRequires:  procps
 BuildRequires:  pkgconfig(python3)

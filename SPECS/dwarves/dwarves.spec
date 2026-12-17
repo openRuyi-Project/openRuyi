@@ -3,18 +3,19 @@
 # SPDX-FileContributor: Jingwiw <wangjingwei@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define libname libdwarves
 
 Name:           dwarves
-Version:        1.30
+Version:        1.32
 Release:        %autorelease
 Summary:        Debugging Information Manipulation Tools (pahole & friends)
 License:        GPL-2.0-only
 URL:            https://git.kernel.org/pub/scm/devel/pahole/pahole.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:319cbf319e9fc92065a5407ce47eb868d73566f3d4840a56832734e4579df947
 Source0:        https://fedorapeople.org/~acme/%{name}/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
@@ -103,4 +104,4 @@ rm -Rf %{buildroot}
 %attr(0755,root,root) %{_datadir}/dwarves/runtime/python/ostra.py*
 
 %changelog
-%{?autochangelog}
+%autochangelog
