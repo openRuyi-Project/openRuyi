@@ -6,12 +6,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           cpp-httplib
-Version:        0.63.0
+Version:        0.70.0
 Release:        %autorelease
 Summary:        A C++11 single-file header-only cross platform HTTP/HTTPS library
 License:        MIT
 URL:            https://github.com/yhirose/cpp-httplib
-#!RemoteAsset:  sha256:44ab42e16926e95f7641d286bc90d739ab1c16886114d7cc5bc7a9f905c5edf8
+#!RemoteAsset:  sha256:8692d235059c79e96967688f172e9db0ae3a3aebceeeadbe8606f28418775a48
 Source0:        https://github.com/yhirose/cpp-httplib/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 

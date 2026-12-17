@@ -13,17 +13,20 @@
 
 %global _test_target test
 
+%global commit      b48975648bc375c418647a8cbfc2ae201ffaae95
+
 Name:           php
-Version:        8.5.12
+Version:        8.5.15~git20261215.b489756
 Release:        %autorelease
 Summary:        The PHP Interpreter
 License:        PHP-3.01
 URL:            https://www.php.net
 VCS:            git:https://github.com/php/php-src
-#!RemoteAsset:  sha256:81a0f450349e84b08eb43faa85f8a4c835684f3cc1c50471775d1317a046c525
-Source0:        https://www.php.net/distributions/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:2b8654429f51e69640974fdbda867a40dfed5d902d102428ac16f32cd607c30c
+Source0:        https://github.com/php/php-src/archive/%{commit}/php-src-%{commit}.tar.gz
 BuildSystem:    autotools
 
+BuildOption(prep):  -n php-src-%{commit}
 BuildOption(conf):  --enable-re2c-cgoto
 BuildOption(conf):  --with-config-file-path=%{_sysconfdir}/php
 BuildOption(conf):  --with-config-file-scan-dir=%{_sysconfdir}/php/conf.d
@@ -50,6 +53,7 @@ BuildOption(check):  SKIP_ONLINE_TESTS=1
 BuildOption(check):  SKIP_SLOW_TESTS=1
 BuildOption(check):  TESTS="-r php-test-list"
 
+BuildRequires:  autoconf
 BuildRequires:  re2c
 BuildRequires:  bison
 BuildRequires:  pkgconfig(freetype2)
@@ -117,6 +121,10 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description    zlib
 This package provides the PHP extension for zlib compression support.
+
+# The git snapshot has no generated configure script
+%conf -p
+./buildconf --force
 
 %check -p
 # These tests can't run on OBS worker, disabled

@@ -1,13 +1,32 @@
+From 3bd6679b1cba7eb7c00e8046ce97f2a596d98b5c Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Thu, 4 Dec 2025 23:55:54 +0800
+Subject: [PATCH] Install the PAM module under the install prefix
+
+With the leading slash, the PAM module is installed to /lib64/security,
+outside the install prefix. Make the path relative so that it goes to
+/usr/lib64/security.
+
+[Xiang'ao Liu: rebase onto 11.8.10]
+
+Signed-off-by: Xiang'ao Liu <xiangao.or@isrc.iscas.ac.cn>
+---
+ cmake/install_layout.cmake | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
 diff --git a/cmake/install_layout.cmake b/cmake/install_layout.cmake
-index 877b147bc6e..f025aec78cb 100644
+index a185073..a26d209 100644
 --- a/cmake/install_layout.cmake
 +++ b/cmake/install_layout.cmake
-@@ -163,7 +163,7 @@ SET(INSTALL_UNIX_ADDRDIR_RPM            "${INSTALL_MYSQLDATADIR_RPM}/mysql.sock"
+@@ -167,7 +167,7 @@ SET(INSTALL_SYSTEMD_UNITDIR_RPM         "/usr/lib/systemd/system")
  SET(INSTALL_SYSTEMD_SYSUSERSDIR_RPM     "/usr/lib/sysusers.d")
  SET(INSTALL_SYSTEMD_TMPFILESDIR_RPM     "/usr/lib/tmpfiles.d")
- SET(INSTALL_RUNDATADIR_RPM              "/run/mariadb")
+ SET(INSTALL_RUNDIR_RPM                  "/run")
 -SET(INSTALL_PAMDIR_RPM                  "/${INSTALL_LIBDIR_RPM}/security")
 +SET(INSTALL_PAMDIR_RPM                  "${INSTALL_LIBDIR_RPM}/security")
  SET(INSTALL_PAMDATADIR_RPM              "/etc/security")
-
+ 
  #
+-- 
+2.53.0
+
