@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           cli11
-Version:        2.6.2
+Version:        2.7.2
 Release:        %autorelease
 Summary:        Command line parser for C++11
 License:        BSD-3-Clause
 URL:            https://cliutils.github.io/CLI11/book/
 VCS:            git:https://github.com/CLIUtils/CLI11.git
-#!RemoteAsset:  sha256:c6ea6b2e5608b3ea8617999bd5f47420c71b2ebdb8dc4767c1034d1da5785711
+#!RemoteAsset:  sha256:46eef3101da70852ec7af026e09d485ccee81813331c8c6052d39344443b83da
 Source0:        https://github.com/CLIUtils/CLI11/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 

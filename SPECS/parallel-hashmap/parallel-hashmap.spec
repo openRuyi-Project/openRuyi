@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           parallel-hashmap
-Version:        2.0.0
+Version:        2.1.0
 Release:        %autorelease
 Summary:        Header-only hashmap and btree containers for C++
 License:        Apache-2.0
 URL:            https://greg7mdp.github.io/parallel-hashmap/
 VCS:            git:https://github.com/greg7mdp/parallel-hashmap
-#!RemoteAsset:  sha256:4f462f51a3468166ea4cf87c80e001dc1999093264cf55cbda3492ca39a7730b
+#!RemoteAsset:  sha256:d2c94659a5301c94cd5bbd6cf4b01c1dd635bba15c76cc188cdd82b928136838
 Source0:        https://github.com/greg7mdp/parallel-hashmap/archive/refs/tags/v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    cmake
