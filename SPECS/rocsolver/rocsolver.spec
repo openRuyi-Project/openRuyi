@@ -5,9 +5,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global rocm_version 7.2.4
+%global rocm_version 7.14.1
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 # consume too much time
 %bcond test 0
@@ -19,11 +19,18 @@ Version:        %{rocm_version}
 Release:        %autorelease
 Summary:        Next generation LAPACK implementation for ROCm platform
 License:        BSD-3-Clause AND BSD-2-Clause
-URL:            https://github.com/ROCm/rocSOLVER
-#!RemoteAsset:  sha256:1836ccbeaf3531d6c5e0fc258fb097e484a4c1a016fb84a639386af3c136f986
-Source0:        %{url}/archive/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-libraries
+#!RemoteAsset:  sha256:19190c85f15bd49c5cec6555c89dabef17f928bf78c500e32f93d41528e24fba
+Source0:        %{url}/releases/download/therock-%{version}/rocsolver.tar.gz
 BuildSystem:    cmake
 
+# https://github.com/ROCm/rocSOLVER/pull/652
+Patch0:         0001-rocsolver-ninja-job-pools.patch
+# https://github.com/ROCm/rocSOLVER/pull/962
+Patch1:         0002-rocsolver-parallel-jobs.patch
+
+# LLVM 23's HIP bundler requires the host triple's environment field.
+BuildOption(conf):  -DCMAKE_CXX_COMPILER_TARGET=%{_target_cpu}-openruyi-linux-gnu
 BuildOption(conf):  -G Ninja
 BuildOption(conf):  -DCMAKE_CXX_COMPILER=hipcc
 BuildOption(conf):  -DCMAKE_C_COMPILER=%{rocmllvm_bindir}/clang
@@ -40,17 +47,12 @@ BuildOption(conf):  -DBUILD_CLIENTS_TESTS=%{?with_test:ON}%{!?with_test:OFF}
 BuildOption(conf):  -DBUILD_CLIENTS_BENCHMARKS=%{?with_benchmark:ON}%{!?with_benchmark:OFF}
 BuildOption(conf):  -DBUILD_CLIENTS_SAMPLES=%{?with_sample:ON}%{!?with_sample:OFF}
 
-# https://github.com/ROCm/rocSOLVER/pull/652
-Patch0:         0001-rocsolver-ninja-job-pools.patch
-# https://github.com/ROCm/rocSOLVER/pull/962
-Patch1:         0002-rocsolver-parallel-jobs.patch
-
 BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
 BuildRequires:  cmake(fmt)
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hsa-runtime64)
 BuildRequires:  cmake(rocblas)
 BuildRequires:  cmake(rocprim)
@@ -85,6 +87,10 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 %description    test
 %{summary}
 %endif
+
+%prep -a
+# Use the default host runtime instead of forcing compiler-rt
+sed -i '/PLATFORM_ID:Linux>:--rtlib=compiler-rt/d' library/src/CMakeLists.txt
 
 %install -a
 rm -f %{buildroot}%{_prefix}/share/doc/rocsolver/LICENSE.md
