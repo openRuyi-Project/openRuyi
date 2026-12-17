@@ -1,0 +1,27 @@
+From d7726d490bb3956fb90dc3ec56be961952b699e0 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 16:25:21 +0800
+Subject: [PATCH] Include GNUInstallDirs in CMakeLists.txt
+
+Include CMake's GNUInstallDirs module so standard installation directory
+variables are available during configuration.
+---
+ CMakeLists.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 618cfbc..48da5ca 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -51,6 +51,8 @@ set( ROCFFT_BUILD_SCOPE ON )
+ 
+ project( rocfft LANGUAGES CXX C )
+ 
++include(GNUInstallDirs)
++
+ # This finds the rocm-cmake project, and installs it if not found
+ # rocm-cmake contains common cmake code for rocm projects to help setup and install
+ set( PROJECT_EXTERN_DIR ${CMAKE_CURRENT_BINARY_DIR}/extern )
+-- 
+2.53.0
+

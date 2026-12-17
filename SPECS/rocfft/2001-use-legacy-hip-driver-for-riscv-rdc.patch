@@ -1,0 +1,36 @@
+From d6abd4b0a3b78c001318752e78a6fc3666974430 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 16:22:43 +0800
+Subject: [PATCH] Use legacy HIP driver on RISC-V with Clang 23
+
+On RISC-V, LLVM 23's new offload driver (clang-linker-wrapper) emits the
+host registration object with the soft-float ABI, which fails to link
+against LP64D host libraries.
+
+Pass --no-offload-new-driver on riscv64 with Clang 23 to fall back to
+the legacy HIP driver and keep the LP64D ABI.
+---
+ CMakeLists.txt | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 48da5ca..630bafd 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -51,6 +51,13 @@ set( ROCFFT_BUILD_SCOPE ON )
+ 
+ project( rocfft LANGUAGES CXX C )
+ 
++if(CMAKE_SYSTEM_PROCESSOR STREQUAL "riscv64"
++   AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
++   AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "23"
++   AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "24")
++  string(APPEND CMAKE_CXX_FLAGS " --no-offload-new-driver")
++endif()
++
+ include(GNUInstallDirs)
+ 
+ # This finds the rocm-cmake project, and installs it if not found
+-- 
+2.53.0
+
