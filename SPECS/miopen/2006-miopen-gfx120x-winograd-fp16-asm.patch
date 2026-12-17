@@ -1,0 +1,37 @@
+From d5a878fc53e884a9bb6127f5f98f313815c6843c Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 21:04:10 +0800
+Subject: [PATCH] Select -real-true16 when assembling gfx12 Winograd FP16
+ kernels
+
+Upstream LLVM 23 enables real-true16 by default on gfx12 and rejects
+unsuffixed 16-bit VGPR operands in assembly. The pre-generated v40.6.0
+gfx12 FP16 dot2 Winograd kernels still rely on implicit low-half
+operands (Fake16 syntax).
+
+Pass -real-true16 to the assembler only for gfx12 Winograd FP16
+kernels, leaving FP32 kernels and other solvers on the target default.
+
+Reference: https://github.com/llvm/llvm-project/pull/176934
+Reference: https://github.com/ROCm/llvm-project/commit/b7a2f18922639bfeb4105b4ba1c5b705307273e0
+---
+ src/solver/conv/conv_winoRxS.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/solver/conv/conv_winoRxS.cpp b/src/solver/conv/conv_winoRxS.cpp
+index 8b51f42..773b572 100644
+--- a/src/solver/conv/conv_winoRxS.cpp
++++ b/src/solver/conv/conv_winoRxS.cpp
+@@ -924,6 +924,9 @@ ConvSolution ConvBinWinoRxS<Winodata, Winofilter>::GetSolution(
+     {
+         kernel_name += is_gfx9 ? "_fp16_dot2_edc" : "_fp16_dot2";
+         kernel_file += "_fp16_dot2";
++        // The gfx120x v40.6.0 kernels use implicit low halves (Fake16).
++        if(is_gfx12)
++            kernel.comp_options += " -Xclangas -target-feature -Xclangas -real-true16";
+     }
+ 
+     kernel_postfix = IS2X3 ? "_f2x3" : "_f3x2";
+-- 
+2.53.0
+

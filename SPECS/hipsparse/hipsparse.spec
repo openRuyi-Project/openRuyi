@@ -10,32 +10,39 @@
 # It is verbose to add them to SOURCE and %%prep section
 %bcond test 0
 
-%global rocm_release 7.2
-%global rocm_patch   4
+%global rocm_release 7.14
+%global rocm_patch   1
 %global rocm_version %{rocm_release}.%{rocm_patch}
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 Name:           hipsparse
 Version:        %{rocm_version}
 Release:        %autorelease
 Summary:        ROCm SPARSE marshalling library
 License:        MIT
-URL:            https://github.com/ROCm/hipSPARSE
-#!RemoteAsset:  sha256:c6ba07bd940b2678ba8a087333f103c1846efb7ffffffc5ed9174aca78d9f090
-Source:         %{url}/archive/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-libraries
+#!RemoteAsset:  sha256:a12cc787fc21361f689d1cc01b0da609853a3f7e14cbc995f651ed674192dfdb
+Source0:        %{url}/releases/download/therock-%{version}/hipsparse.tar.gz
 BuildSystem:    cmake
 
+# LLVM 23's HIP bundler requires the host triple's environment field.
+BuildOption(conf):  -DCMAKE_CXX_COMPILER_TARGET=%{_target_cpu}-openruyi-linux-gnu
 BuildOption(conf):  -G Ninja
 BuildOption(conf):  -DCMAKE_VERBOSE_MAKEFILE=ON
 BuildOption(conf):  -DGPU_TARGETS=%{rocm_gpu_list_default}
-BuildOption(conf):  -DBUILD_CLIENTS_SAMPLES=OFF
-BuildOption(conf):  -DBUILD_CLIENTS_BENCHMARKS=ON
+BuildOption(conf):  -DHIPSPARSE_ENABLE_SAMPLES=OFF
+BuildOption(conf):  -DHIPSPARSE_ENABLE_CLIENT=ON
+BuildOption(conf):  -DHIPSPARSE_ENABLE_BENCHMARKS=ON
 %if %{with test}
-BuildOption(conf):  -DBUILD_CLIENTS_TESTS=on
+BuildOption(conf):  -DHIPSPARSE_BUILD_TESTING=ON
 %else
-BuildOption(conf):  -DBUILD_CLIENTS_TESTS=off
+BuildOption(conf):  -DHIPSPARSE_BUILD_TESTING=OFF
 %endif
+# LLVM OpenMP is installed under the native system target.
+BuildOption(conf):  -DOpenMP_CXX_FLAGS=-fopenmp=libomp
+BuildOption(conf):  -DOpenMP_CXX_LIB_NAMES=omp
+BuildOption(conf):  -DOpenMP_omp_LIBRARY=%{_libdir}/llvm%{llvm_maj_ver}/lib/%{_target_platform}/libomp.so
 BuildOption(conf):  -DCMAKE_C_COMPILER=%{rocmllvm_bindir}/clang
 BuildOption(conf):  -DCMAKE_CXX_COMPILER=%{rocmllvm_bindir}/clang++
 
@@ -43,15 +50,15 @@ BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
-%if %{with test}
+# Benchmark clients share utilities that link GTest.
 BuildRequires:  cmake(GTest)
-%endif
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hsa-runtime64)
 BuildRequires:  cmake(rocprim)
 BuildRequires:  cmake(rocsparse)
 BuildRequires:  compiler-rt(major) = %{llvm_maj_ver}
 BuildRequires:  gcc-fortran
+BuildRequires:  libomp-devel(major) = %{llvm_maj_ver}
 BuildRequires:  lld(major) = %{llvm_maj_ver}
 BuildRequires:  llvm(major) = %{llvm_maj_ver}
 BuildRequires:  ninja

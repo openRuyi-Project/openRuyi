@@ -1,0 +1,33 @@
+From 6f6381f44ad92099d8c557d7d1ca5e343e7ad299 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 22:22:43 +0800
+Subject: [PATCH] tests: fix notebook cache directory lookup in test_memory
+
+When the build directory path contains dots (such as versioned RPM
+build paths like joblib-1.6.0), get_func_name() splits the path on dots
+and creates nested subdirectories under tmpdir/joblib/. Looking up only
+os.listdir(tmpdir / "joblib")[0] then misses the "ipython-input" cache
+directory.
+
+Use os.path.dirname(cached_f.func_id) to get the actual relative cache
+directory for the cached function.
+---
+ joblib/test/test_memory.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/joblib/test/test_memory.py b/joblib/test/test_memory.py
+index 7570ca2..c1adb1c 100644
+--- a/joblib/test/test_memory.py
++++ b/joblib/test/test_memory.py
+@@ -187,7 +187,7 @@ def test_parallel_call_cached_function_defined_in_jupyter(tmpdir, call_before_re
+         cached_f = memory.cache(f)
+ 
+         assert len(os.listdir(tmpdir / "joblib")) == 1
+-        f_cache_relative_directory = os.listdir(tmpdir / "joblib")[0]
++        f_cache_relative_directory = os.path.dirname(cached_f.func_id)
+         assert "ipython-input" in f_cache_relative_directory
+ 
+         f_cache_directory = tmpdir / "joblib" / f_cache_relative_directory
+-- 
+2.53.0
+

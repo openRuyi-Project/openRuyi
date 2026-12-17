@@ -7,15 +7,18 @@
 %global srcname joblib
 
 Name:           python-%{srcname}
-Version:        1.5.3
+Version:        1.6.0
 Release:        %autorelease
 Summary:        Lightweight pipelining: using Python functions as pipeline jobs
 License:        BSD-3-Clause
 URL:            https://github.com/joblib/joblib
-#!RemoteAsset:  sha256:8561a3269e6801106863fd0d6d84bb737be9e7631e33aaed3fb9ce5953688da3
+#!RemoteAsset:  sha256:2ccc96785b12046c08fd6d55839c12857831b54a3c1673ffadd2f04bfc4eda03
 Source0:        https://files.pythonhosted.org/packages/source/j/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
+
+# Fix notebook cache directory lookup in test_memory when build path contains dots
+Patch2000:      2000-test-memory-fix-notebook-cache-dir-lookup.patch
 
 BuildOption(install):  %{srcname}
 # We don't have python-distributed
@@ -40,10 +43,7 @@ Joblib is a set of tools to provide lightweight pipelining in Python.
 %pyproject_buildrequires
 
 %check -a
-# Always failed tests
-%pytest \
-    --deselect "joblib/test/test_memory.py::test_parallel_call_cached_function_defined_in_jupyter" \
-    joblib
+%pytest joblib
 
 %files -f %{pyproject_files}
 %doc README.rst

@@ -5,11 +5,11 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global rocm_release 7.2
-%global rocm_patch   4
+%global rocm_release 7.14
+%global rocm_patch   1
 %global rocm_version %{rocm_release}.%{rocm_patch}
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 # hipBLASlt needs GPU to run
 %bcond test 0
@@ -29,10 +29,12 @@ Release:        %autorelease
 Summary:        ROCm general matrix operations beyond BLAS
 License:        MIT AND BSD-3-Clause
 URL:            https://github.com/ROCm/rocm-libraries
-#!RemoteAsset:  sha256:72ad0a8db025c6d47397791a9fce5c80cde1b89fc830523d0b34e5138329de63
-Source0:        %{url}/releases/download/rocm-%{version}/%{name}.tar.gz
+#!RemoteAsset:  sha256:96c8233f9b4232d8208987232aa11e1f164ad5f97eca94a0f43f0916f8d59ae2
+Source0:        %{url}/releases/download/therock-%{version}/hipblaslt.tar.gz
 BuildSystem:    cmake
 
+# LLVM 23's HIP bundler requires the host triple's environment field.
+BuildOption(conf):  -DCMAKE_CXX_COMPILER_TARGET=%{_target_cpu}-openruyi-linux-gnu
 %if %{with test}
 BuildOption(conf):  -DBUILD_CLIENTS_TESTS=ON
 BuildOption(conf):  -DHIPBLASLT_ENABLE_CLIENT=ON
@@ -48,7 +50,8 @@ BuildOption(conf):  -DHIPBLASLT_ENABLE_ROCROLLER=OFF
 BuildOption(conf):  -DHIPBLASLT_ENABLE_SAMPLES=OFF
 BuildOption(conf):  -DTensile_LIBRARY_FORMAT=msgpack
 BuildOption(conf):  -DTensile_VERBOSE=1
-BuildOption(conf):  -DVIRTUALENV_BIN_DIR=%{_bindir}
+# mxDataGenerator is not packaged and only used by clients/tests.
+BuildOption(conf):  -DHIPBLASLT_ENABLE_MXDATAGENERATOR=OFF
 BuildOption(conf):  -Dnanobind_ROOT=%(python3 -m nanobind --cmake_dir)
 BuildOption(conf):  -G Ninja
 BuildOption(conf):  -DCMAKE_C_COMPILER=%{rocmllvm_bindir}/clang
@@ -58,12 +61,12 @@ BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(hip)
-BuildRequires:  cmake(hipblas)
+BuildRequires:  cmake(hip) >= %{rocm_version}
+BuildRequires:  cmake(hipblas-common)
 BuildRequires:  cmake(hsa-runtime64)
 BuildRequires:  cmake(msgpack)
+BuildRequires:  cmake(stinkytofu)
 BuildRequires:  cmake(origami)
-BuildRequires:  cmake(rocblas)
 BuildRequires:  cmake(rocm_smi)
 BuildRequires:  compiler-rt(major) = %{llvm_maj_ver}
 BuildRequires:  gcc-fortran
@@ -76,20 +79,32 @@ BuildRequires:  pkgconfig(python3)
 BuildRequires:  pkgconfig(zlib)
 # https://github.com/ROCm/hipBLASLt/issues/1734
 BuildRequires:  python3dist(msgpack)
-BuildRequires:  python3dist(nanobind)
-BuildRequires:  python3dist(setuptools)
-BuildRequires:  python3dist(pyyaml)
 BuildRequires:  python3dist(joblib)
+BuildRequires:  python3dist(nanobind)
+BuildRequires:  python3dist(numpy)
+BuildRequires:  python3dist(packaging)
+BuildRequires:  python3dist(pyyaml)
+BuildRequires:  python3dist(setuptools)
 BuildRequires:  rocm-cmake
 BuildRequires:  rocm-device-libs
 BuildRequires:  rocm-llvm-macros
 BuildRequires:  rocminfo
 
 %if %{with test}
+BuildRequires:  cmake(hipblas)
+BuildRequires:  cmake(rocblas)
 BuildRequires:  cmake(openblas)
 BuildRequires:  cmake(GMock)
 BuildRequires:  cmake(GTest)
 %endif
+
+%global _description %{expand:
+hipBLASLt is a library that provides general matrix-matrix
+operations. It has a flexible API that extends functionalities
+beyond a traditional BLAS library, such as adding flexibility
+to matrix data layouts, input types, compute types, and
+algorithmic implementations and heuristics.
+}
 
 %patchlist
 # Patch from Fedora, change hard coded vendor paths
@@ -100,16 +115,14 @@ BuildRequires:  cmake(GTest)
 2001-hipblaslt-tensilelite-use-system-nanobind.patch
 # Heartbeat during tensilelite ParallelMap2 kernel generation: without periodic
 # output the silent phase trips OBS's logidlelimit and times out on slow workers
-# (riscv64 emulation). Same fix as mainline rocm-specs hipblaslt.
+# (riscv64 emulation).
 2002-tensilelite-add-heartbeat-during-parallel-map.patch
-
-%global _description %{expand:
-hipBLASLt is a library that provides general matrix-matrix
-operations. It has a flexible API that extends functionalities
-beyond a traditional BLAS library, such as adding flexibility
-to matrix data layouts, input types, compute types, and
-algorithmic implementations and heuristics.
-}
+# Use StinkyTofu conversion sources installed by stinkytofu-devel instead of
+# assuming a rocm-libraries monorepo checkout.
+2003-use-installed-stinkytofu-conversion-sources.patch
+# Workaround for LLVM 23 strict real-true16 assembly syntax on gfx11/gfx12.
+# Temp fix. Retire this patch when upgrading to ROCm 10.2.
+2004-rocisa-explicit-true16-half-operands-for-llvm23.patch
 
 %description
 %{_description}
@@ -131,29 +144,6 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 %endif
 
 %prep -a
-# Use PATH to find where TensileGetPath and other tensile bins are
-sed -i -e 's@${Tensile_PREFIX}/bin/TensileGetPath@TensileGetPath@g' tensilelite/Tensile/cmake/TensileConfig.cmake
-
-# defer to cmdline
-sed -i -e 's@set(CMAKE_INSTALL_LIBDIR@#set(CMAKE_INSTALL_LIBDIR@' CMakeLists.txt
-
-# Do not use virtualenv_install
-sed -i -e 's@virtualenv_install@#virtualenv_install@' CMakeLists.txt
-
-# Disable trying to download rocm-cmake
-sed -i -e 's@if(NOT ROCmCMakeBuildTools_FOUND)@if(FALSE)@' cmake/dependencies.cmake
-
-# HIPBLASLT_ENABLE_OPENMP is OFF yet it is still being used
-# https://github.com/ROCm/rocm-libraries/issues/3201
-sed -i -e '/OpenMP::OpenMP_CXX/d' clients/CMakeLists.txt
-sed -i -e '/omp/d'                clients/common/src/blis_interface.cpp
-sed -i -e '/#include <omp.h>/d'   clients/common/include/testing_matmul.hpp
-sed -i -e '/#include <omp.h>/d'   clients/common/include/hipblaslt_init.hpp
-sed -i -e '/#include <omp.h>/d'   clients/common/src/cblas_interface.cpp
-
-# We are building from a tarball, not a git repo
-sed -i -e 's@find_package(Git REQUIRED)@#find_package(Git REQUIRED)@' cmake/dependencies.cmake
-
 # Forcefully replace all mentions of 'amdclang' with 'clang' in the Tensile Python files
 find tensilelite -type f -name "*.py" -exec sed -i 's/amdclang++/clang++/g; s/amdclang/clang/g' {} +
 
@@ -161,24 +151,9 @@ find tensilelite -type f -name "*.py" -exec sed -i 's/amdclang++/clang++/g; s/am
 export PATH=%{rocmllvm_bindir}:$PATH
 
 %build -p
-# Do a manual install instead of cmake's virtualenv
-cd tensilelite
-TL=$PWD
-
-%__python3 setup.py install --root $TL
-cd ..
-
-CLANG_PATH=`hipconfig --hipclangpath`
-ROCM_CLANG=${CLANG_PATH}/clang
-RESOURCE_DIR=`${ROCM_CLANG} -print-resource-dir`
-export DEVICE_LIB_PATH=${RESOURCE_DIR}/amdgcn/bitcode
-export TENSILE_ROCM_ASSEMBLER_PATH=${CLANG_PATH}/clang++
-export TENSILE_ROCM_OFFLOAD_BUNDLER_PATH=${CLANG_PATH}/clang-offload-bundler
-
-# Look for the just built tensilelite
-export PATH=${TL}/%{_bindir}:$PATH
-export PYTHONPATH=${TL}%{python3_sitelib}:$PYTHONPATH
-export Tensile_DIR=${TL}%{python3_sitelib}/Tensile
+export PATH=%{rocmllvm_bindir}:$PATH
+export TENSILE_ROCM_ASSEMBLER_PATH=%{rocmllvm_bindir}/clang++
+export TENSILE_ROCM_OFFLOAD_BUNDLER_PATH=%{rocmllvm_bindir}/clang-offload-bundler
 
 %install -a
 rm -f %{buildroot}%{_datadir}/doc/hipblaslt/LICENSE.md

@@ -1,31 +1,32 @@
-From f23ecc7352d27dc5c3a4cb19e9113556b1be9d49 Mon Sep 17 00:00:00 2001
+From b3991aebb93bb7e80e298759fb7a85119b328a69 Mon Sep 17 00:00:00 2001
 From: CHEN Xuan <chenxuan@iscas.ac.cn>
-Date: Mon, 8 Jun 2026 09:00:08 +0800
-Subject: [PATCH] hipblaslt tensilelite use system nanobind
+Date: Thu, 17 Dec 2026 16:56:02 +0800
+Subject: [PATCH] tensilelite: use system nanobind package instead of
+ FetchContent
 
 ---
  tensilelite/rocisa/CMakeLists.txt | 8 +-------
  1 file changed, 1 insertion(+), 7 deletions(-)
 
 diff --git a/tensilelite/rocisa/CMakeLists.txt b/tensilelite/rocisa/CMakeLists.txt
-index 3918f18..9c6fcd3 100644
+index 2b44eb7..acedfbf 100644
 --- a/tensilelite/rocisa/CMakeLists.txt
 +++ b/tensilelite/rocisa/CMakeLists.txt
-@@ -17,13 +17,7 @@ target_include_directories(rocisa-cpp
- )
- 
- if(HIPBLASLT_BUNDLE_PYTHON_DEPS)
--    include(FetchContent)
--    FetchContent_Declare(
--      nanobind
--      GIT_REPOSITORY https://github.com/wjakob/nanobind.git
--      GIT_TAG        9b3afa9dbdc23641daf26fadef7743e7127ff92f # v2.6.1
--    )
--    FetchContent_MakeAvailable(nanobind)
-+    find_package(nanobind CONFIG REQUIRED)
- 
-     set(ROCISAINST_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/rocisa/src/instruction/instruction.cpp"
-                           "${CMAKE_CURRENT_SOURCE_DIR}/rocisa/src/instruction/common.cpp"
+@@ -49,13 +49,7 @@ if(HIPBLASLT_BUNDLE_PYTHON_DEPS OR ROCISA_STANDALONE)
+         endif()
+         find_package(nanobind REQUIRED CONFIG)
+     else()
+-        include(FetchContent)
+-        FetchContent_Declare(
+-          nanobind
+-          GIT_REPOSITORY https://github.com/wjakob/nanobind.git
+-          GIT_TAG        9b3afa9dbdc23641daf26fadef7743e7127ff92f # v2.6.1
+-        )
+-        FetchContent_MakeAvailable(nanobind)
++        find_package(nanobind CONFIG REQUIRED)
+         if(ROCISA_USE_STABLE_ABI)
+             find_package(Python 3.12 COMPONENTS Interpreter Development.Module Development.SABIModule REQUIRED)
+         endif()
 -- 
 2.53.0
 

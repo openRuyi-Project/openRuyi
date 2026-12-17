@@ -11,18 +11,17 @@ the normal system linker search path.
  1 file changed, 2 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c93f5ff..f5dd343 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -52,7 +52,6 @@ option(BUILD_TEST "Build tests (requires googletest)" OFF)
- option(DEPENDENCIES_FORCE_DOWNLOAD "Do not use system installed dependencies, always download and build them" OFF)
+@@ -64,7 +64,6 @@
+ option(EXTERNAL_DEPS_FORCE_DOWNLOAD "Download non-ROCm dependencies and do not search for packages" OFF)
  option(DISABLE_WERROR "Disable building with Werror" ON)
  option(DOWNLOAD_ROCRAND "Download rocRAND if it is not found in the default install directory or the manually-specified directory" OFF)
 -option(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
  option(BUILD_SHARED_LIBS "Build shared" ON)
  
  set(BUILD_WITH_LIB "ROCM" CACHE STRING "Select backend library to build with (ROCM or CUDA)")
-@@ -75,7 +74,6 @@ else()
+@@ -105,7 +104,6 @@
    set(GTEST_ROOT "" CACHE INTERNAL "")
  endif()
  
@@ -32,4 +31,3 @@ index c93f5ff..f5dd343 100644
  # CMake modules
 -- 
 2.53.0
-
