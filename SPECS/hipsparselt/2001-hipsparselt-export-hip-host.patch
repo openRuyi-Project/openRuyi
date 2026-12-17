@@ -1,0 +1,34 @@
+From 9574fc31b554585210f48b5f75596cc4a0fd3f1d Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 18:22:48 +0800
+Subject: [PATCH] hipsparselt: link hip::host publicly for C++ consumers
+
+Public hipSPARSELt headers include HIP headers that require
+__HIP_PLATFORM_AMD__ and HIP include paths. Linking hip::host as PRIVATE
+means downstream C++ projects that only call find_package(hipsparselt)
+and link roc::hipsparselt fail to compile unless they also find and link
+hip::host manually.
+
+Change hip::host from PRIVATE to PUBLIC while keeping hip::device
+PRIVATE so C++ consumers get the needed host definitions and headers
+without compiling as device code.
+---
+ library/CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/library/CMakeLists.txt b/library/CMakeLists.txt
+index 269c1c1..d00bfd4 100644
+--- a/library/CMakeLists.txt
++++ b/library/CMakeLists.txt
+@@ -76,7 +76,7 @@ if(HIPSPARSELT_ENABLE_HIP)
+                            # transitive dependency on rocsparse will be introduced.
+                            $<BUILD_INTERFACE:${HIPSPARSE_INCLUDE_DIRS}>
+     )
+-    target_link_libraries(hipsparselt PRIVATE hip::host hip::device)
++    target_link_libraries(hipsparselt PUBLIC hip::host PRIVATE hip::device)
+ endif()
+ 
+ add_subdirectory(include)
+-- 
+2.53.0
+
