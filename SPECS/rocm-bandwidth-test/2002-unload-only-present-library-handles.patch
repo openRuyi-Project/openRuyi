@@ -1,0 +1,28 @@
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Subject: [PATCH] Fix infinite loop and crash when unloading plugin libraries
+
+PluginManagement_t checks whether m_plugin_loaded_paths is non-empty,
+but pops elements from m_library_loaded without ever clearing
+m_plugin_loaded_paths. Whenever m_plugin_loaded_paths is non-empty,
+this causes an infinite loop and calls back()/pop_back() on an empty
+m_library_loaded vector (for example, when exiting after --help).
+
+Loop over m_library_loaded instead and clear m_plugin_loaded_paths
+afterwards.
+
+--- a/deps/work_bench/src/plugin_mgmt.cpp
++++ b/deps/work_bench/src/plugin_mgmt.cpp
+@@ -533,11 +533,12 @@
+         all_plugins_list.pop_back();
+     }
+ 
+-    while (!m_plugin_loaded_paths->empty()) {
++    while (!m_library_loaded->empty()) {
+         unload_library(m_library_loaded->back(), "");
+         m_library_loaded->pop_back();
+     }
+ 
++    m_plugin_loaded_paths->clear();
+     plugin_get_all_mutable() = std::move(saved_plugins_list);
+ }
+ 

@@ -1,0 +1,30 @@
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Subject: [PATCH] Put version before REQUIRED in find_package() calls
+
+In CMake's find_package() syntax, any argument after REQUIRED is treated
+as a required component name rather than a minimum version. Passing the
+version variable after REQUIRED breaks system fmt and spdlog detection
+when USE_LOCAL_FMT_LIB=ON or USE_LOCAL_SPDLOG=ON.
+
+Move the minimum version argument before REQUIRED for both packages.
+
+--- a/cmake/build_utils.cmake
++++ b/cmake/build_utils.cmake
+@@ -1010,7 +1010,7 @@
+         add_subdirectory(${FMT_SOURCE_DIR} EXCLUDE_FROM_ALL)
+         set(FMT_LIBRARIES fmt::fmt-header-only)
+     else()
+-        find_package(${FMT_PACKAGE_NAME} REQUIRED ${FMT_PKG_MINIMUM_REQUIRED_VERSION})
++        find_package(${FMT_PACKAGE_NAME} ${FMT_PKG_MINIMUM_REQUIRED_VERSION} REQUIRED)
+         set(FMT_LIBRARIES fmt::fmt)
+     endif()
+     list(APPEND 3RD_PARTY_TARGET_LIST ${FMT_LIBRARIES})
+@@ -1128,7 +1128,7 @@
+         add_subdirectory(${SPDLOG_SOURCE_DIR} EXCLUDE_FROM_ALL)
+         set(SPDLOG_LIBRARIES spdlog::spdlog_header_only)
+     else()
+-        find_package(${SPDLOG_PACKAGE_NAME} REQUIRED ${SPDLOG_PKG_MINIMUM_REQUIRED_VERSION})
++        find_package(${SPDLOG_PACKAGE_NAME} ${SPDLOG_PKG_MINIMUM_REQUIRED_VERSION} REQUIRED)
+         set(SPDLOG_LIBRARIES spdlog::spdlog)
+     endif()
+     list(APPEND 3RD_PARTY_TARGET_LIST ${SPDLOG_LIBRARIES})

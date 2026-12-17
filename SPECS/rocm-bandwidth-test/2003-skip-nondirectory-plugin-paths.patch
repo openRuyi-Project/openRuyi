@@ -1,0 +1,32 @@
+From 162a2df835ac6c7224e510ee7b9fb109ad0182f3 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Fri, 18 Dec 2026 02:06:06 +0800
+Subject: [PATCH] Skip non-directory paths when loading plugins
+
+PluginManagement_t::plugin_load() checks fs::is_exists(plugin_path)
+before iterating it with directory_iterator. Because the default plugin
+search path includes ./plugins, having a regular file (or any
+non-directory) named "plugins" in the working directory causes
+directory_iterator to throw before installed plugins can be loaded.
+
+Check std_fs::is_directory(plugin_path, ec) instead so non-directory
+paths are skipped and plugin discovery continues with the remaining
+search locations.
+---
+ deps/work_bench/src/plugin_mgmt.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/deps/work_bench/src/plugin_mgmt.cpp b/deps/work_bench/src/plugin_mgmt.cpp
+index 4f4eaa7..d4a2d12 100644
+--- a/deps/work_bench/src/plugin_mgmt.cpp
++++ b/deps/work_bench/src/plugin_mgmt.cpp
+@@ -421,7 +421,8 @@ auto PluginManagement_t::plugin_load(const FSPath_t& plugin_path) -> bool
+                        "PluginManagement: {} / plugin_path: {} ",
+                        __PRETTY_FUNCTION__,
+                        plugin_path.string());
+-    if (fs::is_exists(plugin_path)) {
++    std::error_code ec;
++    if (std_fs::is_directory(plugin_path, ec)) {
+         /*
+          *  Update list of plugin paths.
+          */
