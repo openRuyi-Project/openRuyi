@@ -23,6 +23,10 @@ BuildRequires:  automake
 BuildRequires:  libtool
 BuildRequires:  gcc-c++
 
+%patchlist
+# https://github.com/axboe/liburing/commit/1f92b997dd4579c8394069a98524b3098846e72d
+1000-register-clamp-the-raised-RLIMIT-NOFILE-to-the-hard-limit.patch
+
 %description
 liburing provides a simplified, high-level interface for applications to use
 the powerful and efficient io_uring asynchronous I/O facility of the
