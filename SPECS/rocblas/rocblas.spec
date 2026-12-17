@@ -8,19 +8,21 @@
 # Tests consumes too much time and space
 %bcond test 0
 
-%global rocm_version 7.2.4
+%global rocm_version 7.14.1
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 Name:           rocblas
-Summary:        BLAS implementation for ROCm
 Version:        %{rocm_version}
 Release:        %autorelease
+Summary:        BLAS implementation for ROCm
 License:        MIT AND BSD-3-Clause
-URL:            https://github.com/ROCm/rocBLAS
-#!RemoteAsset:  sha256:39ccaf6a0009a131b7daf3b21e14517f864f7642f109fa2da6dec1127b4a85e0
-Source0:        %{url}/archive/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-libraries
+#!RemoteAsset:  sha256:e3407919fd358424b4298224bb160370f08fa2423ffa6c19cdaec02a69e667ba
+Source0:        %{url}/releases/download/therock-%{version}/rocblas.tar.gz
 BuildSystem:    cmake
+
+Patch0:         0001-fixup-install-of-tensile-output.patch
 
 BuildOption(conf):  -G Ninja
 BuildOption(conf):  -DBLAS_INCLUDE_DIR=%{_includedir}/cblas
@@ -57,15 +59,11 @@ BuildOption(conf):  -DTensile_LAZY_LIBRARY_LOADING=ON
 BuildOption(conf):  -DTensile_ASSEMBLER=%{rocmllvm_bindir}/clang++
 BuildOption(conf):  -DCMAKE_PROGRAM_PATH=%{rocmllvm_bindir}
 
-Patch0:         0001-fixup-install-of-tensile-output.patch
-# https://github.com/ROCm/rocm-libraries/commit/6221075881f3ea8e9dfa0d985f22005c74ae1f52
-Patch1:         0002-fix-nodiscard-return-value-ignored.patch
-
 BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hsa-runtime64)
 BuildRequires:  cmake(msgpack)
 BuildRequires:  compiler-rt(major) = %{llvm_maj_ver}
@@ -76,6 +74,7 @@ BuildRequires:  llvm(major) = %{llvm_maj_ver}
 BuildRequires:  ninja
 BuildRequires:  pkgconfig(libzstd)
 BuildRequires:  python3dist(tensile)
+BuildRequires:  python-tensile >= %{rocm_version}
 BuildRequires:  rocm-cmake
 BuildRequires:  rocm-device-libs
 BuildRequires:  rocm-llvm-macros
@@ -126,10 +125,7 @@ sed -i -e 's@find_package(Git REQUIRED)@find_package(Git)@' library/CMakeLists.t
 #   279 | #error C++ versions less than C++14 are not supported.
 sed -i -e 's@CXX_STANDARD 11@CXX_STANDARD 17@' clients/samples/CMakeLists.txt
 sed -i "s@/opt/rocm@%{_prefix}@g" \
-    clients/cmake/FindROCmSMI.cmake \
     clients/CMakeLists.txt \
-    rmake.py \
-    rmake.py \
     rmake.py \
     toolchain-linux.cmake \
     header_compilation_tests.sh \
