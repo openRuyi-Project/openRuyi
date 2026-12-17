@@ -1,0 +1,32 @@
+From a24132a8f950288300d0ec50d83fc9b1044b1c55 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 19:56:47 +0800
+Subject: [PATCH] cmake: forward CMAKE_CXX_COMPILER_TARGET to DeviceLinker HIP
+ commands
+
+Custom clang++ -x hip commands in DeviceLinker.cmake do not inherit
+CMAKE_CXX_COMPILER_TARGET from CMake automatically. Forward it as
+--target=${CMAKE_CXX_COMPILER_TARGET} via DL_HIP_COMPILER_FLAGS so
+LLVM 23's HIP offload bundler receives the complete host triple.
+---
+ cmake/DeviceLinker.cmake | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/cmake/DeviceLinker.cmake b/cmake/DeviceLinker.cmake
+index b434411..d310288 100644
+--- a/cmake/DeviceLinker.cmake
++++ b/cmake/DeviceLinker.cmake
+@@ -33,6 +33,10 @@ find_program(DL_BUNDLER NAMES clang-offload-bundler
+ # installs don't set them (amdclang++ auto-discovers from its own location).
+ # We must forward any that exist to every amdclang++ -x hip invocation we make.
+ set(DL_HIP_COMPILER_FLAGS "")
++# Custom commands do not inherit CMake's compiler target automatically.
++if(CMAKE_CXX_COMPILER_TARGET)
++  list(APPEND DL_HIP_COMPILER_FLAGS "--target=${CMAKE_CXX_COMPILER_TARGET}")
++endif()
+ string(REGEX MATCHALL "--hip-path=[^ ]+" _hip_path_flags "${CMAKE_CXX_FLAGS}")
+ list(APPEND DL_HIP_COMPILER_FLAGS ${_hip_path_flags})
+ string(REGEX MATCHALL "--hip-device-lib-path=[^ ]+" _hip_devlib_flags "${CMAKE_CXX_FLAGS}")
+-- 
+2.53.0
+
