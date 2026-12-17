@@ -1,0 +1,107 @@
+From 29ecc634956bcd55f9e5305ed18d067585ad7c88 Mon Sep 17 00:00:00 2001
+From: CHEN Xuan <chenxuan@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 23:12:56 +0800
+Subject: [PATCH] tests: isolate temporary files for parallel ctest
+
+Several unit tests previously wrote fixed filenames in the system
+temporary directory (PatternParserTest, FuzzTest,
+DumpStinkyFunctionPassTest, AccumulateInstructionSizePassRunTest,
+and LogicalHexLiteralTest). When ctest runs discovered GTest cases
+in parallel, concurrent processes race on the same files and fail
+intermittently.
+
+Include the current GTest case name in each temporary filename so
+parallel test runs remain isolated.
+---
+ tests/unit/asm/AccumulateInstructionSizePassRunTest.cpp | 3 ++-
+ tests/unit/asm/DumpStinkyFunctionPassTest.cpp           | 5 +++--
+ tests/unit/asm/FuzzTest.cpp                             | 3 ++-
+ tests/unit/asm/PatternParserTest.cpp                    | 6 ++++--
+ tests/unit/logical/LogicalHexLiteralTest.cpp            | 3 ++-
+ 5 files changed, 13 insertions(+), 7 deletions(-)
+
+diff --git a/tests/unit/asm/AccumulateInstructionSizePassRunTest.cpp b/tests/unit/asm/AccumulateInstructionSizePassRunTest.cpp
+index 07d23ef..8e62676 100644
+--- a/tests/unit/asm/AccumulateInstructionSizePassRunTest.cpp
++++ b/tests/unit/asm/AccumulateInstructionSizePassRunTest.cpp
+@@ -67,7 +67,8 @@ class AccumulateInstructionSizePassRunTest : public ::testing::Test {
+    protected:
+     void SetUp() override {
+         func = makeFunc();
+-        debugPath = (fs::temp_directory_path() / "stinkytofu_accum_debug.txt").string();
++        debugPath = (fs::temp_directory_path() / (std::string("stinkytofu_accum_debug_")
++            + ::testing::UnitTest::GetInstance()->current_test_info()->name() + ".txt")).string();
+     }
+ 
+     void TearDown() override {
+diff --git a/tests/unit/asm/DumpStinkyFunctionPassTest.cpp b/tests/unit/asm/DumpStinkyFunctionPassTest.cpp
+index b58c00c..0ca82c3 100644
+--- a/tests/unit/asm/DumpStinkyFunctionPassTest.cpp
++++ b/tests/unit/asm/DumpStinkyFunctionPassTest.cpp
+@@ -45,8 +45,9 @@ class DumpStinkyFunctionPassTest : public ::testing::Test {
+         AsmIRBuilder builder(*bb, GfxArchID::Gfx1250);
+         builder.create(getMCIDByUOp(GFX::s_nop, GfxArchID::Gfx1250));
+ 
+-        stirPath = (fs::temp_directory_path() / "stinkytofu_dump_test.stir").string();
+-        asmPath = (fs::temp_directory_path() / "stinkytofu_dump_test.s").string();
++        const std::string testName = ::testing::UnitTest::GetInstance()->current_test_info()->name();
++        stirPath = (fs::temp_directory_path() / ("stinkytofu_dump_test_" + testName + ".stir")).string();
++        asmPath = (fs::temp_directory_path() / ("stinkytofu_dump_test_" + testName + ".s")).string();
+     }
+ 
+     void TearDown() override {
+diff --git a/tests/unit/asm/FuzzTest.cpp b/tests/unit/asm/FuzzTest.cpp
+index dd5c67f..7255224 100644
+--- a/tests/unit/asm/FuzzTest.cpp
++++ b/tests/unit/asm/FuzzTest.cpp
+@@ -24,7 +24,8 @@ class FuzzTest : public ::testing::Test {
+    protected:
+     // Helper to parse pattern from string
+     PatternParseResult parsePatternString(const std::string& input) {
+-        auto tmpPath = std::filesystem::temp_directory_path() / "fuzz_test.pattern";
++        auto tmpPath = std::filesystem::temp_directory_path() / (std::string("fuzz_test_")
++            + ::testing::UnitTest::GetInstance()->current_test_info()->name() + ".pattern");
+         std::ofstream out(tmpPath);
+         out << input;
+         out.close();
+diff --git a/tests/unit/asm/PatternParserTest.cpp b/tests/unit/asm/PatternParserTest.cpp
+index 3eb7deb..0258eb8 100644
+--- a/tests/unit/asm/PatternParserTest.cpp
++++ b/tests/unit/asm/PatternParserTest.cpp
+@@ -52,7 +52,8 @@ class PatternParserTest : public ::testing::Test {
+      */
+     std::vector<Pattern> parsePatternString(const std::string& input) {
+         // Create temporary file in platform temp directory
+-        auto tmpPath = std::filesystem::temp_directory_path() / "test_pattern.pattern";
++        auto tmpPath = std::filesystem::temp_directory_path() / (std::string("test_pattern_")
++            + ::testing::UnitTest::GetInstance()->current_test_info()->name() + ".pattern");
+         std::ofstream out(tmpPath);
+         out << input;
+         out.close();
+@@ -71,7 +72,8 @@ class PatternParserTest : public ::testing::Test {
+      */
+     PatternParseResult parsePatternStringWithDiagnostics(const std::string& input) {
+         // Create temporary file in platform temp directory
+-        auto tmpPath = std::filesystem::temp_directory_path() / "test_pattern_diag.pattern";
++        auto tmpPath = std::filesystem::temp_directory_path() / (std::string("test_pattern_diag_")
++            + ::testing::UnitTest::GetInstance()->current_test_info()->name() + ".pattern");
+         std::ofstream out(tmpPath);
+         out << input;
+         out.close();
+diff --git a/tests/unit/logical/LogicalHexLiteralTest.cpp b/tests/unit/logical/LogicalHexLiteralTest.cpp
+index 8972886..69e57cd 100644
+--- a/tests/unit/logical/LogicalHexLiteralTest.cpp
++++ b/tests/unit/logical/LogicalHexLiteralTest.cpp
+@@ -188,7 +188,8 @@ intrinsic SerializeTest {
+     auto cleanPatterns = IntrinsicPatternConverter::irToPatterns(irModules);
+ 
+     // Serialize to file and deserialize back
+-    auto tempPath = std::filesystem::temp_directory_path() / "test_hex_literal.st.bc";
++    auto tempPath = std::filesystem::temp_directory_path() / (std::string("test_hex_literal_")
++        + ::testing::UnitTest::GetInstance()->current_test_info()->name() + ".st.bc");
+     std::string tempFile = tempPath.string();
+     bool serializeOk = IRSerializer::serializeToFile(cleanPatterns, tempFile);
+     ASSERT_TRUE(serializeOk) << "Serialization should succeed";
+-- 
+2.53.0
+
