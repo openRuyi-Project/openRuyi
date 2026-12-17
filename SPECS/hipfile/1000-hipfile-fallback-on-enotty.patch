@@ -1,0 +1,122 @@
+From 21fcf83028db1c6fd516099643a6c867ef59ff26 Mon Sep 17 00:00:00 2001
+From: Riley Dixon <riley.dixon@amd.com>
+Date: Thu, 19 Nov 2026 17:59:09 -0700
+Subject: [PATCH] [hipFile] Enable fallback on ENOTTY when KFD does not have
+ the AIS ioctl (#15731)
+
+## Motivation
+
+When the amdgpu kernel driver doesn't support AIS (for example, the
+inbox Linux driver), `hipFileRead()`/`hipFileWrite()` fail instead of
+falling back to the compatibility path.
+This also fixes the sync IO API from returning a negated `hipError_t`
+directly instead of `-hipFileHipDriverError`.
+
+Furthermore, this highlights an issue that hipFile had with returning a
+HIP runtime error directly instead of `-hipFileHipDriverError`.
+
+Takes over #13261 by @sstamenk. His commits are kept, with his
+authorship.
+
+## Technical Details
+
+- `ENOTTY` (KFD has no AIS ioctl) now triggers the fallback, like
+`ENODEV`/`EREMOTEIO`. Needs #13263.
+- HIP errors now return `-hipFileHipDriverError` instead of the negated
+`hipError_t`. Use `hipGetLastError()` to get the `hipError_t`.
+- Since #14863, a failed `hipAmdFileRead()`/`hipAmdFileWrite()` sets the
+HIP runtime error. Note, the HIP runtime error is always set when AIS
+fails, even if the error came from KFD.
+- HIP Runtime errors are cleared when the IO is retried.
+- Testing: Adds a new mock passthrough mode to `Hip` to assist with
+inducing a failure in the HIP runtime layer.
+
+## Issue Tracking
+
+JIRA ID: ROCM-32413
+
+## Test Plan
+
+New unit & system tests to cover this new codepath, as well as to test
+the HIP & HSA layers under hipFile.
+
+## Test Result
+
+Does CI pass?
+
+## Submission Checklist
+
+- [ ] Look over the contributing guidelines at
+https://github.com/ROCm/rocm-systems/blob/develop/CONTRIBUTING.md.
+
+Signed-off-by: sstamenk <strahinja.stamenkovic@amd.com>
+Co-authored-by: sstamenk <strahinja.stamenkovic@amd.com>
+
+[Backport note: Backport the ENOTTY fallback and read/write regression test
+to the 7.14.1 switch-based backend. Omit the distinct HIP error API
+changes and newer mock infrastructure. Paths relative to hipfile/.]
+---
+ src/amd_detail/backend/fastpath.cpp |  3 ++-
+ test/amd_detail/fastpath.cpp        | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/src/amd_detail/backend/fastpath.cpp b/src/amd_detail/backend/fastpath.cpp
+index b7eb3f7..2b95827 100644
+--- a/src/amd_detail/backend/fastpath.cpp
++++ b/src/amd_detail/backend/fastpath.cpp
+@@ -86,7 +86,7 @@ using namespace std;
+  *      - functions: hsaKmtAisReadWriteFile(...),
+  *      - If the buffer pointer, and io_size combination are invalid, return HSAKMT_STATUS_INVALID_PARAMETER
+  *          - converts buffer pointer + io_size to a buffer handle (no alignment check)
+- *      - size_copied and status are untouched
++ *      - If the KFD lacks AIS, ROCr reports zero bytes and status -ENOTTY.
+  *      - returns
+  *          - HSAKMT_STATUS_INVALID_PARAMETER if
+  *              - the buffer pointer + size combination are invalid
+@@ -229,6 +229,7 @@ Fastpath::is_fallback_eligible(std::exception_ptr e_ptr, ssize_t nbytes) const
+     }
+     catch (const std::system_error &sys_err) {
+         switch (sys_err.code().value()) {
++            case ENOTTY: // The KFD does not implement AIS.
+             case ENODEV:
+                 return true;
+             case EREMOTEIO:
+diff --git a/test/amd_detail/fastpath.cpp b/test/amd_detail/fastpath.cpp
+index 3f80a6c..5ad43a3 100644
+--- a/test/amd_detail/fastpath.cpp
++++ b/test/amd_detail/fastpath.cpp
+@@ -815,6 +815,34 @@ TEST_P(FastpathIoParam, IoThrowsAFallbackEligibleENODEV)
+     ASSERT_EQ(nbytes, DEFAULT_IO_SIZE);
+ }
+ 
++TEST_P(FastpathIoParam, IoThrowsAFallbackEligibleENOTTY)
++{
++    auto backend    = std::make_shared<Fastpath>();
++    auto m_fallback = std::make_shared<StrictMock<MBackend>>();
++    backend->register_fallback_backend(m_fallback);
++
++    expect_io();
++    EXPECT_CALL(mstats, error).Times(1);
++
++    switch (GetParam()) {
++        case IoType::Read:
++            EXPECT_CALL(mhip, hipAmdFileRead).WillOnce(Throw(std::system_error(ENOTTY, generic_category())));
++            break;
++        case IoType::Write:
++            EXPECT_CALL(mhip, hipAmdFileWrite).WillOnce(Throw(std::system_error(ENOTTY, generic_category())));
++            break;
++        default:
++            FAIL() << "Invalid IoType";
++    }
++
++    EXPECT_CALL(*m_fallback, io).WillOnce(Return(DEFAULT_IO_SIZE));
++    EXPECT_CALL(*m_fallback, score).WillOnce(Return(SCORE_ACCEPT));
++
++    ssize_t nbytes =
++        backend->io(GetParam(), mfile, mbuffer, DEFAULT_IO_SIZE, DEFAULT_FILE_OFFSET, DEFAULT_BUFFER_OFFSET);
++    ASSERT_EQ(nbytes, DEFAULT_IO_SIZE);
++}
++
+ TEST_P(FastpathIoParam, IoThrowsAFallbackEligibleEREMOTEIO)
+ {
+     auto backend    = std::make_shared<Fastpath>();
