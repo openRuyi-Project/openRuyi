@@ -15,6 +15,17 @@
 #global rc_ver rc3
 
 %bcond check 0
+%bcond debug 1
+
+%bcond clang_tools_extra 0
+%bcond extra_targets 0
+%bcond flang 0
+%bcond lldb 0
+%bcond mlir 0
+
+%if %{without debug}
+%global debug_package %{nil}
+%endif
 
 # Make sure that we are not building with a newer compiler than the targeted
 # version. For example, if we build LLVM 19 with Clang 20, then we'd build
@@ -47,19 +58,33 @@
 %global install_python3mod %{install_libdir}/python%{python3_version}/site-packages
 %global build_libdir llvm/%{_vpath_builddir}/%{_lib}
 %global unprefixed_libdir %{_lib}
+%if %{with extra_targets}
 %global targets_to_build "X86;AMDGPU;NVPTX;BPF;WebAssembly;RISCV;AArch64"
+%else
+%global targets_to_build "X86;RISCV;AArch64"
+%endif
 %global experimental_targets_to_build ""
 %global build_install_prefix %{buildroot}%{install_prefix}
 %global llvm_triple %{_target_platform}
 
 # enabled projects and runtimes
-%global projects clang;clang-tools-extra;lld
+%global projects clang
 %global runtimes compiler-rt;openmp
+%if %{with clang_tools_extra}
+%global projects %{projects};clang-tools-extra
+%endif
+%global projects %{projects};lld
+%if %{with lldb}
 %global projects %{projects};lldb
+%endif
+%if %{with mlir}
 %global projects %{projects};mlir
+%endif
 %global projects %{projects};bolt
 %global projects %{projects};polly
+%if %{with flang}
 %global projects %{projects};flang
+%endif
 %global runtimes %{runtimes};libcxx;libcxxabi;libunwind
 
 # clang
@@ -252,12 +277,14 @@ Requires:       clang%{maj_ver}-libs%{?_isa} = %{version}-%{release}
 %description -n clang%{maj_ver}-tools-extra
 A set of extra tools built using Clang's tooling API.
 
+%if %{with clang_tools_extra}
 %package     -n clang%{maj_ver}-tools-extra-devel
 Summary:        Development header files for clang tools (%{maj_ver})
 Requires:       clang%{maj_ver}-tools-extra%{?_isa} = %{version}-%{release}
 
 %description -n clang%{maj_ver}-tools-extra-devel
 Development header files for clang tools.
+%endif
 
 %package     -n python-clang%{maj_ver}
 Summary:        Python bindings for clang (%{maj_ver})
@@ -268,6 +295,7 @@ Provides:       python3-clang%{maj_ver}
 %description -n python-clang%{maj_ver}
 Python bindings for clang.
 
+%if %{with flang}
 %package     -n flang%{maj_ver}
 Summary:        A Fortran language family front-end for LLVM (%{maj_ver})
 Provides:       flang(major) = %{maj_ver}
@@ -288,6 +316,7 @@ Provides:       flang-static(major) = %{maj_ver}
 
 %description -n flang%{maj_ver}-static
 Static libraries for the Flang Fortran front-end.
+%endif
 
 %package     -n compiler-rt%{maj_ver}
 Summary:        LLVM "compiler-rt" runtime libraries (%{maj_ver})
@@ -334,6 +363,7 @@ Provides:       lld-devel(major) = %{maj_ver}
 This package contains library and header files needed to develop new native
 programs that use the LLD infrastructure.
 
+%if %{with lldb}
 %package      -n lldb%{maj_ver}
 Summary:        Next generation high-performance debugger (%{maj_ver})
 License:        Apache-2.0 WITH LLVM-exception OR NCSA
@@ -363,7 +393,9 @@ Provides:       python3-lldb%{maj_ver}
 
 %description -n python-lldb%{maj_ver}
 The package contains the LLDB Python module.
+%endif
 
+%if %{with mlir}
 %package     -n mlir%{maj_ver}
 Summary:        Multi-Level Intermediate Representation Overview (%{maj_ver})
 License:        Apache-2.0 WITH LLVM-exception
@@ -400,6 +432,7 @@ Provides:       python3-mlir%{maj_ver}
 
 %description -n python-mlir%{maj_ver}
 MLIR python bindings.
+%endif
 
 %package     -n libcxx%{maj_ver}
 Summary:        C++ standard library targeting C++11 (LLVM %{maj_ver})
@@ -501,9 +534,11 @@ program.
 %py3_shebang_fix \
     llvm/tools/opt-viewer/*.py \
     llvm/utils/update_cc_test_checks.py
+%if %{with clang_tools_extra}
 %py3_shebang_fix \
     clang-tools-extra/clang-tidy/tool/ \
     clang-tools-extra/clang-include-fixer/find-all-symbols/tool/run-find-all-symbols.py
+%endif
 %py3_shebang_fix \
     clang/tools/clang-format/ \
     clang/tools/clang-format/git-clang-format \
@@ -530,7 +565,7 @@ OLD_CWD="$PWD"
 # general cmake options
 # Any ABI-affecting flags should be in here
 %global cmake_common_args \\\
-    -DCMAKE_BUILD_TYPE=RelWithDebInfo \\\
+    -DCMAKE_BUILD_TYPE=%{?with_debug:RelWithDebInfo}%{!?with_debug:Release} \\\
     -DLLVM_ENABLE_RTTI=ON \\\
     -DLLVM_USE_PERF=ON \\\
     -DLLVM_TARGETS_TO_BUILD=%{targets_to_build} \\\
@@ -552,7 +587,7 @@ OLD_CWD="$PWD"
     -DCLANG_DEFAULT_UNWINDLIB=libgcc \\\
     -DCLANG_ENABLE_STATIC_ANALYZER:BOOL=ON \\\
     -DCLANG_INCLUDE_DOCS:BOOL=ON \\\
-    -DCLANG_INCLUDE_TESTS:BOOL=ON \\\
+    -DCLANG_INCLUDE_TESTS:BOOL=%{?with_check:ON}%{!?with_check:OFF} \\\
     -DCLANG_PLUGIN_SUPPORT:BOOL=ON \\\
     -DCLANG_REPOSITORY_STRING="%{?dist_vendor} %{version}-%{release}" \\\
     -DLLVM_EXTERNAL_CLANG_TOOLS_EXTRA_SOURCE_DIR=../clang-tools-extra
@@ -569,7 +604,8 @@ OLD_CWD="$PWD"
 
 # lldb options
 %global cmake_config_args %{cmake_config_args} \\\
-    -DLLDB_ENFORCE_STRICT_TEST_REQUIREMENTS:BOOL=ON \\\
+    -DLLDB_ENFORCE_STRICT_TEST_REQUIREMENTS:BOOL=%{?with_check:ON}%{!?with_check:OFF} \\\
+    -DLLDB_INCLUDE_TESTS:BOOL=%{?with_check:ON}%{!?with_check:OFF} \\\
     -DLLDB_PYTHON_RELATIVE_PATH=lib/python%{python3_version}/site-packages
 
 # libcxx options
@@ -610,7 +646,7 @@ OLD_CWD="$PWD"
 # mlir options
 %global cmake_config_args %{cmake_config_args} \\\
     -DMLIR_INCLUDE_DOCS:BOOL=ON \\\
-    -DMLIR_INCLUDE_TESTS:BOOL=ON \\\
+    -DMLIR_INCLUDE_TESTS:BOOL=%{?with_check:ON}%{!?with_check:OFF} \\\
     -DMLIR_INCLUDE_INTEGRATION_TESTS:BOOL=OFF \\\
     -DMLIR_INSTALL_AGGREGATE_OBJECTS=OFF \\\
     -DMLIR_BUILD_MLIR_C_DYLIB=ON \\\
@@ -626,9 +662,10 @@ OLD_CWD="$PWD"
 
 # test options
 %global cmake_config_args %{cmake_config_args} \\\
-    -DLLVM_BUILD_TESTS:BOOL=ON \\\
+    -DLLVM_BUILD_TESTS:BOOL=%{?with_check:ON}%{!?with_check:OFF} \\\
     -DLLVM_INCLUDE_TESTS:BOOL=ON \\\
     -DLLVM_INSTALL_GTEST:BOOL=ON \\\
+    -DFLANG_INCLUDE_TESTS:BOOL=%{?with_check:ON}%{!?with_check:OFF} \\\
     -DLLVM_LIT_ARGS="-vv"
 
 # misc options
@@ -654,8 +691,10 @@ extra_cmake_args=''
 if grep 'flags.*la57' /proc/cpuinfo; then
   extra_cmake_args="$extra_cmake_args -DOPENMP_TEST_ENABLE_TSAN=OFF"
 fi
+%if %{with flang}
 FLANG_PARALLEL=$(free -g | awk '/^Mem:/{print int($2/32+1)}')
 extra_cmake_args="$extra_cmake_args -DFLANG_PARALLEL_COMPILE_JOBS=$FLANG_PARALLEL"
+%endif
 
 # Now reset paths and globals
 function reset_paths {
@@ -676,10 +715,12 @@ cd $OLD_CWD
 %cmake_build --target LLVM LLVMTestingSupport LLVMTestingAnnotations
 # Also build libclang-cpp.so separately to avoid OOM errors.
 %cmake_build --target libclang-cpp.so
+%if %{with mlir}
 # Same for the three large MLIR dylibs.
 %cmake_build --target libMLIR.so
 %cmake_build --target libMLIR-C.so
 %cmake_build --target libMLIRPythonCAPI.so
+%endif
 %cmake_build
 # build the runtimes target here
 %cmake_build --target runtimes
@@ -690,10 +731,12 @@ pushd llvm
 %cmake_install
 popd
 
+%if %{with clang_tools_extra}
 pushd %{buildroot}/%{install_bindir}
 e_src=`realpath --relative-to=. %{buildroot}/%{install_datadir}/clang/clang-format-diff.py`
 ln -sf ${e_src} clang-format-diff
 popd
+%endif
 
 mkdir -p %{buildroot}/%{_bindir}
 pushd %{buildroot}/%{_bindir}
@@ -721,7 +764,9 @@ popd
 mkdir -p %{buildroot}/%{install_python3mod}
 cp -a clang/bindings/python/clang %{buildroot}/%{install_python3mod}
 sed -i 's/^\([[:space:]]*file = \)"libclang\.so"$/\1"libclang.so.%{maj_ver}.%{min_ver}.%{patch_ver}"/' %{buildroot}/%{install_python3mod}/clang/cindex.py
+%if %{with mlir}
 mv -f %{buildroot}/%{install_prefix}/python_packages/mlir_core/mlir %{buildroot}/%{install_python3mod}
+%endif
 
 rm -rf %{buildroot}/%{install_prefix}/src
 
@@ -918,7 +963,9 @@ rm -rf %{buildroot}/%{install_prefix}/src
 %files -n clang%{maj_ver}-static
 %license clang/LICENSE.TXT
 %{install_libdir}/libclang*.a
+%if %{with clang_tools_extra}
 %{install_libdir}/libfindAllSymbols.a
+%endif
 
 %files -n clang%{maj_ver}-analyzer
 %license clang/LICENSE.TXT
@@ -945,42 +992,45 @@ rm -rf %{buildroot}/%{install_prefix}/src
 %license clang-tools-extra/LICENSE.TXT
 %{expand_bins %{expand:
     amdgpu-arch
-    clang-apply-replacements
-    clang-change-namespace
     clang-check
-    clang-doc
     clang-extdef-mapping
     clang-format
-    clang-include-cleaner
-    clang-include-fixer
     clang-installapi
-    clang-move
-    clang-offload-bundler
-    clang-offload-packager
     clang-linker-wrapper
     clang-nvlink-wrapper
-    clang-query
+    clang-offload-bundler
+    clang-offload-packager
     clang-refactor
-    clang-reorder-fields
     clang-repl
     clang-ssaf-analyzer
     clang-ssaf-format
     clang-ssaf-linker
     clang-sycl-linker
-    clang-tidy
-    clangd
-    git-clang-format
     diagtool
+    git-clang-format
     hmaptool
     nvptx-arch
+    offload-arch
+    llvm-extract-bundle-entry
+}}
+%if %{with clang_tools_extra}
+%{expand_bins %{expand:
+    clang-apply-replacements
+    clang-change-namespace
+    clang-doc
+    clang-include-cleaner
+    clang-include-fixer
+    clang-move
+    clang-query
+    clang-reorder-fields
+    clang-tidy
+    clangd
     pp-trace
     c-index-test
     find-all-symbols
     modularize
     clang-format-diff
     run-clang-tidy
-    offload-arch
-    llvm-extract-bundle-entry
 }}
 %{install_datadir}/clang/clang-format.py*
 %{install_datadir}/clang/clang-format-diff.py*
@@ -988,15 +1038,19 @@ rm -rf %{buildroot}/%{install_prefix}/src
 %{install_datadir}/clang/clang-tidy-diff.py*
 %{install_datadir}/clang/run-find-all-symbols.py*
 %{install_datadir}/clang-doc
+%endif
 
+%if %{with clang_tools_extra}
 %files -n clang%{maj_ver}-tools-extra-devel
 %license clang-tools-extra/LICENSE.TXT
 %{install_includedir}/clang-tidy
+%endif
 
 %files -n python-clang%{maj_ver}
 %license clang/LICENSE.TXT
 %{install_python3mod}/clang
 
+%if %{with flang}
 %files -n flang%{maj_ver}
 %license flang/LICENSE.TXT
 %{expand_bins %{expand:
@@ -1024,6 +1078,7 @@ rm -rf %{buildroot}/%{install_prefix}/src
 %{install_libdir}/libHLFIR*.a
 %{install_libdir}/libMIFDialect.a
 %{install_libdir}/libflang*.a
+%endif
 
 %files -n compiler-rt%{maj_ver}
 %license compiler-rt/LICENSE.TXT
@@ -1084,6 +1139,7 @@ rm -rf %{buildroot}/%{install_prefix}/src
 %{install_libdir}/liblldWasm.a
 %{install_libdir}/cmake/lld
 
+%if %{with lldb}
 %files -n lldb%{maj_ver}
 %license lldb/LICENSE.TXT
 %{expand_bins %{expand:
@@ -1111,7 +1167,9 @@ rm -rf %{buildroot}/%{install_prefix}/src
 
 %files -n python-lldb%{maj_ver}
 %{install_python3mod}/lldb
+%endif
 
+%if %{with mlir}
 %files -n mlir%{maj_ver}
 %license LICENSE.TXT
 %{expand_libs %{expand:
@@ -1154,6 +1212,7 @@ rm -rf %{buildroot}/%{install_prefix}/src
 
 %files -n python-mlir%{maj_ver}
 %{install_python3mod}/mlir
+%endif
 
 %files -n libcxx%{maj_ver}
 %doc libcxx/CREDITS.TXT libcxx/TODO.TXT
