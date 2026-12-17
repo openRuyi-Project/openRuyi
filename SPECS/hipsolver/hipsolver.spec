@@ -5,28 +5,28 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# TODO: hipSOLVER need lapack to build test/benchmark/sample
-# But openblas on openRuyi does not provide this
-# Also, it need GPU to run test
+# hipSOLVER tests require a GPU.
 %bcond test 0
 
-%global rocm_release 7.2
-%global rocm_patch   4
+%global rocm_release 7.14
+%global rocm_patch   1
 %global rocm_version %{rocm_release}.%{rocm_patch}
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 Name:           hipsolver
 Version:        %{rocm_version}
 Release:        %autorelease
 Summary:        ROCm SOLVER marshalling library (LAPACK)
 License:        MIT
-URL:            https://github.com/ROCm/hipSOLVER
-#!RemoteAsset:  sha256:a69d71dfadd760eb6b4fd5f45df8586cc1f978e371ad32a006aa9ca6ed9afa03
-Source:         %{url}/archive/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-libraries
+#!RemoteAsset:  sha256:dff6cad875aced2d1264709c8f0560738d2059705fd29f13262c41ab35bb5a12
+Source0:        %{url}/releases/download/therock-%{version}/hipsolver.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -G Ninja
+# Use distribution LAPACK for the CPU geev fallback; do not clone OpenBLAS.
+BuildOption(conf):  -DHIPSOLVER_INTERNAL_LAPACK_BUILD=OFF
 %if %{with test}
 BuildOption(conf):  -DBUILD_CLIENTS_TESTS=ON
 BuildOption(conf):  -DBUILD_CLIENTS_BENCHMARKS=ON
@@ -41,8 +41,9 @@ BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hsa-runtime64)
+BuildRequires:  cmake(lapack) >= 3.7
 BuildRequires:  cmake(rocblas)
 BuildRequires:  cmake(rocsolver)
 BuildRequires:  cmake(rocsparse)
