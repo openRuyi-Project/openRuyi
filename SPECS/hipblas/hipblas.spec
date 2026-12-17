@@ -5,25 +5,25 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global rocm_version 7.2.4
+%global rocm_version 7.14.1
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 Name:           hipblas
 Version:        %{rocm_version}
 Release:        %autorelease
 Summary:        ROCm BLAS marshalling library
 License:        MIT
-URL:            https://github.com/ROCm/hipBLAS
-#!RemoteAsset:  sha256:114feba5cf2cf8c89f37c7906b7d2697ab4ee8b17e42c25e1b58ec3646d02a57
-Source0:        %{url}/archive/rocm-%{version}.tar.gz
+URL:            https://github.com/ROCm/rocm-libraries
+#!RemoteAsset:  sha256:7ff1b105e417bff52131842f7ff9bb8b1f4f95ac086374aa5ecb34d861753d13
+Source0:        %{url}/releases/download/therock-%{version}/hipblas.tar.gz
 BuildSystem:    cmake
 
 BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
 BuildRequires:  cmake
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hipblas-common)
 BuildRequires:  cmake(hsa-runtime64)
 BuildRequires:  cmake(rocblas)
@@ -65,8 +65,8 @@ sed -i -e 's@find_package(Git REQUIRED)@#find_package(Git REQUIRED)@' library/CM
 rm -f %{buildroot}%{_prefix}/share/doc/hipblas/LICENSE.md
 
 %files
-%license LICENSE.md
 %doc README.md
+%license LICENSE.md
 %{_libdir}/libhipblas.so.3{,.*}
 
 %files devel
