@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2011 Red Hat, Inc.
+# SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-License-Identifier: MIT
+#
+# Adapted from libverto 0.3.2's libverto-*.pc.in for openRuyi.
+# Upstream lists only Requires.private: libverto. Module clients call
+# verto_free() directly, so they need libverto on the link line.
+# Backend headers need compiler flags, not a direct shared-library link.
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+libdir=@libdir@
+includedir=@includedir@
+
+Name: libverto-@MODULE@
+Description: Event loop abstraction interface (@MODULE@ module)
+Version: @VERSION@
+Libs: -L${libdir} -lverto-@MODULE@
+Cflags: -I${includedir}
+Requires: libverto
+Requires.private: @BACKEND_PC@
