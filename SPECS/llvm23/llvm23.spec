@@ -186,6 +186,7 @@ This is for internal use by LLVM packages only.
 Summary:        A C language family front-end for LLVM (%{maj_ver})
 Requires:       clang%{maj_ver}-libs%{?_isa} = %{version}-%{release}
 # clang requires gcc, clang++ requires libstdc++-devel
+Requires:       gcc-c++
 Requires:       libstdc++-devel%{?_isa}
 Provides:       clang(major) = %{maj_ver}
 Obsoletes:      clang-rpm-macros < 22-13
