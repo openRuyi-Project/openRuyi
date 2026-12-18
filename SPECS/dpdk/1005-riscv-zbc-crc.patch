@@ -23,12 +23,12 @@ Signed-off-by: Sun Yuechi <sunyuechi@iscas.ac.cn>
  lib/hash/rte_hash_crc.c              |   7 +
  lib/hash/rte_hash_crc.h              |   3 +
  lib/meson.build                      |  19 ++-
- lib/net/meson.build                  |   4 +
+ lib/net/meson.build                  |   5 +
  lib/net/net_crc.h                    |  11 ++
  lib/net/net_crc_zbc.c                | 191 +++++++++++++++++++++++++++
  lib/net/rte_net_crc.c                |  39 +++++-
  lib/net/rte_net_crc.h                |   2 +
- 15 files changed, 526 insertions(+), 35 deletions(-)
+ 15 files changed, 527 insertions(+), 35 deletions(-)
  create mode 100644 lib/hash/rte_crc_riscv64.c
  create mode 100644 lib/hash/rte_crc_riscv64.h
  create mode 100644 lib/net/net_crc_zbc.c
@@ -527,14 +527,15 @@ diff --git a/lib/net/meson.build b/lib/net/meson.build
 index 63d13719f3..3b6cdad268 100644
 --- a/lib/net/meson.build
 +++ b/lib/net/meson.build
-@@ -58,4 +58,8 @@ elif (dpdk_conf.has('RTE_ARCH_ARM64') and
+@@ -58,4 +58,9 @@ elif (dpdk_conf.has('RTE_ARCH_ARM64') and
          cc.get_define('__ARM_FEATURE_CRYPTO', args: machine_args) != '')
      sources += files('net_crc_neon.c')
      cflags += ['-DCC_ARM64_NEON_PMULL_SUPPORT']
 +elif (dpdk_conf.has('RTE_ARCH_RISCV') and
 +        cc.get_define('RTE_RISCV_FEATURE_ZBC', args: machine_args) != '')
 +    sources_zbc += files('net_crc_zbc.c')
-+    cflags_zbc += ['-DCC_RISCV64_ZBC_CLMUL_SUPPORT', '-march=rva23u64_zbc']
++    cflags_zbc += ['-march=rva23u64_zbc']
++    cflags += ['-DCC_RISCV64_ZBC_CLMUL_SUPPORT']
  endif
 diff --git a/lib/net/net_crc.h b/lib/net/net_crc.h
 index 320b0edca8..971f38afaa 100644
