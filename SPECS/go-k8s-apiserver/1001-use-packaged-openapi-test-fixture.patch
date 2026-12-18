@@ -1,0 +1,23 @@
+Read the matching upstream OpenAPI fixture from the RPM source directory.
+
+Reference: https://github.com/kubernetes/kubernetes/tree/v1.36.2/api/openapi-spec
+Status: Downstream adaptation for standalone module archive tests.
+
+diff --git a/pkg/endpoints/handlers/fieldmanager/bench_test.go b/pkg/endpoints/handlers/fieldmanager/bench_test.go
+--- a/pkg/endpoints/handlers/fieldmanager/bench_test.go
++++ b/pkg/endpoints/handlers/fieldmanager/bench_test.go
+@@ -38,8 +38,12 @@
+ )
+ 
+ var fakeTypeConverter = func() managedfields.TypeConverter {
+-	data, err := os.ReadFile(filepath.Join(strings.Repeat(".."+string(filepath.Separator), 8),
+-		"api", "openapi-spec", "swagger.json"))
++	swaggerPath := os.Getenv("KUBE_APISERVER_OPENAPI_SPEC")
++	if swaggerPath == "" {
++		swaggerPath = filepath.Join(strings.Repeat(".."+string(filepath.Separator), 8),
++			"api", "openapi-spec", "swagger.json")
++	}
++	data, err := os.ReadFile(swaggerPath)
+ 	if err != nil {
+ 		panic(err)
+ 	}
