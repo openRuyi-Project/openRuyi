@@ -1,0 +1,43 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] testwrapper: support offline GOPATH test fixtures
+
+Use canonical package paths for fixtures under testdata when running in
+GOPATH mode, so retry subprocesses resolve the same packages. The cache
+test deliberately creates a standalone module; enable module mode for
+that child only and disable network module lookup. Retain every assertion.
+
+Upstream: https://github.com/tailscale/tailscale/tree/v1.104.7/cmd/testwrapper
+Status: Not submitted; distribution GOPATH test integration.
+
+--- a/cmd/testwrapper/multipkg_test.go
++++ b/cmd/testwrapper/multipkg_test.go
+@@ -35,11 +35,18 @@
+ 	if err := os.WriteFile(filepath.Join(pkgDir, name+"_test.go"), []byte(src), 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	return "./" + filepath.ToSlash(pkgDir)
++	pattern := "./" + filepath.ToSlash(pkgDir)
++	if os.Getenv("GO111MODULE") == "off" {
++		return importPath(pattern)
++	}
++	return pattern
+ }
+ 
+ // importPath returns the import path of a package written by writePkg.
+ func importPath(pattern string) string {
++	if !strings.HasPrefix(pattern, "./") {
++		return pattern
++	}
+ 	return "tailscale.com/cmd/testwrapper/" + strings.TrimPrefix(pattern, "./")
+ }
+ 
+--- a/cmd/testwrapper/testwrapper_test.go
++++ b/cmd/testwrapper/testwrapper_test.go
+@@ -437,6 +437,7 @@
+ 			for range 2 {
+ 				cmd := cmdTestwrapper(t, args...)
+ 				cmd.Dir = pkgDir
++				cmd.Env = append(cmd.Env, "GO111MODULE=on", "GOPROXY=off", "GOTOOLCHAIN=local")
+ 				out, err = cmd.CombinedOutput()
+ 				if err != nil {
+ 					t.Fatalf("testwrapper ./...: expected no error but got: %v; output was:\n%s", err, out)
