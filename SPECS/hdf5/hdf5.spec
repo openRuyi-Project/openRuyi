@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 Name:           hdf5
 Version:        2.2.0
 Release:        %autorelease
@@ -30,6 +32,11 @@ BuildOption(conf):  -DHDF5_BUILD_EXAMPLES=OFF
 BuildOption(conf):  -DBUILD_TESTING=ON
 BuildOption(conf):  -DCMAKE_SKIP_RPATH=ON
 BuildOption(conf):  -DHDF5_ENABLE_SZIP_SUPPORT=ON
+%if %{with tests}
+BuildOption(conf):  -DHDF5_TEST_API_INSTALL=ON
+%else
+BuildOption(conf):  -DHDF5_TEST_API_INSTALL=OFF
+%endif
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -84,6 +91,10 @@ export LD_LIBRARY_PATH="$PWD/%{_vpath_builddir}/bin${LD_LIBRARY_PATH:+:$LD_LIBRA
 %{_bindir}/h5unjam
 %{_bindir}/h5watch
 %{_libdir}/*.so.*
+%if %{with tests}
+%{_bindir}/h5_api_test
+%{_bindir}/testhdf5
+%endif
 
 %files devel
 %{_docdir}/HDF5/USING_HDF5_CMake.md
