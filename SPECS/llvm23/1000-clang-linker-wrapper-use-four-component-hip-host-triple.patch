@@ -1,0 +1,56 @@
+From bdf5510fb0bf03a3566215343329d5d466dc4827 Mon Sep 17 00:00:00 2001
+From: Paulius Velesko <pvelesko@pglc.io>
+Date: Wed, 25 Nov 2026 17:19:08 +0200
+Subject: [PATCH] [LinkerWrapper] Use a four component triple for the host
+ bundle entry (#216938)
+
+The linker wrapper wrote the host entry of a HIP fat binary with the
+default triple normalization, so a three component host triple such as
+`x86_64-apple-macosx15.0.0` produced the entry
+`host-x86_64-apple-macosx15.0.0`. clang-offload-bundler requires every
+entry to be `<kind>-<arch>-<vendor>-<os>-<env>` and rejects that one, so
+the HIP link fails. This normalizes the host entry with
+`CanonicalForm::FOUR_IDENT`, as the driver already does for its own host
+entry.
+
+This PR was generated using AI
+
+(cherry picked from commit a60d0b6c04b7da38e4c4c9dca90b415dd7db254b)
+
+Backport to LLVM 23.1.7: changed the test triple from
+amdgpu9.0a-amd-amdhsa to amdgcn-amd-amdhsa, as LLVM 23 does not
+normalize the amdgpu9.0a alias.
+---
+ .../clang-linker-wrapper/linker-wrapper-hip-amdgcnspirv.c  | 7 +++++++
+ clang/tools/clang-linker-wrapper/ClangLinkerWrapper.cpp    | 3 ++-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/clang/test/OffloadTools/clang-linker-wrapper/linker-wrapper-hip-amdgcnspirv.c b/clang/test/OffloadTools/clang-linker-wrapper/linker-wrapper-hip-amdgcnspirv.c
+index 429f7d3..4f2e7b6 100644
+--- a/clang/test/OffloadTools/clang-linker-wrapper/linker-wrapper-hip-amdgcnspirv.c
++++ b/clang/test/OffloadTools/clang-linker-wrapper/linker-wrapper-hip-amdgcnspirv.c
+@@ -14,3 +14,10 @@
+ // This caused the runtime not to recognise the triple for the AMD SPIR-V code.
+ 
+ // CHECK: {{".*clang-offload-bundler.*"}} {{.*}} -targets={{.*}},hip-spirv64-amd-amdhsa--amdgcnspirv
++
++// The host bundle entry must be a four component triple.
++// RUN: llvm-offload-binary -o %t.host.out \
++// RUN:   --image=file=%s,kind=hip,triple=amdgcn-amd-amdhsa,arch=gfx90a
++// RUN: clang-linker-wrapper --dry-run --host-triple=x86_64-apple-macosx15.0.0 \
++// RUN:   --emit-fatbin-only %t.host.out -o %t.host.hipfb 2>&1 | FileCheck %s --check-prefix=HOST-TRIPLE
++// HOST-TRIPLE: clang-offload-bundler{{.*}} -targets=host-x86_64-apple-macosx15.0.0-unknown,hip-amdgcn-amd-amdhsa--gfx90a
+diff --git a/clang/tools/clang-linker-wrapper/ClangLinkerWrapper.cpp b/clang/tools/clang-linker-wrapper/ClangLinkerWrapper.cpp
+index 12b6cae..28d9173 100644
+--- a/clang/tools/clang-linker-wrapper/ClangLinkerWrapper.cpp
++++ b/clang/tools/clang-linker-wrapper/ClangLinkerWrapper.cpp
+@@ -471,7 +471,8 @@ fatbinary(ArrayRef<std::tuple<StringRef, StringRef, StringRef>> InputFiles,
+   llvm::Triple HostTriple(
+       Args.getLastArgValue(OPT_host_triple_EQ, sys::getDefaultTargetTriple()));
+   SmallVector<StringRef> Targets = {
+-      Saver.save("-targets=host-" + HostTriple.normalize())};
++      Saver.save("-targets=host-" +
++                 HostTriple.normalize(Triple::CanonicalForm::FOUR_IDENT))};
+   for (const auto &[File, TripleRef, Arch] : InputFiles) {
+     std::string NormalizedTriple =
+         normalizeForBundler(Triple(TripleRef), !Arch.empty());
