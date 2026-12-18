@@ -7,8 +7,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# default without launcher
-%bcond launcher 0
+%bcond launcher 1
 
 Name:           dbus-broker
 Version:        37

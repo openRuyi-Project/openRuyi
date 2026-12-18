@@ -65,7 +65,6 @@ Requires(pre):  user(messagebus)
 Requires:       dbus-common
 Requires:       user(messagebus)
 Requires:       dbus-tools
-Requires:       dbus-broker
 
 %description
 D-Bus is a message bus system, a simple way for applications to talk to one another.
@@ -76,6 +75,7 @@ Summary:        D-BUS message bus configuration
 BuildArch:      noarch
 Requires:       %{name} = %{version}-%{release}
 %if %{with systemd}
+Requires:       %{_bindir}/dbus-broker-launch
 %{?systemd_requires}
 %endif
 
@@ -104,6 +104,9 @@ mv -f %{buildroot}%{_bindir}/dbus-launch %{buildroot}%{_bindir}/dbus-launch.nox1
 install -d %{buildroot}/run/dbus
 mkdir -p %{buildroot}%{_sysconfdir}/alternatives
 %if %{with systemd}
+# Use dbus-broker by default for both the system and user buses.
+ln -snf dbus-broker.service %{buildroot}%{_unitdir}/dbus.service
+ln -snf dbus-broker.service %{buildroot}%{_userunitdir}/dbus.service
 # openRuyi keeps messagebus in setup, so drop the upstream sysusers
 # provider file instead of shipping a second source of truth here.
 rm -f %{buildroot}%{_sysusersdir}/dbus.conf
