@@ -88,6 +88,9 @@ Patch2000:      2000-Add-riscv64-openruyi-linux-triple-and-set-it-to-rva2.patch
 Patch2001:      2001-Add-openruyi-linux-to-X86_64Triples-and-RISCV64Tripl.patch
 
 # clang patches
+# Fix HIP bundle host entries for three-component host triples
+# https://github.com/llvm/llvm-project/pull/216938
+Patch1000:      1000-clang-linker-wrapper-use-four-component-hip-host-triple.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  cmake
