@@ -1,0 +1,378 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Robin Dapp <robin.dapp@oss.qualcomm.com>
+Date: Fri, 25 Sep 2026 21:11:25 +0200
+Subject: [PATCH] RISC-V: Set alignment for VLS modes. [PR127597]
+
+This sets the alignment for VLS modes to their element size instead of
+using the default of their full size.  On top, the patch fixes
+riscv_slow_unaligned_access again... Last time I forgot
+TARGET_VECTOR_MISALIGN_SUPPORTED as well as converting the alignment to
+bits.
+
+	PR target/127597
+
+gcc/ChangeLog:
+
+	* config/riscv/riscv-modes.def (VLS_ALIGNMENT): Adjust for VLS
+	modes.
+	(ADJUST_ALIGNMENT): Likewise.
+	* config/riscv/riscv.cc (riscv_slow_unaligned_access): Use bit
+	alignment.
+
+gcc/testsuite/ChangeLog:
+
+	* gcc.target/riscv/rvv/base/pr127597-1.c: New test.
+	* gcc.target/riscv/rvv/base/pr127597-2.c: New test.
+	* gcc.target/riscv/rvv/base/pr127597-3.c: New test.
+	* gcc.target/riscv/rvv/base/pr127597-4.c: New test.
+	* gcc.target/riscv/rvv/base/pr127597-5.c: New test.
+	* gcc.target/riscv/rvv/base/pr127597-6.c: New test.
+	* gcc.target/riscv/rvv/base/pr127597-7.c: New test.
+	* gcc.target/riscv/rvv/base/pr127597-8.c: New test.
+
+(cherry picked from commit feecc8d1aa45b9c268a1a21a86437e5a9d8750b8)
+---
+ gcc/config/riscv/riscv-modes.def              | 41 +++++++++++++++++
+ gcc/config/riscv/riscv.cc                     |  3 +-
+ .../gcc.target/riscv/rvv/base/pr127597-1.c    | 21 +++++++++
+ .../gcc.target/riscv/rvv/base/pr127597-2.c    | 21 +++++++++
+ .../gcc.target/riscv/rvv/base/pr127597-3.c    | 46 +++++++++++++++++++
+ .../gcc.target/riscv/rvv/base/pr127597-4.c    | 22 +++++++++
+ .../gcc.target/riscv/rvv/base/pr127597-5.c    | 26 +++++++++++
+ .../gcc.target/riscv/rvv/base/pr127597-6.c    | 21 +++++++++
+ .../gcc.target/riscv/rvv/base/pr127597-7.c    | 18 ++++++++
+ .../gcc.target/riscv/rvv/base/pr127597-8.c    | 18 ++++++++
+ 10 files changed, 236 insertions(+), 1 deletion(-)
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-1.c
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-2.c
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-3.c
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-4.c
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-5.c
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-6.c
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-7.c
+ create mode 100644 gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-8.c
+
+diff --git a/gcc/config/riscv/riscv-modes.def b/gcc/config/riscv/riscv-modes.def
+index c15585b7cfaa..0313f4352edf 100644
+--- a/gcc/config/riscv/riscv-modes.def
++++ b/gcc/config/riscv/riscv-modes.def
+@@ -401,6 +401,16 @@ ADJUST_PRECISION (V4096BI, 4096);
+   VECTOR_MODE_WITH_PREFIX (V, FLOAT, SF, NBYTES / 4, 1);                       \
+   VECTOR_MODE_WITH_PREFIX (V, FLOAT, DF, NBYTES / 8, 1);
+ 
++#define VLS_ALIGNMENT(QI, HI, SI, DI, HF, BF, SF, DF)                          \
++  ADJUST_ALIGNMENT (QI, 1);						       \
++  ADJUST_ALIGNMENT (HI, 2);						       \
++  ADJUST_ALIGNMENT (SI, 4);						       \
++  ADJUST_ALIGNMENT (DI, 8);						       \
++  ADJUST_ALIGNMENT (HF, 2);						       \
++  ADJUST_ALIGNMENT (BF, 2);						       \
++  ADJUST_ALIGNMENT (SF, 4);						       \
++  ADJUST_ALIGNMENT (DF, 8);
++
+ VECTOR_MODE_WITH_PREFIX (V, INT, QI, 1, 1);   /* V1QI */
+ VECTOR_MODE_WITH_PREFIX (V, INT, HI, 1, 1);   /* V1HI */
+ VECTOR_MODE_WITH_PREFIX (V, INT, SI, 1, 1);   /* V1SI */
+@@ -420,6 +430,27 @@ VECTOR_MODE_WITH_PREFIX (V, FLOAT, HF, 4, 1); /* V4HF */
+ VECTOR_MODE_WITH_PREFIX (V, FLOAT, BF, 4, 1); /* V4BF */
+ VECTOR_MODE_WITH_PREFIX (V, INT, SI, 2, 1);   /* V2SI */
+ VECTOR_MODE_WITH_PREFIX (V, FLOAT, SF, 2, 1); /* V2SF */
++
++ADJUST_ALIGNMENT (V1QI, 1);
++ADJUST_ALIGNMENT (V1HI, 2);
++ADJUST_ALIGNMENT (V1SI, 4);
++ADJUST_ALIGNMENT (V1DI, 8);
++ADJUST_ALIGNMENT (V1HF, 2);
++ADJUST_ALIGNMENT (V1BF, 2);
++ADJUST_ALIGNMENT (V1SF, 4);
++ADJUST_ALIGNMENT (V1DF, 8);
++ADJUST_ALIGNMENT (V2QI, 1);
++ADJUST_ALIGNMENT (V4QI, 1);
++ADJUST_ALIGNMENT (V8QI, 1);
++ADJUST_ALIGNMENT (V2HI, 2);
++ADJUST_ALIGNMENT (V4HI, 2);
++ADJUST_ALIGNMENT (V2HF, 2);
++ADJUST_ALIGNMENT (V2BF, 2);
++ADJUST_ALIGNMENT (V4HF, 2);
++ADJUST_ALIGNMENT (V4BF, 2);
++ADJUST_ALIGNMENT (V2SI, 4);
++ADJUST_ALIGNMENT (V2SF, 4);
++
+ VLS_MODES (16);	  /*   V16QI    V8HI    V4SI   V2DI    V8HF    V8BF    V4SF   V2DF */
+ VLS_MODES (32);	  /*   V32QI   V16HI    V8SI   V4DI   V16HF   V16BF    V8SF   V4DF */
+ VLS_MODES (64);	  /*   V64QI   V32HI   V16SI   V8DI   V32HF   V32BF   V16SF   V8DF */
+@@ -430,6 +461,16 @@ VLS_MODES (1024); /* V1024QI  V512HI  V256SI V128DI  V512HF  V512BF  V256SF V128
+ VLS_MODES (2048); /* V2048QI V1024HI  V512SI V256DI V1024HF V1024BF  V512SF V256DF */
+ VLS_MODES (4096); /* V4096QI V2048HI V1024SI V512DI V2048HF V2048BF V1024SF V512DF */
+ 
++VLS_ALIGNMENT (  V16QI,    V8HI,    V4SI,   V2DI,    V8HF,    V8BF,    V4SF,   V2DF)
++VLS_ALIGNMENT (  V32QI,   V16HI,    V8SI,   V4DI,   V16HF,   V16BF,    V8SF,   V4DF)
++VLS_ALIGNMENT (  V64QI,   V32HI,   V16SI,   V8DI,   V32HF,   V32BF,   V16SF,   V8DF)
++VLS_ALIGNMENT ( V128QI,   V64HI,   V32SI,  V16DI,   V64HF,   V64BF,   V32SF,  V16DF)
++VLS_ALIGNMENT ( V256QI,  V128HI,   V64SI,  V32DI,  V128HF,  V128BF,   V64SF,  V32DF)
++VLS_ALIGNMENT ( V512QI,  V256HI,  V128SI,  V64DI,  V256HF,  V256BF,  V128SF,  V64DF)
++VLS_ALIGNMENT (V1024QI,  V512HI,  V256SI, V128DI,  V512HF,  V512BF,  V256SF, V128DF)
++VLS_ALIGNMENT (V2048QI, V1024HI,  V512SI, V256DI, V1024HF, V1024BF,  V512SF, V256DF)
++VLS_ALIGNMENT (V4096QI, V2048HI, V1024SI, V512DI, V2048HF, V2048BF, V1024SF, V512DF)
++
+ /* TODO: According to RISC-V 'V' ISA spec, the maximum vector length can
+    be 65536 for a single vector register which means the vector mode in
+    GCC can be maximum = 65536 * 8 bits (LMUL=8).
+diff --git a/gcc/config/riscv/riscv.cc b/gcc/config/riscv/riscv.cc
+index f02d97a37197..462793108aff 100644
+--- a/gcc/config/riscv/riscv.cc
++++ b/gcc/config/riscv/riscv.cc
+@@ -13060,7 +13060,8 @@ riscv_slow_unaligned_access (machine_mode mode, unsigned int align)
+ {
+   /* This must agree with riscv_support_vector_misalignment.  */
+   if (VECTOR_MODE_P (mode))
+-    return align % GET_MODE_UNIT_SIZE (mode);
++    return !TARGET_VECTOR_MISALIGN_SUPPORTED
++	   && align < GET_MODE_UNIT_BITSIZE (mode);
+   else
+     return riscv_slow_unaligned_access_p;
+ }
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-1.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-1.c
+new file mode 100644
+index 000000000000..1147c176abc2
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-1.c
+@@ -0,0 +1,21 @@
++/* { dg-do compile } */
++/* { dg-options "-O3 -march=rv64gcv -mabi=lp64d -mvector-strict-align" } */
++
++#include <stdint.h>
++
++#define SIV_LEN 16
++
++void
++repro_xor (unsigned char const *in, __SIZE_TYPE__ len, uint64_t d[2],
++	   uint64_t out[2])
++{
++  uint64_t t[2];
++  __builtin_memcpy (t, in + (len - SIV_LEN), SIV_LEN);
++  t[0] ^= d[0];
++  t[1] ^= d[1];
++  out[0] = t[0];
++  out[1] = t[1];
++}
++
++/* { dg-final { scan-assembler-times {vle64\.v} 1 } } */
++/* { dg-final { scan-assembler-times {vle8\.v} 1 } } */
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-2.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-2.c
+new file mode 100644
+index 000000000000..4fe27bb7e67e
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-2.c
+@@ -0,0 +1,21 @@
++/* { dg-do compile } */
++/* { dg-options "-O3 -march=rv64gcv -mabi=lp64d -mno-vector-strict-align" } */
++
++#include <stdint.h>
++
++#define SIV_LEN 16
++
++void
++repro_xor (unsigned char const *in, __SIZE_TYPE__ len, uint64_t d[2],
++	   uint64_t out[2])
++{
++  uint64_t t[2];
++  __builtin_memcpy (t, in + (len - SIV_LEN), SIV_LEN);
++  t[0] ^= d[0];
++  t[1] ^= d[1];
++  out[0] = t[0];
++  out[1] = t[1];
++}
++
++/* { dg-final { scan-assembler-times {vle64\.v} 2 } } */
++/* { dg-final { scan-assembler-not {vle8\.v} } } */
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-3.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-3.c
+new file mode 100644
+index 000000000000..998f93a23cab
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-3.c
+@@ -0,0 +1,46 @@
++/* { dg-do compile } */
++/* { dg-options "-O2 -march=rv64gcv -mabi=lp64d -mvector-strict-align -mrvv-max-lmul=m8" } */
++
++#define N 128
++
++void
++f1 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 16), s, N);
++}
++
++void
++f1b (char *d, char *s)
++{
++  __builtin_memcpy (d, __builtin_assume_aligned (s, 16), N);
++}
++
++void
++f2 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 16),
++		    __builtin_assume_aligned (s, 2), N);
++}
++
++void
++f4 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 4),
++		    __builtin_assume_aligned (s, 16), N);
++}
++
++void
++f8 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 8),
++		    __builtin_assume_aligned (s, 8), N);
++}
++
++/* { dg-final { scan-assembler-times {vle8\.v} 2 } } */
++/* { dg-final { scan-assembler-times {vse8\.v} 2 } } */
++/* { dg-final { scan-assembler-times {vle16\.v} 1 } } */
++/* { dg-final { scan-assembler-times {vse16\.v} 1 } } */
++/* { dg-final { scan-assembler-times {vle32\.v} 1 } } */
++/* { dg-final { scan-assembler-times {vse32\.v} 1 } } */
++/* { dg-final { scan-assembler-times {vle64\.v} 1 } } */
++/* { dg-final { scan-assembler-times {vse64\.v} 1 } } */
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-4.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-4.c
+new file mode 100644
+index 000000000000..9fb7b97f1f85
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-4.c
+@@ -0,0 +1,22 @@
++/* { dg-do compile } */
++/* { dg-options "-O2 -march=rv64gc_zve32x_zvl128b -mabi=lp64d -mvector-strict-align -mrvv-max-lmul=m8" } */
++
++#define N 128
++
++void
++f8 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 8),
++		    __builtin_assume_aligned (s, 8), N);
++}
++
++void
++f16 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 16),
++		    __builtin_assume_aligned (s, 16), N);
++}
++
++/* { dg-final { scan-assembler-times {vle32\.v} 2 } } */
++/* { dg-final { scan-assembler-times {vse32\.v} 2 } } */
++/* { dg-final { scan-assembler-not {,e64,} } } */
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-5.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-5.c
+new file mode 100644
+index 000000000000..efc40c8c891d
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-5.c
+@@ -0,0 +1,26 @@
++/* { dg-do compile } */
++/* { dg-options "-O2 -march=rv64gc_zve32x_zvl128b -mabi=lp64d -mno-vector-strict-align -mrvv-max-lmul=m8" } */
++
++#define N 128
++
++void
++f1 (char *d, char *s)
++{
++  __builtin_memcpy (d, s, N);
++}
++
++void
++f8 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 8),
++		    __builtin_assume_aligned (s, 8), N);
++}
++
++void
++f16 (char *d, char *s)
++{
++  __builtin_memcpy (__builtin_assume_aligned (d, 16),
++		    __builtin_assume_aligned (s, 16), N);
++}
++
++/* { dg-final { scan-assembler-not {,e64,} } } */
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-6.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-6.c
+new file mode 100644
+index 000000000000..f1ddebdcb3a5
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-6.c
+@@ -0,0 +1,21 @@
++/* { dg-do compile } */
++/* { dg-options "-O2 -march=rv64gcv -mabi=lp64d -mvector-strict-align -mrvv-max-lmul=m8" } */
++
++#define N 128
++
++void
++f1 (char *d, int c)
++{
++  __builtin_memset (d, c, N);
++}
++
++void
++f1b (char *d)
++{
++  __builtin_memset (d, 0x5a, N);
++}
++
++/* { dg-final { scan-assembler-times {vse8\.v} 2 } } */
++/* { dg-final { scan-assembler-not {,e16,} } } */
++/* { dg-final { scan-assembler-not {,e32,} } } */
++/* { dg-final { scan-assembler-not {,e64,} } } */
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-7.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-7.c
+new file mode 100644
+index 000000000000..e1d9b8759916
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-7.c
+@@ -0,0 +1,18 @@
++/* { dg-do compile } */
++/* { dg-options "-O2 -march=rv64gc_zve32x_zvl128b -mabi=lp64d -mvector-strict-align -mrvv-max-lmul=m8" } */
++
++#define N 128
++
++void
++f8 (char *d, int c)
++{
++  __builtin_memset (__builtin_assume_aligned (d, 8), c, N);
++}
++
++void
++f16 (char *d)
++{
++  __builtin_memset (__builtin_assume_aligned (d, 16), 0x5a, N);
++}
++
++/* { dg-final { scan-assembler-not {,e64,} } } */
+diff --git a/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-8.c b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-8.c
+new file mode 100644
+index 000000000000..1a076965dc72
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/riscv/rvv/base/pr127597-8.c
+@@ -0,0 +1,18 @@
++/* { dg-do compile } */
++/* { dg-options "-O2 -march=rv64gc_zve32x_zvl128b -mabi=lp64d -mno-vector-strict-align -mrvv-max-lmul=m8" } */
++
++#define N 128
++
++void
++f8 (char *d, int c)
++{
++  __builtin_memset (__builtin_assume_aligned (d, 8), c, N);
++}
++
++void
++f16 (char *d)
++{
++  __builtin_memset (__builtin_assume_aligned (d, 16), 0x5a, N);
++}
++
++/* { dg-final { scan-assembler-not {,e64,} } } */
+-- 
+2.55.0
+
