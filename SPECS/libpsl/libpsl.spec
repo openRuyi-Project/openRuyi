@@ -10,15 +10,20 @@
 %global psl_file %{psl_dir}/public_suffix_list.dat
 
 Name:           libpsl
-Version:        0.21.5
+Version:        0.23.3
 Release:        %autorelease
 Summary:        C library for the Public Suffix List
 License:        MIT AND BSD-3-Clause AND MPL-2.0
 URL:            https://rockdaboot.github.io/libpsl
 VCS:            git:https://github.com/rockdaboot/libpsl
-#!RemoteAsset:  sha256:d6717685a5f221403041907cca98ae9f72aef163b9d813d40d417c2663373a32
+#!RemoteAsset:  sha256:6ae8b6bd4d8632ca0808f496d490f92adf27fee1b4747505ee1a1f2d42a278b9
 Source:         https://github.com/rockdaboot/libpsl/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    meson
+
+# Ignore relative built-in PSL paths; https://github.com/rockdaboot/libpsl/pull/320
+Patch2000:      2000-ignore-relative-builtin-psl-paths.patch
+# Preserve an explicitly configured PSL path; https://github.com/rockdaboot/libpsl/pull/320
+Patch2001:      2001-keep-explicit-psl-file-path.patch
 
 BuildOption(conf):  -Ddocs=false
 BuildOption(conf):  -Druntime=libidn2
@@ -78,7 +83,7 @@ grep -Fx "builtin filename: $list" psl-info
 grep -Fx "builtin SHA1 file hash: $(sha1sum "$list" | cut -d' ' -f1)" psl-info
 
 %files
-%license COPYING src/LICENSE.chromium MPL-2.0.txt
+%license LICENSE src/LICENSE.chromium MPL-2.0.txt
 %{_libdir}/libpsl.so.5
 %{_libdir}/libpsl.so.5.*
 
@@ -90,7 +95,7 @@ grep -Fx "builtin SHA1 file hash: $(sha1sum "$list" | cut -d' ' -f1)" psl-info
 
 %files -n psl
 %doc AUTHORS NEWS
-%license COPYING
+%license LICENSE
 %{_bindir}/psl
 %{_mandir}/man1/psl.1*
 
