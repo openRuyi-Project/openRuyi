@@ -1,0 +1,28 @@
+From 334cde8597ed003a770eb6dd28dfaf0da92a6e6c Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:27:25 +0800
+Subject: [PATCH] tests: pass the current file-copy options
+
+Supply the empty options value required by FilesCopy, preserving the existing copy behavior tested by this call.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ client_files_test.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/client_files_test.go b/client_files_test.go
+index 48d746a..96895cf 100644
+--- a/client_files_test.go
++++ b/client_files_test.go
+@@ -60,7 +60,7 @@ var _ = Describe("ClientFiles", func() {
+ 	It("should copy a folder", func() {
+ 		err := client.FilesNewFolder(defaultMountId, rootPath, "dir")
+ 		Expect(err).NotTo(HaveOccurred())
+-		err = client.FilesCopy(defaultMountId, rootPath+"/dir", defaultMountId, rootPath+"/dircopy")
++		err = client.FilesCopy(defaultMountId, rootPath+"/dir", defaultMountId, rootPath+"/dircopy", koofrclient.CopyOptions{})
+ 		Expect(err).NotTo(HaveOccurred())
+ 		_, err = client.FilesInfo(defaultMountId, rootPath+"/dir")
+ 		Expect(err).NotTo(HaveOccurred())
+-- 
+2.52.0
+
