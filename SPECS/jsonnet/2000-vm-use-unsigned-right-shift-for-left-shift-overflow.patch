@@ -1,0 +1,37 @@
+From 69e10b18a6cd46ba1b8bc655e05fc467f9108dd1 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 18:22:29 +0800
+Subject: [PATCH] vm: use unsigned right-shift for left-shift overflow check
+
+Replace unqualified abs(long_l) >= (1LL << (63 - long_r)) with an
+unsigned magnitude conversion and right-shift check
+(abs_l >> (63 - long_r)) != 0.
+
+This avoids unqualified abs() overload ambiguity and signed shift
+code-generation differences on riscv64 where 4503599627370496 << 11
+failed to trigger the safe integer range runtime error.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ core/vm.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/core/vm.cpp b/core/vm.cpp
+index 2eeda92..36a7cd7 100644
+--- a/core/vm.cpp
++++ b/core/vm.cpp
+@@ -2671,7 +2671,10 @@ class Interpreter {
+ 
+                                     // Additional safety check for left shifts to prevent undefined behavior.
+                                     // Left-shift that would move the highest set bit into the sign bit position is undefined.
+-                                    if (long_r >= 1 && abs(long_l) >= (1LL << (63 - long_r))) {
++                                    const uint64_t abs_l = long_l < 0
++                                        ? -static_cast<uint64_t>(long_l)
++                                        : static_cast<uint64_t>(long_l);
++                                    if (long_r >= 1 && (abs_l >> (63 - long_r)) != 0) {
+                                         throw makeError(ast.location,
+                                             "numeric value outside safe integer range for bitwise operation.");
+                                     }
+-- 
+2.47.3
+
