@@ -47,9 +47,10 @@ rm -f %{buildroot}%{_docdir}/%{name}/INSTALL
 rm -f %{buildroot}%{_docdir}/%{name}/README_windows.txt
 rm -f %{buildroot}%{_docdir}/%{name}/ChangeLog.old
 
+%check -p
 %ifarch riscv64
-%check
-# Tests are flaky on riscv64.
+# stacktrace_unittest gets zero frames from the signal ucontext under LTO.
+export MAKEFLAGS="${MAKEFLAGS:+$MAKEFLAGS }XFAIL_TESTS=stacktrace_unittest"
 %endif
 
 %files
