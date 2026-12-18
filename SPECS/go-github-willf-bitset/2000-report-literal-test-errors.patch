@@ -1,0 +1,70 @@
+From 6024cb4bf7c681b07a46ba805ce62f1cf754ea44 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:42:57 +0800
+Subject: [PATCH] tests: report errors without format interpretation
+
+Use testing.Error for existing error values so error messages containing
+format markers remain literal and modern Go vet accepts the tests.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ bitset_test.go | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/bitset_test.go b/bitset_test.go
+index 3713185..d1031c8 100644
+--- a/bitset_test.go
++++ b/bitset_test.go
+@@ -900,13 +900,13 @@ func TestMarshalUnmarshalBinaryByLittleEndian(t *testing.T) {
+ func copyBinary(t *testing.T, from encoding.BinaryMarshaler, to encoding.BinaryUnmarshaler) {
+ 	data, err := from.MarshalBinary()
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Error(err)
+ 		return
+ 	}
+ 
+ 	err = to.UnmarshalBinary(data)
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Error(err)
+ 		return
+ 	}
+ }
+@@ -915,14 +915,14 @@ func TestMarshalUnmarshalJSON(t *testing.T) {
+ 	a := New(1010).Set(10).Set(1001)
+ 	data, err := json.Marshal(a)
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Error(err)
+ 		return
+ 	}
+ 
+ 	b := new(BitSet)
+ 	err = json.Unmarshal(data, b)
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Error(err)
+ 		return
+ 	}
+ 
+@@ -938,14 +938,14 @@ func TestMarshalUnmarshalJSONByStdEncoding(t *testing.T) {
+ 	a := New(1010).Set(10).Set(1001)
+ 	data, err := json.Marshal(a)
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Error(err)
+ 		return
+ 	}
+ 
+ 	b := new(BitSet)
+ 	err = json.Unmarshal(data, b)
+ 	if err != nil {
+-		t.Errorf(err.Error())
++		t.Error(err)
+ 		return
+ 	}
+ 
+-- 
+2.52.0
+

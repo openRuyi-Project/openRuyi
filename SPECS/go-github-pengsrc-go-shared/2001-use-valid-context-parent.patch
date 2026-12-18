@@ -1,0 +1,29 @@
+From b13a655e94dabbf8f56afacc8397c42e052c9741 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:42:57 +0800
+Subject: [PATCH] tests: give the logger context a valid parent
+
+context.WithValue requires a non-nil parent. Use a background context
+while retaining the trace ID propagation assertions.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ log/logger_test.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/log/logger_test.go b/log/logger_test.go
+index 2a7beeb..c002ca7 100644
+--- a/log/logger_test.go
++++ b/log/logger_test.go
+@@ -41,7 +41,7 @@ func TestNewLogger(t *testing.T) {
+ 	// Test logging for context.
+ 	type contextKey string
+ 	const traceID contextKey = "trace_id"
+-	ctx := context.WithValue(nil, traceID, "60b725f10c9c85c70d97880dfe8191b3")
++	ctx := context.WithValue(context.Background(), traceID, "60b725f10c9c85c70d97880dfe8191b3")
+ 
+ 	l.SetInterestContextKeys([]interface{}{traceID})
+ 
+-- 
+2.52.0
+
