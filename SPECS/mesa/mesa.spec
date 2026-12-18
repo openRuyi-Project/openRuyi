@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 # Mesa upstream now prohibits building w/ LTO
 %global _lto_cflags %{nil}
 # Mesa contains some features not applicable to Linux that must be disabled
@@ -72,6 +74,12 @@ BuildOption(conf):  -Dgallium-va=enabled
 BuildOption(conf):  -Dvulkan-manifest-per-architecture=false
 BuildOption(conf):  -Dvulkan-layers=device-select,overlay,screenshot,vram-report-limit
 BuildOption(conf):  -Dxlib-lease=enabled
+%if %{with tests}
+BuildOption(conf):  -Dbuild-tests=true
+BuildOption(conf):  -Dinstall-intel-gpu-tests=true
+%else
+BuildOption(conf):  -Dinstall-intel-gpu-tests=false
+%endif
 
 BuildRequires:  meson
 BuildRequires:  pkgconfig(python3)
@@ -213,6 +221,9 @@ This package contains libva drivers based on Gallium.
 
 %package        vulkan-drivers
 Summary:        Vulkan drivers provided by Mesa
+%if %{with tests}
+License:        MIT AND BSD-3-Clause
+%endif
 # See the comment at gallium subpackage above about why open-coding version
 Requires:       %{name}-drirc
 
@@ -291,8 +302,14 @@ update_crate_wrap paste-1
 %{_libdir}/dri/*_drv_video.so
 
 %files vulkan-drivers
+%if %{with tests}
+%license src/gtest/src/gtest-all.cc
+%endif
 %{_libdir}/libvulkan_*.so
 %{_datadir}/vulkan/icd.d/*.json
+%if %{with tests}
+%{_bindir}/intel_*_mi_builder_test
+%endif
 
 %files vulkan-layers
 %{_libdir}/libVkLayer_*.so
