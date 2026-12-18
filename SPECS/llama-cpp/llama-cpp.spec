@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 # CPU is the default flavor
 %global flavor @BUILD_FLAVOR@%{nil}
 %if "%{flavor}" == "rocm"
@@ -64,7 +66,6 @@ BuildOption(conf):  -DLLAMA_BUILD_NUMBER=%{build_number}
 # Source0 is an archive without .git; preserve the verified release tag commit
 BuildOption(conf):  -DLLAMA_BUILD_COMMIT=b29c606e28a01b1bc8c1351026a0fa6e616bf6c4
 BuildOption(conf):  -DLLAMA_BUILD_EXAMPLES=OFF
-BuildOption(conf):  -DLLAMA_TESTS_INSTALL=OFF
 # Building the Web UI downloads frontend assets
 BuildOption(conf):  -DLLAMA_BUILD_UI=OFF
 BuildOption(conf):  -DLLAMA_USE_PREBUILT_UI=OFF
@@ -81,6 +82,11 @@ BuildOption(conf):  -DAMDGPU_TARGETS=%{rocm_gpu_list_default}
 %endif
 %if %{with vulkan}
 BuildOption(conf):  -DGGML_VULKAN=ON
+%endif
+%if %{with tests}
+BuildOption(conf):  -DLLAMA_TESTS_INSTALL=ON
+%else
+BuildOption(conf):  -DLLAMA_TESTS_INSTALL=OFF
 %endif
 BuildOption(check):  --exclude-regex '%{ctest_exclude}'
 
@@ -157,6 +163,9 @@ LD_LIBRARY_PATH=%{_vpath_builddir}/bin %{_vpath_builddir}/bin/llama-cli --versio
 %{_libdir}/libllama-*-impl.so
 %{_libdir}/libllama*.so.*
 %{_libdir}/libmtmd.so.*
+%if %{with tests}
+%{_bindir}/test-*
+%endif
 
 %files devel
 %{_includedir}/ggml*.h
