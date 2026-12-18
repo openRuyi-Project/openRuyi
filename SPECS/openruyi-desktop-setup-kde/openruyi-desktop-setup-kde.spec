@@ -34,6 +34,7 @@ Requires:       kf6-kconfig
 Requires:       kf6-qqc2-desktop-style
 Requires:       openruyi-logo
 Requires:       fonts-noto
+Requires:       (sddm or plasma-login-manager)
 
 Recommends:     discover
 Recommends:     mpv
