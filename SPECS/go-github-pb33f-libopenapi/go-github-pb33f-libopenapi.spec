@@ -8,19 +8,16 @@
 %define go_import_path  github.com/pb33f/libopenapi
 
 Name:           go-github-pb33f-libopenapi
-Version:        0.38.7
+Version:        0.39.0
 Release:        %autorelease
 Summary:        OpenAPI document model and tooling for Go
 License:        MIT
 URL:            https://github.com/pb33f/libopenapi
-#!RemoteAsset:  sha256:3593cfae3e33ef344773055681a673d10f41bb1ea170f0993b23a9989607a9dc
+#!RemoteAsset:  sha256:cd1fb8c73e017cccfce6913060b487a8a936d96b26c2cc8f27f7c15901087652
 Source0:        https://github.com/pb33f/libopenapi/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
-# Preserve unit tests while requiring explicit opt-in for remote fixtures.
-# https://github.com/pb33f/libopenapi/pull/609
-Patch2000:      2000-tests-require-opt-in-for-remote-fixtures.patch
 # Generator tests place temporary programs in an isolated GOPATH when the
 # package build disables module mode, keeping all dependencies offline.
 # https://github.com/pb33f/libopenapi/pull/610
