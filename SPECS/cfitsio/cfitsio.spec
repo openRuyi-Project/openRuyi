@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           cfitsio
-Version:        4.6.4
+Version:        4.7.0
 Release:        %autorelease
 Summary:        Library for reading and writing FITS data files
 License:        CFITSIO
 URL:            https://heasarc.gsfc.nasa.gov/fitsio/
 VCS:            git:https://github.com/HEASARC/cfitsio.git
-#!RemoteAsset:  sha256:fb09b18638b0a71fa3c2612aac4fafd29cae8642266ba690803eb95f037a5268
+#!RemoteAsset:  sha256:f281ca292407d8682e83a37ea68fce6e1383d2449d923647ea62fa0570c59aee
 Source0:        https://github.com/HEASARC/%{name}/archive/refs/tags/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
