@@ -27,7 +27,7 @@
 %endif
 
 %global dotnet_major 10.0
-%global dotnet_minor 115
+%global dotnet_minor 116
 %global dotnet_is_latest 1
 
 # Note: upstream can produce releases with a different tag than the SDK version
@@ -39,16 +39,16 @@
 # So we don't set 'officialBuildId', as it breaks produced builds re-bootstrapping on RISC-V.
 # Triage this if you need 'officialBuildId' in the future.
 %global dotnet_sourceRepository https://github.com/dotnet/dotnet.git
-%global dotnet_sourceVersion 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7
-# %global dotnet_officialBuildId 20261029.8
+%global dotnet_sourceVersion 70751fcf866e05a69b085a8d9e233b5da81aef80
+# %global dotnet_officialBuildId 20261119.10
 
 %{!?runtime_id:%global runtime_id linux-%{runtime_arch}}
 %global dotnet_version %{dotnet_major}.%{dotnet_minor}
-%global hostfxr_version 10.0.15
-%global runtime_version 10.0.15
-%global aspnetcore_runtime_version 10.0.15
+%global hostfxr_version 10.0.16
+%global runtime_version 10.0.16
+%global aspnetcore_runtime_version 10.0.16
 %global templates_version %{aspnetcore_runtime_version}
-%global sdk_version 10.0.115
+%global sdk_version 10.0.116
 %global sdk_feature_band_version %(echo %{sdk_version} | cut -d '-' -f 1 | sed -e 's|[[:digit:]][[:digit:]]$|00|')
 
 %global use_bundled_brotli 0
@@ -88,9 +88,9 @@ Summary:        .NET %{dotnet_major} Runtime and SDK
 License:        0BSD AND Apache-2.0 AND (Apache-2.0 WITH LLVM-exception) AND APSL-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND BSL-1.0 AND bzip2-1.0.6 AND CC0-1.0 AND CC-BY-3.0 AND CC-BY-4.0 AND CC-PDDC AND CNRI-Python AND EPL-1.0 AND GPL-2.0-only AND (GPL-2.0-only WITH GCC-exception-2.0) AND GPL-2.0-or-later AND GPL-3.0-only AND ICU AND ISC AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-openRuyi-Public-Domain AND LicenseRef-ISO-8879 AND MIT AND MIT-Wu AND MS-PL AND MS-RL AND NCSA AND OFL-1.1 AND OpenSSL AND Unicode-DFS-2015 AND Unicode-DFS-2016 AND W3C-19980720 AND X11 AND Zlib
 URL:            https://dotnet.microsoft.com
 VCS:            git:https://github.com/dotnet/dotnet.git
-#!RemoteAsset:  sha256:cb7bb9a178436b397af214ccbb37476bb43ed479a9bdb76bcd269c4700177933
-Source0:        https://builds.dotnet.microsoft.com/dotnet/source-build/dotnet-source-10.0.115-servicing.26529.108.tar.gz
-#!RemoteAsset:  sha256:a73ff8d9c1ebdd96e6999f7a90b3db2e2e3a35ba4ed7e42a6ad890e85c6899d8
+#!RemoteAsset:  sha256:bca3b081fa323619f9a567e1f4152e775c370d2f3204a43846e3ee75e39d5910
+Source0:        https://github.com/dotnet/dotnet/archive/refs/tags/%{upstream_tag}.tar.gz#/dotnet-%{sdk_version}.tar.gz
+#!RemoteAsset:  sha256:4c40a030d3a614ea72c49cf9ecbfbe14f7cde582cbeb10aa870378659b07a2ea
 Source1:        https://github.com/dotnet/dotnet/releases/download/%{upstream_tag}/release.json
 
 # Fix an error caused by fortify CFLAGS with how .NET builds some assembly files
