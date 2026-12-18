@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname cmd2
 
 Name:           python-%{srcname}
-Version:        2.5.11
+Version:        4.2.4
 Release:        %autorelease
 Summary:        Tool for building interactive command line applications in Python
 License:        MIT
 URL:            https://pypi.org/project/cmd2
 VCS:            git:https://github.com/python-cmd2/cmd2.git
-#!RemoteAsset:  sha256:30a0d385021fbe4a4116672845e5695bbe56eb682f9096066776394f954a7429
+#!RemoteAsset:  sha256:9aac11583994f6b22fab6464180490cc3a336d46eb682f1438acebe3c0bbe53d
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
