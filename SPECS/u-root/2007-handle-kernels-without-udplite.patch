@@ -1,0 +1,125 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 08:16:00 +0800
+Subject: [PATCH] Handle kernels without UDP-Lite in netstat
+
+The running kernel need not expose /proc/net/udplite or udplite6. Omit
+only those absent protocols instead of failing all default, route and
+interface queries. Keep parse and other read errors visible. Exercise
+protocol selection with proc fixtures, including both missing variants
+and malformed data, while retaining the host-backed command tests.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/cmds/core/netstat/netstat_linux.go
++++ b/cmds/core/netstat/netstat_linux.go
+@@ -285,18 +285,26 @@
+ 
+ 	if udpl && ipv4 {
+ 		t, err := netstat.NewSocket(netstat.PROT_UDPL)
+-		if err != nil {
++		switch {
++		case errors.Is(err, os.ErrNotExist):
++			// UDP-Lite may be absent from the running kernel.
++		case err != nil:
+ 			return nil, fmt.Errorf("evalProtocols creating UDPL4 socket: %w", err)
+-		}
+-		retProtos = append(retProtos, t)
++		default:
++			retProtos = append(retProtos, t)
++		}
+ 	}
+ 
+ 	if udpl && ipv6 {
+ 		t, err := netstat.NewSocket(netstat.PROT_UDPL6)
+-		if err != nil {
++		switch {
++		case errors.Is(err, os.ErrNotExist):
++			// UDP-Lite may be absent from the running kernel.
++		case err != nil:
+ 			return nil, fmt.Errorf("evalProtocols creating UDPL6 socket: %w", err)
+-		}
+-		retProtos = append(retProtos, t)
++		default:
++			retProtos = append(retProtos, t)
++		}
+ 	}
+ 
+ 	if raw && ipv4 {
+--- a/cmds/core/netstat/netstat_test.go
++++ b/cmds/core/netstat/netstat_test.go
+@@ -7,6 +7,8 @@
+ 
+ import (
+ 	"errors"
++	"os"
++	"path/filepath"
+ 	"reflect"
+ 	"strings"
+ 	"testing"
+@@ -133,6 +135,7 @@
+ }
+ 
+ func TestEvalProtocols(t *testing.T) {
++	protocolFixture(t, true, true)
+ 	tests := []struct {
+ 		name          string
+ 		tcp, udp      bool
+@@ -196,3 +199,57 @@
+ 		})
+ 	}
+ }
++
++// Keep protocol enumeration independent of the host kernel configuration.
++func protocolFixture(t *testing.T, udpl4, udpl6 bool) string {
++	t.Helper()
++	dir := t.TempDir()
++	old := netstat.ProcnetPath
++	netstat.ProcnetPath = dir
++	t.Cleanup(func() { netstat.ProcnetPath = old })
++	protocols := []string{"tcp", "tcp6", "udp", "udp6", "raw", "raw6", "unix"}
++	if udpl4 {
++		protocols = append(protocols, "udplite")
++	}
++	if udpl6 {
++		protocols = append(protocols, "udplite6")
++	}
++	for _, protocol := range protocols {
++		if err := os.WriteFile(filepath.Join(dir, protocol), []byte("header\n"), 0600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	return dir
++}
++
++func TestEvalProtocolsOptionalUDPLite(t *testing.T) {
++	for _, tt := range []struct {
++		name       string
++		ipv4, ipv6 bool
++		want       int
++	}{
++		{"absent", false, false, 7},
++		{"IPv4 only", true, false, 8},
++		{"IPv6 only", false, true, 8},
++		{"both", true, true, 9},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			protocolFixture(t, tt.ipv4, tt.ipv6)
++			got, err := evalProtocols(true, true, true, true, true, true, true)
++			if err != nil || len(got) != tt.want {
++				t.Fatalf("evalProtocols() = %d protocols, %v; want %d, nil", len(got), err, tt.want)
++			}
++		})
++	}
++	for _, protocol := range []string{"udplite", "udplite6"} {
++		t.Run("malformed "+protocol, func(t *testing.T) {
++			dir := protocolFixture(t, true, true)
++			if err := os.WriteFile(filepath.Join(dir, protocol), []byte("header\ninvalid socket row\n"), 0600); err != nil {
++				t.Fatal(err)
++			}
++			if _, err := evalProtocols(true, true, true, true, true, true, true); err == nil {
++				t.Fatal("malformed UDP-Lite data must remain an error")
++			}
++		})
++	}
++}

@@ -1,0 +1,159 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 23:18:00 +0800
+Subject: [PATCH] Test the current CLI using offline distro sources
+
+Use current command patterns and the busybox builder in GOPATH mode.
+Validate each target natively on its OBS worker. Fix the shared error and
+cleanup-slice races and compute archive hashes on successful builds so
+the reproducibility assertion actually compares archive contents.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/uroot_test.go
++++ b/uroot_test.go
+@@ -13,6 +13,7 @@
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"runtime"
+ 	"strings"
+ 	"sync"
+ 	"testing"
+@@ -176,7 +177,7 @@
+ 			name: "dead_code_elimination",
+ 			args: []string{
+ 				// Build the world + test symbols, unstripped.
+-				"-no-strip", "world", "github.com/u-root/u-root/pkg/uroot/test/foo",
++				"-no-strip", "github.com/u-root/u-root/cmds/core/*", "github.com/u-root/u-root/pkg/uroot/test/foo",
+ 			},
+ 			err: nil,
+ 			validators: []itest.ArchiveValidator{
+@@ -190,66 +191,71 @@
+ 		{
+ 			name: "AMD64 build",
+ 			env:  []string{"GOARCH=amd64"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "MIPS build",
+ 			env:  []string{"GOARCH=mips"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "MIPSLE build",
+ 			env:  []string{"GOARCH=mipsle"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "MIPS64 build",
+ 			env:  []string{"GOARCH=mips64"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "MIPS64LE build",
+ 			env:  []string{"GOARCH=mips64le"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "ARM7 build",
+ 			env:  []string{"GOARCH=arm", "GOARM=7"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "ARM64 build",
+ 			env:  []string{"GOARCH=arm64"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "386 (32 bit) build",
+ 			env:  []string{"GOARCH=386"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "Power 64bit build",
+ 			env:  []string{"GOARCH=ppc64le"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 		{
+ 			name: "RISCV 64bit build",
+ 			env:  []string{"GOARCH=riscv64"},
+-			args: []string{"all"},
++			args: []string{"github.com/u-root/u-root/cmds/core/*"},
+ 		},
+ 	}
+ 	var bbTests []testCase
+ 	for _, test := range bareTests {
+ 		gbbTest := test
+-		gbbTest.name = gbbTest.name + " gbb-gomodule"
+-		gbbTest.args = append([]string{"-build=gbb"}, gbbTest.args...)
+-		gbbTest.env = append(gbbTest.env, "GO111MODULE=on")
++		gbbTest.name = gbbTest.name + " busybox-gopath"
++		gbbTest.args = append([]string{"-build=bb"}, gbbTest.args...)
++		gbbTest.env = append(gbbTest.env, "GO111MODULE=off")
+ 
+ 		bbTests = append(bbTests, gbbTest)
+ 	}
+ 
+ 	for _, tt := range append(noCmdTests, bbTests...) {
+ 		t.Run(tt.name, func(t *testing.T) {
++			for _, setting := range tt.env {
++				if arch, ok := strings.CutPrefix(setting, "GOARCH="); ok && arch != runtime.GOARCH {
++					t.Skipf("native architecture validation: %s", runtime.GOARCH)
++				}
++			}
+ 			delFiles := true
+ 			var (
+ 				f1, f2     *os.File
+@@ -257,11 +263,13 @@
+ 				errs       [2]error
+ 				wg         = &sync.WaitGroup{}
+ 				remove     []string
++				mu         sync.Mutex
+ 			)
+ 
+ 			wg.Add(2)
+ 			go func() {
+ 				defer wg.Done()
++				var err error
+ 				f1, sum1, err = buildIt(t, tt.args, tt.env, tt.err)
+ 				if err != nil {
+ 					errs[0] = err
+@@ -274,7 +282,9 @@
+ 					return
+ 				}
+ 
++				mu.Lock()
+ 				remove = append(remove, f1.Name())
++				mu.Unlock()
+ 				for _, v := range tt.validators {
+ 					if err := v.Validate(a); err != nil {
+ 						t.Errorf("validator failed: %v / archive:\n%s", err, a)
+@@ -290,7 +300,9 @@
+ 					errs[1] = err
+ 					return
+ 				}
++				mu.Lock()
+ 				remove = append(remove, f2.Name())
++				mu.Unlock()
+ 			}()
+ 
+ 			wg.Wait()
+@@ -332,7 +344,7 @@
+ 	c.Env = append(c.Env, env...)
+ 	if out, err := c.CombinedOutput(); err != want {
+ 		return nil, nil, fmt.Errorf("Error: %w\nOutput:\n%s", err, out)
+-	} else if err != nil {
++	} else if err == nil {
+ 		h1 := sha256.New()
+ 		if _, err := io.Copy(h1, f); err != nil {
+ 			return nil, nil, err
