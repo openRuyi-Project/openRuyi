@@ -1,0 +1,54 @@
+From 4717bd05e7460e458074f669ef05771cac6a5eda Mon Sep 17 00:00:00 2001
+From: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:52:47 +0800
+Subject: [PATCH] Separate fixture mtimes from the cleanup cutoff
+
+---
+ goldie_test.go    | 11 ++++++++++-
+ v2/goldie_test.go | 11 ++++++++++-
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/goldie_test.go b/goldie_test.go
+index 599dfb3..c8bfb84 100644
+--- a/goldie_test.go
++++ b/goldie_test.go
+@@ -252,7 +252,16 @@ func TestCleanFunction(t *testing.T) {
+ 	}
+ 
+ 	*clean = true
+-	ts = time.Now()
++	// Use timestamps well apart on filesystems with coarse mtime precision.
++	savedTimestamp := ts
++	t.Cleanup(func() { ts = savedTimestamp })
++	ts = time.Now().Add(-time.Hour)
++	oldMtime := ts.Add(-time.Hour)
++	for _, dir := range []string{fixtureSubDirA, fixtureSubDirB} {
++		if err := os.Chtimes(dir, oldMtime, oldMtime); err != nil {
++			t.Fatal(err)
++		}
++	}
+ 
+ 	// The second time running go test, with -update and -clean
+ 	secondTests := []struct {
+diff --git a/v2/goldie_test.go b/v2/goldie_test.go
+index 243ec6e..28959f4 100644
+--- a/v2/goldie_test.go
++++ b/v2/goldie_test.go
+@@ -521,7 +521,16 @@ func TestCleanFunction(t *testing.T) {
+ 	}
+ 
+ 	*clean = true
+-	ts = time.Now()
++	// Use timestamps well apart on filesystems with coarse mtime precision.
++	savedTimestamp := ts
++	t.Cleanup(func() { ts = savedTimestamp })
++	ts = time.Now().Add(-time.Hour)
++	oldMtime := ts.Add(-time.Hour)
++	for _, dir := range []string{fixtureSubDirA, fixtureSubDirB, fixtureNestedDirAC} {
++		if err := os.Chtimes(dir, oldMtime, oldMtime); err != nil {
++			t.Fatal(err)
++		}
++	}
+ 
+ 	// The second time running go test, with -update and -clean
+ 	secondTests := []struct {
