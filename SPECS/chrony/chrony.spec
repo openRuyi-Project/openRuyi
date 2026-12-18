@@ -6,19 +6,17 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           chrony
-Version:        4.8
+Version:        4.9
 Release:        %autorelease
 Summary:        An NTP client/server
 License:        GPL-2.0-only
 URL:            https://chrony-project.org
-#!RemoteAsset:  sha256:33ea8eb2a4daeaa506e8fcafd5d6d89027ed6f2f0609645c6f149b560d301706
+#!RemoteAsset:  sha256:4924c6f530105bcd5b9e9e33c48a2ae1bfd889222c8480bc41601110efc864d0
 Source0:        %{url}/releases/chrony-%{version}.tar.gz
-#!RemoteAsset:  sha256:8ad52dbe9bacddf391b62c102912421bda08b76c71f92df82369e0931a3a86b9
-Source1:        %{url}/releases/chrony-%{version}-tar-gz-asc.txt
-Source2:        chrony.dhclient
-Source3:        chrony.sysusers
-Source4:        chronyd.sysconfig
-Source5:        chrony.tmpfiles
+Source1:        chrony.dhclient
+Source2:        chrony.sysusers
+Source3:        chronyd.sysconfig
+Source4:        chrony.tmpfiles
 BuildSystem:    autotools
 
 Patch0:         0001-chrony-nm-dispatcher-dhcp.patch
@@ -64,16 +62,16 @@ mkdir -p %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d
 mkdir -p %{buildroot}{%{_unitdir},%{_prefix}/lib/systemd/ntp-units.d}
 
 install -m 644 -p chrony.conf %{buildroot}%{_sysconfdir}/chrony.conf
-install -m 755 -p %{SOURCE2} %{buildroot}%{_sysconfdir}/dhcp/dhclient.d/chrony.sh
+install -m 755 -p %{SOURCE1} %{buildroot}%{_sysconfdir}/dhcp/dhclient.d/chrony.sh
 install -m 644 -p examples/chrony.logrotate %{buildroot}%{_sysconfdir}/logrotate.d/chrony
 install -m 644 -p examples/chronyd.service %{buildroot}%{_unitdir}/chronyd.service
 install -m 644 -p examples/chronyd-restricted.service %{buildroot}%{_unitdir}/chronyd-restricted.service
 install -m 755 -p examples/chrony.nm-dispatcher.onoffline %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d/20-chrony-onoffline
 install -m 755 -p examples/chrony.nm-dispatcher.dhcp %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d/20-chrony-dhcp
 install -m 644 -p examples/chrony-wait.service %{buildroot}%{_unitdir}/chrony-wait.service
-install -m 644 -p %{SOURCE3} %{buildroot}%{_sysusersdir}/chrony.conf
-install -Dpm 0644 %{SOURCE4} %{buildroot}%{_sysconfdir}/sysconfig/chronyd
-install -m 644 -p %{SOURCE5} %{buildroot}%{_tmpfilesdir}/chrony.conf
+install -m 644 -p %{SOURCE2} %{buildroot}%{_sysusersdir}/chrony.conf
+install -Dpm 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/sysconfig/chronyd
+install -m 644 -p %{SOURCE4} %{buildroot}%{_tmpfilesdir}/chrony.conf
 
 touch %{buildroot}%{_sysconfdir}/chrony.keys
 touch %{buildroot}%{_localstatedir}/lib/chrony/{drift,rtc}
@@ -81,7 +79,7 @@ touch %{buildroot}%{_localstatedir}/lib/chrony/{drift,rtc}
 echo 'chronyd.service' > %{buildroot}%{_prefix}/lib/systemd/ntp-units.d/50-chronyd.list
 
 %pre
-%sysusers_create_package chrony %{SOURCE3}
+%sysusers_create_package chrony %{SOURCE2}
 
 %post
 # migrate from chrony-helper to sourcedir directive
@@ -94,7 +92,7 @@ if test -a %{_libexecdir}/chrony-helper; then
                 sed 's|.*|server &|' < $f > /run/chrony-dhcp/"${f##*servers.}.sources"
         done 2> /dev/null
 fi
-%tmpfiles_create_package %{name} %{SOURCE5}
+%tmpfiles_create_package %{name} %{SOURCE4}
 %systemd_post chronyd.service chronyd-restricted.service chrony-wait.service
 
 %preun
