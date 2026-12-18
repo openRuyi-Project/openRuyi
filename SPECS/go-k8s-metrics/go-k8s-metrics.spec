@@ -7,27 +7,26 @@
 %define go_import_path  k8s.io/metrics
 
 Name:           go-k8s-metrics
-Version:        0.19.3
+Version:        0.36.2
 Release:        %autorelease
 Summary:        Kubernetes metrics API type definitions and clients
 License:        Apache-2.0
 URL:            https://github.com/kubernetes/metrics
-#!RemoteAsset:  sha256:6e70fffac112d3f39fdafa985fc7bbbfaa7271b4944a9d2947a9ae1dcd28020d
-Source0:        https://github.com/kubernetes/metrics/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:2cf18f2f0bec2cda6dd381539a32c2bd69e86375102c035463f7477e6b10526f
+Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-BuildRequires:  go(github.com/gogo/protobuf)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(k8s.io/api)
 BuildRequires:  go(k8s.io/apimachinery)
 BuildRequires:  go(k8s.io/client-go)
+BuildRequires:  go(k8s.io/code-generator)
 
 Provides:       go(k8s.io/metrics) = %{version}
 
-Requires:       go(github.com/gogo/protobuf)
 Requires:       go(k8s.io/api)
 Requires:       go(k8s.io/apimachinery)
 Requires:       go(k8s.io/client-go)
