@@ -75,6 +75,7 @@ Requires:       kwin >= %{_plasma6_bugfix}
 Requires:       plasma-workspace >= %{_plasma6_bugfix}
 Requires:       qt6-qtwayland
 Requires:       openruyi-authselect-profiles
+Recommends:     kwallet-pam
 
 %{?systemd_requires}
 
