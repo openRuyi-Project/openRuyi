@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -13,18 +14,14 @@
 %bcond pxeboot 0
 
 Name:           kiwi
-Version:        10.2.42
+Version:        11.0.2
 Release:        %autorelease
 Summary:        Flexible operating system image builder
 License:        GPL-3.0-or-later
 URL:            http://osinside.github.io/kiwi/
 VCS:            git:https://github.com/OSInside/kiwi.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:9f92ce04827905276e3082deab03fb086219aa009e3a13c8b27f5b58d2cbee2b
 Source0:        https://files.pythonhosted.org/packages/source/k/%{name}/%{name}-%{version}.tar.gz
-
-%if %{without docs}
-Patch0:         2000-optional-manpage.patch
-%endif
 
 BuildRequires:  pkgconfig(bash-completion)
 BuildRequires:  dracut
@@ -44,8 +41,8 @@ BuildRequires:  python3dist(sphinx-rtd-theme)
 BuildRequires:  python3dist(pytest)
 %endif
 
-Requires:      %{name}-systemdeps = %{version}-%{release}
-Requires:      python3dist(kiwi)
+Requires:       %{name}-systemdeps = %{version}-%{release}
+Requires:       python3dist(kiwi)
 
 %description
 KIWI is a powerful, command-line-driven tool that allows you to create
@@ -337,9 +334,15 @@ make -C doc man
 %install
 %pyproject_install
 
-# DO NOT REMOVE THE SLASH HERE!
-# man-pages, completion and kiwi default configuration
+# Upstream installs generated man pages through this target.
+%if %{with docs}
 make buildroot=%{buildroot}/ install
+%else
+install -Dpm 644 completions/bash-completion %{buildroot}%{_datadir}/bash-completion/completions/kiwi-ng
+install -Dpm 644 kiwi.yml %{buildroot}%{_datadir}/kiwi/kiwi.yml.example
+install -d -m 755 %{buildroot}%{_datadir}/kiwi/kiwi.yml.d %{buildroot}%{_sysconfdir}/kiwi.yml.d
+cp -a helper/xsl_to_v74 %{buildroot}%{_datadir}/kiwi/
+%endif
 # dracut modules
 make buildroot=%{buildroot}/ install_dracut
 # other docs
@@ -377,7 +380,9 @@ done
 %if %{with docs}
 %{_mandir}/man8/kiwi*
 %endif
-%config(noreplace) %{_sysconfdir}/kiwi.yml
+%dir %{_sysconfdir}/kiwi.yml.d
+%{_datadir}/kiwi/kiwi.yml.example
+%dir %{_datadir}/kiwi/kiwi.yml.d
 %if %{without pxeboot}
 %exclude %{buildroot}/srv/tftpboot/*
 %endif
@@ -441,4 +446,4 @@ done
 %{_bindir}/kiwi-parse-verity
 
 %changelog
-%{?autochangelog}
+%autochangelog
