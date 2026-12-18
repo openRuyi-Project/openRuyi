@@ -1053,7 +1053,6 @@ fi
 %{pkgdir}/systemd-boot-check-no-failures
 %{pkgdir}/systemd-clonesetup
 %{pkgdir}/systemd-coredump
-%{pkgdir}/systemd-cryptsetup
 %{pkgdir}/systemd-executor
 %{pkgdir}/systemd-export
 %{pkgdir}/systemd-factory-reset
@@ -1371,11 +1370,7 @@ fi
 %{_prefix}/lib/udev/ata_id
 %{_prefix}/lib/udev/cdrom_id
 %{_prefix}/lib/udev/dmi_memory_id
-%if %{with fido2}
 %{_prefix}/lib/udev/fido_id
-%else
-%exclude %{_prefix}/lib/udev/fido_id
-%endif
 %{_prefix}/lib/udev/iocost
 %{_prefix}/lib/udev/iocost.conf
 %{_prefix}/lib/udev/mtd_probe
@@ -1626,6 +1621,7 @@ fi
 %files cryptsetup
 %{_bindir}/systemd-cryptenroll
 %{_bindir}/systemd-cryptsetup
+%{pkgdir}/systemd-cryptsetup
 %{bash_completions_dir}/systemd-cryptenroll
 %{zsh_completions_dir}/_systemd-cryptenroll
 %{_datadir}/polkit-1/actions/io.systemd.cryptenroll.policy
