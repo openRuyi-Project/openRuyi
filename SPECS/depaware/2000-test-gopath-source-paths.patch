@@ -1,0 +1,30 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: account for source paths in GOPATH mode
+Upstream: https://github.com/tailscale/depaware/blob/f20f66241ec6dc75e739e08a5bfd64484d52b198/depaware/dumpsrc.go
+Status: pending
+
+The source dumper retains absolute filenames when go/packages has no
+module metadata. Resolve the fixed golden archive's names against the
+fixture directory in GOPATH mode. Keep all file count, name and content
+assertions, with no production behavior changes.
+
+--- a/depaware/dumpsrc_test.go
++++ b/depaware/dumpsrc_test.go
+@@ -52,6 +52,17 @@
+ 				t.Fatalf("reading golden file (run with -update-golden to create): %v", err)
+ 			}
+ 			want := txtar.Parse(wantData)
++			// Without module metadata, dumpsrc retains absolute source paths.
++			if os.Getenv("GO111MODULE") == "off" {
++				for i := range want.Files {
++					rel := strings.TrimPrefix(want.Files[i].Name, "github.com/tailscale/depaware/")
++					name, err := filepath.Abs(filepath.Join("..", rel))
++					if err != nil {
++						t.Fatal(err)
++					}
++					want.Files[i].Name = name
++				}
++			}
+ 
+ 			if len(got.Files) != len(want.Files) {
+ 				t.Fatalf("got %d files, want %d files\ngot:\n%s", len(got.Files), len(want.Files), txtar.Format(got))
