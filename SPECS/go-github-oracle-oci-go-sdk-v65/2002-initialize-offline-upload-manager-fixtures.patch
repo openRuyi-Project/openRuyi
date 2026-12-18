@@ -1,0 +1,84 @@
+From bcbaff58d9be46e46eb8f0d72570405d7538cd35 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:09:15 +0800
+Subject: [PATCH] Initialize offline clients in upload manager unit fixtures.
+
+The fake uploaders exercise dispatch and input validation without an
+OCI account. Supply their unused ObjectStorageClient so configuration
+loading does not replace the expected validation errors. Give the
+default-value fixture a real HTTP client, retaining its nonempty-client
+assertion along with every request-default assertion.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ .../transfer/upload_manager_req_resp_test.go     |  5 +++--
+ objectstorage/transfer/upload_manager_test.go    | 16 +++++++++-------
+ 2 files changed, 12 insertions(+), 9 deletions(-)
+
+diff --git a/objectstorage/transfer/upload_manager_req_resp_test.go b/objectstorage/transfer/upload_manager_req_resp_test.go
+index ab55187..13d9af6 100644
+--- a/objectstorage/transfer/upload_manager_req_resp_test.go
++++ b/objectstorage/transfer/upload_manager_req_resp_test.go
+@@ -4,6 +4,7 @@
+ package transfer
+ 
+ import (
++	"net/http"
+ 	"testing"
+ 
+ 	"github.com/oracle/oci-go-sdk/v65/common"
+@@ -52,7 +53,7 @@ func TestUploadReqest_validate(t *testing.T) {
+ }
+ 
+ func TestUploadReqest_initDefaultValues(t *testing.T) {
+-	req := UploadRequest{ObjectStorageClient: &objectstorage.ObjectStorageClient{}}
++	req := UploadRequest{ObjectStorageClient: &objectstorage.ObjectStorageClient{BaseClient: common.BaseClient{HTTPClient: http.DefaultClient}}}
+ 	err := req.initDefaultValues()
+ 	require.NoError(t, err)
+ 	assert.Equal(t, defaultNumberOfGoroutines, *req.NumberOfGoroutines)
+@@ -62,7 +63,7 @@ func TestUploadReqest_initDefaultValues(t *testing.T) {
+ }
+ 
+ func TestUploadFileReqest_initDefaultValues(t *testing.T) {
+-	req := UploadFileRequest{UploadRequest: UploadRequest{ObjectStorageClient: &objectstorage.ObjectStorageClient{}}}
++	req := UploadFileRequest{UploadRequest: UploadRequest{ObjectStorageClient: &objectstorage.ObjectStorageClient{BaseClient: common.BaseClient{HTTPClient: http.DefaultClient}}}}
+ 	err := req.initDefaultValues()
+ 	require.NoError(t, err)
+ 	assert.Equal(t, int64(defaultFilePartSize), *req.PartSize)
+diff --git a/objectstorage/transfer/upload_manager_test.go b/objectstorage/transfer/upload_manager_test.go
+index 79df762..7e7dde8 100644
+--- a/objectstorage/transfer/upload_manager_test.go
++++ b/objectstorage/transfer/upload_manager_test.go
+@@ -79,10 +79,11 @@ func TestUploadManager_UploadFile(t *testing.T) {
+ 		filePath, _ := helpers.WriteTempFileOfSize(int64(testData.FileSize))
+ 		req := UploadFileRequest{
+ 			UploadRequest: UploadRequest{
+-				NamespaceName: common.String("namespace"),
+-				BucketName:    common.String("bname"),
+-				ObjectName:    common.String("objectName"),
+-				PartSize:      testData.PartSize,
++				ObjectStorageClient: &objectstorage.ObjectStorageClient{},
++				NamespaceName:       common.String("namespace"),
++				BucketName:          common.String("bname"),
++				ObjectName:          common.String("objectName"),
++				PartSize:            testData.PartSize,
+ 			},
+ 			FilePath: filePath,
+ 		}
+@@ -117,9 +118,10 @@ func TestUploadManager_UploadStream(t *testing.T) {
+ 
+ 	req := UploadStreamRequest{
+ 		UploadRequest: UploadRequest{
+-			NamespaceName: common.String("namespace"),
+-			BucketName:    common.String("bname"),
+-			ObjectName:    common.String("objectName"),
++			ObjectStorageClient: &objectstorage.ObjectStorageClient{},
++			NamespaceName:       common.String("namespace"),
++			BucketName:          common.String("bname"),
++			ObjectName:          common.String("objectName"),
+ 		},
+ 		StreamReader: fakeReader{},
+ 	}
+-- 
+2.39.5 (Apple Git-154)
+

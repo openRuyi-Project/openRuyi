@@ -1,0 +1,149 @@
+From 8da3c4f82b7d9c46cd08b4d69973a42e9d5ca5fb Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:02:47 +0800
+Subject: [PATCH] Log rendered request messages literally.
+
+Avoid interpreting percent signs in already formatted messages. This
+also permits the standard Go printf checks to verify these calls.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ request/builder/builder.go |  6 +++---
+ request/request.go         |  2 +-
+ request/signer/qingstor.go | 10 +++++-----
+ request/unpacker/base.go   |  8 ++++----
+ 4 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/request/builder/builder.go b/request/builder/builder.go
+index db4e603..54f48d1 100644
+--- a/request/builder/builder.go
++++ b/request/builder/builder.go
+@@ -79,20 +79,20 @@ func (qb *Builder) BuildHTTPRequest(o *data.Operation, i *reflect.Value) (*http.
+ 
+ 	timestamp := convert.StringToTimestamp(httpRequest.Header.Get("Date"), convert.RFC822)
+ 
+-	logger.Infof(nil, fmt.Sprintf(
++	logger.Infof(nil, "%s", fmt.Sprintf(
+ 		"Built QingStor request: [%d] %s",
+ 		timestamp,
+ 		httpRequest.URL.String(),
+ 	))
+ 
+-	logger.Infof(nil, fmt.Sprintf(
++	logger.Infof(nil, "%s", fmt.Sprintf(
+ 		"QingStor request headers: [%d] %s",
+ 		timestamp,
+ 		fmt.Sprint(httpRequest.Header),
+ 	))
+ 
+ 	if qb.parsedBodyString != "" {
+-		logger.Infof(nil, fmt.Sprintf(
++		logger.Infof(nil, "%s", fmt.Sprintf(
+ 			"QingStor request body string: [%d] %s",
+ 			timestamp,
+ 			qb.parsedBodyString,
+diff --git a/request/request.go b/request/request.go
+index 2362b05..8910b14 100644
+--- a/request/request.go
++++ b/request/request.go
+@@ -212,7 +212,7 @@ func (r *Request) send() error {
+ 		r.Operation.Config.InitHTTPClient()
+ 	}
+ 
+-	logger.Infof(nil, fmt.Sprintf(
++	logger.Infof(nil, "%s", fmt.Sprintf(
+ 		"Sending request: [%d] %s %s",
+ 		convert.StringToTimestamp(r.HTTPRequest.Header.Get("Date"), convert.RFC822),
+ 		r.Operation.RequestMethod,
+diff --git a/request/signer/qingstor.go b/request/signer/qingstor.go
+index 65b0b54..354c3e3 100644
+--- a/request/signer/qingstor.go
++++ b/request/signer/qingstor.go
+@@ -85,7 +85,7 @@ func (qss *QingStorSigner) BuildSignature(request *http.Request) (string, error)
+ 	signature := strings.TrimSpace(base64.StdEncoding.EncodeToString(h.Sum(nil)))
+ 	authorization := "QS " + qss.AccessKeyID + ":" + signature
+ 
+-	logger.Debugf(nil, fmt.Sprintf(
++	logger.Debugf(nil, "%s", fmt.Sprintf(
+ 		"QingStor authorization: [%d] %s",
+ 		convert.StringToTimestamp(request.Header.Get("Date"), convert.RFC822),
+ 		authorization,
+@@ -111,7 +111,7 @@ func (qss *QingStorSigner) BuildQuerySignature(request *http.Request, expires in
+ 		qss.AccessKeyID, expires, signature,
+ 	)
+ 
+-	logger.Debugf(nil, fmt.Sprintf(
++	logger.Debugf(nil, "%s", fmt.Sprintf(
+ 		"QingStor query signature: [%d] %s",
+ 		convert.StringToTimestamp(request.Header.Get("Date"), convert.RFC822),
+ 		query,
+@@ -141,7 +141,7 @@ func (qss *QingStorSigner) BuildStringToSign(request *http.Request) (string, err
+ 	}
+ 	stringToSign += canonicalizedResource
+ 
+-	logger.Debugf(nil, fmt.Sprintf(
++	logger.Debugf(nil, "%s", fmt.Sprintf(
+ 		"QingStor string to sign: [%d] %s",
+ 		convert.StringToTimestamp(request.Header.Get("Date"), convert.RFC822),
+ 		stringToSign,
+@@ -167,7 +167,7 @@ func (qss *QingStorSigner) BuildQueryStringToSign(request *http.Request, expires
+ 	}
+ 	stringToSign += canonicalizedResource
+ 
+-	logger.Debugf(nil, fmt.Sprintf(
++	logger.Debugf(nil, "%s", fmt.Sprintf(
+ 		"QingStor query string to sign: [%d] %s",
+ 		convert.StringToTimestamp(request.Header.Get("Date"), convert.RFC822),
+ 		stringToSign,
+@@ -227,7 +227,7 @@ func (qss *QingStorSigner) buildCanonicalizedResource(request *http.Request) (st
+ 		path = path + "?" + joinedParts
+ 	}
+ 
+-	logger.Debugf(nil, fmt.Sprintf(
++	logger.Debugf(nil, "%s", fmt.Sprintf(
+ 		"QingStor canonicalized resource: [%d] %s",
+ 		convert.StringToTimestamp(request.Header.Get("Date"), convert.RFC822),
+ 		path,
+diff --git a/request/unpacker/base.go b/request/unpacker/base.go
+index 949570c..f1386f9 100644
+--- a/request/unpacker/base.go
++++ b/request/unpacker/base.go
+@@ -70,7 +70,7 @@ func (b *BaseUnpacker) exposeStatusCode() error {
+ 	if value.IsValid() {
+ 		switch value.Interface().(type) {
+ 		case *int:
+-			logger.Infof(nil, fmt.Sprintf(
++			logger.Infof(nil, "%s", fmt.Sprintf(
+ 				"QingStor response status code: [%d] %d",
+ 				convert.StringToTimestamp(b.httpResponse.Header.Get("Date"), convert.RFC822),
+ 				b.httpResponse.StatusCode,
+@@ -83,7 +83,7 @@ func (b *BaseUnpacker) exposeStatusCode() error {
+ }
+ 
+ func (b *BaseUnpacker) parseResponseHeaders() error {
+-	logger.Infof(nil, fmt.Sprintf(
++	logger.Infof(nil, "%s", fmt.Sprintf(
+ 		"QingStor response headers: [%d] %s",
+ 		convert.StringToTimestamp(b.httpResponse.Header.Get("Date"), convert.RFC822),
+ 		fmt.Sprint(b.httpResponse.Header),
+@@ -151,7 +151,7 @@ func (b *BaseUnpacker) parseResponseBody() error {
+ 				buffer.ReadFrom(b.httpResponse.Body)
+ 				b.httpResponse.Body.Close()
+ 
+-				logger.Infof(nil, fmt.Sprintf(
++				logger.Infof(nil, "%s", fmt.Sprintf(
+ 					"QingStor response body string: [%d] %s",
+ 					convert.StringToTimestamp(b.httpResponse.Header.Get("Date"), convert.RFC822),
+ 					string(buffer.Bytes()),
+@@ -190,7 +190,7 @@ func (b *BaseUnpacker) parseResponseElements() error {
+ 		return nil
+ 	}
+ 
+-	logger.Infof(nil, fmt.Sprintf(
++	logger.Infof(nil, "%s", fmt.Sprintf(
+ 		"QingStor response body string: [%d] %s",
+ 		convert.StringToTimestamp(b.httpResponse.Header.Get("Date"), convert.RFC822),
+ 		string(buffer.Bytes()),
+-- 
+2.52.0
+

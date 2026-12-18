@@ -1,0 +1,121 @@
+From faa1d8c18190ca2fae49dacaded3e47881408325 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:29:20 +0800
+Subject: [PATCH] Handle preserved JSON numbers in FFprobe stream metadata.
+
+FFprobe now decodes numeric fields as json.Number. Parse stream indices
+without a float64 assertion and propagate malformed metadata errors.
+Only apply the audio resampling filter when re-encoding, because FFmpeg
+rejects filters combined with stream copy.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ transcode/stream_args_test.go | 22 +++++++++++++++++++
+ transcode/transcode.go        | 41 ++++++++++++++++-------------------
+ 2 files changed, 41 insertions(+), 22 deletions(-)
+ create mode 100644 transcode/stream_args_test.go
+
+diff --git a/transcode/stream_args_test.go b/transcode/stream_args_test.go
+new file mode 100644
+index 0000000..c8d7bad
+--- /dev/null
++++ b/transcode/stream_args_test.go
+@@ -0,0 +1,22 @@
++package transcode
++
++import (
++	"encoding/json"
++	"reflect"
++	"testing"
++)
++
++func TestStreamIndexRepresentations(t *testing.T) {
++	want := []string{"-target", "pal-dvd", "-map", "0:2"}
++	for _, index := range []interface{}{json.Number("2"), float64(2), int64(2)} {
++		got, err := streamArgs(map[string]interface{}{"codec_type": "video", "index": index})
++		if err != nil || !reflect.DeepEqual(got, want) {
++			t.Fatalf("index %T(%v): got %v, %v; want %v", index, index, got, err, want)
++		}
++	}
++	for _, index := range []interface{}{nil, json.Number("1.5"), -1, "invalid"} {
++		if _, err := streamArgs(map[string]interface{}{"codec_type": "video", "index": index}); err == nil {
++			t.Fatalf("accepted invalid index %v", index)
++		}
++	}
++}
+diff --git a/transcode/transcode.go b/transcode/transcode.go
+index c022304..b8806ab 100644
+--- a/transcode/transcode.go
++++ b/transcode/transcode.go
+@@ -41,34 +41,28 @@ func transcodePipe(args []string, stderr io.Writer) (r io.ReadCloser, err error)
+ 
+ // Return a series of ffmpeg arguments that pick specific codecs for specific
+ // streams. This requires use of the -map flag.
+-func streamArgs(s map[string]interface{}) (ret []string) {
+-	defer func() {
+-		if len(ret) != 0 {
+-			ret = append(ret, []string{
+-				"-map", "0:" + strconv.Itoa(int(s["index"].(float64))),
+-			}...)
+-		}
+-	}()
++func streamArgs(s map[string]interface{}) (ret []string, err error) {
+ 	switch s["codec_type"] {
+ 	case "video":
+-		/*
+-			if s["codec_name"] == "h264" {
+-				if i, _ := strconv.ParseInt(s["is_avc"], 0, 0); i != 0 {
+-					return []string{"-vcodec", "copy", "-sameq", "-vbsf", "h264_mp4toannexb"}
+-				}
+-			}
+-		*/
+-		return []string{"-target", "pal-dvd"}
++		ret = []string{"-target", "pal-dvd"}
+ 	case "audio":
+ 		if s["codec_name"] == "dca" {
+-			return []string{"-acodec", "ac3", "-ab", "224k", "-ac", "2"}
++			ret = []string{"-acodec", "ac3", "-ab", "224k", "-ac", "2", "-af", "aresample=async=1"}
+ 		} else {
+-			return []string{"-acodec", "copy"}
++			ret = []string{"-acodec", "copy"}
+ 		}
+ 	case "subtitle":
+-		return []string{"-scodec", "copy"}
++		ret = []string{"-scodec", "copy"}
++	default:
++		return nil, nil
+ 	}
+-	return
++
++	// ffprobe preserves JSON numbers; accept the older decoded float64 form too.
++	index, err := strconv.ParseUint(fmt.Sprint(s["index"]), 10, 64)
++	if err != nil {
++		return nil, fmt.Errorf("invalid stream index %v: %w", s["index"], err)
++	}
++	return append(ret, "-map", "0:"+strconv.FormatUint(index, 10)), nil
+ }
+ 
+ // Streams the desired file in the MPEG_PS_PAL DLNA profile.
+@@ -85,14 +79,17 @@ func Transcode(path string, start, length time.Duration, stderr io.Writer) (r io
+ 	}
+ 	args = append(args, []string{
+ 		"-i", path,
+-		"-af", "aresample=async=1",
+ 	}...)
+ 	info, err := ffprobe.Run(path)
+ 	if err != nil {
+ 		return
+ 	}
+ 	for _, s := range info.Streams {
+-		args = append(args, streamArgs(s)...)
++		streamOptions, streamErr := streamArgs(s)
++		if streamErr != nil {
++			return nil, streamErr
++		}
++		args = append(args, streamOptions...)
+ 	}
+ 	args = append(args, []string{"-f", "mpegts", "pipe:"}...)
+ 	return transcodePipe(args, stderr)
+-- 
+2.52.0
+
