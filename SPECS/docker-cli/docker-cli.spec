@@ -24,6 +24,9 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go-md2man
 BuildRequires:  git
+BuildRequires:  go(github.com/docker/docker-credential-helpers)
+BuildRequires:  go(github.com/sirupsen/logrus)
+BuildRequires:  go(gotest.tools/v3)
 
 Provides:       docker = %{version}-%{release}
 Requires:       moby
@@ -32,6 +35,19 @@ Requires:       moby
 The Docker CLI is the command-line client for the Docker daemon. It provides
 the docker command used to build, run and manage containers, images, networks
 and volumes.
+
+%package     -n go-github-docker-cli
+Summary:        Docker CLI configuration and credential store packages (source)
+BuildArch:      noarch
+Provides:       go(%{go_import_path}) = %{version}
+
+Requires:       go(github.com/docker/docker-credential-helpers)
+Requires:       go(github.com/sirupsen/logrus)
+
+%description -n go-github-docker-cli
+This package provides the github.com/docker/cli/cli/config Go packages from
+the Docker CLI source tree for reading Docker client configuration and
+credential stores.
 
 %build
 # docker/cli has no root main package for %build from the golang buildsystem.
@@ -58,6 +74,8 @@ install -p -m 0644 man/man5/*.5 %{buildroot}%{_mandir}/man5/
 install -D -m 0644 build/completion/bash/docker %{buildroot}%{bash_completions_dir}/docker
 install -D -m 0644 build/completion/zsh/_docker %{buildroot}%{zsh_completions_dir}/_docker
 install -D -m 0644 build/completion/fish/docker.fish %{buildroot}%{fish_completions_dir}/docker.fish
+install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/cli
+cp -a cli/config %{buildroot}%{go_sys_gopath}/%{go_import_path}/cli/config
 
 %check
 %{go_common}
@@ -68,6 +86,12 @@ export TZ=UTC
 pkgs=$(%{__go} list ./... 2>/dev/null | grep -vE '/e2e(/|$)|/cmd/docker-trust(/|$)')
 %{__go} test %{go_test_flags_default} -vet=off -short \
     -skip 'TestRunBuildFromGitHubSpecialCase|TestConnectAndWait' $pkgs
+# Verify that the installed go-github-docker-cli source subpackage compiles and passes tests against distro packages.
+rm -rf %{_builddir}/gocheck
+install -d %{_builddir}/gocheck/src/%{go_import_path}/cli
+cp -a %{buildroot}%{go_sys_gopath}/%{go_import_path}/cli/config %{_builddir}/gocheck/src/%{go_import_path}/cli/config
+GO111MODULE=off GOPATH=%{_builddir}/gocheck:%{_datadir}/gocode \
+    %{__go} test %{go_test_flags_default} -vet=off %{go_import_path}/cli/config/...
 
 %files
 %doc README.md
@@ -79,6 +103,11 @@ pkgs=$(%{__go} list ./... 2>/dev/null | grep -vE '/e2e(/|$)|/cmd/docker-trust(/|
 %{bash_completions_dir}/docker
 %{zsh_completions_dir}/_docker
 %{fish_completions_dir}/docker.fish
+
+%files -n go-github-docker-cli
+%doc README.md
+%license LICENSE NOTICE
+%{go_sys_gopath}/%{go_import_path}
 
 %changelog
 %autochangelog
