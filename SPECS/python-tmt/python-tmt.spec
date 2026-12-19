@@ -40,6 +40,7 @@ BuildRequires:  python3dist(urllib3)
 BuildRequires:  git-core
 BuildRequires:  rsync
 
+Requires:       beakerlib
 Requires:       git-core
 Requires:       libvirt-daemon-driver-qemu
 Requires:       mock
