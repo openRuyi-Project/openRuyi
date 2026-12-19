@@ -8,12 +8,12 @@
 %global srcname tmt
 
 Name:           python-%{srcname}
-Version:        1.80.0
+Version:        1.82.0
 Release:        %autorelease
 Summary:        Test Management Tool
 License:        MIT
 URL:            https://github.com/teemtee/tmt
-#!RemoteAsset:  sha256:92decab8ae98c740b37b04cce13234dd4938b0692ee492ff6c22bf7137b96f59
+#!RemoteAsset:  sha256:57b8b07c703f1fabe3d56dae4eb43e1d32a7489e7f1cf0046277c572671d62c5
 Source0:        https://files.pythonhosted.org/packages/source/t/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
