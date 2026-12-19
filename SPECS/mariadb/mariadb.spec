@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 # Mroonga and RocksDB are available only for x86_64 architecture
 # see https://mariadb.com/kb/en/mariadb/about-mroonga/ and
 # https://mariadb.com/kb/en/library/myrocks-supported-platforms/
@@ -28,7 +30,7 @@ Summary:        Server part of MariaDB
 License:        GPL-2.0-only
 URL:            https://www.mariadb.org
 VCS:            git:https://github.com/MariaDB/server.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:b126581a8ca89376d2a3ce63fee97c114c3e15315345e769b9d00c51e1b7d619
 Source:         https://archive.mariadb.org/%{name}-%{version}/source/%{name}-%{version}.tar.gz
 Source1:        mysql-user.sysusers
 Source2:        my.ini
@@ -80,13 +82,17 @@ BuildOption(conf):  -DCMAKE_EXE_LINKER_FLAGS="-Wl,--as-needed -Wl,-z,relro,-z,no
 BuildOption(conf):  -DCMAKE_MODULE_LINKER_FLAGS="-Wl,--as-needed -Wl,-z,relro,-z,now -Wl,-Bsymbolic -Wl,-Bsymbolic-functions"
 BuildOption(conf):  -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--as-needed -Wl,-z,relro,-z,now -Wl,-Bsymbolic -Wl,-Bsymbolic-functions"
 BuildOption(conf):  -Wno-dev
+%if %{with tests}
+BuildOption(conf):  -DINSTALL_MYSQLTESTDIR=share/%{name}-test
+%else
+BuildOption(conf):  -DINSTALL_MYSQLTESTDIR=
+%endif
 BuildOption(check):  -E test-connect
 
 # needed for bison SQL parser and wsrep API
 BuildRequires:  bison
 BuildRequires:  cmake
 BuildRequires:  dos2unix
-BuildRequires:  fdupes
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig(fmt)
 # GSSAPI
@@ -111,6 +117,9 @@ BuildRequires:  pkgconfig
 BuildRequires:  procps
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(lzo2)
+%if %{with tests}
+BuildRequires:  fdupes
+%endif
 
 # Required by rcmysql
 Requires:       %{name}-client
@@ -172,6 +181,7 @@ This package contains benchmark scripts and data for MariaDB.
 To run these database benchmarks, start the script "run-all-tests" in
 the directory %{_datadir}/sql-bench after starting MariaDB.
 
+%if %{with tests}
 %package        test
 Summary:        Testsuite for MariaDB
 Requires:       %{name} = %{version}-%{release}
@@ -200,6 +210,7 @@ Requires:       perl(Time::HiRes)
 
 %description    test
 This package contains the test scripts and data for MariaDB.
+%endif
 
 %package        tools
 Summary:        MariaDB tools
@@ -226,7 +237,9 @@ rm -f man/comp_err.1        # built-time utility
 rm -f sql/sql_builtin.cc
 
 # Broken test that needs sources
+%if %{with tests}
 rm -f %{name}-test/t/file_contents.test %{name}-test/r/file_contents.result
+%endif
 
 # Specify perl path on shebangs
 for i in `grep -Rl '^#!%{_bindir}/env perl$' .`; do
@@ -359,8 +372,27 @@ fi
 # mariadb-bench.files
 filelist mysqlslap mariadb-slap >mariadb-bench.files
 
+%if %{with tests}
 # mariadb-test.files
 filelist mysql_client_test mariadb-client-test mysql_client_test_embedded mariadb-client-test-embedded mysql_waitpid mariadb-waitpid mysqltest mariadb-test mysqltest_embedded mariadb-test-embedded >mariadb-test.files
+%else
+# Upstream installs test clients independently of INSTALL_MYSQLTESTDIR.
+while IFS= read -r test_path; do
+    case "$test_path" in
+        /*) rm -rf "%{buildroot}$test_path" ;;
+    esac
+done < <(filelist mysql_client_test mariadb-client-test mysql_client_test_embedded mariadb-client-test-embedded mysql_waitpid mariadb-waitpid mysqltest mariadb-test mysqltest_embedded mariadb-test-embedded)
+rm -f %{buildroot}%{_bindir}/test-connect-t \
+      %{buildroot}%{_mandir}/man1/my_safe_process.1* \
+      %{buildroot}%{_mandir}/man1/mysql-test-run.pl.1* \
+      %{buildroot}%{_mandir}/man1/mysql-stress-test.pl.1*
+# The PAM test files bypass the empty INSTALL_MYSQLTESTDIR setting.
+rm -f %{buildroot}/suite/plugins/pam/pam_mariadb_mtr.so \
+      %{buildroot}/suite/plugins/pam/mariadb_mtr
+rmdir %{buildroot}/suite/plugins/pam \
+       %{buildroot}/suite/plugins \
+       %{buildroot}/suite 2>/dev/null || :
+%endif
 
 # mariadb-tools.files
 filelist msql2mysql mysql_plugin mariadb-plugin mysql_convert_table_format mariadb-convert-table-format mysql_find_rows mariadb-find-rows mysql_setpermission mariadb-setpermission mysql_tzinfo_to_sql mariadb-tzinfo-to-sql mysqlaccess mariadb-access mysqlhotcopy mariadb-hotcopy perror replace mysql_embedded mariadb-embedded aria_s3_copy mariadb-conv >mariadb-tools.files
@@ -410,6 +442,7 @@ sed -e 's:mysql.sock-%I:mysql.%I.sock:' -i %{buildroot}%{_unitdir}/mariadb@.sock
 # Tmpfiles config for /run/mysql socket directory and temp file exclusion
 install -m0644 -D %{SOURCE7} %{buildroot}%{_tmpfilesdir}/mariadb.conf
 
+%if %{with tests}
 # Testsuite
 install -d -m 755 '%{buildroot}'%{_datadir}/%{name}-test/
 mkdir '%{buildroot}'%{_datadir}/%{name}-test%{_localstatedir}
@@ -423,6 +456,7 @@ fi
 # Final fixes
 find '%{buildroot}'%{_datadir}/%{name}-test -name '*.orig' -delete
 %fdupes -s '%{buildroot}'%{_datadir}/%{name}-test
+%endif
 for i in `grep -Rl '\r' '%{buildroot}'%{_datadir}/sql-bench`; do
     dos2unix "$i"
 done
@@ -532,6 +566,7 @@ chmod 4755 %{_libdir}/mysql/plugin/auth_pam_tool_dir/auth_pam_tool 2>/dev/null |
 %{_datadir}/sql-bench
 %{_datadir}/%{name}/mini-benchmark
 
+%if %{with tests}
 %files test -f mariadb-test.files
 %{_bindir}/test-connect-t
 %{_mandir}/man1/my_safe_process.1%{?ext_man}
@@ -541,8 +576,9 @@ chmod 4755 %{_libdir}/mysql/plugin/auth_pam_tool_dir/auth_pam_tool 2>/dev/null |
 %dir %attr(755, mysql, mysql) %{_datadir}/%{name}-test
 %attr(-, mysql, mysql) %{_datadir}/%{name}-test/[^v]*
 %dir %attr(755, mysql, mysql) %{_datadir}/%{name}-test%{_localstatedir}
+%endif
 
 %files tools -f mariadb-tools.files
 
 %changelog
-%{?autochangelog}
+%autochangelog
