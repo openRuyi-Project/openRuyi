@@ -42,6 +42,7 @@ BuildRequires:  rsync
 
 Requires:       beakerlib
 Requires:       git-core
+Requires:       libvirt-daemon
 Requires:       libvirt-daemon-driver-qemu
 Requires:       mock
 Requires:       openssh-clients
