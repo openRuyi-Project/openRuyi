@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname torchvision
-%global llvm_maj_ver 22
+%global rocm_version 7.14.1
 %global torch_min_version 2.15.0
 
 %global flavor @BUILD_FLAVOR@%{nil}
@@ -63,8 +63,7 @@ BuildRequires:  python3dist(wheel)
 BuildRequires:  python3dist(pytest)
 %endif
 %if %{with rocm}
-BuildRequires:  clang(major) = %{llvm_maj_ver}
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hipblas)
 BuildRequires:  cmake(hipblaslt)
 BuildRequires:  cmake(hipsolver)
@@ -72,13 +71,9 @@ BuildRequires:  cmake(hipsparse)
 BuildRequires:  cmake(rocm-core)
 BuildRequires:  cmake(rocprim)
 BuildRequires:  cmake(rocthrust)
-BuildRequires:  compiler-rt(major) = %{llvm_maj_ver}
-BuildRequires:  hipcc
-BuildRequires:  lld(major) = %{llvm_maj_ver}
-BuildRequires:  llvm(major) = %{llvm_maj_ver}
+BuildRequires:  hipcc >= %{rocm_version}
 BuildRequires:  python-torch-rocm-devel >= %{torch_min_version}
-BuildRequires:  rocm-device-libs
-BuildRequires:  rocm-llvm-macros
+BuildRequires:  rocm-llvm-macros >= %{rocm_version}
 %else
 BuildRequires:  gcc-c++
 BuildRequires:  python-torch-devel >= %{torch_min_version}
