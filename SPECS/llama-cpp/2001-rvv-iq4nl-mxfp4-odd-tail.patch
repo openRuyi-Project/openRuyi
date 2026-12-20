@@ -1,0 +1,199 @@
+From 3e9b7952b9c92ae16024de22d9f79f7302473fd0 Mon Sep 17 00:00:00 2001
+From: inuEbisu <inuebisu@outlook.com>
+Date: Mon, 12 Oct 2026 16:55:24 +0800
+Subject: [PATCH] ggml-cpu: fix RVV IQ4_NL and MXFP4 odd-block dot products
+
+Upstream: https://github.com/ggml-org/llama.cpp/pull/30643 (pending)
+---
+ ggml/src/ggml-cpu/arch/riscv/quants.c | 54 +++++++++++++++++++++++++++
+ tests/test-backend-ops.cpp            | 12 ++++++
+ tests/test-quantize-fns.cpp           | 37 ++++++++++++++++++
+ 3 files changed, 103 insertions(+)
+
+diff --git a/ggml/src/ggml-cpu/arch/riscv/quants.c b/ggml/src/ggml-cpu/arch/riscv/quants.c
+index 76cc138..4311087 100644
+--- a/ggml/src/ggml-cpu/arch/riscv/quants.c
++++ b/ggml/src/ggml-cpu/arch/riscv/quants.c
+@@ -5522,8 +5522,21 @@ static NOINLINE void ggml_vec_dot_iq4_nl_q8_0_vl128(int n, float * GGML_RESTRICT
+         sumf += ((GGML_CPU_FP16_TO_FP32(x[ib + 0].d) * GGML_CPU_FP16_TO_FP32(y[ib + 0].d) * acc1));
+         sumf += ((GGML_CPU_FP16_TO_FP32(x[ib + 1].d) * GGML_CPU_FP16_TO_FP32(y[ib + 1].d) * acc2));
+     }
+
++    if (ib < nb) {
++        vuint8m1_t iq4_packed = __riscv_vle8_v_u8m1(x[ib].qs, 16);
++        vint8m2_t q8b = __riscv_vle8_v_i8m2(y[ib].qs, 32);
++        vuint8m2_t iq4bits = __riscv_vcreate_v_u8m1_u8m2(
++            __riscv_vand_vx_u8m1(iq4_packed, 0xf, 16),
++            __riscv_vsrl_vx_u8m1(iq4_packed, 4, 16)
++        );
++        vint8m2_t iq4b = __riscv_vrgather_vv_i8m2(values, iq4bits, 32);
++        vint16m4_t sum = __riscv_vwmul_vv_i16m4(q8b, iq4b, 32);
++        __riscv_vse32_v_i32m1(&acc1, __riscv_vwredsum_vs_i16m4_i32m1(sum, __riscv_vmv_v_x_i32m1(0, 1), 32), 1);
++        sumf += GGML_CPU_FP16_TO_FP32(x[ib].d) * GGML_CPU_FP16_TO_FP32(y[ib].d) * acc1;
++    }
++
+     *s = sumf;
+ }
+
+ static NOINLINE void ggml_vec_dot_iq4_nl_q8_0_vl256(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
+@@ -5579,8 +5592,22 @@ static NOINLINE void ggml_vec_dot_iq4_nl_q8_0_vl256(int n, float * GGML_RESTRICT
+         sumf += ((GGML_CPU_FP16_TO_FP32(x[ib + 0].d) * GGML_CPU_FP16_TO_FP32(y[ib + 0].d) * acc1));
+         sumf += ((GGML_CPU_FP16_TO_FP32(x[ib + 1].d) * GGML_CPU_FP16_TO_FP32(y[ib + 1].d) * acc2));
+     }
+
++    if (ib < nb) {
++        vuint8mf2_t iq4_packed = __riscv_vle8_v_u8mf2(x[ib].qs, 16);
++        vint8mf2_t q8b_lo = __riscv_vle8_v_i8mf2(y[ib].qs, 16);
++        vint8mf2_t q8b_hi = __riscv_vle8_v_i8mf2(y[ib].qs + 16, 16);
++        vuint8mf2_t iq4bits_lo = __riscv_vand_vx_u8mf2(iq4_packed, 0xf, 16);
++        vuint8mf2_t iq4bits_hi = __riscv_vsrl_vx_u8mf2(iq4_packed, 4, 16);
++        vint8mf2_t iq4b_lo = __riscv_vrgather_vv_i8mf2(values, iq4bits_lo, 16);
++        vint8mf2_t iq4b_hi = __riscv_vrgather_vv_i8mf2(values, iq4bits_hi, 16);
++        vint16m1_t sum = __riscv_vwmul_vv_i16m1(q8b_lo, iq4b_lo, 16);
++        sum = __riscv_vwmacc_vv_i16m1(sum, q8b_hi, iq4b_hi, 16);
++        __riscv_vse32_v_i32m1(&acc1, __riscv_vwredsum_vs_i16m1_i32m1(sum, __riscv_vmv_v_x_i32m1(0, 1), 16), 1);
++        sumf += GGML_CPU_FP16_TO_FP32(x[ib].d) * GGML_CPU_FP16_TO_FP32(y[ib].d) * acc1;
++    }
++
+     *s = sumf;
+ }
+ #endif
+
+@@ -6513,8 +6540,21 @@ static NOINLINE void ggml_vec_dot_mxfp4_q8_0_vl128(int n, float * GGML_RESTRICT
+         sumf += ((GGML_E8M0_TO_FP32_HALF(x[ib + 0].e) * GGML_CPU_FP16_TO_FP32(y[ib + 0].d) * acc1));
+         sumf += ((GGML_E8M0_TO_FP32_HALF(x[ib + 1].e) * GGML_CPU_FP16_TO_FP32(y[ib + 1].d) * acc2));
+     }
+
++    if (ib < nb) {
++        vuint8m1_t mx_packed = __riscv_vle8_v_u8m1(x[ib].qs, 16);
++        vint8m2_t q8b = __riscv_vle8_v_i8m2(y[ib].qs, 32);
++        vuint8m2_t mxbits = __riscv_vcreate_v_u8m1_u8m2(
++            __riscv_vand_vx_u8m1(mx_packed, 0xf, 16),
++            __riscv_vsrl_vx_u8m1(mx_packed, 4, 16)
++        );
++        vint8m2_t mxb = __riscv_vrgather_vv_i8m2(values, mxbits, 32);
++        vint16m4_t sum = __riscv_vwmul_vv_i16m4(q8b, mxb, 32);
++        __riscv_vse32_v_i32m1(&acc1, __riscv_vwredsum_vs_i16m4_i32m1(sum, __riscv_vmv_v_x_i32m1(0, 1), 32), 1);
++        sumf += GGML_E8M0_TO_FP32_HALF(x[ib].e) * GGML_CPU_FP16_TO_FP32(y[ib].d) * acc1;
++    }
++
+     *s = sumf;
+ }
+
+ static NOINLINE void ggml_vec_dot_mxfp4_q8_0_vl256(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
+@@ -6570,8 +6610,22 @@ static NOINLINE void ggml_vec_dot_mxfp4_q8_0_vl256(int n, float * GGML_RESTRICT
+         sumf += ((GGML_E8M0_TO_FP32_HALF(x[ib + 0].e) * GGML_CPU_FP16_TO_FP32(y[ib + 0].d) * acc1));
+         sumf += ((GGML_E8M0_TO_FP32_HALF(x[ib + 1].e) * GGML_CPU_FP16_TO_FP32(y[ib + 1].d) * acc2));
+     }
+
++    if (ib < nb) {
++        vuint8mf2_t mx_packed = __riscv_vle8_v_u8mf2(x[ib].qs, 16);
++        vint8mf2_t q8b_lo = __riscv_vle8_v_i8mf2(y[ib].qs, 16);
++        vint8mf2_t q8b_hi = __riscv_vle8_v_i8mf2(y[ib].qs + 16, 16);
++        vuint8mf2_t mxbits_lo = __riscv_vand_vx_u8mf2(mx_packed, 0xf, 16);
++        vuint8mf2_t mxbits_hi = __riscv_vsrl_vx_u8mf2(mx_packed, 4, 16);
++        vint8mf2_t mxb_lo = __riscv_vrgather_vv_i8mf2(values, mxbits_lo, 16);
++        vint8mf2_t mxb_hi = __riscv_vrgather_vv_i8mf2(values, mxbits_hi, 16);
++        vint16m1_t sum = __riscv_vwmul_vv_i16m1(q8b_lo, mxb_lo, 16);
++        sum = __riscv_vwmacc_vv_i16m1(sum, q8b_hi, mxb_hi, 16);
++        __riscv_vse32_v_i32m1(&acc1, __riscv_vwredsum_vs_i16m1_i32m1(sum, __riscv_vmv_v_x_i32m1(0, 1), 16), 1);
++        sumf += GGML_E8M0_TO_FP32_HALF(x[ib].e) * GGML_CPU_FP16_TO_FP32(y[ib].d) * acc1;
++    }
++
+     *s = sumf;
+ }
+ #endif
+
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index 1485573..d61d36a 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -15405,8 +15405,14 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+             test_cases.emplace_back(new test_mul_mat(type_a, type_b, 16, 1, 256, {1,  1}, {1, 1}));
+         }
+     }
+
++    for (ggml_type type_a : {GGML_TYPE_IQ4_NL, GGML_TYPE_MXFP4}) {
++        for (int k : {64, 96, 128, 160}) {
++            test_cases.emplace_back(new test_mul_mat(type_a, GGML_TYPE_F32, 16, 1, k, {1, 1}, {1, 1}));
++        }
++    }
++
+     // Test IQP panel path for all grid IQ types
+     for (ggml_type type_a : {GGML_TYPE_IQ2_XXS, GGML_TYPE_IQ2_XS, GGML_TYPE_IQ2_S, GGML_TYPE_IQ3_XXS,
+                              GGML_TYPE_IQ3_S, GGML_TYPE_IQ1_S, GGML_TYPE_IQ1_M, GGML_TYPE_IQ4_XS}) {
+         test_cases.emplace_back(new test_mul_mat(type_a, GGML_TYPE_F32, 16, 10, 256, {1, 1}, {1, 1}));
+@@ -16522,8 +16528,14 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+     test_cases.emplace_back(new test_flash_attn_ext(65, 67, 4, {1, 1}, 113, 75, true, true, 8.0f, 0, GGML_PREC_F32, GGML_TYPE_F16, GGML_TYPE_F16, {0, 1, 2, 3}, true, false, 0, 3));
+     test_cases.emplace_back(new test_flash_attn_ext(65, 67, 4, {1, 1}, 17, 75, false, false, 0, 1.0f, GGML_PREC_F32, GGML_TYPE_F16, GGML_TYPE_F16, {0, 1, 2, 3}, true, false, 0, 3));
+     test_cases.emplace_back(new test_flash_attn_ext(65, 67, 4, {1, 1}, 113, 75, false, false, 0, 1.0f, GGML_PREC_F32, GGML_TYPE_F16, GGML_TYPE_F16, {0, 1, 2, 3}, true, false, 0, 3));
+
++    for (int hs : {96, 128}) {
++        for (int nb : {1, 3}) {
++            test_cases.emplace_back(new test_flash_attn_ext(hs, hs, 4, {1, 1}, 128, nb, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_IQ4_NL, GGML_TYPE_F16));
++        }
++    }
++
+     // mixed quant and Q1_0 test cases
+     test_cases.emplace_back(new test_flash_attn_ext(64, 64, 4, {1, 1}, 128, 2, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q8_0, GGML_TYPE_Q4_0));
+     test_cases.emplace_back(new test_flash_attn_ext(64, 64, 4, {1, 1}, 128, 2, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q4_0, GGML_TYPE_F16));
+     test_cases.emplace_back(new test_flash_attn_ext(72, 72, 4, {1, 1}, 96, 2, true, false, 0, 0, GGML_PREC_F32, GGML_TYPE_Q4_0, GGML_TYPE_Q8_0));
+diff --git a/tests/test-quantize-fns.cpp b/tests/test-quantize-fns.cpp
+index 646e411..6696a45 100644
+--- a/tests/test-quantize-fns.cpp
++++ b/tests/test-quantize-fns.cpp
+@@ -488,8 +488,44 @@ static int test_ptq1_0_roundtrip(bool verbose) {
+     }
+     return failed || byte_failures != 0;
+ }
+
++static int test_vec_dot_q_blocks(bool verbose) {
++    int num_failed = 0;
++    for (ggml_type type : {GGML_TYPE_IQ4_NL, GGML_TYPE_MXFP4}) {
++        const auto * qfns = ggml_get_type_traits(type);
++        const auto * qfns_cpu = ggml_get_type_traits_cpu(type);
++        const auto * vdot = ggml_get_type_traits_cpu(qfns_cpu->vec_dot_type);
++        const auto * vdot_traits = ggml_get_type_traits(qfns_cpu->vec_dot_type);
++        ggml_quantize_init(type);
++
++        for (int blocks = 1; blocks <= 9; ++blocks) {
++            const int n = blocks * ggml_blck_size(type);
++            std::vector<float> a(n), b(n), da(n), db(n);
++            std::vector<uint8_t> qa(ggml_row_size(type, n));
++            std::vector<uint8_t> qb(ggml_row_size(qfns_cpu->vec_dot_type, n));
++            generate_data(0.0f, n, a.data());
++            generate_data(1.0f, n, b.data());
++            qfns_cpu->from_float(a.data(), qa.data(), n);
++            vdot->from_float(b.data(), qb.data(), n);
++            qfns->to_float(qa.data(), da.data(), n);
++            vdot_traits->to_float(qb.data(), db.data(), n);
++
++            float result = INFINITY;
++            qfns_cpu->vec_dot(n, &result, 0, qa.data(), 0, qb.data(), 0, 1);
++            const float ref = dot_product(da.data(), db.data(), n);
++            const float error = fabsf(result - ref) / n;
++            const bool failed = !(error < MAX_QUANTIZATION_REFERENCE_ERROR);
++            num_failed += failed;
++            if (failed || verbose) {
++                printf("%5s vec_dot blocks=%d: %s (ref=%f got=%f err=%f)\n",
++                       ggml_type_name(type), blocks, RESULT_STR[failed], ref, result, error);
++            }
++        }
++    }
++    return num_failed;
++}
++
+ int main(int argc, char * argv[]) {
+     bool verbose = false;
+
+     std::string arg;
+@@ -510,8 +546,9 @@ int main(int argc, char * argv[]) {
+
+     num_failed += test_vec_dot_f32(verbose);
+     num_failed += test_f8_e4m3(verbose);
+     num_failed += test_vec_dot_q(verbose);
++    num_failed += test_vec_dot_q_blocks(verbose);
+     num_failed += test_quantize_imatrix_degenerate(verbose);
+     num_failed += test_ptq1_0_roundtrip(verbose);
+
+     if (num_failed || verbose) {
