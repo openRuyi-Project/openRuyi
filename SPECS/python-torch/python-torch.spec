@@ -13,6 +13,7 @@
 %global toolchain clang
 
 %global miniz_version 3.0.2
+%global rocm_version 7.14.1
 
 %bcond test 1
 
@@ -148,11 +149,12 @@ BuildRequires:  pkgconfig(flatbuffers)
 %if %{with rocm}
 BuildRequires:  cmake(amd_comgr)
 BuildRequires:  cmake(amd_smi)
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hipblas)
 BuildRequires:  cmake(hipblaslt)
 BuildRequires:  cmake(hipcub)
 BuildRequires:  cmake(hipfft)
+BuildRequires:  cmake(hipfile)
 BuildRequires:  cmake(hiprand)
 BuildRequires:  cmake(hiprtc)
 BuildRequires:  cmake(hipsparse)
@@ -170,10 +172,17 @@ BuildRequires:  cmake(rocsolver)
 BuildRequires:  cmake(rocthrust)
 BuildRequires:  pkgconfig(magma)
 BuildRequires:  rocm-cmake
-BuildRequires:  rocm-llvm-macros
+BuildRequires:  rocm-llvm-macros >= %{rocm_version}
 BuildRequires:  roctracer-devel
 %endif
 
+# torch.compile uses Python headers and a C++ compiler (g++ by default).
+Requires:       gcc-c++
+Requires:       pkgconfig(python3)
+%ifarch x86_64
+# TorchInductor needs sleef.h to enable AVX vectorization.
+Requires:       pkgconfig(sleef)
+%endif
 Requires:       libomp
 Requires:       python3dist(dill)
 Requires:       python3dist(pyyaml)
@@ -197,10 +206,26 @@ Conflicts:      python-%{srcname}-rocm
 Summary:        Development files for %{name}
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       cmake(concurrentqueue)
+Requires:       cmake(fmt)
+Requires:       cmake(protobuf)
+%if %{with rocm}
+Requires:       cmake(amd_smi)
+Requires:       cmake(hipblas)
+Requires:       cmake(hipblaslt)
+Requires:       cmake(hipcub)
+Requires:       cmake(hipfft)
+Requires:       cmake(hipfile)
+Requires:       cmake(hiprand)
+Requires:       cmake(hipsparselt)
+Requires:       cmake(hipsolver)
+Requires:       cmake(miopen)
+Requires:       cmake(rccl)
+Requires:       cmake(rocthrust)
+%endif
 
 %description devel
-Headers and CMake metadata for building C++ and HIP extensions against the
-matching %{name} runtime.
+CMake metadata for building C++ and HIP extensions against the matching
+%{name} runtime.
 
 %if %{with test}
 %package test
@@ -245,6 +270,8 @@ validation of %{name}. This is not the complete upstream Python test suite.
 2010-gate-rvv-kernel-on-vector-target.patch
 # Drop license-files entries for unbundled third_party dirs removed in %prep
 2011-prune-unbundled-license-files.patch
+# Set INSTALL_RPATH so test_shim finds the PyTorch shared libraries in ../lib.
+2012-set-test-shim-install-rpath.patch
 
 %description
 PyTorch is a Python package that provides two high-level features:
@@ -447,6 +474,9 @@ export USE_ROCM_CK_GEMM=OFF
 export USE_FBGEMM_GENAI=OFF
 
 export USE_MAGMA=ON
+# Build ProcessGroupNCCL against system RCCL.
+export USE_NCCL=ON
+export USE_SYSTEM_NCCL=ON
 export HIP_PATH=`hipconfig -p`
 export ROCM_PATH=`hipconfig -R`
 
@@ -454,10 +484,10 @@ export ROCM_PATH=`hipconfig -R`
 export HIP_CLANG_PATH=%{rocmllvm_bindir}
 export PYTORCH_ROCM_ARCH=%{rocm_gpu_list_default}
 
-# System clang cannot auto-detect rocm-device-libs bitcode;
-# set both HIP_DEVICE_LIB_PATH and HIPFLAGS so compiler detection and CMake builds can find it.
-export HIP_DEVICE_LIB_PATH="$(%{rocmllvm_bindir}/clang -print-resource-dir)/amdgcn/bitcode"
+export HIP_DEVICE_LIB_PATH="$(%{rocmllvm_bindir}/clang -print-resource-dir)/lib/amdgcn/bitcode"
 export HIPFLAGS="--rocm-device-lib-path=$HIP_DEVICE_LIB_PATH"
+# Let CMake identify the HIP compiler without linking the HIP runtime.
+export CMAKE_ARGS="${CMAKE_ARGS:-} -DCMAKE_HIP_COMPILER_ID_TEST_FLAGS_FIRST=-c"
 
 export CMAKE_NO_SYSTEM_FROM_IMPORTED=ON
 %endif
@@ -473,36 +503,33 @@ export PYTORCH_BLAS_USE_CBLAS_DOT=ON
 %if %{with rocm}
 export USE_ROCM=ON
 export USE_ROCM_CK=OFF
+export USE_NCCL=ON
+export USE_SYSTEM_NCCL=ON
 export HIP_PATH=`hipconfig -p`
 export ROCM_PATH=`hipconfig -R`
 
 # pytorch uses clang, not hipcc
 export HIP_CLANG_PATH=%{rocmllvm_bindir}
 export PYTORCH_ROCM_ARCH=%{rocm_gpu_list_default}
-export HIP_DEVICE_LIB_PATH="$(%{rocmllvm_bindir}/clang -print-resource-dir)/amdgcn/bitcode"
+export HIP_DEVICE_LIB_PATH="$(%{rocmllvm_bindir}/clang -print-resource-dir)/lib/amdgcn/bitcode"
 export HIPFLAGS="--rocm-device-lib-path=$HIP_DEVICE_LIB_PATH"
+export CMAKE_ARGS="${CMAKE_ARGS:-} -DCMAKE_HIP_COMPILER_ID_TEST_FLAGS_FIRST=-c"
 %endif
 
 %install -a
-%if %{with rocm}
-# Gloo is for CPU backend
-# During PyTorch ROCm building, Gloo tests link the uninstalled libc10d_hip_test.so
-rm -f %{buildroot}%{python3_sitearch}/torch/bin/ProcessGroupGlooTest \
-      %{buildroot}%{python3_sitearch}/torch/bin/ProcessGroupGlooAsyncTest
-sed -i '\#/torch/bin/ProcessGroupGlooTest$#d;\#/torch/bin/ProcessGroupGlooAsyncTest$#d' %{pyproject_files}
-%endif
-
-# Development SDK files belong to -devel, not the main package.
-sed -i '\#%{python3_sitearch}/torch/include/#d;\#%{python3_sitearch}/torch/share/cmake/#d' \
+# Exclude headers and CMake files from the generated file list.
+# The main package lists headers explicitly for torch.compile.
+# The CMake files go to -devel.
+sed -i -E '\#%{python3_sitearch}/torch/(include|share/cmake)(/|$)#d' \
     %{pyproject_files}
 
 %if %{with test}
 # Test files belong to -test, not the main package
 sed -i \
-    -e '\#%{python3_sitearch}/torch/bin/\(FileStoreTest\|HashStoreTest\|ProcessGroupGlooAsyncTest\|ProcessGroupGlooTest\|TCPStoreTest\|test_aoti_abi_check\|test_api\|test_cpp_rpc\|test_dist_autograd\|test_jit\|test_lazy\|test_shim\)$#d' \
+    -e '\#%{python3_sitearch}/torch/bin/\(FileStoreTest\|HashStoreTest\|ProcessGroupGlooAsyncTest\|ProcessGroupGlooTest\|ProcessGroupNCCLErrorsTest\|ProcessGroupNCCLTest\|TCPStoreTest\|test_aoti_abi_check\|test_api\|test_cpp_rpc\|test_dist_autograd\|test_jit\|test_lazy\|test_shim\)$#d' \
     -e '\#%{python3_sitearch}/torch/bin/\(script_module_v4\.ptl\|test_interpreter_async\.pt\)$#d' \
     -e '\#%{python3_sitearch}/torch/bin/upgrader_models#d' \
-    -e '\#%{python3_sitearch}/torch/lib/\(libaoti_custom_ops\|libbackend_with_compiler\|libjitbackend_test\|libtorchbind_test\)\.so$#d' \
+    -e '\#%{python3_sitearch}/torch/lib/\(libaoti_custom_ops\|libbackend_with_compiler\|libc10d_hip_test\|libjitbackend_test\|libtorchbind_test\)\.so$#d' \
     -e '\#%{python3_sitearch}/torch/test/#d' \
     -e '\#%{python3_sitearch}/torch/test$#d' \
     %{pyproject_files}
@@ -512,7 +539,8 @@ sed -i \
 %if %{with test}
 # Default %check only checks imports
 # Additionally run a small functional smoke against the just-built tree:
-# real matmul, autograd, a training step, and a complex dot/vdot guard
+# real matmul, autograd, a training step, a complex dot/vdot guard, and
+# on ROCm builds, checks for hipFile and the RCCL backend for ProcessGroupNCCL.
 # Fedora/Debian/Arch do not run PyTorch's own test/*.py suite at build time either;
 # A smoke is enough to catch base functionality
 PYTHONPATH="%{buildroot}%{python3_sitearch}:%{buildroot}%{python3_sitelib}" \
@@ -521,20 +549,27 @@ PYTHONDONTWRITEBYTECODE=1 \
 %endif
 
 %files -f %{pyproject_files}
-%doc README.md NOTICE
+%doc README.md
+%license LICENSE NOTICE
+%if %{without system_tensorpipe}
+%license third_party/tensorpipe/LICENSE.txt
+%endif
 %{_bindir}/torchfrtrace
 %{_bindir}/torchrun
+%{python3_sitearch}/torch/include/
 
 %files devel
-%{python3_sitearch}/torch/include/
 %{python3_sitearch}/torch/share/cmake/
 
 %if %{with test}
 %files test
 %{python3_sitearch}/torch/bin/FileStoreTest
 %{python3_sitearch}/torch/bin/HashStoreTest
-%if %{without rocm}
 %{python3_sitearch}/torch/bin/ProcessGroupGlooTest
+%if %{with rocm}
+%{python3_sitearch}/torch/bin/ProcessGroupGlooAsyncTest
+%{python3_sitearch}/torch/bin/ProcessGroupNCCLErrorsTest
+%{python3_sitearch}/torch/bin/ProcessGroupNCCLTest
 %endif
 %{python3_sitearch}/torch/bin/TCPStoreTest
 %{python3_sitearch}/torch/bin/script_module_v4.ptl
@@ -549,6 +584,9 @@ PYTHONDONTWRITEBYTECODE=1 \
 %{python3_sitearch}/torch/bin/upgrader_models/
 %{python3_sitearch}/torch/lib/libaoti_custom_ops.so
 %{python3_sitearch}/torch/lib/libbackend_with_compiler.so
+%if %{with rocm}
+%{python3_sitearch}/torch/lib/libc10d_hip_test.so
+%endif
 %{python3_sitearch}/torch/lib/libjitbackend_test.so
 %{python3_sitearch}/torch/lib/libtorchbind_test.so
 %{python3_sitearch}/torch/test/
