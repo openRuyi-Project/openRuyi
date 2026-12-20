@@ -18,6 +18,9 @@ Source0:        https://files.pythonhosted.org/packages/source/t/%{srcname}/%{sr
 BuildArch:      noarch
 BuildSystem:    pyproject
 
+# edk2-riscv-vars.fd is removed in qemu.spec, use virt_vars.fd from ovmf.spec instead.
+Patch2000:      2000-use-openruyi-uefi-firmware-for-riscv64.patch
+
 BuildOption(install):  -l %{srcname}
 
 BuildRequires:  pyproject-rpm-macros
@@ -31,6 +34,7 @@ BuildRequires:  python3dist(setuptools)
 BuildRequires:  python3dist(wheel)
 BuildRequires:  python3dist(pytest)
 
+Requires:       ovmf
 Requires:       xorriso
 
 Provides:       python3-%{srcname} = %{version}-%{release}

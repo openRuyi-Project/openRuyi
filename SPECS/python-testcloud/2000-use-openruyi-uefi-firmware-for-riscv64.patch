@@ -1,0 +1,27 @@
+From eb8a142e3390d0d93d8f311b05ccbaa5091ccc55 Mon Sep 17 00:00:00 2001
+From: jinqiang zhang <jinqiang.oerv@isrc.iscas.ac.cn>
+Date: Sun, 20 Dec 2026 06:52:29 +0000
+Subject: [PATCH] Use the openRuyi UEFI firmware paths for riscv64 guests
+
+Missing /usr/share/edk2/riscv/RISCV_VIRT_CODE.qcow2 in openRuyi.
+---
+ testcloud/domain_configuration.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/testcloud/domain_configuration.py b/testcloud/domain_configuration.py
+index dfcfa20..9dd0f2f 100644
+--- a/testcloud/domain_configuration.py
++++ b/testcloud/domain_configuration.py
+@@ -169,7 +169,8 @@ class RISCV64ArchitectureConfiguration(ArchitectureConfiguration):
+         return """
+         <os>
+             <type arch='{arch}' machine='{model}'>hvm</type>
+-            <loader readonly='yes' type='pflash'>/usr/share/edk2/riscv/RISCV_VIRT_CODE.qcow2</loader>
++            <loader readonly='yes' type='pflash'>/usr/share/ovmf/virt_code.fd</loader>
++            <nvram template='/usr/share/ovmf/virt_vars.fd'/>
+             <boot dev='hd'/>
+         </os>
+         {cpu}
+-- 
+2.56.1
+
