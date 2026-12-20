@@ -18,7 +18,7 @@
 %bcond vulkan 0
 %endif
 
-%global build_number 10964
+%global build_number 13368
 # Private libraries should not expose public ABI
 # The libllama* is CLI tools
 # The libggml-* entries are dlopen()ed backend plugins under %%{_libdir}/ggml
@@ -26,7 +26,10 @@
 %global __requires_exclude ^libllama-.*-impl\\.so
 # Exclude network/model-related, maintainer-only, and GGML_BACKEND_DL-incompatible tests
 # The dsv4 and kimi-k3 rollback tests require model files omitted from the release tarball and OBS offline builds
-%global ctest_exclude_common (test-tokenizers-ggml-vocabs|test-download-model|test-thread-safety|test-state-restore-fragmented|test-recurrent-state-rollback|test-save-load-state|test-quant-type-selection|test-gguf-model-data|test-arg-parser|test-jinja-py|test-backend-ops|test-llama-archs|test-generate-models|test-recurrent-state-rollback-nemotron-h|test-recurrent-state-rollback-dsv4|test-recurrent-state-rollback-kimi-k3)
+# test-llama-context needs models from the excluded test-generate-models
+# test-llama-context-model downloads a model over the network
+# test-conversion-fp8 and test-kv-cache-scales require PyTorch and Transformers
+%global ctest_exclude_common (test-tokenizers-ggml-vocabs|test-download-model|test-thread-safety|test-state-restore-fragmented|test-recurrent-state-rollback|test-save-load-state|test-quant-type-selection|test-gguf-model-data|test-arg-parser|test-jinja-py|test-backend-ops|test-llama-archs|test-generate-models|test-recurrent-state-rollback-nemotron-h|test-recurrent-state-rollback-dsv4|test-recurrent-state-rollback-kimi-k3|test-llama-context|test-llama-context-model|test-conversion-fp8|test-kv-cache-scales)
 %if %{with rocm} || %{with vulkan}
 # GPU flavors exclude test-opt because package is built with no GPU device
 %global ctest_exclude ^(%{ctest_exclude_common}|test-opt)$
@@ -34,7 +37,9 @@
 %global ctest_exclude ^%{ctest_exclude_common}$
 %endif
 
-%global llvm_maj_ver 22
+%global rocm_version 7.14.1
+
+%global llvm_maj_ver 23
 
 %if %{with rocm}
 Name:           llama-cpp-rocm
@@ -43,13 +48,13 @@ Name:           llama-cpp-vulkan
 %else
 Name:           llama-cpp
 %endif
-Version:        0.4.1
+Version:        1.2.0
 Release:        %autorelease
 Summary:        LLM inference in C/C++
 License:        MIT AND Apache-2.0 AND Unlicense
 URL:            https://github.com/ggml-org/llama.cpp
 VCS:            git:https://github.com/ggml-org/llama.cpp.git
-#!RemoteAsset:  sha256:ef3d5b1907a391500ae11b5e61a8e2022e0deaac9790899cad9c4e02f03bfb9a
+#!RemoteAsset:  sha256:37b7738ab4410424bc0534720c39b9cfd0157f2ee99f971b2428f512c386f895
 Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
@@ -58,11 +63,16 @@ BuildSystem:    cmake
 Patch2000:      2000-limit-rocm-batch-size.patch
 %endif
 
+# Fix RISC-V RVV IQ4_NL/MXFP4 dot products dropping the last odd block
+# https://github.com/ggml-org/llama.cpp/pull/30643
+Patch2001:      2001-rvv-iq4nl-mxfp4-odd-tail.patch
+
 BuildOption(prep):  -n llama.cpp-%{version}
 BuildOption(conf):  -G Ninja
+BuildOption(conf):  -DLLAMA_BUILD_IS_DEV=OFF
 BuildOption(conf):  -DLLAMA_BUILD_NUMBER=%{build_number}
 # Source0 is an archive without .git; preserve the verified release tag commit
-BuildOption(conf):  -DLLAMA_BUILD_COMMIT=b29c606e28a01b1bc8c1351026a0fa6e616bf6c4
+BuildOption(conf):  -DLLAMA_BUILD_COMMIT=7b923e60af99239b876f33c192b736623ab573cf
 BuildOption(conf):  -DLLAMA_BUILD_EXAMPLES=OFF
 BuildOption(conf):  -DLLAMA_TESTS_INSTALL=OFF
 # Building the Web UI downloads frontend assets
@@ -77,6 +87,7 @@ BuildOption(conf):  -DGGML_CPU_ALL_VARIANTS=ON
 %if %{with rocm}
 BuildOption(conf):  -DGGML_HIP=ON
 BuildOption(conf):  -DCMAKE_HIP_COMPILER=%{rocmllvm_bindir}/clang++
+BuildOption(conf):  -DCMAKE_HIP_COMPILER_ID_TEST_FLAGS_FIRST=-c
 BuildOption(conf):  -DAMDGPU_TARGETS=%{rocm_gpu_list_default}
 %endif
 %if %{with vulkan}
@@ -91,17 +102,19 @@ BuildRequires:  pkgconfig(openssl)
 BuildRequires:  clang(major) = %{llvm_maj_ver}
 BuildRequires:  clang-devel(major) = %{llvm_maj_ver}
 BuildRequires:  clang%{llvm_maj_ver}-tools-extra
-BuildRequires:  libomp%{llvm_maj_ver}-devel
+BuildRequires:  libomp-devel(major) = %{llvm_maj_ver}
 BuildRequires:  cmake(amd_comgr)
-BuildRequires:  cmake(hip)
+BuildRequires:  cmake(hip) >= %{rocm_version}
 BuildRequires:  cmake(hipblas)
 BuildRequires:  cmake(hsa-runtime64)
 BuildRequires:  cmake(rocblas)
 BuildRequires:  compiler-rt(major) = %{llvm_maj_ver}
 BuildRequires:  hipcc
 BuildRequires:  lld(major) = %{llvm_maj_ver}
+BuildRequires:  llvm(major) = %{llvm_maj_ver}
 BuildRequires:  llvm-devel(major) = %{llvm_maj_ver}
-BuildRequires:  rocm-llvm-macros
+BuildRequires:  rocm-device-libs
+BuildRequires:  rocm-llvm-macros >= %{rocm_version}
 %else
 BuildRequires:  libomp-devel
 %endif
@@ -144,13 +157,17 @@ Provides:       llama-cpp-devel = %{version}-%{release}
 Headers, shared-library links, pkg-config metadata, and CMake package files for
 developing applications against llama.cpp and ggml.
 
+%prep -a
+# Rename cpp-httplib LICENSE to avoid colliding with top-level LICENSE
+cp vendor/cpp-httplib/LICENSE LICENSE-cpp-httplib
+
 %check -a
 # Smoke-test the newly built CLI
 LD_LIBRARY_PATH=%{_vpath_builddir}/bin %{_vpath_builddir}/bin/llama-cli --version
 
 %files
 %doc README.md
-%license LICENSE licenses/LICENSE-jsonhpp vendor/cpp-httplib/LICENSE
+%license LICENSE LICENSE-cpp-httplib licenses/LICENSE-jsonhpp
 %{_bindir}/llama*
 %{_libdir}/ggml/
 %{_libdir}/libggml*.so.*
