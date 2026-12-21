@@ -24,20 +24,20 @@
 %global variant_name %nil
 
 # Managed under kernel-team-tools
-%global patchset_release 3
+%global patchset_release 1
 %global config_version 0
 # Initial mainline tarballs omit the .0 that the kernel Makefile reports.
-%global upstream_version 7.3.8
+%global upstream_version 7.3.10
 
 Name:           linux
-Version:        7.3.8
+Version:        7.3.10
 Release:        %{patchset_release}.%{config_version}_%autorelease
 Summary:        The Linux Kernel
 License:        GPL-2.0-only
 URL:            https://www.kernel.org/
-#!RemoteAsset:  sha256:92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec
+#!RemoteAsset:  sha256:42d0e97a7573f377b98f372b69a71c4e7551c9694937917134f076d4961030a1
 Source0:        https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-%{upstream_version}.tar.xz
-#!RemoteAsset:  sha256:ee360b48d15c7606f599d6fbfd89502e36d3a4c44791550bd6f4dcfe67e84df0
+#!RemoteAsset:  sha256:4a1dc5b9e7885acb749b349ed4cd4c3f44ea7d30165e94ea8a3ee15b6013b2c3
 Source1:        https://github.com/openRuyi-Project/kernel-team-tools/releases/download/v%{upstream_version}-%{patchset_release}.%{config_version}/linux-v%{upstream_version}-%{patchset_release}.tar.gz
 BuildSystem:    linux
 
