@@ -24,13 +24,13 @@ Name:           glib-bootstrap
 %else
 Name:           glib
 %endif
-Version:        2.90.2
+Version:        2.90.3
 Release:        %autorelease
 Summary:        A core application building block and utility library
 License:        LGPL-2.1-or-later
 URL:            https://docs.gtk.org/glib/
 VCS:            git:https://gitlab.gnome.org/GNOME/glib.git
-#!RemoteAsset:  sha256:edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd
+#!RemoteAsset:  sha256:03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574
 Source0:        https://download.gnome.org/sources/glib/2.90/glib-%{version}.tar.xz
 BuildSystem:    meson
 
