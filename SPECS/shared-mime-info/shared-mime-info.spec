@@ -29,12 +29,11 @@ BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  gettext
 BuildRequires:  meson
-BuildRequires:  xmlto
+BuildRequires:  pkgconfig(python3)
+BuildRequires:  libxml2
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0) >= 2.6.0
 BuildRequires:  pkgconfig(libxml-2.0) >= 2.4
-BuildRequires:  docbook-xsl
-BuildRequires:  docbook-dtds
 
 %description
 The shared-mime-info package contains the core database of common types
