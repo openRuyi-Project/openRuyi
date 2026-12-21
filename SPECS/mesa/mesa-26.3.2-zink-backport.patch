@@ -1,0 +1,1041 @@
+From 5e07485a465356348f0f30fdb569349259ae08ae Mon Sep 17 00:00:00 2001
+From: Mike Blumenkrantz <michael.blumenkrantz@gmail.com>
+Date: Wed, 21 Oct 2026 12:25:48 -0400
+Subject: [PATCH 1/7] zink: fix null_textures cap setting
+
+a read from a null descriptor is not classified under robustness rules,
+they are explicitly defined as in-bounds and require nullDescriptor
+
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45499>
+---
+ src/gallium/drivers/zink/zink_screen.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+index d05df40e6eb..95a10020ffd 100644
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -745,7 +745,8 @@ zink_init_screen_caps(struct zink_screen *screen)
+    caps->ignored_output_varyings[MESA_SHADER_GEOMETRY] =
+    caps->ignored_output_varyings[MESA_SHADER_MESH] = 0;
+ 
+-   caps->null_textures = screen->info.rb_image_feats.robustImageAccess;
++   /* nullDescriptor is required */
++   caps->null_textures = true;
+    /* support OVR_multiview and OVR_multiview2 */
+    caps->multiview = screen->info.feats11.multiview * 2;
+    caps->texrect = false;
+-- 
+2.56.1
+
+From 9731d6af59a8e63c81f3752257f2eb6ad8afffdb Mon Sep 17 00:00:00 2001
+From: Mike Blumenkrantz <michael.blumenkrantz@gmail.com>
+Date: Wed, 21 Oct 2026 13:53:37 -0400
+Subject: [PATCH 2/7] zink: collect all the supported robustness features into
+ a bitfield
+
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45499>
+---
+ src/gallium/drivers/zink/zink_program.c |  5 +++--
+ src/gallium/drivers/zink/zink_screen.c  | 25 ++++++++++++++++---------
+ src/gallium/drivers/zink/zink_types.h   |  8 ++++++++
+ 3 files changed, 27 insertions(+), 11 deletions(-)
+
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+index 5f8d93e906d..16b15e97582 100644
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -1739,14 +1739,15 @@ create_compute_program(struct zink_context *ctx, nir_shader *nir)
+    comp->scratch_size = nir->scratch_size;
+    comp->nir = nir;
+    comp->num_inlinable_uniforms = nir->info.num_inlinable_uniforms;
+-
++   if (ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS)
++      comp->robust = screen->info.have_EXT_pipeline_robustness;
+    comp->use_local_size = !(nir->info.workgroup_size[0] ||
+                             nir->info.workgroup_size[1] ||
+                             nir->info.workgroup_size[2]);
+    comp->has_variable_shared_mem = nir->info.cs.has_variable_shared_mem;
+    comp->base.can_precompile = !comp->use_local_size &&
+                                (screen->info.have_EXT_non_seamless_cube_map || !zink_shader_has_cubes(nir)) &&
+-                               (screen->info.rb2_feats.robustImageAccess2 || !(ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS));
++                               (screen->robustness & ZINK_ROBUSTNESS_IMAGE2 || !(ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS));
+    _mesa_hash_table_init(&comp->pipelines, comp->base.ralloc_ctx, NULL, comp->use_local_size ?
+                                                        equals_compute_pipeline_state_local_size :
+                                                        equals_compute_pipeline_state);
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+index 95a10020ffd..f16bd9cbaab 100644
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -862,9 +862,8 @@ zink_init_screen_caps(struct zink_screen *screen)
+       screen->info.feats.features.pipelineStatisticsQuery;
+ 
+    caps->robust_buffer_access_behavior =
+-      screen->info.feats.features.robustBufferAccess &&
+-      (screen->info.rb2_feats.robustImageAccess2 ||
+-       screen->driver_compiler_workarounds.lower_robustImageAccess2);
++      screen->robustness & ZINK_ROBUSTNESS_BUFFER &&
++      screen->robustness & (ZINK_ROBUSTNESS_IMAGE | ZINK_ROBUSTNESS_IMAGE2);
+ 
+    caps->multi_draw_indirect = screen->info.feats.features.multiDrawIndirect;
+ 
+@@ -3160,9 +3159,7 @@ init_driver_workarounds(struct zink_screen *screen)
+ 
+    /* When robust contexts are advertised but robustImageAccess2 is not available */
+    screen->driver_compiler_workarounds.lower_robustImageAccess2 =
+-      !screen->info.rb2_feats.robustImageAccess2 &&
+-      screen->info.feats.features.robustBufferAccess &&
+-      screen->info.rb_image_feats.robustImageAccess;
++      screen->robustness == (ZINK_ROBUSTNESS_BUFFER | ZINK_ROBUSTNESS_IMAGE);
+ 
+    /* once more testing has been done, use the #if 0 block */
+    unsigned illegal = ZINK_DEBUG_RP | ZINK_DEBUG_NORP;
+@@ -3305,6 +3302,13 @@ disable_features(struct zink_screen *screen)
+    screen->info.mesh_feats.primitiveFragmentShadingRateMeshShader = false;
+    /* if this is used anywhere it should just be enabled with driconf */
+    screen->info.view2d_feats.sampler2DViewOf3D = false;
++
++   if (screen->info.feats.features.robustBufferAccess)
++      screen->robustness |= ZINK_ROBUSTNESS_BUFFER;
++   if (screen->info.rb_image_feats.robustImageAccess)
++      screen->robustness |= ZINK_ROBUSTNESS_IMAGE;
++   if (screen->info.rb2_feats.robustImageAccess2)
++      screen->robustness |= ZINK_ROBUSTNESS_IMAGE2;
+ }
+ 
+ static void
+@@ -3353,9 +3357,12 @@ init_optimal_keys(struct zink_screen *screen)
+       if (screen->driver_workarounds.no_linesmooth)
+          fprintf(stderr, "driver does not support smooth lines\n");
+       CHECK_OR_PRINT(maint5_props.polygonModePointSize);
+-      CHECK_OR_PRINT(rb2_feats.robustImageAccess2);
+-      CHECK_OR_PRINT(feats.features.robustBufferAccess);
+-      CHECK_OR_PRINT(rb_image_feats.robustImageAccess);
++      if (!(screen->robustness & ZINK_ROBUSTNESS_IMAGE2))
++         fprintf(stderr, "zink: driver does not support robustImageAccess2\n");
++      if (!(screen->robustness & ZINK_ROBUSTNESS_BUFFER))
++         fprintf(stderr, "zink: driver does not support robustBufferAccess\n");
++      if (!(screen->robustness & ZINK_ROBUSTNESS_IMAGE))
++         fprintf(stderr, "zink: driver does not support robustImageAccess\n");
+       printf("\n");
+       mesa_logw("zink: force-enabling optimal_keys despite missing features. Good luck!");
+    }
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+index a6cddaeec4a..01178c99649 100644
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -1418,6 +1418,12 @@ struct zink_transfer {
+    bool invalidated;
+ };
+ 
++enum zink_robustness {
++   ZINK_ROBUSTNESS_NONE = 0,
++   ZINK_ROBUSTNESS_BUFFER = (1 << 0),
++   ZINK_ROBUSTNESS_IMAGE = (1 << 1),
++   ZINK_ROBUSTNESS_IMAGE2 = (1 << 2),
++};
+ 
+ /** screen types */
+ struct zink_modifier_props {
+@@ -1541,6 +1547,8 @@ struct zink_screen {
+    struct util_idalloc_mt buffer_ids;
+    struct util_vertex_state_cache vertex_state_cache;
+ 
++   /* supported features */
++   enum zink_robustness robustness;
+    struct zink_device_info info;
+    struct nir_shader_compiler_options nir_options;
+    struct ntv_info ntv_info;
+-- 
+2.56.1
+
+From af50ffa7d57ead07e18f84a2fc4d0f647a924a6e Mon Sep 17 00:00:00 2001
+From: Mike Blumenkrantz <michael.blumenkrantz@gmail.com>
+Date: Wed, 21 Oct 2026 13:54:00 -0400
+Subject: [PATCH 3/7] zink: use EXT_pipeline_robustness on drivers where it
+ matters
+
+this should improve perf
+
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45499>
+---
+ src/gallium/drivers/zink/zink_device_info.py |  4 +++
+ src/gallium/drivers/zink/zink_pipeline.c     | 33 +++++++++++++++++---
+ src/gallium/drivers/zink/zink_pipeline.h     |  2 +-
+ src/gallium/drivers/zink/zink_program.c      |  7 ++++-
+ src/gallium/drivers/zink/zink_program.h      |  4 +++
+ src/gallium/drivers/zink/zink_screen.c       | 16 ++++++++++
+ src/gallium/drivers/zink/zink_types.h        |  3 ++
+ 7 files changed, 63 insertions(+), 6 deletions(-)
+
+diff --git a/src/gallium/drivers/zink/zink_device_info.py b/src/gallium/drivers/zink/zink_device_info.py
+index e639b1ea556..cb228b9e047 100644
+--- a/src/gallium/drivers/zink/zink_device_info.py
++++ b/src/gallium/drivers/zink/zink_device_info.py
+@@ -152,6 +152,10 @@ EXTENSIONS = [
+     Extension("VK_EXT_pci_bus_info",
+               alias="pci",
+               properties=True),
++    Extension("VK_EXT_pipeline_robustness",
++              alias="pipeline_rb",
++              features=True,
++              properties=True),
+     Extension("VK_EXT_memory_budget"),
+     Extension("VK_EXT_memory_priority", alias="memprio", features=True),
+     Extension("VK_EXT_pageable_device_local_memory", alias="mempage", features=True),
+diff --git a/src/gallium/drivers/zink/zink_pipeline.c b/src/gallium/drivers/zink/zink_pipeline.c
+index 9f73abe9eb9..51eff5c4b53 100644
+--- a/src/gallium/drivers/zink/zink_pipeline.c
++++ b/src/gallium/drivers/zink/zink_pipeline.c
+@@ -38,6 +38,20 @@
+ 
+ #define GFX_INPUT_MESH 32
+ 
++static VkPipelineRobustnessCreateInfo
++pipeline_robustness_info(const struct zink_screen *screen)
++{
++   return (VkPipelineRobustnessCreateInfo){
++      .sType = VK_STRUCTURE_TYPE_PIPELINE_ROBUSTNESS_CREATE_INFO,
++      .storageBuffers = VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS,
++      .uniformBuffers = VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS,
++      .vertexInputs = VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS,
++      .images = screen->robustness & ZINK_ROBUSTNESS_IMAGE2 ?
++                VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS_2 :
++                VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS,
++   };
++}
++
+ VkPipeline
+ zink_create_gfx_pipeline(struct zink_screen *screen,
+                          struct zink_gfx_program *prog,
+@@ -390,6 +404,7 @@ zink_create_gfx_pipeline(struct zink_screen *screen,
+ 
+    VkPipelineShaderStageCreateInfo shader_stages[MESA_SHADER_MESH_STAGES];
+    VkShaderModuleCreateInfo smci[MESA_SHADER_MESH_STAGES] = {0};
++   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen);
+    uint32_t num_stages = 0;
+    for (int i = 0; i < MESA_SHADER_MESH_STAGES; ++i) {
+       if (!(prog->stages_present & BITFIELD_BIT(i)))
+@@ -399,10 +414,13 @@ zink_create_gfx_pipeline(struct zink_screen *screen,
+       stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+       stage.stage = mesa_to_vk_shader_stage(i);
+       stage.pName = "main";
++      if (prog->robust)
++         stage.pNext = &rb;
+       if (objs[i].mod) {
+          stage.module = objs[i].mod;
+       } else {
+          smci[i].sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
++         smci[i].pNext = stage.pNext;
+          stage.pNext = &smci[i];
+          smci[i].codeSize = objs[i].spirv->num_words * sizeof(uint32_t);
+          smci[i].pCode = objs[i].spirv->words;
+@@ -438,11 +456,14 @@ zink_create_compute_pipeline(struct zink_screen *screen, struct zink_compute_pro
+    if (zink_descriptor_mode == ZINK_DESCRIPTOR_MODE_DB)
+       pci.flags |= VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT;
+ 
++   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen);
+    VkPipelineShaderStageCreateInfo stage = {0};
+    stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+    stage.module = comp->curr->obj.mod;
+    stage.pName = "main";
++   if (comp->robust)
++      stage.pNext = &rb;
+ 
+    VkSpecializationInfo sinfo = {0};
+    VkSpecializationMapEntry me[4];
+@@ -486,6 +507,7 @@ zink_create_compute_pipeline(struct zink_screen *screen, struct zink_compute_pro
+    /* pin the subgroup size whenever the driver can't tell us on compute kernels. */
+    VkPipelineShaderStageRequiredSubgroupSizeCreateInfo subInfo = {
+       .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_REQUIRED_SUBGROUP_SIZE_CREATE_INFO,
++      .pNext = stage.pNext
+    };
+    if (comp->shader->info.stage == MESA_SHADER_KERNEL &&
+        screen->info.feats13.subgroupSizeControl &&
+@@ -745,7 +767,7 @@ zink_create_mesh_pipeline_input(struct zink_screen *screen)
+ }
+ 
+ static VkPipeline
+-create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_object *objs, unsigned stage_mask, VkPipelineLayout layout, VkPipelineCache pipeline_cache)
++create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_object *objs, unsigned stage_mask, VkPipelineLayout layout, VkPipelineCache pipeline_cache, bool robust)
+ {
+    assert(screen->info.have_EXT_extended_dynamic_state && screen->info.have_EXT_extended_dynamic_state2);
+    VkPipelineRenderingCreateInfo rendering_info;
+@@ -847,6 +869,7 @@ create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_objec
+       tdci.domainOrigin = VK_TESSELLATION_DOMAIN_ORIGIN_LOWER_LEFT;
+    }
+ 
++   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen);
+    VkPipelineShaderStageCreateInfo shader_stages[MESA_SHADER_MESH_STAGES];
+    uint32_t num_stages = 0;
+    for (int i = 0; i < MESA_SHADER_MESH_STAGES; ++i) {
+@@ -858,6 +881,8 @@ create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_objec
+       stage.stage = mesa_to_vk_shader_stage(i);
+       stage.module = objs[i].mod;
+       stage.pName = "main";
++      if (robust)
++         stage.pNext = &rb;
+       shader_stages[num_stages++] = stage;
+    }
+    assert(num_stages > 0);
+@@ -888,15 +913,15 @@ VkPipeline
+ zink_create_gfx_pipeline_library(struct zink_screen *screen, struct zink_gfx_program *prog)
+ {
+    u_rwlock_wrlock(&prog->base.pipeline_cache_lock);
+-   VkPipeline pipeline = create_gfx_pipeline_library(screen, prog->objs, prog->stages_present, prog->base.layout, prog->base.pipeline_cache);
++   VkPipeline pipeline = create_gfx_pipeline_library(screen, prog->objs, prog->stages_present, prog->base.layout, prog->base.pipeline_cache, prog->robust);
+    u_rwlock_wrunlock(&prog->base.pipeline_cache_lock);
+    return pipeline;
+ }
+ 
+ VkPipeline
+-zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage)
++zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage, bool robust)
+ {
+-   return create_gfx_pipeline_library(screen, objs, BITFIELD_BIT(stage), layout, VK_NULL_HANDLE);
++   return create_gfx_pipeline_library(screen, objs, BITFIELD_BIT(stage), layout, VK_NULL_HANDLE, robust);
+ }
+ 
+ VkPipeline
+diff --git a/src/gallium/drivers/zink/zink_pipeline.h b/src/gallium/drivers/zink/zink_pipeline.h
+index 7b050f15efb..b0d1a66fb6f 100644
+--- a/src/gallium/drivers/zink/zink_pipeline.h
++++ b/src/gallium/drivers/zink/zink_pipeline.h
+@@ -64,7 +64,7 @@ zink_create_gfx_pipeline_output(struct zink_screen *screen, struct zink_gfx_pipe
+ VkPipeline
+ zink_create_gfx_pipeline_combined(struct zink_screen *screen, struct zink_gfx_program *prog, VkPipeline input, VkPipeline *library, unsigned libcount, VkPipeline output, bool optimized, bool testonly);
+ VkPipeline
+-zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage);
++zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage, bool robust);
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+index 16b15e97582..3d286645ca2 100644
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -1297,6 +1297,8 @@ gfx_program_create(struct zink_context *ctx,
+    prog->gfx_hash = gfx_hash;
+    prog->base.removed = true;
+    prog->optimal_keys = screen->optimal_keys;
++   if (ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS)
++      prog->robust = screen->info.have_EXT_pipeline_robustness;
+ 
+    for (int i = is_mesh ? MESA_SHADER_FRAGMENT : 0; i < (is_mesh ? MESA_SHADER_MESH_STAGES : MESA_SHADER_STAGES); ++i) {
+       util_dynarray_init(&prog->shader_cache[i][0][0], prog->base.ralloc_ctx);
+@@ -2599,7 +2601,7 @@ precompile_separate_shader(struct zink_shader *zs, struct zink_screen *screen)
+    if (!screen->info.have_EXT_shader_object) {
+       struct zink_shader_object objs[MESA_SHADER_MESH_STAGES] = {0};
+       objs[zs->info.stage].mod = zs->precompile.obj.mod;
+-      zs->precompile.gpl = zink_create_gfx_pipeline_separate(screen, objs, zs->precompile.layout, zs->info.stage);
++      zs->precompile.gpl = zink_create_gfx_pipeline_separate(screen, objs, zs->precompile.layout, zs->info.stage, zs->robust);
+    }
+ }
+ 
+@@ -2631,6 +2633,7 @@ void *
+ zink_create_gfx_shader_state(struct pipe_context *pctx, const struct pipe_shader_state *shader)
+ {
+    struct zink_screen *screen = zink_screen(pctx->screen);
++   struct zink_context *ctx = zink_context(pctx);
+    nir_shader *nir;
+    if (shader->type != PIPE_SHADER_IR_NIR)
+       nir = zink_tgsi_to_nir(pctx->screen, shader->tokens);
+@@ -2641,6 +2644,8 @@ zink_create_gfx_shader_state(struct pipe_context *pctx, const struct pipe_shader
+       zink_descriptor_util_init_fbfetch(zink_context(pctx));
+ 
+    struct zink_shader *zs = zink_shader_create(zink_screen(pctx->screen), nir);
++   if (ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS)
++      zs->robust = screen->info.have_EXT_pipeline_robustness;
+    if (zink_debug & ZINK_DEBUG_NOBGC)
+       gfx_shader_init_job(zs, screen, 0);
+    else
+diff --git a/src/gallium/drivers/zink/zink_program.h b/src/gallium/drivers/zink/zink_program.h
+index 5d48b7eec5c..feea3d533ad 100644
+--- a/src/gallium/drivers/zink/zink_program.h
++++ b/src/gallium/drivers/zink/zink_program.h
+@@ -432,6 +432,8 @@ zink_can_use_shader_objects(const struct zink_context *ctx)
+           !ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_sample_shading &&
+           /* TODO: maybe someday shader objects + viewmask */
+           !ctx->gfx_stages[MESA_SHADER_VERTEX]->info.view_mask &&
++          /* shader objects not compatible with pipeline robustness */
++          (!(ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS) || !zink_screen(ctx->base.screen)->info.have_EXT_pipeline_robustness) &&
+           !ctx->gfx_pipeline_state.force_persample_interp &&
+           !ctx->gfx_pipeline_state.min_samples &&
+           !ctx->is_generated_gs_bound;
+@@ -461,6 +463,8 @@ zink_can_use_shader_objects_mesh(const struct zink_context *ctx)
+           !ctx->gfx_stages[MESA_SHADER_FRAGMENT]->info.fs.uses_sample_shading &&
+           /* TODO: maybe someday shader objects + viewmask */
+           !ctx->gfx_stages[MESA_SHADER_MESH]->info.view_mask &&
++          /* shader objects not compatible with pipeline robustness */
++          (!(ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS) || !zink_screen(ctx->base.screen)->info.have_EXT_pipeline_robustness) &&
+           !ctx->gfx_pipeline_state.force_persample_interp &&
+           !ctx->gfx_pipeline_state.min_samples &&
+           !ctx->fb_state.viewmask;
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+index f16bd9cbaab..97f1a25d6c1 100644
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -3309,6 +3309,22 @@ disable_features(struct zink_screen *screen)
+       screen->robustness |= ZINK_ROBUSTNESS_IMAGE;
+    if (screen->info.rb2_feats.robustImageAccess2)
+       screen->robustness |= ZINK_ROBUSTNESS_IMAGE2;
++
++   /* GL doesn't require this behavior */
++   screen->info.rb2_feats.robustBufferAccess2 = false;
++   if (screen->info.have_EXT_pipeline_robustness &&
++       (screen->info.pipeline_rb_props.defaultRobustnessStorageBuffers == VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED ||
++        screen->info.pipeline_rb_props.defaultRobustnessUniformBuffers == VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED ||
++        screen->info.pipeline_rb_props.defaultRobustnessVertexInputs == VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED ||
++        screen->info.pipeline_rb_props.defaultRobustnessImages == VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_DISABLED)) {
++      /* possibly switch to pipeline robustness here */
++      screen->info.feats.features.robustBufferAccess = false;
++      screen->info.rb_image_feats.robustImageAccess = false;
++      screen->info.rb2_feats.robustImageAccess2 = false;
++      screen->info.feats13.robustImageAccess = false;
++   } else {
++      screen->info.have_EXT_pipeline_robustness = false;
++   }
+ }
+ 
+ static void
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+index 01178c99649..88c33e35aae 100644
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -879,6 +879,7 @@ struct zink_shader {
+    bool has_uniforms;
+    bool has_edgeflags;
+    bool needs_inlining;
++   bool robust; //from a robust context
+    struct spirv_shader *spirv;
+ 
+    struct {
+@@ -1192,6 +1193,7 @@ struct zink_gfx_program {
+    bool needs_inlining; // whether this program requires some uniforms to be inlined
+    bool has_edgeflags;
+    bool optimal_keys;
++   bool robust;
+ 
+    /* separable */
+    struct zink_gfx_program *full_prog;
+@@ -1211,6 +1213,7 @@ struct zink_compute_program {
+    bool use_local_size;
+    bool has_variable_shared_mem;
+    bool uses_bindless;
++   bool robust;
+ 
+    unsigned scratch_size;
+ 
+-- 
+2.56.1
+
+From e1504c5fca3a62ca095c0dd782423c93f7b76d9c Mon Sep 17 00:00:00 2001
+From: Mike Blumenkrantz <michael.blumenkrantz@gmail.com>
+Date: Tue, 27 Oct 2026 10:59:39 -0400
+Subject: [PATCH 4/7] zink: handle failure to create the copy context
+
+zink_screen_lock_context() logged the failure and returned with the lock
+held, after which every caller dereferenced the null copy context
+
+return false with the lock released and let the callers fail the export,
+the staging map, or the timestamp query instead of crashing
+
+Generated-by: LLM
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45499>
+---
+ src/gallium/drivers/zink/zink_query.c    | 3 ++-
+ src/gallium/drivers/zink/zink_resource.c | 6 ++++--
+ src/gallium/drivers/zink/zink_screen.c   | 6 +++++-
+ src/gallium/drivers/zink/zink_screen.h   | 2 +-
+ 4 files changed, 12 insertions(+), 5 deletions(-)
+
+diff --git a/src/gallium/drivers/zink/zink_query.c b/src/gallium/drivers/zink/zink_query.c
+index 15629a17666..524c3ffcc15 100644
+--- a/src/gallium/drivers/zink/zink_query.c
++++ b/src/gallium/drivers/zink/zink_query.c
+@@ -1516,7 +1516,8 @@ zink_get_timestamp(struct pipe_screen *pscreen)
+          mesa_loge("ZINK: vkGetCalibratedTimestampsEXT failed (%s)", vk_Result_to_str(result));
+       }
+    } else {
+-      zink_screen_lock_context(screen);
++      if (!zink_screen_lock_context(screen))
++         return 0;
+       struct pipe_context *pctx = &screen->copy_context->base;
+       struct pipe_query *pquery = pctx->create_query(pctx, PIPE_QUERY_TIMESTAMP, 0);
+       if (!pquery) {
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+index 0de19b3951c..13e7f52fb66 100644
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -2300,7 +2300,8 @@ zink_resource_get_handle(struct pipe_screen *pscreen,
+             unsigned bind = ZINK_BIND_DMABUF;
+             if (!(res->base.b.bind & PIPE_BIND_SHARED))
+                bind |= PIPE_BIND_SHARED;
+-            zink_screen_lock_context(screen);
++            if (!zink_screen_lock_context(screen))
++               return false;
+             if (!add_resource_bind(screen->copy_context, res, bind)) {
+                zink_screen_unlock_context(screen);
+                return false;
+@@ -2824,7 +2825,8 @@ overwrite:
+          if (usage & (PIPE_MAP_THREAD_SAFE | PIPE_MAP_UNSYNCHRONIZED | TC_TRANSFER_MAP_THREADED_UNSYNC)) {
+             assert(ctx != screen->copy_context);
+             /* this map can't access the passed context: use the copy context */
+-            zink_screen_lock_context(screen);
++            if (!zink_screen_lock_context(screen))
++               goto fail;
+             ctx = screen->copy_context;
+          }
+          if (usage & PIPE_MAP_READ)
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+index 97f1a25d6c1..70aa4d791ed 100644
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -3424,7 +3424,8 @@ zink_create_semaphore(struct zink_screen *screen)
+    return ret == VK_SUCCESS ? sem : VK_NULL_HANDLE;
+ }
+ 
+-void
++/* returns false (with the lock released) if the copy context couldn't be created */
++bool
+ zink_screen_lock_context(struct zink_screen *screen)
+ {
+    simple_mtx_lock(&screen->copy_context_lock);
+@@ -3433,7 +3434,10 @@ zink_screen_lock_context(struct zink_screen *screen)
+    if (!screen->copy_context) {
+       mesa_loge("zink: failed to create copy context");
+       /* realistically there's nothing that can be done here */
++      simple_mtx_unlock(&screen->copy_context_lock);
++      return false;
+    }
++   return true;
+ }
+ 
+ void
+diff --git a/src/gallium/drivers/zink/zink_screen.h b/src/gallium/drivers/zink/zink_screen.h
+index d0d502af8f2..ef6f84b4cd1 100644
+--- a/src/gallium/drivers/zink/zink_screen.h
++++ b/src/gallium/drivers/zink/zink_screen.h
+@@ -147,7 +147,7 @@ zink_driver_is_venus(const struct zink_screen *screen)
+    return screen->info.driver_props.driverID == VK_DRIVER_ID_MESA_VENUS;
+ }
+ 
+-void
++bool
+ zink_screen_lock_context(struct zink_screen *screen);
+ void
+ zink_screen_unlock_context(struct zink_screen *screen);
+-- 
+2.56.1
+
+From 7a1bcbff5ee47abdda85237266f90be027201a25 Mon Sep 17 00:00:00 2001
+From: Mike Blumenkrantz <michael.blumenkrantz@gmail.com>
+Date: Tue, 27 Oct 2026 16:54:13 -0400
+Subject: [PATCH 5/7] zink: set pipeline robustness explicitly for every
+ context
+
+only robust contexts passed the robustness struct, and the device
+features were dropped only when some driver default happened to be
+disabled, so other contexts got whatever the driver defaults to. always
+pass the struct, robust or none, and drop the features whenever the
+extension and its feature exist
+
+Fixes: b2282868d8f0 ("zink: use EXT_pipeline_robustness on drivers where it matters")
+
+Generated-by: LLM
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45689>
+---
+ src/gallium/drivers/zink/zink_pipeline.c | 29 +++++++++++++++---------
+ src/gallium/drivers/zink/zink_program.c  |  9 +++-----
+ src/gallium/drivers/zink/zink_screen.c   | 11 ++++-----
+ 3 files changed, 26 insertions(+), 23 deletions(-)
+
+diff --git a/src/gallium/drivers/zink/zink_pipeline.c b/src/gallium/drivers/zink/zink_pipeline.c
+index 51eff5c4b53..cd592db23ca 100644
+--- a/src/gallium/drivers/zink/zink_pipeline.c
++++ b/src/gallium/drivers/zink/zink_pipeline.c
+@@ -39,14 +39,21 @@
+ #define GFX_INPUT_MESH 32
+ 
+ static VkPipelineRobustnessCreateInfo
+-pipeline_robustness_info(const struct zink_screen *screen)
++pipeline_robustness_info(const struct zink_screen *screen, bool robust)
+ {
++   /* the device features are off, but a driver's default behavior may still be robust:
++    * non-robust contexts explicitly ask for none
++    */
++   const VkPipelineRobustnessBufferBehavior buffers = robust ?
++      VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS :
++      VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED;
+    return (VkPipelineRobustnessCreateInfo){
+       .sType = VK_STRUCTURE_TYPE_PIPELINE_ROBUSTNESS_CREATE_INFO,
+-      .storageBuffers = VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS,
+-      .uniformBuffers = VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS,
+-      .vertexInputs = VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS,
+-      .images = screen->robustness & ZINK_ROBUSTNESS_IMAGE2 ?
++      .storageBuffers = buffers,
++      .uniformBuffers = buffers,
++      .vertexInputs = buffers,
++      .images = !robust ? VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_DISABLED :
++                screen->robustness & ZINK_ROBUSTNESS_IMAGE2 ?
+                 VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS_2 :
+                 VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS,
+    };
+@@ -404,7 +411,7 @@ zink_create_gfx_pipeline(struct zink_screen *screen,
+ 
+    VkPipelineShaderStageCreateInfo shader_stages[MESA_SHADER_MESH_STAGES];
+    VkShaderModuleCreateInfo smci[MESA_SHADER_MESH_STAGES] = {0};
+-   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen);
++   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen, prog->robust);
+    uint32_t num_stages = 0;
+    for (int i = 0; i < MESA_SHADER_MESH_STAGES; ++i) {
+       if (!(prog->stages_present & BITFIELD_BIT(i)))
+@@ -414,7 +421,7 @@ zink_create_gfx_pipeline(struct zink_screen *screen,
+       stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+       stage.stage = mesa_to_vk_shader_stage(i);
+       stage.pName = "main";
+-      if (prog->robust)
++      if (screen->info.have_EXT_pipeline_robustness)
+          stage.pNext = &rb;
+       if (objs[i].mod) {
+          stage.module = objs[i].mod;
+@@ -456,13 +463,13 @@ zink_create_compute_pipeline(struct zink_screen *screen, struct zink_compute_pro
+    if (zink_descriptor_mode == ZINK_DESCRIPTOR_MODE_DB)
+       pci.flags |= VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT;
+ 
+-   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen);
++   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen, comp->robust);
+    VkPipelineShaderStageCreateInfo stage = {0};
+    stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+    stage.module = comp->curr->obj.mod;
+    stage.pName = "main";
+-   if (comp->robust)
++   if (screen->info.have_EXT_pipeline_robustness)
+       stage.pNext = &rb;
+ 
+    VkSpecializationInfo sinfo = {0};
+@@ -869,7 +876,7 @@ create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_objec
+       tdci.domainOrigin = VK_TESSELLATION_DOMAIN_ORIGIN_LOWER_LEFT;
+    }
+ 
+-   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen);
++   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen, robust);
+    VkPipelineShaderStageCreateInfo shader_stages[MESA_SHADER_MESH_STAGES];
+    uint32_t num_stages = 0;
+    for (int i = 0; i < MESA_SHADER_MESH_STAGES; ++i) {
+@@ -881,7 +888,7 @@ create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_objec
+       stage.stage = mesa_to_vk_shader_stage(i);
+       stage.module = objs[i].mod;
+       stage.pName = "main";
+-      if (robust)
++      if (screen->info.have_EXT_pipeline_robustness)
+          stage.pNext = &rb;
+       shader_stages[num_stages++] = stage;
+    }
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+index 3d286645ca2..7d9ccd45bcf 100644
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -1297,8 +1297,7 @@ gfx_program_create(struct zink_context *ctx,
+    prog->gfx_hash = gfx_hash;
+    prog->base.removed = true;
+    prog->optimal_keys = screen->optimal_keys;
+-   if (ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS)
+-      prog->robust = screen->info.have_EXT_pipeline_robustness;
++   prog->robust = ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS;
+ 
+    for (int i = is_mesh ? MESA_SHADER_FRAGMENT : 0; i < (is_mesh ? MESA_SHADER_MESH_STAGES : MESA_SHADER_STAGES); ++i) {
+       util_dynarray_init(&prog->shader_cache[i][0][0], prog->base.ralloc_ctx);
+@@ -1741,8 +1740,7 @@ create_compute_program(struct zink_context *ctx, nir_shader *nir)
+    comp->scratch_size = nir->scratch_size;
+    comp->nir = nir;
+    comp->num_inlinable_uniforms = nir->info.num_inlinable_uniforms;
+-   if (ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS)
+-      comp->robust = screen->info.have_EXT_pipeline_robustness;
++   comp->robust = ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS;
+    comp->use_local_size = !(nir->info.workgroup_size[0] ||
+                             nir->info.workgroup_size[1] ||
+                             nir->info.workgroup_size[2]);
+@@ -2644,8 +2642,7 @@ zink_create_gfx_shader_state(struct pipe_context *pctx, const struct pipe_shader
+       zink_descriptor_util_init_fbfetch(zink_context(pctx));
+ 
+    struct zink_shader *zs = zink_shader_create(zink_screen(pctx->screen), nir);
+-   if (ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS)
+-      zs->robust = screen->info.have_EXT_pipeline_robustness;
++   zs->robust = ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS;
+    if (zink_debug & ZINK_DEBUG_NOBGC)
+       gfx_shader_init_job(zs, screen, 0);
+    else
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+index 70aa4d791ed..9790af64b50 100644
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -3312,12 +3312,11 @@ disable_features(struct zink_screen *screen)
+ 
+    /* GL doesn't require this behavior */
+    screen->info.rb2_feats.robustBufferAccess2 = false;
+-   if (screen->info.have_EXT_pipeline_robustness &&
+-       (screen->info.pipeline_rb_props.defaultRobustnessStorageBuffers == VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED ||
+-        screen->info.pipeline_rb_props.defaultRobustnessUniformBuffers == VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED ||
+-        screen->info.pipeline_rb_props.defaultRobustnessVertexInputs == VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED ||
+-        screen->info.pipeline_rb_props.defaultRobustnessImages == VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_DISABLED)) {
+-      /* possibly switch to pipeline robustness here */
++   if (screen->info.have_EXT_pipeline_robustness && screen->info.pipeline_rb_feats.pipelineRobustness) {
++      /* every pipeline sets its own robustness, so the device-wide features are not needed:
++       * robust contexts ask for robustness and all other contexts explicitly ask for none,
++       * regardless of what the driver does by default
++       */
+       screen->info.feats.features.robustBufferAccess = false;
+       screen->info.rb_image_feats.robustImageAccess = false;
+       screen->info.rb2_feats.robustImageAccess2 = false;
+-- 
+2.56.1
+
+From f9bcc8d2bdc81b42c9570632796ccbf96d1bc742 Mon Sep 17 00:00:00 2001
+From: Mike Blumenkrantz <michael.blumenkrantz@gmail.com>
+Date: Tue, 27 Oct 2026 16:54:13 -0400
+Subject: [PATCH 6/7] zink: make vertex input libraries robust once a robust
+ context exists
+
+the vertex input library has no shader stage to carry the robustness
+struct, so its vertex fetches were never robust with the device features
+off. record when a robust context is created and build the library with
+robust vertex inputs from then on
+
+Fixes: b2282868d8f0 ("zink: use EXT_pipeline_robustness on drivers where it matters")
+
+Generated-by: LLM
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45689>
+---
+ src/gallium/drivers/zink/zink_context.c  | 2 ++
+ src/gallium/drivers/zink/zink_pipeline.c | 9 ++++++++-
+ src/gallium/drivers/zink/zink_types.h    | 1 +
+ 3 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+index abfc7d58a69..1177c329217 100644
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -5983,6 +5983,8 @@ zink_context_create(struct pipe_screen *pscreen, void *priv, unsigned flags)
+       goto fail;
+ 
+    ctx->flags = flags;
++   if (is_robust)
++      screen->robust_vertex_input = true;
+    memset(ctx->pipeline_changed, 1, sizeof(ctx->pipeline_changed));
+    ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+    ctx->gfx_pipeline_state.dyn_state2.vertices_per_patch = 1;
+diff --git a/src/gallium/drivers/zink/zink_pipeline.c b/src/gallium/drivers/zink/zink_pipeline.c
+index cd592db23ca..4671990ba23 100644
+--- a/src/gallium/drivers/zink/zink_pipeline.c
++++ b/src/gallium/drivers/zink/zink_pipeline.c
+@@ -669,9 +669,16 @@ zink_create_gfx_pipeline_input(struct zink_screen *screen,
+                                const uint8_t *binding_map,
+                                VkPrimitiveTopology primitive_topology)
+ {
++   /* the library is shared by all contexts: it is robust once any robust context exists */
++   VkPipelineRobustnessCreateInfo rb = {
++      .sType = VK_STRUCTURE_TYPE_PIPELINE_ROBUSTNESS_CREATE_INFO,
++      .vertexInputs = screen->robust_vertex_input ?
++                      VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS :
++                      VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED,
++   };
+    VkGraphicsPipelineLibraryCreateInfoEXT gplci = {
+       VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
+-      NULL,
++      screen->info.have_EXT_pipeline_robustness ? &rb : NULL,
+       VK_GRAPHICS_PIPELINE_LIBRARY_VERTEX_INPUT_INTERFACE_BIT_EXT
+    };
+ 
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+index 88c33e35aae..e9dd69963f1 100644
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -1480,6 +1480,7 @@ struct zink_screen {
+    unsigned buffer_rebind_counter;
+    unsigned image_rebind_counter;
+    unsigned robust_ctx_count;
++   bool robust_vertex_input; //a robust context has been created, so vertex input libraries are robust
+ 
+    struct hash_table dts;
+    simple_mtx_t dt_lock;
+-- 
+2.56.1
+
+From 1ed5a782fb5b69adfda07b1c271f14996a6c89a3 Mon Sep 17 00:00:00 2001
+From: Mike Blumenkrantz <michael.blumenkrantz@gmail.com>
+Date: Tue, 27 Oct 2026 16:54:13 -0400
+Subject: [PATCH 7/7] zink: make pipeline robustness a property of the screen
+
+the per-shader and per-program robust flags came from whichever context
+created them, so linked libraries could disagree. use one rule, robust once
+any robust context exists, and set the struct in one helper that every
+pipeline creation path calls
+
+Generated-by: LLM
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45689>
+---
+ src/gallium/drivers/zink/zink_context.c  |  2 +-
+ src/gallium/drivers/zink/zink_pipeline.c | 51 +++++++++++-------------
+ src/gallium/drivers/zink/zink_pipeline.h |  2 +-
+ src/gallium/drivers/zink/zink_program.c  |  6 +--
+ src/gallium/drivers/zink/zink_types.h    |  5 +--
+ 5 files changed, 28 insertions(+), 38 deletions(-)
+
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+index 1177c329217..9f2c376b590 100644
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -5984,7 +5984,7 @@ zink_context_create(struct pipe_screen *pscreen, void *priv, unsigned flags)
+ 
+    ctx->flags = flags;
+    if (is_robust)
+-      screen->robust_vertex_input = true;
++      screen->has_robust_ctx = true;
+    memset(ctx->pipeline_changed, 1, sizeof(ctx->pipeline_changed));
+    ctx->gfx_pipeline_state.dirty = ctx->gfx_pipeline_state.mesh_dirty = true;
+    ctx->gfx_pipeline_state.dyn_state2.vertices_per_patch = 1;
+diff --git a/src/gallium/drivers/zink/zink_pipeline.c b/src/gallium/drivers/zink/zink_pipeline.c
+index 4671990ba23..da4b642e92e 100644
+--- a/src/gallium/drivers/zink/zink_pipeline.c
++++ b/src/gallium/drivers/zink/zink_pipeline.c
+@@ -38,16 +38,20 @@
+ 
+ #define GFX_INPUT_MESH 32
+ 
+-static VkPipelineRobustnessCreateInfo
+-pipeline_robustness_info(const struct zink_screen *screen, bool robust)
++/* the device-wide robustness features are off when pipeline robustness is used: pipelines are
++ * robust once any robust context exists on the screen, and otherwise explicitly ask for none
++ * so a driver's default behavior doesn't apply
++ */
++static void
++set_pipeline_robustness(const struct zink_screen *screen, VkPipelineRobustnessCreateInfo *rb, const void **pnext)
+ {
+-   /* the device features are off, but a driver's default behavior may still be robust:
+-    * non-robust contexts explicitly ask for none
+-    */
++   if (!screen->info.have_EXT_pipeline_robustness)
++      return;
++   const bool robust = screen->has_robust_ctx;
+    const VkPipelineRobustnessBufferBehavior buffers = robust ?
+       VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS :
+       VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED;
+-   return (VkPipelineRobustnessCreateInfo){
++   *rb = (VkPipelineRobustnessCreateInfo){
+       .sType = VK_STRUCTURE_TYPE_PIPELINE_ROBUSTNESS_CREATE_INFO,
+       .storageBuffers = buffers,
+       .uniformBuffers = buffers,
+@@ -57,6 +61,7 @@ pipeline_robustness_info(const struct zink_screen *screen, bool robust)
+                 VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS_2 :
+                 VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS,
+    };
++   *pnext = rb;
+ }
+ 
+ VkPipeline
+@@ -411,7 +416,7 @@ zink_create_gfx_pipeline(struct zink_screen *screen,
+ 
+    VkPipelineShaderStageCreateInfo shader_stages[MESA_SHADER_MESH_STAGES];
+    VkShaderModuleCreateInfo smci[MESA_SHADER_MESH_STAGES] = {0};
+-   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen, prog->robust);
++   VkPipelineRobustnessCreateInfo rb;
+    uint32_t num_stages = 0;
+    for (int i = 0; i < MESA_SHADER_MESH_STAGES; ++i) {
+       if (!(prog->stages_present & BITFIELD_BIT(i)))
+@@ -421,8 +426,7 @@ zink_create_gfx_pipeline(struct zink_screen *screen,
+       stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+       stage.stage = mesa_to_vk_shader_stage(i);
+       stage.pName = "main";
+-      if (screen->info.have_EXT_pipeline_robustness)
+-         stage.pNext = &rb;
++      set_pipeline_robustness(screen, &rb, &stage.pNext);
+       if (objs[i].mod) {
+          stage.module = objs[i].mod;
+       } else {
+@@ -463,14 +467,13 @@ zink_create_compute_pipeline(struct zink_screen *screen, struct zink_compute_pro
+    if (zink_descriptor_mode == ZINK_DESCRIPTOR_MODE_DB)
+       pci.flags |= VK_PIPELINE_CREATE_DESCRIPTOR_BUFFER_BIT_EXT;
+ 
+-   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen, comp->robust);
++   VkPipelineRobustnessCreateInfo rb;
+    VkPipelineShaderStageCreateInfo stage = {0};
+    stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+    stage.module = comp->curr->obj.mod;
+    stage.pName = "main";
+-   if (screen->info.have_EXT_pipeline_robustness)
+-      stage.pNext = &rb;
++   set_pipeline_robustness(screen, &rb, &stage.pNext);
+ 
+    VkSpecializationInfo sinfo = {0};
+    VkSpecializationMapEntry me[4];
+@@ -669,18 +672,13 @@ zink_create_gfx_pipeline_input(struct zink_screen *screen,
+                                const uint8_t *binding_map,
+                                VkPrimitiveTopology primitive_topology)
+ {
+-   /* the library is shared by all contexts: it is robust once any robust context exists */
+-   VkPipelineRobustnessCreateInfo rb = {
+-      .sType = VK_STRUCTURE_TYPE_PIPELINE_ROBUSTNESS_CREATE_INFO,
+-      .vertexInputs = screen->robust_vertex_input ?
+-                      VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS :
+-                      VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED,
+-   };
++   VkPipelineRobustnessCreateInfo rb;
+    VkGraphicsPipelineLibraryCreateInfoEXT gplci = {
+       VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
+-      screen->info.have_EXT_pipeline_robustness ? &rb : NULL,
++      NULL,
+       VK_GRAPHICS_PIPELINE_LIBRARY_VERTEX_INPUT_INTERFACE_BIT_EXT
+    };
++   set_pipeline_robustness(screen, &rb, &gplci.pNext);
+ 
+    VkPipelineVertexInputStateCreateInfo vertex_input_state;
+    memset(&vertex_input_state, 0, sizeof(vertex_input_state));
+@@ -781,7 +779,7 @@ zink_create_mesh_pipeline_input(struct zink_screen *screen)
+ }
+ 
+ static VkPipeline
+-create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_object *objs, unsigned stage_mask, VkPipelineLayout layout, VkPipelineCache pipeline_cache, bool robust)
++create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_object *objs, unsigned stage_mask, VkPipelineLayout layout, VkPipelineCache pipeline_cache)
+ {
+    assert(screen->info.have_EXT_extended_dynamic_state && screen->info.have_EXT_extended_dynamic_state2);
+    VkPipelineRenderingCreateInfo rendering_info;
+@@ -883,7 +881,7 @@ create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_objec
+       tdci.domainOrigin = VK_TESSELLATION_DOMAIN_ORIGIN_LOWER_LEFT;
+    }
+ 
+-   VkPipelineRobustnessCreateInfo rb = pipeline_robustness_info(screen, robust);
++   VkPipelineRobustnessCreateInfo rb;
+    VkPipelineShaderStageCreateInfo shader_stages[MESA_SHADER_MESH_STAGES];
+    uint32_t num_stages = 0;
+    for (int i = 0; i < MESA_SHADER_MESH_STAGES; ++i) {
+@@ -895,8 +893,7 @@ create_gfx_pipeline_library(struct zink_screen *screen, struct zink_shader_objec
+       stage.stage = mesa_to_vk_shader_stage(i);
+       stage.module = objs[i].mod;
+       stage.pName = "main";
+-      if (screen->info.have_EXT_pipeline_robustness)
+-         stage.pNext = &rb;
++      set_pipeline_robustness(screen, &rb, &stage.pNext);
+       shader_stages[num_stages++] = stage;
+    }
+    assert(num_stages > 0);
+@@ -927,15 +924,15 @@ VkPipeline
+ zink_create_gfx_pipeline_library(struct zink_screen *screen, struct zink_gfx_program *prog)
+ {
+    u_rwlock_wrlock(&prog->base.pipeline_cache_lock);
+-   VkPipeline pipeline = create_gfx_pipeline_library(screen, prog->objs, prog->stages_present, prog->base.layout, prog->base.pipeline_cache, prog->robust);
++   VkPipeline pipeline = create_gfx_pipeline_library(screen, prog->objs, prog->stages_present, prog->base.layout, prog->base.pipeline_cache);
+    u_rwlock_wrunlock(&prog->base.pipeline_cache_lock);
+    return pipeline;
+ }
+ 
+ VkPipeline
+-zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage, bool robust)
++zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage)
+ {
+-   return create_gfx_pipeline_library(screen, objs, BITFIELD_BIT(stage), layout, VK_NULL_HANDLE, robust);
++   return create_gfx_pipeline_library(screen, objs, BITFIELD_BIT(stage), layout, VK_NULL_HANDLE);
+ }
+ 
+ VkPipeline
+diff --git a/src/gallium/drivers/zink/zink_pipeline.h b/src/gallium/drivers/zink/zink_pipeline.h
+index b0d1a66fb6f..7b050f15efb 100644
+--- a/src/gallium/drivers/zink/zink_pipeline.h
++++ b/src/gallium/drivers/zink/zink_pipeline.h
+@@ -64,7 +64,7 @@ zink_create_gfx_pipeline_output(struct zink_screen *screen, struct zink_gfx_pipe
+ VkPipeline
+ zink_create_gfx_pipeline_combined(struct zink_screen *screen, struct zink_gfx_program *prog, VkPipeline input, VkPipeline *library, unsigned libcount, VkPipeline output, bool optimized, bool testonly);
+ VkPipeline
+-zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage, bool robust);
++zink_create_gfx_pipeline_separate(struct zink_screen *screen, struct zink_shader_object *objs, VkPipelineLayout layout, mesa_shader_stage stage);
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+index 7d9ccd45bcf..9b318845340 100644
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -1297,7 +1297,6 @@ gfx_program_create(struct zink_context *ctx,
+    prog->gfx_hash = gfx_hash;
+    prog->base.removed = true;
+    prog->optimal_keys = screen->optimal_keys;
+-   prog->robust = ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS;
+ 
+    for (int i = is_mesh ? MESA_SHADER_FRAGMENT : 0; i < (is_mesh ? MESA_SHADER_MESH_STAGES : MESA_SHADER_STAGES); ++i) {
+       util_dynarray_init(&prog->shader_cache[i][0][0], prog->base.ralloc_ctx);
+@@ -1740,7 +1739,6 @@ create_compute_program(struct zink_context *ctx, nir_shader *nir)
+    comp->scratch_size = nir->scratch_size;
+    comp->nir = nir;
+    comp->num_inlinable_uniforms = nir->info.num_inlinable_uniforms;
+-   comp->robust = ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS;
+    comp->use_local_size = !(nir->info.workgroup_size[0] ||
+                             nir->info.workgroup_size[1] ||
+                             nir->info.workgroup_size[2]);
+@@ -2599,7 +2597,7 @@ precompile_separate_shader(struct zink_shader *zs, struct zink_screen *screen)
+    if (!screen->info.have_EXT_shader_object) {
+       struct zink_shader_object objs[MESA_SHADER_MESH_STAGES] = {0};
+       objs[zs->info.stage].mod = zs->precompile.obj.mod;
+-      zs->precompile.gpl = zink_create_gfx_pipeline_separate(screen, objs, zs->precompile.layout, zs->info.stage, zs->robust);
++      zs->precompile.gpl = zink_create_gfx_pipeline_separate(screen, objs, zs->precompile.layout, zs->info.stage);
+    }
+ }
+ 
+@@ -2631,7 +2629,6 @@ void *
+ zink_create_gfx_shader_state(struct pipe_context *pctx, const struct pipe_shader_state *shader)
+ {
+    struct zink_screen *screen = zink_screen(pctx->screen);
+-   struct zink_context *ctx = zink_context(pctx);
+    nir_shader *nir;
+    if (shader->type != PIPE_SHADER_IR_NIR)
+       nir = zink_tgsi_to_nir(pctx->screen, shader->tokens);
+@@ -2642,7 +2639,6 @@ zink_create_gfx_shader_state(struct pipe_context *pctx, const struct pipe_shader
+       zink_descriptor_util_init_fbfetch(zink_context(pctx));
+ 
+    struct zink_shader *zs = zink_shader_create(zink_screen(pctx->screen), nir);
+-   zs->robust = ctx->flags & PIPE_CONTEXT_ROBUST_BUFFER_ACCESS;
+    if (zink_debug & ZINK_DEBUG_NOBGC)
+       gfx_shader_init_job(zs, screen, 0);
+    else
+diff --git a/src/gallium/drivers/zink/zink_types.h b/src/gallium/drivers/zink/zink_types.h
+index e9dd69963f1..ae0c177e92a 100644
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -879,7 +879,6 @@ struct zink_shader {
+    bool has_uniforms;
+    bool has_edgeflags;
+    bool needs_inlining;
+-   bool robust; //from a robust context
+    struct spirv_shader *spirv;
+ 
+    struct {
+@@ -1193,7 +1192,6 @@ struct zink_gfx_program {
+    bool needs_inlining; // whether this program requires some uniforms to be inlined
+    bool has_edgeflags;
+    bool optimal_keys;
+-   bool robust;
+ 
+    /* separable */
+    struct zink_gfx_program *full_prog;
+@@ -1213,7 +1211,6 @@ struct zink_compute_program {
+    bool use_local_size;
+    bool has_variable_shared_mem;
+    bool uses_bindless;
+-   bool robust;
+ 
+    unsigned scratch_size;
+ 
+@@ -1480,7 +1477,7 @@ struct zink_screen {
+    unsigned buffer_rebind_counter;
+    unsigned image_rebind_counter;
+    unsigned robust_ctx_count;
+-   bool robust_vertex_input; //a robust context has been created, so vertex input libraries are robust
++   bool has_robust_ctx; //a robust context has been created, so all pipelines are robust
+ 
+    struct hash_table dts;
+    simple_mtx_t dt_lock;
+-- 
+2.56.1
+

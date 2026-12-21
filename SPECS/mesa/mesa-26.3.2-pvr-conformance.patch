@@ -1,0 +1,244 @@
+From 7a911cb801ab7228a1a38134e5ddbd10930ea383 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Wed, 18 Nov 2026 23:51:10 +0800
+Subject: [PATCH 1/4] vulkan/wsi: pass wsi_device to wsi_caps_get_image_usage()
+
+Add an argument for the wsi_device pointer to wsi_caps_get_image_usage()
+to allow further customization of image usage flags reported.
+
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+---
+ src/vulkan/wsi/wsi_common.c          | 2 +-
+ src/vulkan/wsi/wsi_common.h          | 2 +-
+ src/vulkan/wsi/wsi_common_display.c  | 2 +-
+ src/vulkan/wsi/wsi_common_headless.c | 2 +-
+ src/vulkan/wsi/wsi_common_metal.c    | 2 +-
+ src/vulkan/wsi/wsi_common_wayland.c  | 2 +-
+ src/vulkan/wsi/wsi_common_x11.c      | 2 +-
+ 7 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/src/vulkan/wsi/wsi_common.c b/src/vulkan/wsi/wsi_common.c
+index 2e56b685f45..4fc445c76de 100644
+--- a/src/vulkan/wsi/wsi_common.c
++++ b/src/vulkan/wsi/wsi_common.c
+@@ -3666,7 +3666,7 @@ wsi_WaitForPresent2KHR(VkDevice device, VkSwapchainKHR _swapchain,
+ }
+ 
+ VkImageUsageFlags
+-wsi_caps_get_image_usage(void)
++wsi_caps_get_image_usage(struct wsi_device *device)
+ {
+    return VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
+           VK_IMAGE_USAGE_SAMPLED_BIT |
+diff --git a/src/vulkan/wsi/wsi_common.h b/src/vulkan/wsi/wsi_common.h
+index cfb921da3b1..5442d17f4b1 100644
+--- a/src/vulkan/wsi/wsi_common.h
++++ b/src/vulkan/wsi/wsi_common.h
+@@ -338,7 +338,7 @@ wsi_common_create_swapchain_image(const struct wsi_device *wsi,
+                                   VkImage *pImage);
+ 
+ VkImageUsageFlags
+-wsi_caps_get_image_usage(void);
++wsi_caps_get_image_usage(struct wsi_device *device);
+ 
+ bool
+ wsi_instance_supports_google_display_timing(const struct vk_instance *instance,
+diff --git a/src/vulkan/wsi/wsi_common_display.c b/src/vulkan/wsi/wsi_common_display.c
+index ea546b58439..bc5090ce4c8 100644
+--- a/src/vulkan/wsi/wsi_common_display.c
++++ b/src/vulkan/wsi/wsi_common_display.c
+@@ -1317,7 +1317,7 @@ wsi_display_surface_get_capabilities(VkIcdSurfaceBase *surface_base,
+    caps->surfaceCapabilities.supportedTransforms = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+    caps->surfaceCapabilities.currentTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+    caps->surfaceCapabilities.maxImageArrayLayers = 1;
+-   VkImageUsageFlags image_usage = wsi_caps_get_image_usage();
++   VkImageUsageFlags image_usage = wsi_caps_get_image_usage(wsi_device);
+ 
+    VK_FROM_HANDLE(vk_physical_device, pdevice, wsi_device->pdevice);
+    if (pdevice->supported_extensions.EXT_attachment_feedback_loop_layout)
+diff --git a/src/vulkan/wsi/wsi_common_headless.c b/src/vulkan/wsi/wsi_common_headless.c
+index 05906d40b76..d72a8387261 100644
+--- a/src/vulkan/wsi/wsi_common_headless.c
++++ b/src/vulkan/wsi/wsi_common_headless.c
+@@ -83,7 +83,7 @@ wsi_headless_surface_get_capabilities(VkIcdSurfaceBase *surface,
+       VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR |
+       VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR;
+ 
+-   VkImageUsageFlags image_usage = wsi_caps_get_image_usage();
++   VkImageUsageFlags image_usage = wsi_caps_get_image_usage(wsi_device);
+ 
+    VK_FROM_HANDLE(vk_physical_device, pdevice, wsi_device->pdevice);
+    if (pdevice->supported_extensions.EXT_attachment_feedback_loop_layout)
+diff --git a/src/vulkan/wsi/wsi_common_metal.c b/src/vulkan/wsi/wsi_common_metal.c
+index 54542c60c38..fdae12beb85 100644
+--- a/src/vulkan/wsi/wsi_common_metal.c
++++ b/src/vulkan/wsi/wsi_common_metal.c
+@@ -79,7 +79,7 @@ wsi_metal_surface_get_capabilities(VkIcdSurfaceBase *surface,
+       VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR |
+       VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR;
+ 
+-   VkImageUsageFlags image_usage = wsi_caps_get_image_usage();
++   VkImageUsageFlags image_usage = wsi_caps_get_image_usage(wsi_device);
+ 
+    VK_FROM_HANDLE(vk_physical_device, pdevice, wsi_device->pdevice);
+    if (pdevice->supported_extensions.EXT_attachment_feedback_loop_layout)
+diff --git a/src/vulkan/wsi/wsi_common_wayland.c b/src/vulkan/wsi/wsi_common_wayland.c
+index 8a1e86f432e..0b1006416be 100644
+--- a/src/vulkan/wsi/wsi_common_wayland.c
++++ b/src/vulkan/wsi/wsi_common_wayland.c
+@@ -1942,7 +1942,7 @@ wsi_wl_surface_get_capabilities(VkIcdSurfaceBase *icd_surface,
+       VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR |
+       VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR;
+ 
+-   VkImageUsageFlags image_usage = wsi_caps_get_image_usage();
++   VkImageUsageFlags image_usage = wsi_caps_get_image_usage(wsi_device);
+ 
+    VK_FROM_HANDLE(vk_physical_device, pdevice, wsi_device->pdevice);
+    if (pdevice->supported_extensions.EXT_attachment_feedback_loop_layout)
+diff --git a/src/vulkan/wsi/wsi_common_x11.c b/src/vulkan/wsi/wsi_common_x11.c
+index a3f7d030914..18d3c7032ec 100644
+--- a/src/vulkan/wsi/wsi_common_x11.c
++++ b/src/vulkan/wsi/wsi_common_x11.c
+@@ -812,7 +812,7 @@ x11_surface_get_capabilities(VkIcdSurfaceBase *icd_surface,
+       caps->surfaceCapabilities.minImageCount = x11_get_min_image_count(wsi_device, wsi_conn->is_xwayland);
+    }
+ 
+-   VkImageUsageFlags image_usage = wsi_caps_get_image_usage();
++   VkImageUsageFlags image_usage = wsi_caps_get_image_usage(wsi_device);
+ 
+    /* There is no real maximum */
+    caps->surfaceCapabilities.maxImageCount = 0;
+-- 
+2.56.1
+
+From 0532ffc25b43fdf26cc0e7d204010985176aa5e2 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Thu, 19 Nov 2026 00:05:01 +0800
+Subject: [PATCH 2/4] vulkan/wsi: add a hook for overriding surface capability
+ image usage
+
+As drivers might lack support for certain image usage bits on swapchain
+images, add a hook to override the image usage flags reported as part of
+surface capabilities.
+
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+---
+ src/vulkan/wsi/wsi_common.c | 3 +++
+ src/vulkan/wsi/wsi_common.h | 6 ++++++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/src/vulkan/wsi/wsi_common.c b/src/vulkan/wsi/wsi_common.c
+index 4fc445c76de..9eca810ef4f 100644
+--- a/src/vulkan/wsi/wsi_common.c
++++ b/src/vulkan/wsi/wsi_common.c
+@@ -3668,6 +3668,9 @@ wsi_WaitForPresent2KHR(VkDevice device, VkSwapchainKHR _swapchain,
+ VkImageUsageFlags
+ wsi_caps_get_image_usage(struct wsi_device *device)
+ {
++   if (device->get_image_usage)
++      return device->get_image_usage(device->pdevice);
++
+    return VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
+           VK_IMAGE_USAGE_SAMPLED_BIT |
+           VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+diff --git a/src/vulkan/wsi/wsi_common.h b/src/vulkan/wsi/wsi_common.h
+index 5442d17f4b1..7dfd5247748 100644
+--- a/src/vulkan/wsi/wsi_common.h
++++ b/src/vulkan/wsi/wsi_common.h
+@@ -207,6 +207,12 @@ struct wsi_device {
+     */
+    struct vk_queue *(*get_blit_queue)(VkDevice device);
+ 
++   /*
++    * A driver can implement this callback to override the image usage reported
++    * as supported in surface capabilities.
++    */
++   VkImageUsageFlags (*get_image_usage)(VkPhysicalDevice pdevice);
++
+ #define WSI_CB(cb) PFN_vk##cb cb
+    WSI_CB(AllocateMemory);
+    WSI_CB(AllocateCommandBuffers);
+-- 
+2.56.1
+
+From e86070496498574e0b3f243697d2f7f196ea99f2 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Thu, 19 Nov 2026 00:06:35 +0800
+Subject: [PATCH 3/4] pvr: override WSI image usage to mask STORAGE
+
+STORAGE usage on images w/ DRM_FORMAT_MOD_LINEAR (which is currently
+used for WSI swapchain images when no blitting) isn't yet supported by
+the PVR driver.
+
+Mask this usage for WSI images now.
+
+This fixes dEQP-VK.wsi.*.swapchain.create.image_usage in Vulkan CTS
+1.4.6.0.
+
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+---
+ src/imagination/vulkan/pvr_wsi.c | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/imagination/vulkan/pvr_wsi.c b/src/imagination/vulkan/pvr_wsi.c
+index 55132ab6127..fc588ae8428 100644
+--- a/src/imagination/vulkan/pvr_wsi.c
++++ b/src/imagination/vulkan/pvr_wsi.c
+@@ -65,6 +65,16 @@ static bool pvr_can_present_on_device(VkPhysicalDevice pdevice, int fd)
+    return match;
+ }
+ 
++static VkImageUsageFlags pvr_wsi_get_image_usage(VkPhysicalDevice pdevice)
++{
++   /* STORAGE to non-optimal images is not yet supported */
++   return VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
++          VK_IMAGE_USAGE_SAMPLED_BIT |
++          VK_IMAGE_USAGE_TRANSFER_DST_BIT |
++          VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
++          VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
++}
++
+ VkResult pvr_wsi_init(struct pvr_physical_device *pdevice)
+ {
+    VkResult result;
+@@ -81,6 +91,7 @@ VkResult pvr_wsi_init(struct pvr_physical_device *pdevice)
+ 
+    pdevice->wsi_device.supports_modifiers = true;
+    pdevice->wsi_device.can_present_on_device = pvr_can_present_on_device;
++   pdevice->wsi_device.get_image_usage = pvr_wsi_get_image_usage;
+    pdevice->vk.wsi_device = &pdevice->wsi_device;
+ 
+    return VK_SUCCESS;
+-- 
+2.56.1
+
+From e6d3785d12084584369cbaa4e87cf3c3ac473d75 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Wed, 27 May 2026 20:50:44 +0800
+Subject: [PATCH 4/4] pvr: advertise BXM-4-64 (36.56.104.183) as conformant
+
+CTS tests have passed on BXM-4-64 (36.56.104.183) with the open source
+driver.
+
+Advertise it as conformant.
+
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+---
+ src/imagination/vulkan/pvr_physical_device.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/imagination/vulkan/pvr_physical_device.c b/src/imagination/vulkan/pvr_physical_device.c
+index 16cb03b6d6d..70454e3d65a 100644
+--- a/src/imagination/vulkan/pvr_physical_device.c
++++ b/src/imagination/vulkan/pvr_physical_device.c
+@@ -1137,6 +1137,7 @@ static bool pvr_device_is_conformant(const struct pvr_device_info *info)
+    switch (bvnc) {
+    case PVR_BVNC_PACK(36, 52, 104, 182):
+    case PVR_BVNC_PACK(36, 53, 104, 796):
++   case PVR_BVNC_PACK(36, 56, 104, 183):
+       return true;
+ 
+    default:
+-- 
+2.56.1
+
