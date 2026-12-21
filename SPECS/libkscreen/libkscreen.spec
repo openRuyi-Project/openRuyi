@@ -53,7 +53,7 @@ Dynamic display management library for KDE
 
 %package        plugin
 Summary:        Plasma screen management library
-Requires:       %{name}-devel = %{version}-%{release}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
 Provides:       libkscreen2-plugin = %{version}
 Obsoletes:      libkscreen2-plugin < %{version}
 
