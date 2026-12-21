@@ -57,7 +57,6 @@ Requires:       fonts-noto-sans-cjk
 Requires:       xdg-desktop-portal-kde
 #Requires:       hack-fonts
 Requires:       qqc2-breeze-style
-Requires:       qt6-qtbase-private-devel >= %{qt6_version}
 
 Provides:       plasma-integration-plugin = %{version}-%{release}
 
