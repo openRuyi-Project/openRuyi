@@ -8,7 +8,7 @@
 %global _lto_cflags %{nil}
 # Mesa contains some features not applicable to Linux that must be disabled
 %global __meson_auto_features disabled
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 %global ___build_pre \
 	set -x	\

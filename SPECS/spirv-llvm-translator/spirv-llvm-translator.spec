@@ -6,21 +6,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           spirv-llvm-translator
-Version:        22.1.3
+Version:        23.1.2
 Release:        %autorelease
 Summary:        LLVM to SPIRV Translator
 License:        NCSA
 URL:            https://github.com/KhronosGroup/SPIRV-LLVM-Translator
-#!RemoteAsset:  sha256:8d3d5c31c1ff355dbbf87046f1b94cd1ab5390439a817679ec71484df74cac18
+#!RemoteAsset:  sha256:b657254b5e0a2dda7914a8cb1eace467f22847d75d877b83829026c1452f827a
 Source0:        https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
-# This change is not applicable in the SPIRV-Headers vulkan-sdk-1.4.350.0 version.
-Patch2000:      2000-Revert-Remove-internal-values-for-SPV_INTEL_predicat.patch
-
 BuildOption(conf):  -DLLVM_BUILD_TOOLS=ON
 BuildOption(conf):  -DCMAKE_INSTALL_RPATH:BOOL=";"
-BuildOption(conf):  -DLLVM_DIR="%{_libdir}/cmake/llvm"
+BuildOption(conf):  -DLLVM_ROOT=%{_libdir}/llvm%{sub %{version} 0 2}
 BuildOption(conf):  -DLLVM_EXTERNAL_PROJECTS="SPIRV-Headers"
 BuildOption(conf):  -DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR="%{_includedir}/spirv"
 BuildOption(conf):  -DLLVM_LIBDIR_SUFFIX=64
@@ -29,8 +26,8 @@ BuildRequires:  cmake
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  ninja
-BuildRequires:  (cmake(LLVM) >= 22 with cmake(LLVM) < 23)
-BuildRequires:  (llvm-static >= 22 with llvm-static < 23)
+BuildRequires:  llvm%{sub %{version} 0 2}-devel
+BuildRequires:  llvm%{sub %{version} 0 2}-static
 BuildRequires:  pkgconfig(SPIRV-Headers)
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  pkgconfig(libxml-2.0)
