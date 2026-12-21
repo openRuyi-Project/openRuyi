@@ -57,6 +57,7 @@ Requires:       fonts-dejavu
 Requires:       fonts-unifont
 Requires:       weston
 Requires:       xcursor-themes
+Recommends:     kwallet-pam
 
 %{?systemd_requires}
 
