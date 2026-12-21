@@ -53,13 +53,13 @@ export QT_QPA_PLATFORM=offscreen
 export QT_LOGGING_TO_CONSOLE=1
 
 %files -f %{name}.lang
+%license LICENSES/*
 %{_kf6_debugdir}/kholidays.categories
+%{_kf6_qmldir}/org/kde/kholidays/
+%{_kf6_libdir}/libKF6Holidays.so.*
 
 %files devel
 %doc DESIGN README.md
-%license LICENSES/*
-%{_kf6_qmldir}/org/kde/kholidays/
-%{_kf6_libdir}/libKF6Holidays.so.*
 %{_kf6_cmakedir}/KF6Holidays/
 %{_kf6_includedir}/KHolidays/
 %{_kf6_libdir}/libKF6Holidays.so
