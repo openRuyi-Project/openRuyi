@@ -137,21 +137,17 @@ fi
 %{_libdir}/girepository-1.0/UDisks-2.0.typelib
 %{_libdir}/udisks2/modules/libudisks2_lvm2.so
 %{_datadir}/polkit-1/actions/org.freedesktop.UDisks2.lvm2.policy
-%{_libdir}/pkgconfig/udisks2-lvm2.pc
 %if %{with iscsi}
 %{_libdir}/udisks2/modules/libudisks2_iscsi.so
 %{_datadir}/polkit-1/actions/org.freedesktop.UDisks2.iscsi.policy
-%{_libdir}/pkgconfig/udisks2-iscsi.pc
 %endif
 %{_libdir}/udisks2/modules/libudisks2_btrfs.so
 %{_datadir}/polkit-1/actions/org.freedesktop.UDisks2.btrfs.policy
-%{_libdir}/pkgconfig/udisks2-btrfs.pc
 %if %{with lsm}
 %{_libdir}/udisks2/modules/libudisks2_lsm.so
 %{_mandir}/man5/udisks2_lsm.conf.*
 %{_datadir}/polkit-1/actions/org.freedesktop.UDisks2.lsm.policy
 %config(noreplace) %{_sysconfdir}/udisks2/modules.conf.d/udisks2_lsm.conf
-%{_libdir}/pkgconfig/udisks2-lsm.pc
 %endif
 
 %files devel
@@ -162,6 +158,14 @@ fi
 %{_includedir}/udisks2/
 %{_datadir}/gir-1.0/UDisks-2.0.gir
 %{_libdir}/pkgconfig/udisks2.pc
+%{_libdir}/pkgconfig/udisks2-btrfs.pc
+%{_libdir}/pkgconfig/udisks2-lvm2.pc
+%if %{with iscsi}
+%{_libdir}/pkgconfig/udisks2-iscsi.pc
+%endif
+%if %{with lsm}
+%{_libdir}/pkgconfig/udisks2-lsm.pc
+%endif
 
 %changelog
 %autochangelog
