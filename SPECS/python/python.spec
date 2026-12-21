@@ -380,6 +380,11 @@ export CXXFLAGS="%{build_cxxflags}"
 export OPT="%{build_cflags}"
 export LINKCC="gcc"
 
+%build -a
+%if %{without bootstrap}
+%make_build all
+%endif
+
 %install -p
 # For compatibility
 %global _pyconfig32_h pyconfig-32.h
