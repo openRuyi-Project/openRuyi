@@ -53,6 +53,10 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, CMake targets, and pkg-config metadata for libcds, including the
 preconstructed-value update interface used by Firebird.
 
+%prep -a
+# Unit tests already link without LTO. Keep line tables for backtraces.
+sed -i '1i add_compile_options(-fno-lto -g1)' test/unit/CMakeLists.txt
+
 %files
 %doc readme.md change.log
 %license LICENSE
