@@ -28,10 +28,7 @@ Patch0002:      0002-Fix-build-with-libxml2-2.12.0.patch
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  gettext
-BuildRequires:  intltool
-BuildRequires:  perl-XML-Parser
 BuildRequires:  meson
-BuildRequires:  itstool
 BuildRequires:  xmlto
 BuildRequires:  pkgconfig(gio-2.0)
 BuildRequires:  pkgconfig(glib-2.0) >= 2.6.0
@@ -41,10 +38,7 @@ BuildRequires:  docbook-dtds
 
 %description
 The shared-mime-info package contains the core database of common types
-and the update-mime-database command used to extend it. It requires
-glib2 to be installed for building the update command. Additionally, it
-uses intltool for translations, though this is only a dependency for
-the maintainers.
+and the update-mime-database command used to extend it.
 
 %install -a
 find %{buildroot}%{_datadir}/mime -type d \
