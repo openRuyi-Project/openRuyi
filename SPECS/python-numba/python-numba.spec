@@ -48,6 +48,15 @@ Provides:       python3-%{srcname} = %{version}-%{release}
 Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
 %python_provide python3-%{srcname}
 
+%patchlist
+# Fix test on systems without an unversioned python command
+2000-tests-use-python3-for-test_nonsense_gdb_binary.patch
+# https://github.com/felixonmars/archriscv-packages/tree/master/python-numba
+2001-riscv-target-features.patch
+2002-fix-cmath-nan-sign.patch
+2003-fix-aot-linking.patch
+2004-increase-parfors-timeout.patch
+
 %description
 Numba is an open source JIT compiler that translates a subset of Python and
 NumPy code into fast machine code using LLVM.
@@ -55,13 +64,20 @@ NumPy code into fast machine code using LLVM.
 %generate_buildrequires
 %pyproject_buildrequires
 
+%check -a
+cd %{_tmppath}
+export PYTHONPATH=%{buildroot}%{python3_sitearch}:%{buildroot}%{python3_sitelib}
+%python3 -m numba.runtests -m 4 -v
+
 %files -f %{pyproject_files}
 %doc CHANGE_LOG
 %doc README.rst
 %license LICENSE
 %license LICENSES.third-party
-%exclude %{python3_sitearch}/%{srcname}/tests/__pycache__/cfunc_cache_usecases.*.nbc
-%exclude %{python3_sitearch}/%{srcname}/tests/__pycache__/cfunc_cache_usecases.*.nbi
+%exclude %{python3_sitearch}/%{srcname}/tests/__pycache__/*.nbc
+%exclude %{python3_sitearch}/%{srcname}/tests/__pycache__/*.nbi
+%exclude %{python3_sitearch}/%{srcname}/tests/npyufunc/__pycache__/*.nbc
+%exclude %{python3_sitearch}/%{srcname}/tests/npyufunc/__pycache__/*.nbi
 %{_bindir}/numba
 
 %changelog
