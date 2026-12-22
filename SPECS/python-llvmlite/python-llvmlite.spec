@@ -17,6 +17,12 @@ URL:            https://github.com/numba/llvmlite
 Source0:        https://files.pythonhosted.org/packages/source/l/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
+# https://github.com/felixonmars/archriscv-packages/tree/master/python-llvmlite
+# https://github.com/numba/numba/issues/6559#issuecomment-5552313478
+Patch2000:      2000-riscv-jit-symbols.patch
+# https://github.com/numba/llvmlite/issues/1449
+Patch2001:      2001-fix-optsize-minsize-test.patch
+
 BuildOption(install):  -l llvmlite
 # libllvmlite.so is a ctypes-loaded shared library, not a CPython extension
 BuildOption(check):  -e llvmlite.binding.libllvmlite
@@ -49,14 +55,7 @@ export CMAKE_PREFIX_PATH="%{_libdir}/llvm22"
 export CMAKE_ARGS="-DLLVM_DIR=%{_libdir}/llvm22/lib/cmake/llvm"
 
 %check -a
-%ifarch riscv64
-# vector.body missing on riscv64
-# https://github.com/numba/llvmlite/issues/1449
-%pytest -v llvmlite/tests \
-    --deselect llvmlite/tests/test_binding.py::TestNewModulePassManager::test_optsize_minsize
-%else
 %pytest -v llvmlite/tests
-%endif
 
 %files -f %{pyproject_files}
 %doc README.rst
