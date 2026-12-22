@@ -59,11 +59,6 @@ Requires:       %{name} = %{version}-%{release}
 Install this package if you want intelligent bash tab-completion
 for %{name}.
 
-%ifarch riscv64
-# TODO: make tests pass.
-%check
-%endif
-
 %files
 %license COPYING
 %doc AUTHORS NEWS
