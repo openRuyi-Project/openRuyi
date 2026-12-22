@@ -5,12 +5,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           mythes
-Version:        1.2.6
+Version:        1.2.7
 Release:        %autorelease
 Summary:        Thesaurus lookup library
 License:        BSD-Mark-Modifications
 URL:            https://github.com/hunspell/mythes
-#!RemoteAsset:  sha256:97bd2ba5738aebdba1bc31f30f1be42f1404386c94105ad5990d839a1311c8a5
+#!RemoteAsset:  sha256:861af73ad57ee240647a79a64e31f214de6d63ea53e406d2d4c1f730706dd921
 Source0:        https://github.com/hunspell/mythes/releases/download/v%{version}/mythes-%{version}.tar.xz
 BuildSystem:    autotools
 

@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,13 +10,13 @@
 %bcond nuspell 0
 
 Name:           enchant
-Version:        2.8.16
+Version:        2.8.21
 Release:        %autorelease
 Summary:        Generic Spell Checking Library
 License:        LGPL-2.1-or-later
 URL:            https://rrthomas.github.io/enchant/
 VCS:            git:https://github.com/rrthomas/enchant
-#!RemoteAsset:  sha256:d73162b5eff401a6397e1215e2b103bcef83f921c396c7f6b1394d2450d124e2
+#!RemoteAsset:  sha256:dd2a762697c463148a8f59867089a5ebf2dd1449d869f93764b76c12bcf8acc0
 Source0:        https://github.com/rrthomas/%{name}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
