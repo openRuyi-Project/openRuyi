@@ -17,6 +17,8 @@ URL:            https://github.com/facebook/zstd
 #!RemoteAsset:  sha256:37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3
 Source:         https://github.com/facebook/zstd/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 Buildsystem:    cmake
+# Submitted to upstream: https://github.com/facebook/zstd/pull/4525
+Patch0:         Add-RISC-V-64-bit-architecture-detection.patch
 
 BuildRequires:  cmake
 BuildRequires:  gzip

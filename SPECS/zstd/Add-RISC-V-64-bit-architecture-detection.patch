@@ -1,0 +1,25 @@
+From: Huang Shangcheng <huang.shangcheng@zte.com.cn>
+Date: Mon, 21 Dec 2026 10:00:00 +0800
+Subject: [PATCH] Add RISC-V 64-bit architecture detection
+
+Add a compile-time check for RISC-V 64-bit (__riscv && __riscv_xlen == 64)
+to the 64-bit OS detection, aligned with the existing x86_64/ARM64 logic,
+so that __64BIT__ is also defined on RISC-V 64-bit builds of the zstd CLI.
+
+Upstream: https://github.com/facebook/zstd/pull/4525
+---
+ programs/platform.h | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/programs/platform.h b/programs/platform.h
+index e2cc1c3..57c6f05 100644
+--- a/programs/platform.h
++++ b/programs/platform.h
+@@ -34,6 +34,7 @@
+   || (defined __sparc && (defined __sparcv9 || defined __sparc_v9__ || defined __arch64__)) || defined __sparc64__  /* SPARC 64-bit */  \
+   || defined __x86_64__ || defined _M_X64                                                                           /* x86 64-bit */    \
+   || defined __arm64__ || defined __aarch64__ || defined __ARM64_ARCH_8__                                           /* ARM 64-bit */    \
++  || (defined __riscv && (__riscv_xlen == 64))                                                                    /* RISC-V 64-bit */ \
+   || (defined __mips  && (__mips == 64 || __mips == 4 || __mips == 3))                                              /* MIPS 64-bit */   \
+   || defined _LP64 || defined __LP64__ /* NetBSD, OpenBSD */ || defined __64BIT__ /* AIX */ || defined _ADDR64 /* Cray */               \
+   || (defined __SIZEOF_POINTER__ && __SIZEOF_POINTER__ == 8) /* gcc */
