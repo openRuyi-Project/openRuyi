@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Latin Modern fonts for Go
 License:        BSD-3-Clause
 URL:            https://codeberg.org/go-fonts/latin-modern
-#!RemoteAsset:  sha256:6642281f585cf6ce22eed052c3bd5d9dbd277b2b2079d1a17a771fd732494c9f
+#!RemoteAsset:  sha256:05ab1288bfd9db87bc648a5b6fe35930cd31f4a5e06694897f2a5a857a79e7c0
 Source0:        https://codeberg.org/go-fonts/latin-modern/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
