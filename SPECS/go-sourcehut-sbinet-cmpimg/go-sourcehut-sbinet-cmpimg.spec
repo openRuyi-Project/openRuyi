@@ -28,8 +28,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/image)
 BuildRequires:  go(rsc.io/pdf)
 
-Provides:       go(git.sr.ht/~sbinet/cmpimg) = %{version}
-
 Requires:       go(golang.org/x/image)
 Requires:       go(rsc.io/pdf)
 

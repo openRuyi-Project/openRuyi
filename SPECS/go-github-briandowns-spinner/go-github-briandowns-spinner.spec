@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/fatih/color)
 BuildRequires:  go(golang.org/x/term)
 
-Provides:       go(github.com/briandowns/spinner) = %{version}
-
 Requires:       go(github.com/fatih/color)
 Requires:       go(golang.org/x/term)
 

@@ -51,8 +51,6 @@ BuildRequires:  go(golang.org/x/tools)
 # others
 BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 
-Provides:       go(github.com/apache/arrow/go/arrow) = %{version}
-
 Requires:       go(github.com/golang/protobuf)
 Requires:       go(github.com/google/flatbuffers)
 Requires:       go(github.com/klauspost/compress)

@@ -35,8 +35,6 @@ BuildRequires:  go(github.com/orcaman/concurrent-map/v2)
 BuildRequires:  go(github.com/phuslu/lru)
 BuildRequires:  go(github.com/zeebo/xxh3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 FreeLRU provides generic single-threaded, synchronized, and sharded LRU
 caches designed to avoid garbage collector overhead.

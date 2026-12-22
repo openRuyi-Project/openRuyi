@@ -26,7 +26,6 @@ BuildRequires:  go(github.com/google/go-cmp)
 # cmd/hujsonfmt is checked in GOPATH mode and imports gotextdiff. - Jvle
 BuildRequires:  go(github.com/hexops/gotextdiff)
 
-Provides:       go(github.com/tailscale/hujson) = %{version}
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/hexops/gotextdiff)
 

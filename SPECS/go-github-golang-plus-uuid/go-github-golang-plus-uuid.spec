@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang-plus/errors)
 BuildRequires:  go(github.com/golang-plus/testing)
 
-Provides:       go(github.com/golang-plus/uuid) = %{version}
-
 Requires:       go(github.com/golang-plus/errors)
 
 %description

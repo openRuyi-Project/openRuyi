@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/golang-plus/errors) = %{version}
-
 %description
 Error wrapping and stack trace utilities for Go.
 

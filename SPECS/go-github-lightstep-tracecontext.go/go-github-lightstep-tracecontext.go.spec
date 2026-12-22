@@ -26,10 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/onsi/ginkgo)
 BuildRequires:  go(github.com/onsi/gomega)
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/traceparent) = %{version}
-Provides:       go(%{go_import_path}/tracestate) = %{version}
-
 %description
 tracecontext.go implements traceparent and tracestate header encoding,
 decoding, and validation for propagating distributed trace context.

@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 
-Provides:       go(golang.org/x/oauth2) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 
 %description
@@ -37,8 +35,6 @@ This repository holds supplementary Go networking packages.
 # In order to avoid circular dependency
 %package        google
 Summary:        Google specific OAuth2 support
-
-Provides:       go(golang.org/x/oauth2/google) = %{version}
 
 # Use the specific golang import path for google subpackage
 Requires:       go(cloud.google.com/go/compute/metadata)

@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gin-gonic/gin)
 
-Provides:       go(github.com/rs/cors) = %{version}
-
 Requires:       go(github.com/gin-gonic/gin)
 
 %description

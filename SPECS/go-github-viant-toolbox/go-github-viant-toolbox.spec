@@ -58,10 +58,6 @@ BuildRequires:  go(golang.org/x/oauth2)
 BuildRequires:  go(golang.org/x/oauth2/google)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/viant/toolbox) = %{version}
-Provides:       go(github.com/viant/toolbox/data) = %{version}
-Provides:       go(github.com/viant/toolbox/url) = %{version}
-
 Requires:       go(github.com/go-errors/errors)
 Requires:       go(github.com/lunixbochs/vtclean)
 Requires:       go(github.com/pkg/errors)

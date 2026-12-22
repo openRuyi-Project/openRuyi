@@ -39,8 +39,6 @@ BuildRequires:  go(github.com/dgryski/go-rendezvous)
 BuildRequires:  go(github.com/onsi/ginkgo)
 BuildRequires:  go(github.com/onsi/gomega)
 
-Provides:       go(github.com/go-redis/redis/v8) = %{version}
-
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/dgryski/go-rendezvous)
 

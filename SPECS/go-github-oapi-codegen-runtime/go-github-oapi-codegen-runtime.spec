@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/apapsch/go-jsonmerge/v2)
 BuildRequires:  go(github.com/google/uuid)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/oapi-codegen/runtime) = %{version}
-
 Requires:       go(github.com/apapsch/go-jsonmerge/v2)
 Requires:       go(github.com/google/uuid)
 Requires:       go(github.com/stretchr/testify)

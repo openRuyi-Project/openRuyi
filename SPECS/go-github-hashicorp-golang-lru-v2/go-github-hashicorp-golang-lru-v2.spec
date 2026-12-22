@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/golang-lru/v2) = %{version}
-
 %description
 This provides the lru package which implements a fixed-size thread safe
 LRU cache. It is based on the cache in Groupcache.

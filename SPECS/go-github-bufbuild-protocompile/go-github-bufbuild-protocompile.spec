@@ -41,8 +41,6 @@ BuildRequires:  go(google.golang.org/genproto)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/bufbuild/protocompile) = %{version}
-
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/pmezard/go-difflib)

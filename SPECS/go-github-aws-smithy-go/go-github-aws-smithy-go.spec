@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/aws/smithy-go) = %{version}
-
 %description
 Smithy code generators for Go and the accompanying smithy-go runtime.
 

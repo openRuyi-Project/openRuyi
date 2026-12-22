@@ -26,8 +26,6 @@ BuildRequires:  go(github.com/lib/pq)
 BuildRequires:  go(github.com/mattn/go-sqlite3)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/Masterminds/squirrel) = %{version}
-
 Requires:       go(github.com/lann/builder)
 
 %description

@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golangplus/fmt)
 
-Provides:       go(github.com/golangplus/testing) = %{version}
-
 Requires:       go(github.com/golangplus/fmt)
 
 %description

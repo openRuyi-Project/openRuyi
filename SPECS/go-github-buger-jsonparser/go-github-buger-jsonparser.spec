@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/buger/jsonparser) = %{version}
-
 %description
 Alternative JSON parser for Go (10x times faster standard library)
 

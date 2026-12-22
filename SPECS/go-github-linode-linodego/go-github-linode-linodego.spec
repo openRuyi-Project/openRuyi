@@ -44,8 +44,6 @@ BuildRequires:  go(k8s.io/api)
 BuildRequires:  go(k8s.io/apimachinery)
 BuildRequires:  go(k8s.io/client-go)
 
-Provides:       go(github.com/linode/linodego) = %{version}
-
 Requires:       go(github.com/dnaeon/go-vcr/cassette)
 Requires:       go(github.com/dnaeon/go-vcr/recorder)
 Requires:       go(github.com/go-resty/resty/v2)

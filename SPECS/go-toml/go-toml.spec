@@ -30,7 +30,6 @@ conversion tools.
 %package     -n go-github-pelletier-go-toml
 Summary:        TOML parser and writer for Go
 BuildArch:      noarch
-Provides:       go(%{go_import_path}) = %{version}
 
 %description -n go-github-pelletier-go-toml
 This package contains the source for the github.com/pelletier/go-toml Go

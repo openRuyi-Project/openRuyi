@@ -32,8 +32,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang/glog)
 
-Provides:       go(k8s.io/klog) = %{version}
-
 Requires:       go(github.com/golang/glog)
 
 %description

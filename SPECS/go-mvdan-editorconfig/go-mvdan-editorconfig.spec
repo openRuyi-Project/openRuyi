@@ -32,8 +32,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  cmake
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This package parses EditorConfig files and resolves the properties that apply
 to a path.

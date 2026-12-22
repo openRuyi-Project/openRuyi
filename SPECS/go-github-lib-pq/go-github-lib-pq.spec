@@ -31,8 +31,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/lib/pq) = %{version}
-
 %description
 pq is a Go PostgreSQL driver for database/sql.
 

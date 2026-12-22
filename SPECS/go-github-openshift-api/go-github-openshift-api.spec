@@ -65,8 +65,6 @@ BuildRequires:  go(sigs.k8s.io/randfill)
 BuildRequires:  go(sigs.k8s.io/structured-merge-diff/v6)
 BuildRequires:  go(sigs.k8s.io/yaml)
 
-Provides:       go(github.com/openshift/api) = %{version}
-
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(golang.org/x/tools)
 Requires:       go(k8s.io/api)

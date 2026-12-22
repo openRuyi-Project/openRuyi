@@ -31,8 +31,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/francoispqt/gojay)
 BuildRequires:  go(github.com/mailru/easyjson)
 
-Provides:       go(github.com/grbit/go-json) = %{version}
-
 %description
 Go-json provides a fast JSON encoder and decoder that is compatible with Go's
 standard encoding/json package.

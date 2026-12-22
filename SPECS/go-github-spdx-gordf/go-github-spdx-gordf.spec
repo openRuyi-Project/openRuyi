@@ -26,8 +26,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/spdx/gordf) = %{version}
-
 %description
 gordf is a package which provides a parser for RDF files linearized
 using RDF/XML format. It will be used to represent the rdf files in

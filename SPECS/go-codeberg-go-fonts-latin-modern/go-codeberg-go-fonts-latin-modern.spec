@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/image)
 
-Provides:       go(codeberg.org/go-fonts/latin-modern) = %{version}
-
 Requires:       go(golang.org/x/image)
 
 %description

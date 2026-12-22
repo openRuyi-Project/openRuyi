@@ -23,8 +23,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(modernc.org/mathutil)
 
-Provides:       go(modernc.org/memory) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

@@ -38,8 +38,6 @@ BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(github.com/elazarl/goproxy) = %{version}
-
 Requires:       go(golang.org/x/net)
 Requires:       go(golang.org/x/text)
 

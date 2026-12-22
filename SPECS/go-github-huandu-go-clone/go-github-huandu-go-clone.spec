@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/huandu/go-assert)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 This library creates deep or shallow copies of Go values, with support for
 custom clone functions and allocators. The source includes its generic API

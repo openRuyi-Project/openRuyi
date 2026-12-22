@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/gorilla/websocket)
 BuildRequires:  go(github.com/gin-gonic/gin)
 BuildRequires:  go(github.com/lesismal/nbio)
 
-Provides:       go(github.com/coder/websocket) = %{version}
-
 %description
 websocket is a minimal and idiomatic WebSocket library for Go.
 

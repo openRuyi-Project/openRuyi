@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/phpdave11/gofpdi)
 BuildRequires:  go(github.com/ruudk/golang-pdf417)
 BuildRequires:  go(golang.org/x/image)
 
-Provides:       go(codeberg.org/go-pdf/fpdf) = %{version}
-
 Requires:       go(github.com/boombuler/barcode)
 Requires:       go(github.com/phpdave11/gofpdi)
 Requires:       go(github.com/ruudk/golang-pdf417)
