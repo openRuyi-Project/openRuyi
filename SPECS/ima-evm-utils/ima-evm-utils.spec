@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           ima-evm-utils
-Version:        1.6.2
+Version:        1.7
 Release:        %autorelease
 Summary:        IMA/EVM support utilities
 License:        GPL-2.0-or-later
 URL:            https://github.com/linux-integrity/ima-evm-utils
 VCS:            git:https://github.com/linux-integrity/ima-evm-utils
-#!RemoteAsset:  sha256:9346a5ccd5ca77caf6a9d2ac0d83873c04d0372414a632126df4e7a88bedff4a
+#!RemoteAsset:  sha256:b43b9fe6d5eb7faf6c44f1fdd3ac25248de5733af5d00e7b517a2c8370f9d055
 Source0:        %{url}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
