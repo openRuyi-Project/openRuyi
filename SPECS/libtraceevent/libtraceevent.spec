@@ -3,18 +3,19 @@
 # SPDX-FileContributor: Jingwiw <wangjingwei@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond doc 0
 
 Name:           libtraceevent
-Version:        1.8.4
+Version:        1.9.1
 Release:        %autorelease
 Summary:        Linux kernel trace event parsing library
 License:        LGPL-2.1-only AND GPL-2.0-or-later
 URL:            https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git
-#!RemoteAsset
+#!RemoteAsset:  sha256:3bc19dd940914260ba591b5276723bf84bb43f82c7c3d4267622bee4d016ea55
 Source0:        https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git/snapshot/%{name}-%{version}.tar.gz
 BuildSystem:    meson
 
@@ -75,7 +76,7 @@ needed to develop applications that use libtraceevent.
 
 %if %{with doc}
 %files doc
-%{_docdir}/%{name}/
+%{_docdir}/libtraceevent/
 %endif
 
 %files devel
@@ -85,4 +86,4 @@ needed to develop applications that use libtraceevent.
 %{_libdir}/pkgconfig/libtraceevent.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog
