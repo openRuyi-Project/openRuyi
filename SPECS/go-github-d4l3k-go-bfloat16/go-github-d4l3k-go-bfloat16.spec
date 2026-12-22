@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  unzip
 
-Provides:       go(github.com/d4l3k/go-bfloat16) = %{version}
-
 %description
 BFloat16 conversion utilities for Go/Golang
 

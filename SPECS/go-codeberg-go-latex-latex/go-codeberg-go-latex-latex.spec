@@ -32,8 +32,6 @@ BuildRequires:  go(codeberg.org/go-pdf/fpdf)
 BuildRequires:  go(git.sr.ht/~sbinet/gg)
 BuildRequires:  go(golang.org/x/image)
 
-Provides:       go(codeberg.org/go-latex/latex) = %{version}
-
 Requires:      go(codeberg.org/go-fonts/dejavu)
 Requires:      go(codeberg.org/go-fonts/latin-modern)
 Requires:      go(codeberg.org/go-fonts/liberation)

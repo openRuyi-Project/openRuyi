@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/crypto)
 
-Provides:       go(github.com/ajstarks/svgo) = %{version}
-
 %description
 The library generates SVG as defined by the Scalable Vector Graphics 1.1
 Specification ((http://www.w3.org/TR/SVG11/)). Output goes to the

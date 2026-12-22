@@ -30,8 +30,6 @@ BuildRequires:  go(modernc.org/fileutil)
 BuildRequires:  go(modernc.org/libc)
 BuildRequires:  go(modernc.org/mathutil)
 
-Provides:       go(modernc.org/sqlite) = %{version}
-
 Requires:       go(golang.org/x/sys)
 Requires:       go(modernc.org/libc)
 

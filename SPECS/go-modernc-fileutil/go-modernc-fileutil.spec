@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(modernc.org/mathutil)
 
-Provides:       go(modernc.org/fileutil) = %{version}
-
 Requires:       go(modernc.org/mathutil)
 
 %description

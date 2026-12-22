@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-redis/redis) = %{version}
-
 %description
 go-redis is the official Redis client library for
 the Go programming language. It offers a straightforward

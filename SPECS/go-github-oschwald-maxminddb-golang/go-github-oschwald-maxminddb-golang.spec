@@ -29,8 +29,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/oschwald/maxminddb-golang) = %{version}
-
 Requires:       go(golang.org/x/sys)
 
 %description

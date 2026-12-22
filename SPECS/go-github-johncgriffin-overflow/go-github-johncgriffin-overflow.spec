@@ -25,8 +25,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/JohnCGriffin/overflow) = %{version}
-
 %description
 This package provides check for int/int8/int16/int64/int32 integer
 overflow in Golang arithmetic.

@@ -42,8 +42,6 @@ BuildRequires:  go(github.com/tj/assert)
 BuildRequires:  go(github.com/tj/go-buffer)
 BuildRequires:  go(github.com/tj/go-spin)
 
-Provides:       go(github.com/apex/log) = %{version}
-
 Requires:       go(github.com/apex/logs)
 Requires:       go(github.com/aphistic/golf)
 Requires:       go(github.com/aybabtme/rgbterm)
@@ -62,8 +60,6 @@ handlers are available as separate packages.
 %package        handlers-es
 Summary:        Elasticsearch handler for Apex Log
 
-Provides:       go(%{go_import_path}/handlers/es) = %{version}
-
 Requires:       go(%{go_import_path})
 Requires:       go(github.com/tj/go-elastic)
 
@@ -72,8 +68,6 @@ This package provides the Elasticsearch batch handler for Apex Log.
 
 %package        handlers-kinesis
 Summary:        Amazon Kinesis handler for Apex Log
-
-Provides:       go(%{go_import_path}/handlers/kinesis) = %{version}
 
 Requires:       go(%{go_import_path})
 Requires:       go(github.com/aws/aws-sdk-go)

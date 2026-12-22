@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gookit/color)
 BuildRequires:  go(github.com/sergi/go-diff)
 
-Provides:       go(github.com/wagoodman/go-progress) = %{version}
-
 Requires:       go(github.com/gookit/color)
 Requires:       go(github.com/sergi/go-diff)
 

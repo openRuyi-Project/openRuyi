@@ -25,8 +25,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go4.org/unsafe/assume-no-moving-gc) = %{version}
-
 %description
 go4.org/unsafe/assume-no-moving-gc
 
