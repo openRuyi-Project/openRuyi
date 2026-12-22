@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Liberation fonts for Go
 License:        BSD-3-Clause
 URL:            https://codeberg.org/go-fonts/liberation
-#!RemoteAsset:  sha256:e6807982295d061af39843059a28e2f217f2441056fec69ebf9205fae6a171e3
+#!RemoteAsset:  sha256:bb03d903cabbe2927539d510553f0b0c2b80499cfc72d0da6c9fff9268cf4167
 Source0:        https://codeberg.org/go-fonts/liberation/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
