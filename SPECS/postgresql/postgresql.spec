@@ -27,6 +27,7 @@ Source2:        postgresql.pam
 Source3:        postgresql-bashprofile
 Source4:        postgresql.sysusers
 Source5:        postgresql.service
+Source6:        postgresql.tmpfiles
 BuildSystem:    meson
 
 # Use runtime sockets outside private temporary directories; https://git.almalinux.org/rpms/postgresql19/src/commit/4152478c89f2be5c28cf24848d825a874694a3a7/postgresql-var-run-socket.patch
@@ -293,11 +294,13 @@ rm -f %{buildroot}%{_datadir}/locale/*/LC_MESSAGES/postgresql-regress-%{majorver
 
 install -m0644 -D %{SOURCE4} %{buildroot}%{_sysusersdir}/postgresql.conf
 install -m0644 -D %{SOURCE5} %{buildroot}%{_unitdir}/postgresql.service
+install -m0644 -D %{SOURCE6} %{buildroot}%{_tmpfilesdir}/postgresql.conf
 
 %pre server
 %sysusers_create_package postgresql %{SOURCE4}
 
 %post server
+%tmpfiles_create_package postgresql %{SOURCE6}
 %systemd_post postgresql.service
 
 %preun server
@@ -503,6 +506,7 @@ install -m0644 -D %{SOURCE5} %{buildroot}%{_unitdir}/postgresql.service
 %ghost %attr(755,postgres,postgres) %dir %{_rundir}/postgresql
 %config(noreplace) /etc/pam.d/postgresql
 %{_sysusersdir}/postgresql.conf
+%{_tmpfilesdir}/postgresql.conf
 %{_unitdir}/postgresql.service
 
 %files server-devel
