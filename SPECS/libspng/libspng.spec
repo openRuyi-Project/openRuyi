@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -16,11 +17,6 @@ VCS:            git:https://github.com/randy408/libspng
 #!RemoteAsset:  sha256:47ec02be6c0a6323044600a9221b049f63e1953faf816903e7383d4dc4234487
 Source0:        https://github.com/randy408/libspng/archive/v%{version}/libspng-%{version}.tar.gz
 BuildSystem:    meson
-
-# some patch should fail.
-# spng incompatible with libpng 1.6.47 (PNGv3)
-# https://github.com/randy408/libspng/issues/276
-Patch0:         0001-tests-should-fail.patch
 
 BuildOption(conf):  -Ddev_build=true
 
