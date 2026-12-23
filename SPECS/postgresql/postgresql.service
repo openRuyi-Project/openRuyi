@@ -11,9 +11,6 @@ Group=postgres
 
 Environment=PGDATA=/var/lib/pgsql/data
 
-RuntimeDirectory=postgresql
-RuntimeDirectoryMode=755
-
 ExecStart=/usr/bin/postgres -D ${PGDATA}
 ExecReload=/bin/kill -HUP ${MAINPID}
 KillMode=mixed
