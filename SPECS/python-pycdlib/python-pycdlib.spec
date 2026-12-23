@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname pycdlib
 
 Name:           python-%{srcname}
-Version:        1.16.0
+Version:        1.23.0
 Release:        %autorelease
 Summary:        A pure python ISO9660 read and write library
 License:        LGPL-2.0-only
 URL:            https://github.com/clalancette/pycdlib
-#!RemoteAsset:  sha256:da02ce3d3a7cc1f879cd84db7bb39427a082cee0dbf0730fec89604039344058
+#!RemoteAsset:  sha256:b187faacc92b0f49af14c49a9bdd039f3195b9e79269850f0f990547e0a38c79
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
