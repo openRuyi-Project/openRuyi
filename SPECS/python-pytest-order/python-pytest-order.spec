@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,13 +9,13 @@
 %global pypi_name pytest_order
 
 Name:           python-%{srcname}
-Version:        1.4.0
+Version:        1.5.0
 Release:        %autorelease
 Summary:        Run pytest tests in a specific order
 License:        MIT
 URL:            https://github.com/pytest-dev/pytest-order
 VCS:            git:https://github.com/pytest-dev/pytest-order.git
-#!RemoteAsset:  sha256:327fb6eee1ae771051da13d2a0d9306d947e87f9ab8f4d6302e5d122c7472691
+#!RemoteAsset:  sha256:96acd7587b5a2855dcaa4a898288103d202894a61afd813adbc9b77aab04d90d
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
