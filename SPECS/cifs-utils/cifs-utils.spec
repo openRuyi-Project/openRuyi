@@ -6,13 +6,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           cifs-utils
-Version:        7.5
+Version:        7.9
 Release:        %autorelease
 Summary:        Utilities for mounting and managing CIFS mounts
 License:        GPL-3.0-only
 URL:            http://linux-cifs.samba.org/cifs-utils/
 VCS:            git:git://git.samba.org/cifs-utils.git
-#!RemoteAsset:  sha256:7face85e3d2d5eb5e7adbd181adee6759097f135b10d6fb30be8e070af7e7054
+#!RemoteAsset:  sha256:9f3750f402520b15c2c8eb52fd485df6ea77e5e66fe5e39ce8ac4386c32c0296
 Source:         https://download.samba.org/pub/linux-cifs/cifs-utils/cifs-utils-%{version}.tar.bz2
 BuildSystem:    autotools
 
@@ -27,8 +27,7 @@ BuildRequires:  pkgconfig(libcap-ng)
 BuildRequires:  pkgconfig(talloc)
 BuildRequires:  pkgconfig(krb5)
 BuildRequires:  pkgconfig(libkeyutils)
-# for now,samba has not been packaged.
-# BuildRequires:  libwbclient-devel
+BuildRequires:  pkgconfig(wbclient)
 BuildRequires:  pkgconfig(pam)
 BuildRequires:  make
 
@@ -85,9 +84,14 @@ fi
 %files
 %license COPYING
 %{_bindir}/cifscreds
+%{_bindir}/getcifsacl
+%{_bindir}/setcifsacl
 %{_sbindir}/cifs.upcall
+%{_sbindir}/cifs.idmap
 %{_sbindir}/mount.cifs
 %{_sbindir}/mount.smb3
+%dir %{_libdir}/cifs-utils
+%{_libdir}/cifs-utils/idmapwb.so
 %dir %{_sysconfdir}/cifs-utils
 %ghost %{_sysconfdir}/cifs-utils/idmap-plugin
 %config(noreplace) %{_sysconfdir}/request-key.d/cifs.idmap.conf
