@@ -6,6 +6,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%define major_version 3
+%define minor_version 134
+
 # Check https://searchfox.org/nss/source/automation/release/nspr-version.txt
 %define nspr_version 4.41
 
@@ -19,14 +22,14 @@
 %{nil}
 
 Name:           nss
-Version:        3.134
+Version:        %{major_version}.%{minor_version}
 Release:        %autorelease
 Summary:        Network Security Services
 License:        MPL-2.0
 URL:            https://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS
 VCS:            hg:https://hg.mozilla.org/projects/nss
 #!RemoteAsset:  sha256:bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50
-Source:         https://ftp.mozilla.org/pub/security/nss/releases/NSS_%{gsub %{version} [.] _}_RTM/src/nss-%{version}.tar.gz
+Source:         https://ftp.mozilla.org/pub/security/nss/releases/NSS_%{major_version}_%{minor_version}_RTM/src/nss-%{version}.tar.gz
 BuildSystem:    autotools
 
 # We don't have network in our build environment
