@@ -21,8 +21,6 @@ BuildRequires:  perl
 BuildRequires:  perl(Test::More)
 BuildRequires:  make
 BuildRequires:  unzip
-BuildRequires:  /usr/bin/pod2man
-BuildRequires:  /usr/bin/podchecker
 Requires:       perl
 
 %description
