@@ -21,8 +21,8 @@ Summary:        Plasma screen management library
 License:        GPL-2.0-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/plasma/libkscreen.git
-#!RemoteAsset:  sha256:21dd98fd9559a7f9626c4791a8c08cb174880779963835b5679afb8442642522
-Source:         https://invent.kde.org/plasma/%{name}/-/archive/v%{version}/%{name}-v%{version}.tar.gz
+#!RemoteAsset:  sha256:6229bbcde7664a14f9cbf1e4e241e3dd88186a96295004c2749bdd0bebd627e3
+Source:         https://download.kde.org/stable/plasma/%{version}/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DBUILD_TESTING=OFF

@@ -19,8 +19,8 @@ Summary:        Plugins responsible for better integration of Qt applications in
 License:        GPL-2.0-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/plasma/plasma-integration.git
-#!RemoteAsset:  sha256:7a8d759211e453d8f1dbbb9b5fbd59a65500d9588d8aff9ff3f3e0bcafff36ac
-Source:         https://invent.kde.org/plasma/%{name}/-/archive/v%{version}/%{name}-v%{version}.tar.gz
+#!RemoteAsset:  sha256:2107a8247553cf7a54f8701191c7b1cfe802f53d0f38b3e2ce908135035c6c82
+Source:         https://download.kde.org/stable/plasma/%{version}/%{name}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DBUILD_TESTING=OFF
