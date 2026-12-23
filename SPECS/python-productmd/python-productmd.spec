@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname productmd
 
 Name:           python-%{srcname}
-Version:        1.50
+Version:        1.51
 Release:        %autorelease
 Summary:        Product, compose and installation media metadata library
 License:        LGPL-2.1-only
 URL:            https://github.com/release-engineering/productmd
-#!RemoteAsset:  sha256:a27df6835de352b6ad06e0781c83105037069b99350c0ed294e8a5c7fd379aba
+#!RemoteAsset:  sha256:792579645193e0d23bb1d02a90210ebf607dfc8b65720741ad1a638491aaa055
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
