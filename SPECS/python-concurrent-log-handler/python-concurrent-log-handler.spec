@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypi_name concurrent_log_handler
 
 Name:           python-%{srcname}
-Version:        0.9.29
+Version:        0.9.31
 Release:        %autorelease
 Summary:        Concurrent log handler with file rotation support
 License:        Apache-2.0
 URL:            https://github.com/Preston-Landers/concurrent-log-handler
-#!RemoteAsset:  sha256:bc37a76d3f384cbf4a98f693ebd770543edc0f4cd5c6ab6bc70e9e1d7d582265
+#!RemoteAsset:  sha256:2f973d574f083e5692dfef471931f416daf274bbde8b430ed5d9796c532b97cd
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
