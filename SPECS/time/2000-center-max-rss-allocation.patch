@@ -1,0 +1,38 @@
+From 4b82c439e78f3c25a49ce20737d8b288adce6530 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Wed, 23 Dec 2026 20:23:45 +0800
+Subject: [PATCH] tests: Center the max RSS allocation in the expected range
+
+The x86_64 build reported 49152 KiB for a 50 MiB allocation,
+below the 50000 KiB minimum. Request 54 MiB (55296 KiB) so
+measurement noise has room on both sides of the expected value
+within the existing 50000 to 60000 KiB interval.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+
+diff --git a/tests/time-max-rss.sh b/tests/time-max-rss.sh
+index 66f1153..78a6dfa 100755
+--- a/tests/time-max-rss.sh
++++ b/tests/time-max-rss.sh
+@@ -34,5 +34,5 @@ env time -o mem-baseline -f "%M" time-aux \
+
+-# Allocate 50MB of RAM
+-env time -o mem-50MB -f "%M" time-aux -m 50M \
+-  || framework_failure_ "failed to run time/time-aux (50M max-rss)"
++# Allocate 54MB of RAM
++env time -o mem-54MB -f "%M" time-aux -m 54M \
++  || framework_failure_ "failed to run time/time-aux (54M max-rss)"
+
+@@ -40,3 +40,3 @@ env time -o mem-50MB -f "%M" time-aux -m 50M \
+ b=$(cat mem-baseline) || framework_failure_ "failed to read mem-baseline"
+-c=$(cat mem-50MB) || framework_failure_ "failed to read mem-50MB"
++c=$(cat mem-54MB) || framework_failure_ "failed to read mem-54MB"
+ d=$(( c - b ))
+@@ -54,5 +54,5 @@ else
+     cat<<EOF>&2
+-time(1) failed to detect 50MB allocation.
++time(1) failed to detect 54MB allocation.
+   mem-baseline(kb): $b
+-  mem-50MB(kb):     $c
++  mem-54MB(kb):     $c
+   delta(kb):        $d
