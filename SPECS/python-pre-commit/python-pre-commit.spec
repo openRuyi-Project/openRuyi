@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Yifan Xu <xuyifan@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypiname pre_commit
 
 Name:           python-%{srcname}
-Version:        4.6.0
+Version:        4.7.0
 Release:        %autorelease
 Summary:        Framework for managing and maintaining multi-language pre-commit hooks
 License:        MIT
 URL:            https://pre-commit.com
-#!RemoteAsset:  sha256:718d2208cef53fdc38206e40524a6d4d9576d103eb16f0fec11c875e7716e9d9
+#!RemoteAsset:  sha256:1f3deee12b914c8fa184bd2b5953391c2e4f36763e403d4a23dc9983fa7c6e86
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{pypiname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
