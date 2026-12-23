@@ -13,13 +13,13 @@
 %bcond dtrace          0
 
 Name:           memcached
-Version:        1.6.46
+Version:        1.6.47
 Release:        %autorelease
 Summary:        In-memory caching service
 License:        BSD-3-Clause
 URL:            https://memcached.org/
 VCS:            git:https://github.com/memcached/memcached.git
-#!RemoteAsset:  sha256:a2a91689bfef6b773d7c7d4ddeaf9ceaf6b765e496fe62126db04c5251d0c33e
+#!RemoteAsset:  sha256:1a8ecf423b528147f8fb7a1ef36228e09e705ca58f8f8aa2efc09e7d43b5b13e
 Source:         https://memcached.org/files/memcached-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -50,6 +50,9 @@ BuildRequires:  pkgconfig(libseccomp)
 %if %{with sasl} || %{with sasl_pwdb}
 BuildRequires:  pkgconfig(libsasl2)
 %endif
+
+# memcached-tool is a Perl script that loads URI::Escape.
+Requires:       perl(URI::Escape)
 
 %description
 Memcached is an in-memory key-value store.  It has a small
