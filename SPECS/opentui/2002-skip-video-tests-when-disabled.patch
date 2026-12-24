@@ -1,0 +1,131 @@
+From d87b70bfcae7bbf8dd9d58eec198fceb866704c6 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Fri, 25 Dec 2026 14:28:56 +0800
+Subject: [PATCH] Skip FFmpeg video tests when built with -Dvideo=false
+
+Expose the existing video build option to the test suite so tests
+requiring an FFmpeg decoder are skipped when video decoding is disabled.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ packages/native/build.zig                     |  1 +
+ packages/native/src/context-video-abi.zig     |  1 +
+ packages/native/src/test.zig                  |  9 ++--
+ .../native/src/tests/scene_frame_test.zig     | 43 +++++++++++--------
+ 4 files changed, 31 insertions(+), 23 deletions(-)
+
+diff --git a/packages/native/build.zig b/packages/native/build.zig
+index 51e3434..bbbb05d 100644
+--- a/packages/native/build.zig
++++ b/packages/native/build.zig
+@@ -628,6 +628,7 @@ pub fn build(b: *std.Build) void {
+     const macos_sdk_path = resolveMacOSSDKPath(b);
+     const build_options = b.addOptions();
+     build_options.addOption(bool, "gpa_safe_stats", gpa_safe_stats);
++    build_options.addOption(bool, "video_enabled", video_enabled);
+ 
+     const module_target = b.standardTargetOptions(.{});
+     const opentui_module = b.addModule("opentui", .{
+diff --git a/packages/native/src/context-video-abi.zig b/packages/native/src/context-video-abi.zig
+index 0ab38dd..008e2b8 100644
+--- a/packages/native/src/context-video-abi.zig
++++ b/packages/native/src/context-video-abi.zig
+@@ -196,6 +196,7 @@ test "Context video ABI checks nodes arguments and reports failures" {
+     // A source with an audio track gets an audio engine, unless the open asks for no audio.
+     const asset = "../core/src/tests/fixtures/video/testsrc-160x90-24fps-2s.mp4";
+     const video_state = &(try core.raw().getRenderable(abi.handleFromC(node))).scene_node.?.control.video;
++    if (!@import("build_options").video_enabled) return error.SkipZigTest;
+     try std.testing.expectEqual(c.OT_OK, ot_video_open(context, &node, asset, asset.len, 0, &info));
+     try std.testing.expect(video_state.player.?.video.audio_engine != null);
+     try std.testing.expectEqual(c.OT_OK, ot_video_open(context, &node, asset, asset.len, c.OT_VIDEO_OPEN_NO_AUDIO, &info));
+diff --git a/packages/native/src/test.zig b/packages/native/src/test.zig
+index fe07fcb..affd88d 100644
+--- a/packages/native/src/test.zig
++++ b/packages/native/src/test.zig
+@@ -63,8 +63,7 @@ const session_cursor_tests = @import("tests/session-cursor_test.zig");
+ const buffer_methods_tests = @import("tests/buffer-methods_test.zig");
+ const split_scrollback_tests = @import("tests/split-scrollback_test.zig");
+ const audio_tests = @import("tests/audio_test.zig");
+-const video_tests = @import("tests/video_test.zig");
+-const media_clock_model_tests = @import("tests/media_clock_model_test.zig");
++const build_options = @import("build_options");
+ const yoga_tests = @import("tests/yoga_test.zig");
+ const ansi_tests = @import("tests/ansi_test.zig");
+ const input_parser_tests = @import("tests/input-parser_test.zig");
+@@ -170,8 +169,10 @@ comptime {
+     _ = buffer_methods_tests;
+     _ = split_scrollback_tests;
+     _ = audio_tests;
+-    _ = video_tests;
+-    _ = media_clock_model_tests;
++    if (build_options.video_enabled) {
++        _ = @import("tests/video_test.zig");
++        _ = @import("tests/media_clock_model_test.zig");
++    }
+     _ = yoga_tests;
+     _ = ansi_tests;
+     _ = input_parser_tests;
+diff --git a/packages/native/src/tests/scene_frame_test.zig b/packages/native/src/tests/scene_frame_test.zig
+index 4ca3453..daeb56e 100644
+--- a/packages/native/src/tests/scene_frame_test.zig
++++ b/packages/native/src/tests/scene_frame_test.zig
+@@ -1155,25 +1155,29 @@ fn retainedTable(verify: bool, counts: []FrameWork) !void {
+     try testing.expectEqual(FrameWork.full_path_images | FrameWork.full_path_unretained, counts[rows.len].full_path_reasons);
+     try testing.expectEqual(FrameWork.full_path_unretained, counts[rows.len + 1].full_path_reasons);
+     try testing.expectEqual(@as(u32, 2), counts[rows.len + 2].damage_rows);
+-    // A video takes the full path like an image, although only its rows changed, and frames
+-    // retain again two frames after it goes.
+-    const video_node = try placedAt(f, f.root, c.OT_SCENE_VIDEO, 12, 6, 7, 2, 1);
+-    _ = try f.owner.videoOpen(video_node, "../core/src/tests/fixtures/video/testsrc-160x90-24fps-2s.mp4", true);
+-    counts[rows.len + 3] = try presentWork(f, .{});
+-    try testing.expectEqual(FrameWork.full_path_images, counts[rows.len + 3].full_path_reasons);
+-    try testing.expectEqual(@as(u32, 9), counts[rows.len + 3].damage_rows);
+-    try f.owner.sceneDestroyNode(video_node);
+-    counts[rows.len + 4] = try presentWork(f, .{});
+-    counts[rows.len + 5] = try presentWork(f, .{});
+-    for (counts[rows.len + 6 ..]) |*unused| unused.* = .{};
+-    // A video that paints no cell, here one off screen, takes the damaged-rows path, and the
+-    // frames after it damage only the surface's rows again.
+-    const off_screen = try placedAt(f, f.root, c.OT_SCENE_VIDEO, 13, 20, 7, 2, 1);
+-    _ = try f.owner.videoOpen(off_screen, "../core/src/tests/fixtures/video/testsrc-160x90-24fps-2s.mp4", true);
+-    try testing.expectEqual(@as(u32, 0), (try presentWork(f, .{})).full_path_reasons);
+-    const kept = try presentWork(f, .{});
+-    try testing.expectEqual(@as(u32, 0), kept.full_path_reasons);
+-    try testing.expectEqual(@as(u32, 2), kept.damage_rows);
++    if (@import("build_options").video_enabled) {
++        // A video takes the full path like an image, although only its rows changed, and frames
++        // retain again two frames after it goes.
++        const video_node = try placedAt(f, f.root, c.OT_SCENE_VIDEO, 12, 6, 7, 2, 1);
++        _ = try f.owner.videoOpen(video_node, "../core/src/tests/fixtures/video/testsrc-160x90-24fps-2s.mp4", true);
++        counts[rows.len + 3] = try presentWork(f, .{});
++        try testing.expectEqual(FrameWork.full_path_images, counts[rows.len + 3].full_path_reasons);
++        try testing.expectEqual(@as(u32, 9), counts[rows.len + 3].damage_rows);
++        try f.owner.sceneDestroyNode(video_node);
++        counts[rows.len + 4] = try presentWork(f, .{});
++        counts[rows.len + 5] = try presentWork(f, .{});
++        for (counts[rows.len + 6 ..]) |*unused| unused.* = .{};
++        // A video that paints no cell, here one off screen, takes the damaged-rows path, and the
++        // frames after it damage only the surface's rows again.
++        const off_screen = try placedAt(f, f.root, c.OT_SCENE_VIDEO, 13, 20, 7, 2, 1);
++        _ = try f.owner.videoOpen(off_screen, "../core/src/tests/fixtures/video/testsrc-160x90-24fps-2s.mp4", true);
++        try testing.expectEqual(@as(u32, 0), (try presentWork(f, .{})).full_path_reasons);
++        const kept = try presentWork(f, .{});
++        try testing.expectEqual(@as(u32, 0), kept.full_path_reasons);
++        try testing.expectEqual(@as(u32, 2), kept.damage_rows);
++    } else {
++        for (counts[rows.len + 3 ..]) |*unused| unused.* = .{};
++    }
+     // A presented frame that differs from what paint produces fails a verified frame.
+     if (!verify) return;
+     try f.cli.currentRenderBuffer.drawText("X", 9, 3, ansi.rgbColor(255, 255, 255, 255), null, 0);
+@@ -1185,6 +1189,7 @@ fn retainedTable(verify: bool, counts: []FrameWork) !void {
+ // A video its parent clips away paints no cell, so frames keep their rows; VERIFY's repaint must
+ // not draw it, which would put its image unclipped into the presented buffer.
+ test "Scene frame retained paint keeps a clipped video out of every buffer" {
++    if (!@import("build_options").video_enabled) return error.SkipZigTest;
+     for ([_]bool{ false, true }) |verify| {
+         errdefer std.debug.print("verify {}\n", .{verify});
+         const f = try Fixture.init(testing.allocator, 10, 9, .{});
+-- 
+2.47.3
+

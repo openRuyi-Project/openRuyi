@@ -1,0 +1,29 @@
+From ad90f81cd627b9196e97c806c4241667bb5bbce3 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Thu, 24 Dec 2026 11:42:17 +0800
+Subject: [PATCH] Give the installed Linux library a soname for context ABI 2
+
+Keep the debug acceptance tests on their private unversioned
+library. Release builds expose an ABI-specific soname and a development
+symlink.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ packages/native/build.zig | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/packages/native/build.zig b/packages/native/build.zig
+index cd01c56..51e3434 100644
+--- a/packages/native/build.zig
++++ b/packages/native/build.zig
+@@ -1016,6 +1016,7 @@ fn createLibraries(
+         .name = LIB_NAME,
+         .root_module = module,
+         .linkage = .dynamic,
++        .version = if (target.result.os.tag == .linux and optimize != .debug) .{ .major = 2, .minor = 0, .patch = 0 } else null,
+     });
+     if (target.result.os.tag == .linux and optimize != .debug) shared.build_id = .sha1;
+     // Zig's default DLL entry skips the MinGW CRT startup, so CRT state such as
+-- 
+2.47.3
+

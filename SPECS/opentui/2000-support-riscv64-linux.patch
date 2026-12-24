@@ -1,0 +1,106 @@
+From 4020b930559a2e7826e9439457da6deb3fe808fe Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Fri, 25 Dec 2026 19:16:41 +0800
+Subject: [PATCH] Support RISC-V Linux in native OpenTUI builds and tests
+
+Use the glibc 2.27 baseline for riscv64 in both target selection and
+the C context tests. Enable the same Ghostty VT implementation as
+on x86_64.
+
+Use @alignCast when casting opaque Wayland listener slots to C function
+pointers in clipboard_model_test.zig, since function pointers on riscv64
+require 2-byte alignment.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ packages/native/build.zig                          |  5 +++--
+ packages/native/src/tests/clipboard_model_test.zig | 12 ++++++------
+ 2 files changed, 9 insertions(+), 8 deletions(-)
+
+diff --git a/packages/native/build.zig b/packages/native/build.zig
+index 46632f5..cd01c56 100644
+--- a/packages/native/build.zig
++++ b/packages/native/build.zig
+@@ -14,6 +14,7 @@ const SupportedTarget = struct {
+ const SUPPORTED_TARGETS = [_]SupportedTarget{
+     .{ .zig_target = "x86_64-linux-gnu.2.17", .output_name = "x86_64-linux", .description = "Linux x86_64" },
+     .{ .zig_target = "aarch64-linux-gnu.2.17", .output_name = "aarch64-linux", .description = "Linux aarch64" },
++    .{ .zig_target = "riscv64-linux-gnu.2.27", .output_name = "riscv64-linux", .description = "Linux riscv64" },
+     .{ .zig_target = "x86_64-linux-musl", .output_name = "x86_64-linux-musl", .description = "Linux x86_64 (musl)" },
+     .{ .zig_target = "aarch64-linux-musl", .output_name = "aarch64-linux-musl", .description = "Linux aarch64 (musl)" },
+     .{ .zig_target = "x86_64-macos.13.0", .output_name = "x86_64-macos", .description = "macOS x86_64 (Intel)" },
+@@ -478,7 +479,7 @@ fn addYogaDependencies(b: *std.Build, module: *std.Build.Module, test_allocator:
+ 
+ fn ghosttyVtAvailable(target: std.Build.ResolvedTarget) bool {
+     switch (target.result.cpu.arch) {
+-        .x86_64, .aarch64 => {},
++        .x86_64, .aarch64, .riscv64 => {},
+         else => return false,
+     }
+     return switch (target.result.os.tag) {
+@@ -730,7 +731,7 @@ pub fn build(b: *std.Build) void {
+             .cpu_arch = builtin.target.cpu.arch,
+             .os_tag = .linux,
+             .abi = .gnu,
+-            .glibc_version = .{ .major = 2, .minor = 17, .patch = 0 },
++            .glibc_version = .{ .major = 2, .minor = if (builtin.target.cpu.arch == .riscv64) 27 else 17, .patch = 0 },
+         })
+     else
+         native_target;
+diff --git a/packages/native/src/tests/clipboard_model_test.zig b/packages/native/src/tests/clipboard_model_test.zig
+index faaa69d..4977ba8 100644
+--- a/packages/native/src/tests/clipboard_model_test.zig
++++ b/packages/native/src/tests/clipboard_model_test.zig
+@@ -279,35 +279,35 @@ const Compositor = struct {
+                 const proxy = f.at(id);
+                 const listener = proxy.listener orelse return;
+                 if (!proxy.live) return;
+-                const call: Done = @ptrCast(listener[0]);
++                const call: Done = @ptrCast(@alignCast(listener[0]));
+                 call(proxy.data, ptr(id), 0);
+             },
+             .data_offer => |id| {
+                 f.at(id).announced = true;
+                 const listener = f.at(device).listener orelse return;
+                 if (!f.at(device).live) return;
+-                const call: Object = @ptrCast(listener[0]);
++                const call: Object = @ptrCast(@alignCast(listener[0]));
+                 call(f.at(device).data, ptr(device), ptr(id));
+             },
+             .mime => |mime| {
+                 const proxy = f.at(mime.offer);
+                 const listener = proxy.listener orelse return;
+                 if (!proxy.live) return;
+-                const call: Text = @ptrCast(listener[0]);
++                const call: Text = @ptrCast(@alignCast(listener[0]));
+                 call(proxy.data, ptr(mime.offer), mimeName(mime.mime).ptr);
+             },
+             .selection => |selection| {
+                 const listener = f.at(device).listener orelse return;
+                 if (!f.at(device).live) return;
+                 const offer: ?*WlProxy = if (selection.offer != 0 and f.at(selection.offer).live) ptr(selection.offer) else null;
+-                const call: Object = @ptrCast(listener[if (selection.primary) 3 else 1]);
++                const call: Object = @ptrCast(@alignCast(listener[if (selection.primary) 3 else 1]));
+                 call(f.at(device).data, ptr(device), offer);
+             },
+             .send => |send| {
+                 const proxy = f.at(send.source);
+                 const listener = proxy.listener orelse return posix_io.close(send.fd);
+                 if (!proxy.live) return posix_io.close(send.fd);
+-                const call: Send = @ptrCast(listener[0]);
++                const call: Send = @ptrCast(@alignCast(listener[0]));
+                 call(proxy.data, ptr(send.source), mimeName(send.mime).ptr, send.fd);
+                 // A live provider that closes the pipe at once is at its transfer limit.
+                 const closed = std.posix.errno(std.posix.system.fcntl(send.fd, std.posix.F.GETFD, @as(c_int, 0))) != .SUCCESS;
+@@ -320,7 +320,7 @@ const Compositor = struct {
+                 const listener = proxy.listener orelse return;
+                 if (!proxy.live) return;
+                 proxy.cancelled = true;
+-                const call: Plain = @ptrCast(listener[1]);
++                const call: Plain = @ptrCast(@alignCast(listener[1]));
+                 call(proxy.data, ptr(id));
+             },
+         }
+-- 
+2.47.3
+
