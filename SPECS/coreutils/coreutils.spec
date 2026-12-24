@@ -7,12 +7,12 @@
 
 Summary:        GNU Core Utilities
 Name:           coreutils
-Version:        9.12
+Version:        9.13
 Release:        %autorelease
 License:        GPL-3.0-or-later
 URL:            https://www.gnu.org/software/coreutils/
 VCS:            git:https://github.com/coreutils/coreutils.git
-#!RemoteAsset:  sha256:a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210
+#!RemoteAsset:  sha256:10eecd69e248a3c78c8103acbedb28eaa40e8d411f0f2bc779ba1c016daa78f9
 Source0:        https://ftpmirror.gnu.org/gnu/coreutils/coreutils-%{version}.tar.xz
 BuildSystem:    autotools
 
