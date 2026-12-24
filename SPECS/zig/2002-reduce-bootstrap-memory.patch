@@ -1,0 +1,36 @@
+From 260ee0ad345790cc71e3b648420e834ba0667913 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Fri, 25 Dec 2026 14:16:43 +0800
+Subject: [PATCH] Disable debug info and heavy optimization for bootstrap zig1
+ and zig2
+
+zig1 and zig2 are temporary C bootstrap executables generated from
+zig1.wasm and discarded once stage3 is built. RPM RelWithDebInfo flags
+inject -O2 -g on top of -Oz, causing GCC to exhaust memory or exceed
+the OBS idle timeout when compiling zig2.c on riscv64. Compile zig1
+with -O1 -g0 and zig2 with -O0 -g0 while keeping full optimization
+and debug info for zigcpp and stage3.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ CMakeLists.txt | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8e0d8ea..9207876 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -624,8 +624,8 @@ if(MSVC)
+   set(ZIG2_LINK_FLAGS "/STACK:16777216 /FORCE:MULTIPLE")
+ else()
+   set(ZIG_WASM2C_COMPILE_FLAGS "-std=c99")
+-  set(ZIG1_COMPILE_FLAGS "-std=c99 -Oz -fno-strict-aliasing")
+-  set(ZIG2_COMPILE_FLAGS "-std=c99 -Oz -fno-sanitize=undefined -fno-stack-protector -fno-strict-aliasing")
++  set(ZIG1_COMPILE_FLAGS "-std=c99 -O1 -g0 -fno-strict-aliasing")
++  set(ZIG2_COMPILE_FLAGS "-std=c99 -O0 -g0 -fno-sanitize=undefined -fno-stack-protector -fno-strict-aliasing")
+   if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND ZIG_HOST_TARGET_ARCH STREQUAL "s390x")
+     string(REPLACE -Oz -O0 ZIG2_COMPILE_FLAGS "${ZIG2_COMPILE_FLAGS}") # llvm 22 assertion failure
+   endif()
+-- 
+2.47.3
+

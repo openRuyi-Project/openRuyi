@@ -1,0 +1,31 @@
+From ef10b43c4e7f056b61b21de7be0e79d6e57a7743 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Thu, 24 Dec 2026 11:25:22 +0800
+Subject: [PATCH] Link the compression libraries used by static LLD
+
+llvm-config omits the static system library list without the LLVM
+archives. Link zlib and zstd after LLD for both zig2 and the final
+compiler, which uses the same list from config.h.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ cmake/Findllvm.cmake | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/cmake/Findllvm.cmake b/cmake/Findllvm.cmake
+index 3cd7dd8..4df9f1d 100644
+--- a/cmake/Findllvm.cmake
++++ b/cmake/Findllvm.cmake
+@@ -165,7 +165,8 @@ if(ZIG_USE_LLVM_CONFIG)
+         OUTPUT_STRIP_TRAILING_WHITESPACE)
+     string(REPLACE " " ";" LLVM_STATIC_SYSTEM_LIBS "${LLVM_STATIC_SYSTEM_LIBS_SPACES}")
+ 
+-    set(LLVM_LIBRARIES ${LLVM_LIBRARIES} ${LLVM_SYSTEM_LIBS} ${LLVM_STATIC_SYSTEM_LIBS})
++    # Shared LLVM does not export the compression dependencies of static LLD.
++    set(LLVM_LIBRARIES ${LLVM_LIBRARIES} ${LLVM_SYSTEM_LIBS} ${LLVM_STATIC_SYSTEM_LIBS} -lz -lzstd)
+   else()
+     set(LLVM_LIBRARIES ${LLVM_LIBRARIES} ${LLVM_SYSTEM_LIBS})
+   endif()
+-- 
+2.47.3
+
