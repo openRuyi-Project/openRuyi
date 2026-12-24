@@ -12,7 +12,7 @@ Summary:        Manage Linux IP sets
 License:        GPL-2.0-only
 URL:            http://ipset.netfilter.org/
 VCS:            git:https://git.netfilter.org/ipset
-#!RemoteAsset
+#!RemoteAsset:  sha256:fbe3424dff222c1cb5e5c34d38b64524b2217ce80226c14fdcbb13b29ea36112
 Source0:        %{url}/ipset-%{version}.tar.bz2
 Source1:        ipset.service
 BuildSystem:    autotools
@@ -66,6 +66,9 @@ sed -i 's|^runpath_var=LD_RUN_PATH|runpath_var=DIE_RPATH_DIE|g' libtool
 install -d -m 755 %{buildroot}%{_unitdir}
 install -c -m 644 %{SOURCE1} %{buildroot}%{_unitdir}
 
+# install default config file
+install -Dm 0644 /dev/null %{buildroot}%{_sysconfdir}/ipset.conf
+
 %post
 %systemd_post ipset.service
 
@@ -78,10 +81,11 @@ install -c -m 644 %{SOURCE1} %{buildroot}%{_unitdir}
 %files
 %doc ChangeLog
 %license COPYING
-%{_mandir}/man8/ipset*.8.*
-%{_libdir}/libipset.so.13*
 %{_sbindir}/ipset
 %{_sbindir}/ipset-translate
+%{_libdir}/libipset.so.13*
+%{_mandir}/man8/ipset*.8.*
+%attr(0644,root,root) %config(noreplace) %{_sysconfdir}/ipset.conf
 %{_unitdir}/ipset.service
 
 %files devel
@@ -91,4 +95,4 @@ install -c -m 644 %{SOURCE1} %{buildroot}%{_unitdir}
 %{_mandir}/man3/libipset.3.*
 
 %changelog
-%{?autochangelog}
+%autochangelog
