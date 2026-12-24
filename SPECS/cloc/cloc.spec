@@ -21,6 +21,7 @@ BuildRequires:  perl
 BuildRequires:  perl(Test::More)
 BuildRequires:  make
 BuildRequires:  unzip
+
 Requires:       perl
 
 %description
@@ -49,8 +50,8 @@ echo 'print(42)' > sample.py
 grep -Fx '1,Python,0,0,1' result.csv
 
 %files
-%license LICENSE
 %doc README.md
+%license LICENSE
 %{_bindir}/cloc
 %{_mandir}/man1/cloc.1*
 
