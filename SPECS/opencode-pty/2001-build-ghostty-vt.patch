@@ -1,0 +1,573 @@
+From 7e6104f512aa72bf6085211fb26035e4c83617c4 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Thu, 24 Dec 2026 11:46:46 +0800
+Subject: [PATCH] Build the pinned Ghostty VT library with Zig 0.17 offline
+
+Port the remaining reflection, memory pool and array operations in
+the revision used by the PTY bindings. Isolate desktop C imports
+from the terminal module. Build the position-independent C API with
+the scalar implementation and local Unicode tables.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ build.zig.zon                           | 130 +-----------------------
+ src/apprt/gtk/winproto/x11.zig          |   6 +-
+ src/cli/ssh-cache/DiskCache.zig         |   2 +-
+ src/config/Config.zig                   |   4 +-
+ src/lib/union.zig                       |   7 +-
+ src/os/desktop.zig                      |   4 +-
+ src/os/hostname.zig                     |   8 +-
+ src/os/passwd.zig                       |   6 +-
+ src/simd/base64.zig                     |   2 +-
+ src/stb/main.zig                        |   5 +-
+ src/terminal/PageList.zig               |   4 +-
+ src/terminal/Parser.zig                 |   2 +-
+ src/terminal/apc.zig                    |   2 +-
+ src/terminal/c/types.zig                |  10 +-
+ src/terminal/color.zig                  |   2 +-
+ src/terminal/kitty/graphics_image.zig   |   6 +-
+ src/terminal/kitty/graphics_storage.zig |   6 +-
+ src/terminal/page.zig                   |   2 +-
+ src/termio/Exec.zig                     |   6 +-
+ src/unicode/grapheme.zig                |  12 +--
+ vt.zig                                  |  39 +++++++
+ 21 files changed, 77 insertions(+), 188 deletions(-)
+ create mode 100644 vt.zig
+
+diff --git a/build.zig.zon b/build.zig.zon
+index 6f82875..4e3e8d1 100644
+--- a/build.zig.zon
++++ b/build.zig.zon
+@@ -1,133 +1,7 @@
+ .{
+     .name = .ghostty,
+     .version = "1.3.2-dev",
+-    .paths = .{""},
+     .fingerprint = 0x64407a2a0b4147e5,
+-    .minimum_zig_version = "0.16.0",
+-    .dependencies = .{
+-        // External translate-c
+-        // NOTE: We might not need to keep this around forever, but we need it
+-        // for at least the 0.16.0 release cycle since we need fixes in
+-        // Aro/translate-c itself.
+-        .translate_c = .{
+-            .lazy = true,
+-            .url = "https://deps.files.ghostty.org/translate_c-a916baf225a3cfc93a982225462db612604ae290.tar.gz",
+-            .hash = "translate_c-0.0.0-Q_BUWj8_BwCr4na219OimiKKj4IVSq0aKtMXCQmIk4AB",
+-        },
+-
+-        // Zig libs
+-        .libxev = .{
+-            // mitchellh/libxev
+-            .url = "https://deps.files.ghostty.org/libxev-9ce8e8e6ff89e583258a7f8e7adeeeaeae8611bf.tar.gz",
+-            .hash = "libxev-0.0.0-86vtcwIRFADbH4hk-EjROXxlrKIRPQdA41XiTSytYO-F",
+-            .lazy = true,
+-        },
+-        .vaxis = .{
+-            // rockorager/libvaxis
+-            .url = "https://deps.files.ghostty.org/vaxis-1dbbe575dff4586fe51e3217aa5c3fecdcbb6089.tar.gz",
+-            .hash = "vaxis-0.6.0-BWNV_CrbCQCscGpzsAlR402rYQ_tV3aAl081c2iRRkka",
+-            .lazy = true,
+-        },
+-        .z2d = .{
+-            // vancluever/z2d
+-            .url = "https://deps.files.ghostty.org/z2d-0.11.0-j5P_HtLzDwBGyQt49DrT0v4BuVqI_SRs6CXsuj7eBVhR.tar.gz",
+-            .hash = "z2d-0.11.0-j5P_HtLzDwBGyQt49DrT0v4BuVqI_SRs6CXsuj7eBVhR",
+-            .lazy = true,
+-        },
+-        .zig_objc = .{
+-            // mitchellh/zig-objc
+-            .url = "https://deps.files.ghostty.org/zig_objc-c8de82ff80281215ad92900866dab7103a8efa8b.tar.gz",
+-            .hash = "zig_objc-0.0.0-Ir_Sp9gsAQCPAJc0oF5xoWePHWP6Y6tCphDeyNUThJoi",
+-            .lazy = true,
+-        },
+-        .zig_js = .{
+-            // mitchellh/zig-js
+-            .url = "https://deps.files.ghostty.org/zig_js-3c23860e47fdcdc5af805efb7fd0bdac5fd3e9bc.tar.gz",
+-            .hash = "zig_js-0.0.0-rjCAV7-GAADvMTBL7lPMuvDk7xgS9PCMIZWiOUXLZSlj",
+-            .lazy = true,
+-        },
+-        .uucode = .{
+-            // jacobsandlund/uucode
+-            .url = "https://deps.files.ghostty.org/uucode-2826a37a4562284fdacd8fa029d49509cc9bffcd.tar.gz",
+-            .hash = "uucode-0.2.0-ZZjBPlK5VADj7fdoq7G8LIHzD5o6FSkcBXXrRWr4jnrA",
+-        },
+-        .zig_wayland = .{
+-            // codeberg ifreund/zig-wayland
+-            .url = "https://deps.files.ghostty.org/wayland-0.6.0-lQa1kqz8AQADQmdNJsNhLoNHcnEGEUjrOaPV-dtEnEmX.tar.gz",
+-            .hash = "wayland-0.6.0-lQa1kqz8AQADQmdNJsNhLoNHcnEGEUjrOaPV-dtEnEmX",
+-            .lazy = true,
+-        },
+-        .zf = .{
+-            // natecraddock/zf
+-            .url = "https://deps.files.ghostty.org/zf-c35c421f84895193246db06c40683c1a30e616ef.tar.gz",
+-            .hash = "zf-0.11.0-OIRy8X-RAAAwaRXHMYpj2uvBnuGTZWEE_3V7acqHQNtW",
+-            .lazy = true,
+-        },
+-        .gobject = .{
+-            // https://github.com/ghostty-org/zig-gobject based on zig_gobject
+-            // Temporary until we generate them at build time automatically.
+-            .url = "https://deps.files.ghostty.org/gobject-2026-04-23-26-1.tar.zst",
+-            .hash = "gobject-0.3.1-Skun7E1KnwBGMX5nslHYG1yWHaSevywxQO8oM7tTOgIp",
+-            .lazy = true,
+-        },
+-
+-        // C libs
+-        .dcimgui = .{ .path = "./pkg/dcimgui", .lazy = true },
+-        .fontconfig = .{ .path = "./pkg/fontconfig", .lazy = true },
+-        .freetype = .{ .path = "./pkg/freetype", .lazy = true },
+-        .gtk4_layer_shell = .{ .path = "./pkg/gtk4-layer-shell", .lazy = true },
+-        .harfbuzz = .{ .path = "./pkg/harfbuzz", .lazy = true },
+-        .highway = .{ .path = "./pkg/highway", .lazy = true },
+-        .libintl = .{ .path = "./pkg/libintl", .lazy = true },
+-        .libpng = .{ .path = "./pkg/libpng", .lazy = true },
+-        .macos = .{ .path = "./pkg/macos", .lazy = true },
+-        .oniguruma = .{ .path = "./pkg/oniguruma", .lazy = true },
+-        .opengl = .{ .path = "./pkg/opengl", .lazy = true },
+-        .sentry = .{ .path = "./pkg/sentry", .lazy = true },
+-        .simdutf = .{ .path = "./pkg/simdutf", .lazy = true },
+-        .wuffs = .{ .path = "./pkg/wuffs", .lazy = true },
+-        .zlib = .{ .path = "./pkg/zlib", .lazy = true },
+-
+-        // Shader translation
+-        .glslang = .{ .path = "./pkg/glslang", .lazy = true },
+-        .spirv_cross = .{ .path = "./pkg/spirv-cross", .lazy = true },
+-
+-        // Wayland
+-        .wayland = .{
+-            .url = "https://deps.files.ghostty.org/wayland-9cb3d7aa9dc995ffafdbdef7ab86a949d0fb0e7d.tar.gz",
+-            .hash = "N-V-__8AAKrHGAAs2shYq8UkE6bGcR1QJtLTyOE_lcosMn6t",
+-            .lazy = true,
+-        },
+-        .wayland_protocols = .{
+-            .url = "https://deps.files.ghostty.org/N-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA.tar.gz",
+-            .hash = "N-V-__8AAFdWDwA0ktbNUi9pFBHCRN4weXIgIfCrVjfGxqgA",
+-            .lazy = true,
+-        },
+-        .plasma_wayland_protocols = .{
+-            .url = "https://deps.files.ghostty.org/plasma_wayland_protocols-12207e0851c12acdeee0991e893e0132fc87bb763969a585dc16ecca33e88334c566.tar.gz",
+-            .hash = "N-V-__8AAKYZBAB-CFHBKs3u4JkeiT4BMvyHu3Y5aaWF3Bbs",
+-            .lazy = true,
+-        },
+-
+-        // Fonts
+-        .jetbrains_mono = .{
+-            .url = "https://deps.files.ghostty.org/JetBrainsMono-2.304.tar.gz",
+-            .hash = "N-V-__8AAIC5lwAVPJJzxnCAahSvZTIlG-HhtOvnM1uh-66x",
+-            .lazy = true,
+-        },
+-        .nerd_fonts_symbols_only = .{
+-            .url = "https://deps.files.ghostty.org/NerdFontsSymbolsOnly-3.4.0.tar.gz",
+-            .hash = "N-V-__8AAMVLTABmYkLqhZPLXnMl-KyN38R8UVYqGrxqO26s",
+-            .lazy = true,
+-        },
+-
+-        // Other
+-        .apple_sdk = .{ .path = "./pkg/apple-sdk" },
+-        .android_ndk = .{ .path = "./pkg/android-ndk" },
+-        .iterm2_themes = .{
+-            .url = "https://deps.files.ghostty.org/ghostty-themes-release-20260713-155359-c3968b3.tgz",
+-            .hash = "N-V-__8AALZGBAAS5NLVH-c8eC-6VtCdcH-9nUvVfUSkWS__",
+-            .lazy = true,
+-        },
+-    },
++    .paths = .{""},
++    .dependencies = .{ .uucode = .{ .path = "uucode" } },
+ }
+diff --git a/src/apprt/gtk/winproto/x11.zig b/src/apprt/gtk/winproto/x11.zig
+index 3ef3313..ead3835 100644
+--- a/src/apprt/gtk/winproto/x11.zig
++++ b/src/apprt/gtk/winproto/x11.zig
+@@ -10,11 +10,7 @@ const gobject = @import("gobject");
+ const gtk = @import("gtk");
+ const xlib = @import("xlib");
+ 
+-pub const c = @cImport({
+-    @cInclude("X11/Xlib.h");
+-    @cInclude("X11/Xatom.h");
+-    @cInclude("X11/XKBlib.h");
+-});
++pub const c = @import("xlib_headers");
+ 
+ const input = @import("../../../input.zig");
+ const Config = @import("../../../config.zig").Config;
+diff --git a/src/cli/ssh-cache/DiskCache.zig b/src/cli/ssh-cache/DiskCache.zig
+index bda1d26..004a92a 100644
+--- a/src/cli/ssh-cache/DiskCache.zig
++++ b/src/cli/ssh-cache/DiskCache.zig
+@@ -751,7 +751,7 @@ test isValidUser {
+     try testing.expect(!isValidUser("user@example"));
+     try testing.expect(!isValidUser("user:group"));
+     try testing.expect(!isValidUser("user\nname"));
+-    try testing.expect(!isValidUser("a" ** 65)); // too long
++    try testing.expect(!isValidUser(&@as([65]u8, @splat('a')))); // too long
+ }
+ 
+ test isValidCacheKey {
+diff --git a/src/config/Config.zig b/src/config/Config.zig
+index 90ccfc3..9ea5b74 100644
+--- a/src/config/Config.zig
++++ b/src/config/Config.zig
+@@ -56,9 +56,7 @@ const terminal = struct {
+ const log = std.log.scoped(.config);
+ 
+ /// Used on Unixes for some defaults.
+-const c = @cImport({
+-    @cInclude("unistd.h");
+-});
++const c = @import("unistd_headers");
+ 
+ pub const compatibility = std.StaticStringMap(
+     cli.CompatibilityHandler(Config),
+diff --git a/src/lib/union.zig b/src/lib/union.zig
+index 5f9fc81..1b4a3d6 100644
+--- a/src/lib/union.zig
++++ b/src/lib/union.zig
+@@ -115,12 +115,7 @@ pub fn TaggedUnion(
+         /// Returns the value type for the given tag.
+         pub fn Value(comptime tag: Tag) type {
+             @setEvalBranchQuota(10000);
+-            inline for (@typeInfo(Union).@"union".fields) |field| {
+-                const field_tag = @field(Tag, field.name);
+-                if (field_tag == tag) return field.type;
+-            }
+-
+-            unreachable;
++            return @FieldType(Union, @tagName(tag));
+         }
+     };
+ }
+diff --git a/src/os/desktop.zig b/src/os/desktop.zig
+index 16fb7a2..cb5afd4 100644
+--- a/src/os/desktop.zig
++++ b/src/os/desktop.zig
+@@ -3,9 +3,7 @@ const builtin = @import("builtin");
+ const build_config = @import("../build_config.zig");
+ const global = @import("../global.zig");
+ 
+-const c = @cImport({
+-    @cInclude("unistd.h");
+-});
++const c = @import("unistd_headers");
+ 
+ /// Returns true if the program was launched from a desktop environment.
+ ///
+diff --git a/src/os/hostname.zig b/src/os/hostname.zig
+index 45689e0..e7407d7 100644
+--- a/src/os/hostname.zig
++++ b/src/os/hostname.zig
+@@ -74,8 +74,8 @@ test isValid {
+     try testing.expect(isValid("a-b.com"));
+     try testing.expect(isValid("a.b.c.d.e.f.g"));
+     try testing.expect(isValid("127.0.0.1")); // Also a valid hostname
+-    try testing.expect(isValid("a" ** 63 ++ ".com")); // Label exactly 63 chars (valid)
+-    try testing.expect(isValid("a." ** 126 ++ "a")); // Total length 253 (valid)
++    try testing.expect(isValid(&@as([63]u8, @splat('a')) ++ ".com")); // Label exactly 63 chars (valid)
++    try testing.expect(isValid(@as(*const [252]u8, @ptrCast(&@as([126][2]u8, @splat("a.".*)))) ++ "a")); // Total length 253 (valid)
+ 
+     // Invalid hostnames
+     try testing.expect(!isValid(""));
+@@ -88,8 +88,8 @@ test isValid {
+     try testing.expect(!isValid("host_name.com"));
+     try testing.expect(!isValid("."));
+     try testing.expect(!isValid(".."));
+-    try testing.expect(!isValid("a" ** 64 ++ ".com")); // Label length 64 (too long)
+-    try testing.expect(!isValid("a." ** 126 ++ "ab")); // Total length 254 (too long)
++    try testing.expect(!isValid(&@as([64]u8, @splat('a')) ++ ".com")); // Label length 64 (too long)
++    try testing.expect(!isValid(@as(*const [252]u8, @ptrCast(&@as([126][2]u8, @splat("a.".*)))) ++ "ab")); // Total length 254 (too long)
+ }
+ 
+ /// Checks if a hostname is local to the current machine. This matches
+diff --git a/src/os/passwd.zig b/src/os/passwd.zig
+index 7c16e54..c145633 100644
+--- a/src/os/passwd.zig
++++ b/src/os/passwd.zig
+@@ -17,11 +17,7 @@ comptime {
+ }
+ 
+ /// Used to determine the default shell and directory on Unixes.
+-const c = if (builtin.os.tag != .windows) @cImport({
+-    @cInclude("sys/types.h");
+-    @cInclude("unistd.h");
+-    @cInclude("pwd.h");
+-}) else {};
++const c = if (builtin.os.tag != .windows) @import("passwd_headers") else {};
+ 
+ // Entry that is retrieved from the passwd API. This only contains the fields
+ // we care about.
+diff --git a/src/simd/base64.zig b/src/simd/base64.zig
+index 81feeb7..fe44dc4 100644
+--- a/src/simd/base64.zig
++++ b/src/simd/base64.zig
+@@ -1,5 +1,5 @@
+ const std = @import("std");
+-const options = @import("build_options");
++const options = @import("terminal_options");
+ const assert = @import("../quirks.zig").inlineAssert;
+ const scalar_decoder = @import("base64_scalar.zig").scalar_decoder;
+ 
+diff --git a/src/stb/main.zig b/src/stb/main.zig
+index adc594a..9146170 100644
+--- a/src/stb/main.zig
++++ b/src/stb/main.zig
+@@ -1,7 +1,4 @@
+-const c = @cImport({
+-    @cInclude("stb_image.h");
+-    @cInclude("stb_image_resize.h");
+-});
++const c = @import("stb_headers");
+ 
+ // We'll just add the exports of the functions or types we actually use
+ // here, no need to export everything from the C lib if we don't use it.
+diff --git a/src/terminal/PageList.zig b/src/terminal/PageList.zig
+index 8151feb..d77acda 100644
+--- a/src/terminal/PageList.zig
++++ b/src/terminal/PageList.zig
+@@ -294,7 +294,7 @@ const Node = struct {
+ };
+ 
+ /// The memory pool we get page nodes from.
+-const NodePool = std.heap.memory_pool.Managed(List.Node);
++const NodePool = ManagedPool(List.Node, null);
+ 
+ /// The standard page capacity that we use as a starting point for
+ /// all pages. This is chosen as a sane default that fits most terminal
+@@ -307,7 +307,7 @@ const std_size = Page.layout(std_capacity).total_size;
+ /// The memory pool we use for page memory buffers. We use a separate pool
+ /// so we can allocate these with a page allocator. We have to use a page
+ /// allocator because we need memory that is zero-initialized and page-aligned.
+-const PagePool = std.heap.memory_pool.AlignedManaged(
++const PagePool = ManagedPool(
+     [std_size]u8,
+     .fromByteUnits(std.heap.page_size_min),
+ );
+diff --git a/src/terminal/Parser.zig b/src/terminal/Parser.zig
+index 1b6e9ce..604f5c9 100644
+--- a/src/terminal/Parser.zig
++++ b/src/terminal/Parser.zig
+@@ -170,7 +170,7 @@ pub const Action = union(enum) {
+                         else => try writer.printValue(
+                             "any",
+                             .{},
+-                            @field(self, u_field.name),
++                            value,
+                             3,
+                         ),
+                     }
+diff --git a/src/terminal/apc.zig b/src/terminal/apc.zig
+index 121f906..3c249a9 100644
+--- a/src/terminal/apc.zig
++++ b/src/terminal/apc.zig
+@@ -25,7 +25,7 @@ pub const Handler = struct {
+     /// Protocols recognized by this APC handler. When a protocol is absent,
+     /// matching APC sequences are ignored so callers see the same behavior as
+     /// an unsupported protocol: no command execution and no response.
+-    enabled: std.EnumSet(Protocol) = .initFull(),
++    enabled: std.EnumSet(Protocol) = .full,
+ 
+     pub fn deinit(self: *Handler) void {
+         self.state.deinit();
+diff --git a/src/terminal/c/types.zig b/src/terminal/c/types.zig
+index f160f38..3dc1030 100644
+--- a/src/terminal/c/types.zig
++++ b/src/terminal/c/types.zig
+@@ -112,14 +112,14 @@ pub const StructInfo = struct {
+ 
+     pub fn init(comptime T: type) StructInfo {
+         comptime {
+-            const fields = @typeInfo(T).@"struct".fields;
++            const fields = @typeInfo(T).@"struct".field_names;
+             const field_infos: [fields.len]FieldInfo = blk: {
+                 var infos: [fields.len]FieldInfo = undefined;
+                 for (fields, 0..) |field, i| infos[i] = .{
+-                    .name = field.name,
+-                    .offset = @offsetOf(T, field.name),
+-                    .size = @sizeOf(field.type),
+-                    .type = typeName(field.type),
++                    .name = field,
++                    .offset = @offsetOf(T, field),
++                    .size = @sizeOf(@FieldType(T, field)),
++                    .type = typeName(@FieldType(T, field)),
+                 };
+                 break :blk infos;
+             };
+diff --git a/src/terminal/color.zig b/src/terminal/color.zig
+index a9b41a5..e72eb17 100644
+--- a/src/terminal/color.zig
++++ b/src/terminal/color.zig
+@@ -285,7 +285,7 @@ pub const DynamicPalette = struct {
+         return .{
+             .current = def,
+             .original = def,
+-            .mask = .initEmpty(),
++            .mask = .empty,
+         };
+     }
+ 
+diff --git a/src/terminal/kitty/graphics_image.zig b/src/terminal/kitty/graphics_image.zig
+index ef584c0..128f6a8 100644
+--- a/src/terminal/kitty/graphics_image.zig
++++ b/src/terminal/kitty/graphics_image.zig
+@@ -196,7 +196,7 @@ pub const LoadingImage = struct {
+         // Since we're only supporting posix then max_path_bytes should
+         // be enough to stack allocate the path.
+         var buf: [std.fs.max_path_bytes]u8 = undefined;
+-        const pathz = std.fmt.bufPrintZ(&buf, "{s}", .{path}) catch return error.InvalidData;
++        const pathz = std.mem.printSentinel(&buf, "{s}", .{path}, 0) catch return error.InvalidData;
+ 
+         const fd = std.c.shm_open(pathz, @as(c_int, @bitCast(std.c.O{ .ACCMODE = .RDONLY })), @as(u16, 0));
+         switch (std.posix.errno(fd)) {
+@@ -351,7 +351,7 @@ pub const LoadingImage = struct {
+ 
+         // Set our data
+         assert(self.data.items.len == 0);
+-        self.data = .{ .items = managed.items, .capacity = managed.capacity };
++        self.data = managed;
+     }
+ 
+     /// Returns true if path appears to be in a temporary directory.
+@@ -488,7 +488,7 @@ pub const LoadingImage = struct {
+ 
+         // Empty our current data list, take ownership over managed array list
+         self.data.deinit(alloc);
+-        self.data = .{ .items = list.items, .capacity = list.capacity };
++        self.data = list;
+ 
+         // Make sure we note that our image is no longer compressed
+         self.image.compression = .none;
+diff --git a/src/terminal/kitty/graphics_storage.zig b/src/terminal/kitty/graphics_storage.zig
+index 2a9ad7f..ee48e8a 100644
+--- a/src/terminal/kitty/graphics_storage.zig
++++ b/src/terminal/kitty/graphics_storage.zig
+@@ -1656,17 +1656,17 @@ test "storage: evict unused transient image" {
+ 
+     try s.addImage(io, alloc, .{
+         .id = 1,
+-        .data = try alloc.dupe(u8, "*" ** 64),
++        .data = try alloc.dupe(u8, &@as([64]u8, @splat('*'))),
+         .usage = .{ .transient = false },
+     });
+     try s.addImage(io, alloc, .{
+         .id = 2,
+-        .data = try alloc.dupe(u8, "*" ** 64),
++        .data = try alloc.dupe(u8, &@as([64]u8, @splat('*'))),
+         .usage = .{ .transient = true },
+     });
+     try s.addImage(io, alloc, .{
+         .id = 3,
+-        .data = try alloc.dupe(u8, "*" ** 64),
++        .data = try alloc.dupe(u8, &@as([64]u8, @splat('*'))),
+         .usage = .{ .transient = true },
+     });
+     try s.addPlacement(
+diff --git a/src/terminal/page.zig b/src/terminal/page.zig
+index 0771160..fa868ce 100644
+--- a/src/terminal/page.zig
++++ b/src/terminal/page.zig
+@@ -2249,7 +2249,7 @@ fn fieldMask(
+     var mask: Int = 0;
+     inline for (fields) |field| {
+         // The type that fits all the bits we need to set.
+-        const Ones = std.meta.Int(
++        const Ones = @Int(
+             .unsigned,
+             @bitSizeOf(@FieldType(T, field)),
+         );
+diff --git a/src/termio/Exec.zig b/src/termio/Exec.zig
+index 7b520a7..f0ea266 100644
+--- a/src/termio/Exec.zig
++++ b/src/termio/Exec.zig
+@@ -574,11 +574,7 @@ pub const Config = struct {
+ };
+ 
+ const Subprocess = struct {
+-    const c = @cImport({
+-        @cInclude("errno.h");
+-        @cInclude("signal.h");
+-        @cInclude("unistd.h");
+-    });
++    const c = @import("termio_headers");
+ 
+     arena: std.heap.ArenaAllocator,
+     cwd: ?[:0]const u8,
+diff --git a/src/unicode/grapheme.zig b/src/unicode/grapheme.zig
+index 7996893..4fd1bbb 100644
+--- a/src/unicode/grapheme.zig
++++ b/src/unicode/grapheme.zig
+@@ -170,8 +170,8 @@ const Precompute = struct {
+ 
+         const max_state_int = blk: {
+             var max: usize = 0;
+-            for (@typeInfo(uucode.grapheme.BreakState).@"enum".fields) |field| {
+-                if (field.value > max) max = field.value;
++            for (@typeInfo(uucode.grapheme.BreakState).@"enum".field_names) |field| {
++                if (@backingInt(@field(uucode.grapheme.BreakState, field)) > max) max = @backingInt(@field(uucode.grapheme.BreakState, field));
+             }
+             break :blk max;
+         };
+@@ -179,13 +179,13 @@ const Precompute = struct {
+         @setEvalBranchQuota(10_000);
+         const info = @typeInfo(uucode.types.GraphemeBreakNoControl).@"enum";
+         for (0..max_state_int + 1) |state_int| {
+-            for (info.fields) |field1| {
+-                for (info.fields) |field2| {
++            for (info.field_names) |field1| {
++                for (info.field_names) |field2| {
+                     var state: uucode.grapheme.BreakState = @enumFromInt(state_int);
+ 
+                     const key: Key = .{
+-                        .gb1 = @field(uucode.types.GraphemeBreakNoControl, field1.name),
+-                        .gb2 = @field(uucode.types.GraphemeBreakNoControl, field2.name),
++                        .gb1 = @field(uucode.types.GraphemeBreakNoControl, field1),
++                        .gb2 = @field(uucode.types.GraphemeBreakNoControl, field2),
+                         .state = state,
+                     };
+                     const v = uucode.grapheme.computeGraphemeBreakNoControl(
+diff --git a/vt.zig b/vt.zig
+new file mode 100644
+index 0000000..52bc4da
+--- /dev/null
++++ b/vt.zig
+@@ -0,0 +1,39 @@
++// SPDX-License-Identifier: MIT
++const std = @import("std");
++const UnicodeTables = @import("src/build/UnicodeTables.zig");
++const Options = @import("src/terminal/build_options.zig").Options;
++
++pub fn build(b: *std.Build) !void {
++    const target = b.standardTargetOptions(.{});
++    const optimize = b.standardOptimizeOption(.{});
++    const config = b.path("src/build/uucode_config.zig");
++    const tables = b.dependency("uucode", .{ .build_config_path = config }).namedLazyPath("tables.zig");
++    const unicode = try UnicodeTables.init(b, tables);
++    const uucode = b.dependency("uucode", .{
++        .tables_path = tables,
++        .build_config_path = config,
++    }).module("uucode");
++    const module = b.createModule(.{
++        .root_source_file = b.path("src/lib_vt.zig"),
++        .target = target,
++        .optimize = optimize,
++        .link_libc = true,
++        .pic = true,
++    });
++    const opts: Options = .{
++        .artifact = .lib,
++        .simd = false,
++        .oniguruma = false,
++        .c_abi = true,
++        .version = .{ .major = 0, .minor = 1, .patch = 0 },
++        .slow_runtime_safety = optimize == .debug or optimize == .safe,
++    };
++    opts.add(b, module);
++    unicode.addModuleImport(module);
++    module.addImport("uucode", uucode);
++    b.installArtifact(b.addLibrary(.{
++        .name = "ghostty-vt",
++        .linkage = .static,
++        .root_module = module,
++    }));
++}
+-- 
+2.47.3
+
