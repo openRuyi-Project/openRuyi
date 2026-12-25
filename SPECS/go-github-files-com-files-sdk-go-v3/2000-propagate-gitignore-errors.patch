@@ -1,0 +1,51 @@
+From a1c64c5cc41526dfc49730b4777687db6f7ef557 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:56:11 +0800
+Subject: [PATCH] ignore: propagate errors from compiling ignore patterns
+
+The current go-gitignore CompileIgnoreLines API returns a matcher and
+an error. Forward both values through the SDK constructors, preserving
+invalid-pattern errors instead of discarding them.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ ignore/ignore.go | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/ignore/ignore.go b/ignore/ignore.go
+index 9b3d2d7..88af466 100644
+--- a/ignore/ignore.go
++++ b/ignore/ignore.go
+@@ -32,9 +32,9 @@ func New(overrides ...string) (*ignore.GitIgnore, error) {
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		return ignore.CompileIgnoreLines(osIgnoreLines...), nil
++		return ignore.CompileIgnoreLines(osIgnoreLines...)
+ 	}
+-	return ignore.CompileIgnoreLines(overrides...), nil
++	return ignore.CompileIgnoreLines(overrides...)
+ }
+ 
+ // NewWithAllowList creates a new GitIgnore instance based on the OS specific defaults,
+@@ -63,7 +63,7 @@ func NewWithAllowList(allowed ...string) (*ignore.GitIgnore, error) {
+ 			filtered = append(filtered, line)
+ 		}
+ 	}
+-	return ignore.CompileIgnoreLines(filtered...), nil
++	return ignore.CompileIgnoreLines(filtered...)
+ }
+ 
+ // NewWithDenyList creates a new GitIgnore instance based on the OS specific defaults,
+@@ -87,7 +87,7 @@ func NewWithDenyList(denied ...string) (*ignore.GitIgnore, error) {
+ 	for line := range unique {
+ 		uniqueLines = append(uniqueLines, line)
+ 	}
+-	return ignore.CompileIgnoreLines(uniqueLines...), nil
++	return ignore.CompileIgnoreLines(uniqueLines...)
+ }
+ 
+ func osIgnoreLines() ([]string, error) {
+-- 
+2.52.0
+

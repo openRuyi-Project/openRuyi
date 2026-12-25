@@ -1,0 +1,173 @@
+From 64eb261b52dfeca0a7fdbc6c7d7d7da78de2cfe2 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:09:43 +0800
+Subject: [PATCH] Ignore stale creation events after local mailbox deletion.
+
+A delayed connector creation can arrive after an IMAP client deletes
+and recreates the same name with another remote ID. Track locally
+deleted IDs until their deletion notification arrives, and perform the
+creation existence check in its write transaction. Add a regression
+that deliberately queues notifications across deletion and recreation.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ internal/backend/connector_updates.go    | 39 ++++++++++++++----------
+ internal/backend/state_connector_impl.go |  6 +++-
+ internal/backend/user.go                 |  3 ++
+ tests/create_test.go                     | 37 ++++++++++++++++++++++
+ 4 files changed, 68 insertions(+), 17 deletions(-)
+
+diff --git a/internal/backend/connector_updates.go b/internal/backend/connector_updates.go
+index b8aca87..3b19c8f 100644
+--- a/internal/backend/connector_updates.go
++++ b/internal/backend/connector_updates.go
+@@ -78,24 +78,27 @@ func (user *user) applyMailboxCreated(ctx context.Context, update *imap.MailboxC
+ 		return fmt.Errorf("attempting to create protected mailbox (recovery)")
+ 	}
+ 
+-	if exists, err := db.ClientReadType(ctx, user.db, func(ctx context.Context, client db.ReadOnly) (bool, error) {
+-		return client.MailboxExistsWithRemoteID(ctx, update.Mailbox.ID)
+-	}); err != nil {
+-		return err
+-	} else if exists {
+-		return nil
+-	}
++	return user.db.Write(ctx, func(ctx context.Context, tx db.Transaction) error {
++		if _, deleted := user.deletedMailboxIDs.Load(update.Mailbox.ID); deleted {
++			return nil
++		}
++		// IMAP CREATE can commit while a connector update is waiting for this
++		// transaction. Check for its remote ID under the same write lock.
++		if exists, err := tx.MailboxExistsWithRemoteID(ctx, update.Mailbox.ID); err != nil {
++			return err
++		} else if exists {
++			return nil
++		}
+ 
+-	uidValidity, err := user.uidValidityGenerator.Generate()
+-	if err != nil {
+-		return err
+-	}
++		uidValidity, err := user.uidValidityGenerator.Generate()
++		if err != nil {
++			return err
++		}
+ 
+-	if err := user.imapLimits.CheckUIDValidity(uidValidity); err != nil {
+-		return err
+-	}
++		if err := user.imapLimits.CheckUIDValidity(uidValidity); err != nil {
++			return err
++		}
+ 
+-	return user.db.Write(ctx, func(ctx context.Context, tx db.Transaction) error {
+ 		if mailboxCount, err := tx.GetMailboxCount(ctx); err != nil {
+ 			return err
+ 		} else if err := user.imapLimits.CheckMailBoxCount(mailboxCount); err != nil {
+@@ -124,7 +127,7 @@ func (user *user) applyMailboxDeleted(ctx context.Context, update *imap.MailboxD
+ 		return fmt.Errorf("attempting to delete protected mailbox (recovery)")
+ 	}
+ 
+-	return userDBWrite(ctx, user, func(ctx context.Context, tx db.Transaction) ([]state.Update, error) {
++	err := userDBWrite(ctx, user, func(ctx context.Context, tx db.Transaction) ([]state.Update, error) {
+ 		mailbox, err := tx.GetMailboxByRemoteID(ctx, update.MailboxID)
+ 		if err != nil {
+ 			if db.IsErrNotFound(err) {
+@@ -144,6 +147,10 @@ func (user *user) applyMailboxDeleted(ctx context.Context, update *imap.MailboxD
+ 
+ 		return []state.Update{state.NewMailboxDeletedStateUpdate(mailbox.ID)}, nil
+ 	})
++	if err == nil {
++		user.deletedMailboxIDs.Delete(update.MailboxID)
++	}
++	return err
+ }
+ 
+ // applyMailboxUpdated applies a MailboxUpdated update.
+diff --git a/internal/backend/state_connector_impl.go b/internal/backend/state_connector_impl.go
+index 0b58364..3cc1fe2 100644
+--- a/internal/backend/state_connector_impl.go
++++ b/internal/backend/state_connector_impl.go
+@@ -55,7 +55,11 @@ func (sc *stateConnectorImpl) UpdateMailbox(ctx context.Context, mboxID imap.Mai
+ func (sc *stateConnectorImpl) DeleteMailbox(ctx context.Context, mboxID imap.MailboxID) error {
+ 	ctx = sc.newContextWithMetadata(ctx)
+ 
+-	return sc.connector.DeleteMailbox(ctx, mboxID)
++	if err := sc.connector.DeleteMailbox(ctx, mboxID); err != nil {
++		return err
++	}
++	sc.user.deletedMailboxIDs.Store(mboxID, struct{}{})
++	return nil
+ }
+ 
+ func (sc *stateConnectorImpl) CreateMessage(
+diff --git a/internal/backend/user.go b/internal/backend/user.go
+index cab85f3..c2ee098 100644
+--- a/internal/backend/user.go
++++ b/internal/backend/user.go
+@@ -38,6 +38,9 @@ type user struct {
+ 	updateWG     sync.WaitGroup
+ 	updateQuitCh chan struct{}
+ 
++	// Locally deleted IDs remain tombstoned until their connector deletion arrives.
++	deletedMailboxIDs sync.Map
++
+ 	recoveryMailboxID imap.InternalMailboxID
+ 
+ 	imapLimits limits.IMAP
+diff --git a/tests/create_test.go b/tests/create_test.go
+index f3f91f2..34625c9 100644
+--- a/tests/create_test.go
++++ b/tests/create_test.go
+@@ -3,7 +3,9 @@ package tests
+ import (
+ 	"fmt"
+ 	"testing"
++	"time"
+ 
++	"github.com/ProtonMail/gluon/connector"
+ 	"github.com/ProtonMail/gluon/imap"
+ 	"github.com/emersion/go-imap/client"
+ 	"github.com/stretchr/testify/require"
+@@ -178,3 +180,38 @@ func TestCreateBeginsWithSeparator(t *testing.T) {
+ 		c.Sx(`^A001 NO .*begins with hierarchy separator\r\n$`)
+ 	})
+ }
++
++// Keep connector notifications queued until the test explicitly drains them.
++type delayedMailboxConnectorBuilder struct{}
++
++func (delayedMailboxConnectorBuilder) New(usernames []string, password []byte, _ time.Duration, flags, permFlags, attrs imap.FlagSet) Connector {
++	return connector.NewDummy(usernames, password, time.Hour, flags, permFlags, attrs)
++}
++
++func TestRecreateMailboxBeforeConnectorEvents(t *testing.T) {
++	options := defaultServerOptions(t, withConnectorBuilder(delayedMailboxConnectorBuilder{}))
++	runOneToOneTestClientWithAuth(t, options, func(client *client.Client, s *testSession) {
++		require.NoError(t, client.Create("reused"))
++		old, err := client.Select("reused", true)
++		require.NoError(t, err)
++		require.NoError(t, client.Unselect())
++		require.NoError(t, client.Delete("reused"))
++		require.NoError(t, client.Create("reused"))
++		before, err := client.Select("reused", true)
++		require.NoError(t, err)
++		require.Greater(t, before.UidValidity, old.UidValidity)
++		require.NoError(t, client.Unselect())
++
++		// Replaying the old creation must neither conflict with nor replace
++		// the new mailbox, and the old deletion must leave it intact.
++		s.flush(s.options.defaultUsername())
++		after, err := client.Select("reused", true)
++		require.NoError(t, err)
++		require.Equal(t, before.UidValidity, after.UidValidity)
++		require.NoError(t, client.Unselect())
++		matchMailboxNamesClient(t, client, "", "*", []string{"INBOX", "reused"})
++		require.NoError(t, client.Delete("reused"))
++		s.flush(s.options.defaultUsername())
++		matchMailboxNamesClient(t, client, "", "*", []string{"INBOX"})
++	})
++}
+-- 
+2.52.0
+
