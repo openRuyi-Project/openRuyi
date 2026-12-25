@@ -3,9 +3,9 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global core_commit 6d5ff24883ed5786c22948bc4fd2b5826c0de3c6
+%global core_commit    6d5ff24883ed5786c22948bc4fd2b5826c0de3c6
 %global cluster_commit 508475fa59e5cba3439396bdf485c520ee0dc2bf
-%global debug_package %{nil}
+%global debug_package  %{nil}
 
 Name:           victoria-metrics
 Version:        1.158.0
@@ -25,13 +25,15 @@ Source5:        prepare-vmui-notices.py
 BuildRequires:  go >= 1.27.4
 BuildRequires:  go-rpm-macros
 BuildRequires:  systemd-rpm-macros
+
 Requires:       %{name}-common = %{version}-%{release}
 Requires:       ca-certificates
 %{?systemd_requires}
 
 %description
 VictoriaMetrics is a time series database with a Prometheus-compatible
-HTTP API. This package contains the single-node server and its systemd unit.
+HTTP API. This package contains the single-node server and its systemd
+unit.
 
 %package common
 Summary:        Shared documentation and licenses for VictoriaMetrics
@@ -42,6 +44,7 @@ Documentation and bundled dependency licenses shared by VictoriaMetrics.
 
 %package vmagent
 Summary:        Metrics collection and remote write agent
+
 Requires:       %{name}-common = %{version}-%{release}
 Requires:       ca-certificates
 
@@ -51,6 +54,7 @@ endpoint, with buffering during temporary delivery failures.
 
 %package cluster
 Summary:        VictoriaMetrics cluster components
+
 Requires:       %{name}-common = %{version}-%{release}
 Requires:       ca-certificates
 
