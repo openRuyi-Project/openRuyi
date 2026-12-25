@@ -1,0 +1,20 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] vdso: match the libc gettimeofday timezone parameter
+
+Use void * in the weak alias declaration, matching the musl headers used
+for freestanding cross compilation. The aliased implementation and the
+Linux VDSO ABI are unchanged.
+
+Upstream: https://github.com/gvisor/gvisor/blob/32d64686c13190f83cb8411a23b036e0e102d4f3/vdso/vdso.cc
+Status: Not submitted; downstream cross-compilation compatibility.
+
+--- a/vdso/vdso.cc
++++ b/vdso/vdso.cc
+@@ -97,6 +97,6 @@ extern "C" int __vdso_gettimeofday(struct timeval* tv, struct timezone* tz) {
+   return __common_gettimeofday(tv, tz);
+ }
+-extern "C" int gettimeofday(struct timeval* tv, struct timezone* tz)
++extern "C" int gettimeofday(struct timeval* tv, void* tz)
+     __attribute__((weak, alias("__vdso_gettimeofday")));
+ 
+ // __vdso_time() implements time()
