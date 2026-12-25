@@ -307,13 +307,6 @@ ln -sf clang-scan-deps-%{maj_ver} %{buildroot}%{_bindir}/clang-scan-deps
 ln -sf clang-tblgen-%{maj_ver} %{buildroot}%{_bindir}/clang-tblgen
 ln -sfn ../llvm%{maj_ver}/lib/cmake/clang %{buildroot}%{_libdir}/cmake/clang
 
-# compiler-rt / Clang resource directory compatibility symlink
-# This matches the old/common layout such as /usr/lib/clang/21,
-# while pointing to the versioned LLVM resource directory.
-mkdir -p %{buildroot}%{_prefix}/lib/clang
-ln -sfn ../../%{_lib}/llvm%{maj_ver}/lib/clang/%{maj_ver} \
-  %{buildroot}%{_prefix}/lib/clang/%{maj_ver}
-
 # libomp symlinks
 ln -sfn llvm%{maj_ver}/lib/%{_target_platform}/libarcher.so %{buildroot}%{_libdir}/libarcher.so
 ln -sfn llvm%{maj_ver}/lib/%{_target_platform}/libomp.so    %{buildroot}%{_libdir}/libomp.so
@@ -512,7 +505,6 @@ fi
 
 %files -n compiler-rt
 %dir %{_prefix}/lib/clang
-%{_prefix}/lib/clang/%{maj_ver}
 
 %files -n libomp
 %{_libdir}/libarcher.so
