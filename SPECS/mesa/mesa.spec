@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 1
+
 # Mesa upstream now prohibits building w/ LTO
 %global _lto_cflags %{nil}
 # Mesa contains some features not applicable to Linux that must be disabled
@@ -44,6 +46,9 @@ Patch5:         mesa-26.3.2-pvr-conformance.patch
 # Pending PVR patches for optimization
 # See FD.o gitlab mesa/mesa MRs: !47218 !47290 !47288 !47409 !47512 !47607
 Patch6:         mesa-26.3.3-pvr-pending-optimization.patch
+# Fix llvmpipe test expectations for fallback rounding
+# See FD.o gitlab mesa/mesa MRs: !46048
+Patch7:         1000-llvmpipe-fix-fallback-round-test.patch
 
 BuildOption(conf):  -Dgallium-drivers=llvmpipe,softpipe,r300,r600,radeonsi,nouveau,virgl,iris,etnaviv,zink,crocus
 BuildOption(conf):  -Dvulkan-drivers=amd,intel,swrast,imagination,virtio,gfxstream,intel_hasvk,nouveau
@@ -82,6 +87,7 @@ BuildOption(conf):  -Dgallium-va=enabled
 BuildOption(conf):  -Dvulkan-manifest-per-architecture=false
 BuildOption(conf):  -Dvulkan-layers=device-select,overlay,screenshot,vram-report-limit
 BuildOption(conf):  -Dxlib-lease=enabled
+BuildOption(conf):  -Dbuild-tests=%{?with_tests:true}%{!?with_tests:false}
 
 BuildRequires:  meson
 BuildRequires:  pkgconfig(python3)
