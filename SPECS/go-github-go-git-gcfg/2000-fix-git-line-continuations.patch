@@ -1,0 +1,108 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 09:18:00 +0800
+Subject: [PATCH] Preserve Git configuration line continuation semantics
+
+The multiline-value change also accepted newlines in subsection headers and
+inserted newline characters into continued values. Keep the new quoted
+continuation support while discarding the escaped line ending, as Git does.
+Handle CRLF continuations consistently in quoted and unquoted values.
+
+Retain the existing parser checks, update the quoted-continuation expectation,
+and add LF/CRLF cases checked against git config. Literal backslash-n escapes
+still produce a newline; subsection headers still reject continued lines.
+
+Upstream-Status: Pending
+Upstream: https://github.com/go-git/gcfg/commit/3a3c6141e376c06bf6ca92f0450e974250b4367a
+Reference: https://git-scm.com/docs/git-config#_syntax
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/read.go
++++ b/read.go
+@@ -12,7 +12,7 @@
+ 	"github.com/go-git/gcfg/token"
+ )
+ 
+-var unescape = map[rune]rune{'\\': '\\', '"': '"', 'n': '\n', 't': '\t', 'b': '\b', '\n': '\n'}
++var unescape = map[rune]rune{'\\': '\\', '"': '"', 'n': '\n', 't': '\t', 'b': '\b'}
+ 
+ // no error: invalid literals should be caught by scanner
+ func unquote(s string) string {
+@@ -24,7 +24,7 @@
+ 			case ok:
+ 				u = append(u, uc)
+ 				fallthrough
+-			case !q && c == '\n':
++			case c == '\n':
+ 				esc = false
+ 				continue
+ 			}
+--- a/scanner/scanner.go
++++ b/scanner/scanner.go
+@@ -161,7 +161,7 @@
+ 	ch := s.ch
+ 	s.next() // always make progress
+ 	switch ch {
+-	case '\\', '"', '\n':
++	case '\\', '"':
+ 		// ok
+ 	case 'n', 't', 'b':
+ 		if val {
+@@ -217,9 +217,7 @@
+ 		ch := s.ch
+ 		s.next()
+ 		switch {
+-		case inQuote && ch == '\\':
+-			s.scanEscape(true)
+-		case !inQuote && ch == '\\':
++		case ch == '\\':
+ 			if s.ch == '\r' {
+ 				hasCR = true
+ 				s.next()
+--- a/read_test.go
++++ b/read_test.go
+@@ -139,7 +139,7 @@
+ 	{"\n[sub \"A\\\t\"]\nname=value", &cSubs{}, false},
+ 	// broken line
+ 	{"[section]\nname=value \\\n value", &cBasic{Section: cBasicS1{Name: "value  value"}}, true},
+-	{"[section]\nname=\"value \\\n value\"", &cBasic{}, false},
++	{"[section]\nname=\"value \\\n value\"", &cBasic{Section: cBasicS1{Name: "value  value"}}, true},
+ }}, {"scanning:whitespace", []readtest{
+ 	{" \n[section]\nname=value", &cBasic{Section: cBasicS1{Name: "value"}}, true},
+ 	{" [section]\nname=value", &cBasic{Section: cBasicS1{Name: "value"}}, true},
+@@ -416,7 +416,7 @@
+ 		[]string{"sect1", "subsect2", "", "", "true"},
+ 		[]string{"sect2", "", "", "", "true"},
+ 		[]string{"sect3", "", "", "", "true"},
+-		[]string{"sect3", "", "foo", "!f(){ \n\techo hello; \n\t};f", "false"},
++		[]string{"sect3", "", "foo", "!f(){ \techo hello; \t};f", "false"},
+ 	}
+ 	err := ReadWithCallback(bytes.NewReader([]byte(text)), cb)
+ 	if err != nil {
+--- /dev/null
++++ b/continuation_test.go
+@@ -0,0 +1,25 @@
++package gcfg
++
++import "testing"
++
++// Expected values also match git config --get section.name.
++func TestGitStyleContinuations(t *testing.T) {
++	cases := []struct{ name, input, want string }{
++		{"quoted_lf", "[section]\nname=\"value \\\n value\"", "value  value"},
++		{"unquoted_lf", "[section]\nname=value \\\n value", "value  value"},
++		{"quoted_crlf", "[section]\r\nname=\"value \\\r\n value\"", "value  value"},
++		{"unquoted_crlf", "[section]\r\nname=value \\\r\n value", "value  value"},
++		{"literal_escape", "[section]\nname=\"value \\n value\"", "value \n value"},
++	}
++	for _, tt := range cases {
++		t.Run(tt.name, func(t *testing.T) {
++			var got struct{ Section struct{ Name string } }
++			if err := ReadStringInto(&got, tt.input); err != nil {
++				t.Fatal(err)
++			}
++			if got.Section.Name != tt.want {
++				t.Errorf("got %q, want %q", got.Section.Name, tt.want)
++			}
++		})
++	}
++}
