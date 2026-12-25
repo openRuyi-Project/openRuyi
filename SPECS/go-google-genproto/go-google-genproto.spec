@@ -45,6 +45,7 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/golang/protobuf)
 
 Provides:       go(google.golang.org/genproto) = %{version_root}
+Provides:       go(google.golang.org/genproto/googleapis) = %{version}
 Provides:       go(google.golang.org/genproto/googleapis/api) = %{version_api}
 
 Requires:       %{name}-googleapis-rpc = %{version}-%{release}

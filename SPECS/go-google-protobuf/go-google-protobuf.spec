@@ -24,11 +24,14 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 
 Provides:       go(google.golang.org/protobuf) = %{version}
+Provides:       go(google.golang.org/protobuf/compiler) = %{version}
+Provides:       go(google.golang.org/protobuf/testing) = %{version}
 Provides:       go(google.golang.org/protobuf/encoding) = %{version}
 Provides:       go(google.golang.org/protobuf/reflect) = %{version}
 Provides:       go(google.golang.org/protobuf/runtime) = %{version}
 Provides:       go(google.golang.org/protobuf/types) = %{version}
 
+Requires:       go(github.com/google/go-cmp)
 Requires:       pkgconfig(protobuf)
 
 %description
