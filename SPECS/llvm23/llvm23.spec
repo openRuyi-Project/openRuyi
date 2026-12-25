@@ -111,7 +111,6 @@ BuildRequires:  swig
 BuildRequires:  pkgconfig(libxml-2.0)
 BuildRequires:  doxygen
 BuildRequires:  perl
-BuildRequires:  pkgconfig(libffi)
 BuildRequires:  libatomic
 BuildRequires:  python3dist(numpy)
 BuildRequires:  python3dist(pybind11)
@@ -156,9 +155,6 @@ Requires:       llvm%{maj_ver}-libs%{?_isa} = %{version}-%{release}
 # libedit-devel is available.
 Requires:       pkgconfig(libedit)
 Requires:       pkgconfig(libzstd)
-# The installed cmake files reference binaries from llvm-test, llvm-static, and
-# llvm-gtest.
-Requires:       llvm%{maj_ver}-static%{?_isa} = %{version}-%{release}
 Provides:       llvm-devel(major) = %{maj_ver}
 
 %description -n llvm%{maj_ver}-devel
@@ -173,6 +169,7 @@ Shared libraries for the LLVM compiler infrastructure.
 
 %package     -n llvm%{maj_ver}-static
 Summary:        LLVM static libraries (%{maj_ver})
+Requires:       llvm%{maj_ver}-devel%{?_isa} = %{version}-%{release}
 Provides:       llvm-static(major) = %{maj_ver}
 
 %description -n llvm%{maj_ver}-static
@@ -210,8 +207,8 @@ Requires:       llvm%{maj_ver}-libs = %{version}-%{release}
 Recommends:     libatomic%{?_isa}
 # libomp-devel is required, so clang can find the omp.h header when compiling
 # with -fopenmp.
-Recommends:     libomp%{maj_ver}-devel%{_isa} = %{version}-%{release}
-Recommends:     libomp%{maj_ver}%{_isa} = %{version}-%{release}
+Recommends:     libomp%{maj_ver}-devel%{?_isa} = %{version}-%{release}
+Recommends:     libomp%{maj_ver}%{?_isa} = %{version}-%{release}
 
 %description -n clang%{maj_ver}-libs
 Runtime library for clang.
