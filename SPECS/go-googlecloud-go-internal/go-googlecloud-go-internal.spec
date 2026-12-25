@@ -53,7 +53,7 @@ client modules.
 %install
 install -dm0755 %{buildroot}%{go_sys_gopath}/%{go_import_path}
 cp -a internal/*.go %{buildroot}%{go_sys_gopath}/%{go_import_path}/
-for dir in internal/optional internal/testutil internal/trace internal/uid internal/version; do
+for dir in internal/detect internal/fields internal/optional internal/testutil internal/trace internal/uid internal/version; do
     install -dm0755 %{buildroot}%{go_sys_gopath}/cloud.google.com/go/$dir
     cp -a $dir/*.go %{buildroot}%{go_sys_gopath}/cloud.google.com/go/$dir/
 done
@@ -61,6 +61,7 @@ done
 %check
 mkdir -p _build/src/cloud.google.com/go/internal
 cp -a internal/*.go _build/src/cloud.google.com/go/internal/
+cp -a internal/detect internal/fields _build/src/cloud.google.com/go/internal/
 cp -a internal/optional _build/src/cloud.google.com/go/internal/
 cp -a internal/testutil _build/src/cloud.google.com/go/internal/
 cp -a internal/trace _build/src/cloud.google.com/go/internal/
@@ -68,6 +69,8 @@ cp -a internal/uid _build/src/cloud.google.com/go/internal/
 cp -a internal/version _build/src/cloud.google.com/go/internal/
 GO111MODULE=off GOPATH="$PWD/_build:%{_datadir}/gocode" go test -v \
     cloud.google.com/go/internal \
+    cloud.google.com/go/internal/detect \
+    cloud.google.com/go/internal/fields \
     cloud.google.com/go/internal/optional \
     cloud.google.com/go/internal/testutil \
     cloud.google.com/go/internal/trace \

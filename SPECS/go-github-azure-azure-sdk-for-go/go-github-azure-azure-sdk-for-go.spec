@@ -14,28 +14,31 @@
 # GitHub only serves whole-repository archives per tag, each required
 # sub-module is fetched from its own tag archive (all github.com
 # official sources, no proxy/mirror) and installed into its GOPATH
-# location. The package Version is the date of the newest sub-module
-# tag (azidentity v1.14.0, 2026-06-15); every Provides below carries the
-# real upstream version of its sub-module.
+# location. The package Version identifies the aggregate packaging snapshot;
+# every Provides below carries the real upstream version of its sub-module.
 #
-# Sub-module versions: Source0..4 are the Prometheus v3.13.1 pins; Source5..6
-# are MinIO RELEASE.2025-10-15T17-29-55Z pins (azblob and its go.mod
-# armstorage require); Source7..8 are KES 0.24.0 Key Vault dependencies.
+# Core, identity, internal, and Blob modules follow the rclone v1.76.1 pins.
+# ARM modules also serve Prometheus and MinIO; Source7..8 are KES 0.24.0
+# Key Vault dependencies.
 # Source9..10 supply the table and queue clients required by Azure Kusto.
+# Source11..12 provide the File Storage client and storage internals pinned
+# by rclone v1.76.1.
 # Each maps to an upstream git tag "sdk/<module>/v<ver>"
 # in github.com/Azure/azure-sdk-for-go. Maintained by hand; go2spec cannot
 # emit a monorepo multi-module spec.
-%define ver_azcore      1.22.0
-%define ver_azidentity  1.14.0
-%define ver_internal    1.12.0
+%define ver_azcore      1.23.3
+%define ver_azidentity  1.15.0
+%define ver_internal    1.13.0
 %define ver_armcompute  5.7.0
 %define ver_armnetwork  4.3.0
-%define ver_azblob      1.6.1
+%define ver_azblob      1.8.2
 %define ver_armstorage  1.8.0
 %define ver_azsecrets   1.1.0
 %define ver_kv_internal 1.0.1
 %define ver_aztables    1.4.1
 %define ver_azqueue     1.0.1
+%define ver_azfile      1.7.1
+%define ver_storage_internal 0.1.0
 
 # Source archive top-level directory names (github archive layout).
 %define dir_azcore      azure-sdk-for-go-sdk-azcore-v%{ver_azcore}
@@ -49,24 +52,26 @@
 %define dir_kv_internal azure-sdk-for-go-sdk-security-keyvault-internal-v%{ver_kv_internal}
 %define dir_aztables    azure-sdk-for-go-sdk-data-aztables-v%{ver_aztables}
 %define dir_azqueue     azure-sdk-for-go-sdk-storage-azqueue-v%{ver_azqueue}
+%define dir_azfile      azure-sdk-for-go-sdk-storage-azfile-v%{ver_azfile}
+%define dir_storage_internal azure-sdk-for-go-sdk-storage-internal-v%{ver_storage_internal}
 
 Name:           go-github-azure-azure-sdk-for-go
-Version:        20260615
+Version:        20261212
 Release:        %autorelease
 Summary:        Azure SDK for Go (core, identity, ARM, storage, Key Vault)
 License:        MIT
 URL:            https://github.com/Azure/azure-sdk-for-go
-#!RemoteAsset:  sha256:51b956194c3ef970ac2b2e16c05ee8c44f8cff6ba41428528322d8802630b903
+#!RemoteAsset:  sha256:2565a8fad86f775f01368fc326ae3c4451ca3a541f566ec2781818ef95e53671
 Source0:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/azcore/v%{ver_azcore}.tar.gz#/%{_name}-azcore-%{ver_azcore}.tar.gz
-#!RemoteAsset:  sha256:deb3089903e969f1258bfb3bbed1b612d3c7e75271d444b7ae92bd63638994fb
+#!RemoteAsset:  sha256:d538a082bef559fd4f3260b833579a7d2fb18e19e5fbe26d80b31991c70977a7
 Source1:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/azidentity/v%{ver_azidentity}.tar.gz#/%{_name}-azidentity-%{ver_azidentity}.tar.gz
-#!RemoteAsset:  sha256:f41ea792bf28ea6712bb5c24045db49c5a935675d7ac96f935937e7b8aaf7f58
+#!RemoteAsset:  sha256:32e1e01b6e79461a3a4ac1b717681723befc5c1c4d0ae17da7076583d7dcb793
 Source2:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/internal/v%{ver_internal}.tar.gz#/%{_name}-internal-%{ver_internal}.tar.gz
 #!RemoteAsset:  sha256:501e12439c6ada29083a2ba4b61c06392190c1265ecad93435e575ef6bbcb8a1
 Source3:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/resourcemanager/compute/armcompute/v%{ver_armcompute}.tar.gz#/%{_name}-armcompute-%{ver_armcompute}.tar.gz
 #!RemoteAsset:  sha256:12f987760f5672ad6a188620f1e93e77689a34cb047dfb8e2d4fe00d1814f98d
 Source4:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/resourcemanager/network/armnetwork/v%{ver_armnetwork}.tar.gz#/%{_name}-armnetwork-%{ver_armnetwork}.tar.gz
-#!RemoteAsset:  sha256:77c18709ce1068c40c58e3bcfb4badfa5e041cb915dd86af44407926aaaa8831
+#!RemoteAsset:  sha256:3288f2faa2d601fa52a49bab29e7a5a26d93be4676da79469902e460547982fa
 Source5:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/storage/azblob/v%{ver_azblob}.tar.gz#/%{_name}-azblob-%{ver_azblob}.tar.gz
 #!RemoteAsset:  sha256:ee25b4e734c183d41be74f19150c9c0c92f9d42ddd2c9a276bafae5c2f43b154
 Source6:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/resourcemanager/storage/armstorage/v%{ver_armstorage}.tar.gz#/%{_name}-armstorage-%{ver_armstorage}.tar.gz
@@ -78,17 +83,32 @@ Source8:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/
 Source9:        https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/data/aztables/v%{ver_aztables}.tar.gz#/%{_name}-aztables-%{ver_aztables}.tar.gz
 #!RemoteAsset:  sha256:5400e1ee01ad0fa76dac0bdc5ef33298024e092cdeab15aad8a691526dbf1884
 Source10:       https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/storage/azqueue/v%{ver_azqueue}.tar.gz#/%{_name}-azqueue-%{ver_azqueue}.tar.gz
+#!RemoteAsset:  sha256:544e3b4a8aa4b54a8c57e5effe77433223629f99dc0c62e92cf56188edbc0cef
+Source11:       https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/storage/azfile/v%{ver_azfile}.tar.gz#/%{_name}-azfile-%{ver_azfile}.tar.gz
+#!RemoteAsset:  sha256:fe58757084d828039f7837e8226f9bd9b32bd9a27f58a05e2019f11ae612b726
+Source12:       https://github.com/Azure/azure-sdk-for-go/archive/refs/tags/sdk/storage/internal/v%{ver_storage_internal}.tar.gz#/%{_name}-storage-internal-%{ver_storage_internal}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
-# Keep the existing azidentity test-proxy adaptation.
+# azidentity: avoid archive-incompatible test proxy setup
 Patch2000:      2000-disable-azidentity-test-proxy.patch
-# Run azsecrets offline tests without starting Azure's recording proxy.
+# tests: separate offline azsecrets tests from the live proxy harness
 Patch2001:      2001-separate-azsecrets-offline-tests.patch
+# aztables: allow offline tests without starting the recording proxy.
+Patch2002:      2002-allow-aztables-offline-tests.patch
+# Accept experiment suffixes in Go runtime version strings.
+Patch2003:      2003-accept-go-experiment-version-suffix.patch
+# Check the error contract when no recording proxy binary is published.
+Patch2004:      2004-test-unsupported-recording-proxy-architectures.patch
+
+# Keep the existing azidentity test-proxy adaptation.
+# Run azsecrets offline tests without starting Azure's recording proxy.
+# Execute Tables offline tests without its external recording proxy.
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/AzureAD/microsoft-authentication-library-for-go)
+BuildRequires:  go(github.com/apache/arrow-go/v18)
 BuildRequires:  go(github.com/golang-jwt/jwt/v5)
 BuildRequires:  go(github.com/google/uuid)
 BuildRequires:  go(github.com/stretchr/testify)
@@ -151,10 +171,13 @@ Provides:       go(github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/storage
 # aztables v%{ver_aztables}; azqueue v%{ver_azqueue}
 Provides:       go(github.com/Azure/azure-sdk-for-go/sdk/data/aztables) = %{ver_aztables}
 Provides:       go(github.com/Azure/azure-sdk-for-go/sdk/storage/azqueue) = %{ver_azqueue}
+Provides:       go(github.com/Azure/azure-sdk-for-go/sdk/storage/azfile) = %{ver_azfile}
+Provides:       go(github.com/Azure/azure-sdk-for-go/sdk/storage/internal) = %{ver_storage_internal}
 Provides:       go(github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets) = %{ver_azsecrets}
 Provides:       go(github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/internal) = %{ver_kv_internal}
 
 Requires:       go(github.com/AzureAD/microsoft-authentication-library-for-go)
+Requires:       go(github.com/apache/arrow-go/v18)
 Requires:       go(github.com/golang-jwt/jwt/v5)
 Requires:       go(github.com/google/uuid)
 Requires:       go(golang.org/x/crypto)
@@ -165,11 +188,12 @@ Requires:       go(golang.org/x/text)
 The Azure SDK for Go provides typed clients for Azure services. This
 package bundles the sub-modules required by Prometheus' Azure service
 discovery (azcore, azidentity, internal, armcompute/v5, armnetwork/v4)
-and by MinIO and KES (azblob, armstorage, azsecrets, Key Vault internal).
+and by MinIO, KES, Kusto, and rclone, including Blob, File, Queue, Table,
+and Key Vault clients.
 Each sub-module is installed under its GOPATH import path.
 
 %prep
-# Unpack all eleven source archives side by side (no merging of trees).
+# Unpack the independently versioned module archives side by side.
 %setup -q -c -T -a 0
 %setup -q -D -T -a 1
 %setup -q -D -T -a 2
@@ -181,8 +205,13 @@ Each sub-module is installed under its GOPATH import path.
 %setup -q -D -T -a 8
 %setup -q -D -T -a 9
 %setup -q -D -T -a 10
+%setup -q -D -T -a 11
+%setup -q -D -T -a 12
 %patch -P 2000 -p1 -d %{dir_azidentity}
 %patch -P 2001 -p1 -d %{dir_azsecrets}
+%patch -P 2002 -p1 -d %{dir_aztables}
+%patch -P 2003 -p1 -d %{dir_internal}
+%patch -P 2004 -p1 -d %{dir_internal}
 # azidentity/cache is an independently versioned optional module. Prometheus
 # does not import it, so do not ship the arbitrary cache snapshot contained in
 # the azidentity tag archive or compile examples that require that module.
@@ -197,11 +226,6 @@ find %{dir_armnetwork}/sdk/resourcemanager/network/armnetwork \
 find %{dir_armstorage}/sdk/resourcemanager/storage/armstorage \
     -name '*_live_test.go' -delete
 rm -f %{dir_armstorage}/sdk/resourcemanager/storage/armstorage/utils_test.go
-# azblob live tests need sdk/internal/recording as a sibling GOPATH tree
-# plus Azure credentials.
-find %{dir_azblob}/sdk/storage/azblob -name '*_test.go' -delete
-rm -rf %{dir_azblob}/sdk/storage/azblob/testdata
-rm -rf %{dir_azblob}/sdk/storage/azblob/internal/testcommon
 
 %install
 # Install each sub-module subtree into its GOPATH/src import path. The
@@ -229,60 +253,67 @@ cp -a %{dir_aztables}/sdk/data/aztables \
 # Install the stable v1 queue module at its canonical import path.
 cp -a %{dir_azqueue}/sdk/storage/azqueue \
       %{buildroot}%{go_sys_gopath}/%{go_import_path}/sdk/storage/azqueue
+cp -a %{dir_azfile}/sdk/storage/azfile \
+      %{buildroot}%{go_sys_gopath}/%{go_import_path}/sdk/storage/azfile
+cp -a %{dir_storage_internal}/sdk/storage/internal \
+      %{buildroot}%{go_sys_gopath}/%{go_import_path}/sdk/storage/internal
 
 install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/sdk/security/keyvault
 cp -a %{dir_azsecrets}/sdk/security/keyvault/azsecrets %{buildroot}%{go_sys_gopath}/%{go_import_path}/sdk/security/keyvault/azsecrets
 cp -a %{dir_kv_internal}/sdk/security/keyvault/internal %{buildroot}%{go_sys_gopath}/%{go_import_path}/sdk/security/keyvault/internal
 
 %check
+# Match the Go 1.25 module default for the mock server wildcard routes.
+export GODEBUG=httpmuxgo121=0
 %{go_common}
-# Copy every selected module into one GOPATH tree before compiling; azcore and
-# azidentity import the independently tagged sdk/internal module.
-for mod in \
-    sdk/azcore \
-    sdk/azidentity \
-    sdk/internal \
-    sdk/resourcemanager/compute/armcompute/v5 \
-    sdk/resourcemanager/network/armnetwork/v4 \
-    sdk/resourcemanager/storage/armstorage \
-    sdk/storage/azblob \
-    sdk/security/keyvault/azsecrets \
-    sdk/security/keyvault/internal \
-    sdk/data/aztables \
-    sdk/storage/azqueue ; do
-  src="%{buildroot}%{go_sys_gopath}/%{go_import_path}/$mod"
-  dst="%{_builddir}/go/src/%{go_import_path}/$mod"
-  mkdir -p "$dst"
-  cp -a "$src/." "$dst/"
+export OPENRUYI_AZURE_OFFLINE=1
+azure_modules=(
+    sdk/azcore
+    sdk/azidentity
+    sdk/internal
+    sdk/resourcemanager/compute/armcompute/v5
+    sdk/resourcemanager/network/armnetwork/v4
+    sdk/resourcemanager/storage/armstorage
+    sdk/storage/azblob
+    sdk/security/keyvault/azsecrets
+    sdk/security/keyvault/internal
+    sdk/data/aztables
+    sdk/storage/azqueue
+    sdk/storage/azfile
+    sdk/storage/internal
+)
+# Assemble the complete selected modules before testing their internal imports.
+for azure_module in "${azure_modules[@]}"; do
+    azure_source="%{buildroot}%{go_sys_gopath}/%{go_import_path}/$azure_module"
+    azure_destination="%{_builddir}/go/src/%{go_import_path}/$azure_module"
+    mkdir -p "$azure_destination"
+    cp -a "$azure_source/." "$azure_destination/"
 done
-for mod in \
-    sdk/azcore \
-    sdk/azidentity \
-    sdk/internal \
-    sdk/resourcemanager/compute/armcompute/v5 \
-    sdk/resourcemanager/network/armnetwork/v4 \
-    sdk/resourcemanager/storage/armstorage \
-    sdk/storage/azblob \
-    sdk/data/aztables \
-    sdk/storage/azqueue ; do
-  dst="%{_builddir}/go/src/%{go_import_path}/$mod"
-  if [ "$mod" = sdk/data/aztables ]; then
-    # Its TestMain starts the Azure recording proxy even with -run '^$'.
-    # Compile the tests without starting that proxy in the OBS build worker.
-    ( cd "$dst" && %__go test -c -vet=off -o /dev/null . )
-    ( cd "$dst" && %__go test -vet=off %{go_test_flags_default} ./internal )
-    continue
-  fi
-  # Compilation must succeed before environment-sensitive tests are tolerated.
-  ( cd "$dst" && %__go test -vet=off -run '^$' %{go_test_flags_default} ./... )
-  # Some Azure integration tests require credentials, network access or local
-  # services unavailable in the isolated build worker.
-  ( cd "$dst" && %__go test -vet=off %{go_test_flags_default} ./... ) || :
-done
-
-# New Key Vault modules retain vet and fail on any compile or test error.
-for mod in sdk/security/keyvault/azsecrets sdk/security/keyvault/internal ; do
-  ( cd "%{_builddir}/go/src/%{go_import_path}/$mod" && %__go test %{go_test_flags_default} ./... )
+for azure_module in "${azure_modules[@]}"; do
+    azure_test_options=()
+    case "$azure_module" in
+        sdk/azidentity)
+            # These entries authenticate against Azure or its recording proxy.
+            azure_test_options+=(-skip 'Live$|^TestWorkloadIdentityCredential_Recorded$|^TestClientCertificateCredential_Regional$|^TestUserAuthentication$/^Authenticate_Live_')
+            ;;
+        sdk/internal)
+            # These tests download/start Azure's external recording proxy.
+            # Keep mock-server and archive path-traversal checks enabled.
+            azure_test_options+=(-skip '^(TestRecordingHTTPClient_Do|TestMatchers|TestRecording|TestRecordingSanitizer)$|^TestServer$/^TestEnsureTestProxyInstalled$')
+            ;;
+        sdk/data/aztables)
+            # These entries call the recording harness; retain offline SAS,
+            # parsing, constructor, and serialization tests.
+            azure_test_options+=(-skip '^(TestAddBasicEntity|TestAddComplexEntity|TestAddEntity|TestBatchAdd|TestBatchComplex|TestBatchError|TestBatchErrorHandleResponse|TestBatchInsert|TestBatchMixed|TestContinuationTokens|TestContinuationTokensFilters|TestCreateTable|TestCreateTableFromService|TestDeleteEntity|TestDeleteEntityWithETag|TestEdmMarshalling|TestEntityQuotes|TestEntityUnicode|TestGetProperties|TestGetStatistics|TestInsertEntity|TestInsertEntityTwice|TestInvalidEntity|TestListTables|TestMergeEntity|TestMergeEntityDoesNotExist|TestQueryComplexEntity|TestQuerySimpleEntity|TestQueryTable|TestRetentionTooLong|TestSASClient|TestSASClientReadOnly|TestSASCosmosClientReadOnly|TestSASServiceClient|TestServiceErrors|TestServiceErrorsServiceClient|TestSetAccessPolicy|TestSetCors|TestSetEmptyAccessPolicy|TestSetHoursMetrics|TestSetInvalidAccessPolicy|TestSetLogging|TestSetMinuteMetrics|TestSetMultipleAccessPolicies|TestSetNullAccessPolicy|TestSetTooManyAccessPolicies|TestSetTooManyCors)$')
+            ;;
+        sdk/storage/azblob|sdk/storage/azqueue|sdk/storage/azfile)
+            # The Test entry point runs suites requiring Azure's test proxy.
+            # Other named unit tests and all internal packages remain enabled.
+            azure_test_options+=(-skip '^Test$')
+            ;;
+    esac
+    ( cd "%{_builddir}/go/src/%{go_import_path}/$azure_module" &&
+      %__go test %{go_test_flags_default} -timeout=10m "${azure_test_options[@]}" ./... )
 done
 
 %files

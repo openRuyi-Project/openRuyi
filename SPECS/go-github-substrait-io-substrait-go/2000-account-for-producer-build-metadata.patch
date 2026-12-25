@@ -1,0 +1,30 @@
+From 7d41cfc73a97c8cfb3a890ba530243e55d1df066 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:05:42 +0800
+Subject: [PATCH] Account for producer build metadata in plan fixtures.
+
+Current Go toolchains include GOOS and GOARCH in test build info.
+The plan producer deliberately reports that metadata; use its configured
+value in expected plans while retaining full protobuf equality checks.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ plan/plan_builder_test.go | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/plan/plan_builder_test.go b/plan/plan_builder_test.go
+index 92f49cb..5fd2fd7 100644
+--- a/plan/plan_builder_test.go
++++ b/plan/plan_builder_test.go
+@@ -107,6 +107,8 @@ func checkRoundTrip(t *testing.T, expectedJSON string, p *plan.Plan) {
+ 
+ 	var expectedProto substraitproto.Plan
+ 	require.NoError(t, protojson.Unmarshal([]byte(expectedJSON), &expectedProto))
++	// The producer includes build metadata on current Go toolchains.
++	expectedProto.Version.Producer = plan.CurrentVersion.Producer
+ 
+ 	assert.Truef(t, proto.Equal(&expectedProto, protoPlan), "JSON expected: %s\ngot: %s",
+ 		protojson.Format(&expectedProto), protojson.Format(protoPlan))
+-- 
+2.52.0
+

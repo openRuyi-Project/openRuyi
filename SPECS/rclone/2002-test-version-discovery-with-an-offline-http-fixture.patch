@@ -1,0 +1,119 @@
+From e62285a74faf5e10444f94662fc4dfef7eecca69 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:40:34 +0800
+Subject: [PATCH] Test version discovery with an offline HTTP fixture.
+
+Extract site-specific lookup from GetVersion so a fixed release
+index can be served locally in tests. The public entry point keeps
+the same release URLs and delegates to the unchanged lookup logic.
+Retain all version validation assertions, verify the public stable
+URL, and require exactly one request for micro-release discovery.
+The deterministic test no longer needs the unreliable-CI skip.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ cmd/selfupdate/selfupdate.go      | 12 +++++++++---
+ cmd/selfupdate/selfupdate_test.go | 25 ++++++++++++++++++++++---
+ 2 files changed, 31 insertions(+), 6 deletions(-)
+
+diff --git a/cmd/selfupdate/selfupdate.go b/cmd/selfupdate/selfupdate.go
+index 26519fb..c6de1d5 100644
+--- a/cmd/selfupdate/selfupdate.go
++++ b/cmd/selfupdate/selfupdate.go
+@@ -109,6 +109,12 @@ func GetVersion(ctx context.Context, beta bool, version string) (newVersion, sit
+ 		siteURL = "https://beta.rclone.org"
+ 	}
+ 
++	newVersion, err = getVersionFromSite(ctx, beta, version, siteURL)
++	return
++}
++
++// getVersionFromSite resolves a version using the selected release site.
++func getVersionFromSite(ctx context.Context, beta bool, version, siteURL string) (newVersion string, err error) {
+ 	if version == "" {
+ 		// Request the latest release number from the download site
+ 		_, newVersion, _, err = versionCmd.GetVersion(ctx, siteURL+"/version.txt")
+@@ -124,18 +130,18 @@ func GetVersion(ctx context.Context, beta bool, version string) (newVersion, sit
+ 	}
+ 
+ 	if valid, _ := regexp.MatchString(`^v\d+\.\d+(\.\d+)?$`, newVersion); !valid {
+-		return "", siteURL, errors.New("invalid semantic version")
++		return "", errors.New("invalid semantic version")
+ 	}
+ 
+ 	// Find the latest stable micro release
+ 	if strings.Count(newVersion, ".") == 1 {
+ 		html, err := downloadFile(ctx, siteURL)
+ 		if err != nil {
+-			return "", siteURL, fmt.Errorf("failed to get list of releases: %w", err)
++			return "", fmt.Errorf("failed to get list of releases: %w", err)
+ 		}
+ 		newVersion, err = latestMicroRelease(html, newVersion)
+ 		if err != nil {
+-			return "", siteURL, err
++			return "", err
+ 		}
+ 	}
+ 	return
+diff --git a/cmd/selfupdate/selfupdate_test.go b/cmd/selfupdate/selfupdate_test.go
+index 5161ef9..2b989fa 100644
+--- a/cmd/selfupdate/selfupdate_test.go
++++ b/cmd/selfupdate/selfupdate_test.go
+@@ -4,11 +4,15 @@ package selfupdate
+ 
+ import (
+ 	"context"
++	"io"
++	"net/http"
++	"net/http/httptest"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+ 	"regexp"
+ 	"runtime"
++	"sync/atomic"
+ 	"testing"
+ 	"time"
+ 
+@@ -20,9 +24,17 @@ import (
+ )
+ 
+ func TestGetVersion(t *testing.T) {
+-	testy.SkipUnreliable(t)
+-
+ 	ctx := context.Background()
++	var requests atomic.Int32
++	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		requests.Add(1)
++		assert.Equal(t, "/", r.URL.Path)
++		_, err := io.WriteString(w, `<a href="./v1.52.0/">v1.52.0/</a>
++<a href="./v1.52.3/">v1.52.3/</a>
++<a href="./v1.53.0/">v1.53.0/</a>`)
++		assert.NoError(t, err)
++	}))
++	t.Cleanup(server.Close)
+ 
+ 	// a beta version can only have "v" prepended
+ 	resultVer, _, err := GetVersion(ctx, true, "1.2.3.4")
+@@ -39,10 +51,17 @@ func TestGetVersion(t *testing.T) {
+ 	_, _, err = GetVersion(ctx, false, "1.2.3.4")
+ 	assert.Error(t, err)
+ 
++	// complete stable versions keep the public download site unchanged
++	resultVer, siteURL, err := GetVersion(ctx, false, "1.52.3")
++	assert.NoError(t, err)
++	assert.Equal(t, "v1.52.3", resultVer)
++	assert.Equal(t, "https://downloads.rclone.org", siteURL)
++
+ 	// incomplete stable version should have micro release added
+-	resultVer, _, err = GetVersion(ctx, false, "1.52")
++	resultVer, err = getVersionFromSite(ctx, false, "1.52", server.URL)
+ 	assert.NoError(t, err)
+ 	assert.Equal(t, "v1.52.3", resultVer)
++	assert.Equal(t, int32(1), requests.Load())
+ }
+ 
+ func TestLatestMicroRelease(t *testing.T) {
+-- 
+2.52.0
+
