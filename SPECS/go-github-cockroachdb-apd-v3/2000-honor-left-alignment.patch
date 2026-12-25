@@ -1,0 +1,30 @@
+From 038633df36486018f327c7b6482fe75041bc3bbd Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:50:42 +0800
+Subject: [PATCH] format: give left alignment precedence over zero padding
+
+The fmt.State interface can report both the minus and zero flags. Honor
+left alignment explicitly, preserving the existing regression test for
+%-010G on current Go toolchains.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ format.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/format.go b/format.go
+index 95dfa05..f8ba6a2 100644
+--- a/format.go
++++ b/format.go
+@@ -198,7 +198,7 @@ func (d *Decimal) Format(s fmt.State, format rune) {
+ 	}
+ 
+ 	switch {
+-	case s.Flag('0') && d.Form == Finite:
++	case s.Flag('0') && !s.Flag('-') && d.Form == Finite:
+ 		// 0-padding on left
+ 		writeMultiple(s, sign, 1)
+ 		writeMultiple(s, "0", padding)
+-- 
+2.52.0
+
