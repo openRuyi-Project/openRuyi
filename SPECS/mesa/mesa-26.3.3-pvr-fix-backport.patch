@@ -1,0 +1,164 @@
+From 8fba393ee39691a4fc774b89142b1a78e8ad330f Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Wed, 16 Dec 2026 14:41:31 +0800
+Subject: [PATCH 1/2] pvr: add support for single YCbCr plane as render target
+
+Vulkan CTS 1.4.7.x adds tests for using single-plane image views of a
+multi-plane image as attachments. As this involves
+VK_IMAGE_CREATE_EXTENDED_USAGE_BIT, this isn't rejected by the PVR
+driver.
+
+Add proper support for using a single plane of a multi-plane image as
+the render target.
+
+Fixes: fa6704a523ed ("pvr: add multiplanar format support")
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Reviewed-by: Frank Binns <frank.binns@imgtec.com>
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47493>
+---
+ src/imagination/ci/axe-1-16m-skips.txt       | 9 +++++++++
+ src/imagination/ci/bxs-4-64-skips.txt        | 9 +++++++++
+ src/imagination/vulkan/pvr_arch_cmd_buffer.c | 8 +++++---
+ 3 files changed, 23 insertions(+), 3 deletions(-)
+
+diff --git a/src/imagination/ci/axe-1-16m-skips.txt b/src/imagination/ci/axe-1-16m-skips.txt
+index 598e2c6ed36..c9ad3c6ab18 100644
+--- a/src/imagination/ci/axe-1-16m-skips.txt
++++ b/src/imagination/ci/axe-1-16m-skips.txt
+@@ -19,3 +19,12 @@ dEQP-VK.pipeline.fast_linked_library.extended_dynamic_state.misc.dynamic_sample_
+ dEQP-VK.pipeline.pipeline_library.extended_dynamic_state.misc.dynamic_sample_shading_static_1_dynamic_2
+ dEQP-VK.pipeline.pipeline_library.extended_dynamic_state.misc.dynamic_sample_shading_static_1_dynamic_4
+ dEQP-VK.pipeline.pipeline_library.extended_dynamic_state.misc.dynamic_sample_shading_static_2_dynamic_4
++
++# These tests aren't properly gated for disjoint support in Vulkan CTS 1.4.7.2
++# and shouldn't be run, but by coincidence they're passing now.
++# Pending VK-GL-CTS PR: https://github.com/KhronosGroup/VK-GL-CTS/pull/677
++dEQP-VK.ycbcr.render_attachment.g8_b8_r8_3plane_420_unorm.disjoint.plane0
++dEQP-VK.ycbcr.render_attachment.g8_b8_r8_3plane_420_unorm.disjoint.plane1
++dEQP-VK.ycbcr.render_attachment.g8_b8_r8_3plane_420_unorm.disjoint.plane2
++dEQP-VK.ycbcr.render_attachment.g8_b8r8_2plane_420_unorm.disjoint.plane0
++dEQP-VK.ycbcr.render_attachment.g8_b8r8_2plane_420_unorm.disjoint.plane1
+diff --git a/src/imagination/ci/bxs-4-64-skips.txt b/src/imagination/ci/bxs-4-64-skips.txt
+index 17314adecde..2df545baff4 100644
+--- a/src/imagination/ci/bxs-4-64-skips.txt
++++ b/src/imagination/ci/bxs-4-64-skips.txt
+@@ -14,3 +14,12 @@ dEQP-VK.pipeline.fast_linked_library.extended_dynamic_state.misc.dynamic_sample_
+ dEQP-VK.pipeline.pipeline_library.extended_dynamic_state.misc.dynamic_sample_shading_static_1_dynamic_2
+ dEQP-VK.pipeline.pipeline_library.extended_dynamic_state.misc.dynamic_sample_shading_static_1_dynamic_4
+ dEQP-VK.pipeline.pipeline_library.extended_dynamic_state.misc.dynamic_sample_shading_static_2_dynamic_4
++
++# These tests aren't properly gated for disjoint support in Vulkan CTS 1.4.7.2
++# and shouldn't be run, but by coincidence they're passing now.
++# Pending VK-GL-CTS PR: https://github.com/KhronosGroup/VK-GL-CTS/pull/677
++dEQP-VK.ycbcr.render_attachment.g8_b8_r8_3plane_420_unorm.disjoint.plane0
++dEQP-VK.ycbcr.render_attachment.g8_b8_r8_3plane_420_unorm.disjoint.plane1
++dEQP-VK.ycbcr.render_attachment.g8_b8_r8_3plane_420_unorm.disjoint.plane2
++dEQP-VK.ycbcr.render_attachment.g8_b8r8_2plane_420_unorm.disjoint.plane0
++dEQP-VK.ycbcr.render_attachment.g8_b8r8_2plane_420_unorm.disjoint.plane1
+diff --git a/src/imagination/vulkan/pvr_arch_cmd_buffer.c b/src/imagination/vulkan/pvr_arch_cmd_buffer.c
+index f2651435a94..7f59b1404b7 100644
+--- a/src/imagination/vulkan/pvr_arch_cmd_buffer.c
++++ b/src/imagination/vulkan/pvr_arch_cmd_buffer.c
+@@ -718,7 +718,8 @@ static VkResult pvr_setup_texture_state_words(
+    uint32_t view_index)
+ {
+    const struct pvr_image *image = vk_to_pvr_image(image_view->vk.image);
+-   const struct pvr_image_plane *plane = pvr_single_plane_const(image);
++   const struct pvr_image_plane *plane =
++      pvr_plane_from_aspect_const(image, image_view->vk.aspects);
+ 
+    STATIC_ASSERT(sizeof(descriptor->image) ==
+                  sizeof(image_view->image_state[PVR_TEXTURE_STATE_SAMPLE]));
+@@ -1142,7 +1143,8 @@ static void pvr_setup_pbe_state(
+    uint32_t view_index)
+ {
+    const struct pvr_image *image = pvr_image_view_get_image(iview);
+-   const struct pvr_image_plane *plane = pvr_single_plane_const(image);
++   const struct pvr_image_plane *plane =
++      pvr_plane_from_aspect_const(image, iview->vk.aspects);
+    uint32_t level_pitch = plane->mip_levels[iview->vk.base_mip_level].pitch;
+ 
+    struct pvr_pbe_surf_params surface_params;
+@@ -1184,7 +1186,7 @@ static void pvr_setup_pbe_state(
+     */
+    surface_params.addr = PVR_DEV_ADDR_OFFSET(
+       image->vma->dev_addr,
+-      plane->layer_size * view_index +
++      plane->offset + plane->layer_size * view_index +
+          plane->mip_levels[iview->vk.base_mip_level].offset);
+ 
+    if (!iview->vk.storage.z_slice_offset) {
+-- 
+2.56.1
+
+From 153d4163b5d428ba98f57cfa314ef63ba1c35f96 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Thu, 17 Dec 2026 01:26:53 +0800
+Subject: [PATCH 2/2] pvr, pco: gate 2D view of 3D tex op behind
+ sampler2DViewOf3D
+
+The VK_EXT_image_2d_view_of_3d extension introduced two features, one
+controlling storage images (image2DViewOf3D) and the other controlling
+sampled images (sampler2DViewOf3D).
+
+However, currently the PVR driver only checks the image2DViewOf3D
+feature, and enables 2D view of 3D code for both NIR texture ops and NIR
+image ops when this feature is enabled, which breaks the situation that
+only sampler2DViewOf3D is enabled and adds overhead when only
+image2DViewOf3D is desired.
+
+Check sampler2DViewOf3D instead of image2DViewOf3D for NIR tex ops.
+
+Fixes: 7b28b6c43d5f ("pvr, pco: implement VK_EXT_image_2d_view_of_3d")
+Suggested-by: Jernej Skrabec <jernej.skrabec@gmail.com>
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Reviewed-by: Simon Perretta <simon.perretta@imgtec.com>
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47472>
+---
+ src/imagination/pco/pco_data.h             | 1 +
+ src/imagination/pco/pco_nir_tex.c          | 2 +-
+ src/imagination/vulkan/pvr_arch_pipeline.c | 3 +++
+ 3 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/imagination/pco/pco_data.h b/src/imagination/pco/pco_data.h
+index ab4129b6a9e..91deeefdf4b 100644
+--- a/src/imagination/pco/pco_data.h
++++ b/src/imagination/pco/pco_data.h
+@@ -231,6 +231,7 @@ typedef struct _pco_common_data {
+    bool robust_buffer_access;
+    bool null_descriptor;
+    bool image_2d_view_of_3d;
++   bool sampler_2d_view_of_3d;
+    bool image_sliced_view_of_3d;
+    bool multiview;
+ } pco_common_data;
+diff --git a/src/imagination/pco/pco_nir_tex.c b/src/imagination/pco/pco_nir_tex.c
+index 19addc4a745..268d44d89c1 100644
+--- a/src/imagination/pco/pco_nir_tex.c
++++ b/src/imagination/pco/pco_nir_tex.c
+@@ -538,7 +538,7 @@ static bool lower_tex(nir_builder *b, nir_tex_instr *tex, void *cb_data)
+          nir_vec2(b,
+                   nir_umod_imm(b, tex_srcs[nir_tex_src_coord], 8192),
+                   nir_udiv_imm(b, tex_srcs[nir_tex_src_coord], 8192));
+-   } else if (data->common.image_2d_view_of_3d && tex->op != nir_texop_lod &&
++   } else if (data->common.sampler_2d_view_of_3d && tex->op != nir_texop_lod &&
+               tex->sampler_dim == GLSL_SAMPLER_DIM_2D && !tex->is_array) {
+       tex->sampler_dim = GLSL_SAMPLER_DIM_3D;
+       params.sampler_dim = tex->sampler_dim;
+diff --git a/src/imagination/vulkan/pvr_arch_pipeline.c b/src/imagination/vulkan/pvr_arch_pipeline.c
+index ad6cda69513..1afe4102b2f 100644
+--- a/src/imagination/vulkan/pvr_arch_pipeline.c
++++ b/src/imagination/vulkan/pvr_arch_pipeline.c
+@@ -2821,6 +2821,9 @@ static void pvr_early_init_shader_data(pco_data *data,
+    data->common.image_2d_view_of_3d =
+       device->vk.enabled_features.image2DViewOf3D;
+ 
++   data->common.sampler_2d_view_of_3d =
++      device->vk.enabled_features.sampler2DViewOf3D;
++
+    data->common.image_sliced_view_of_3d =
+       device->vk.enabled_features.imageSlicedViewOf3D;
+ 
+-- 
+2.56.1
+
