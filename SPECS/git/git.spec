@@ -15,24 +15,23 @@
 %bcond libsecret 0
 
 Name:           git
-Version:        2.54.0
+Version:        2.98.0
 Release:        %autorelease
 Summary:        Fast Version Control System
 License:        BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MIT
 URL:            https://git-scm.com/
 VCS:            git:https://github.com/git/git
-#!RemoteAsset:  sha256:f689162364c10de79ef89aa8dbf48731eb057e34edbbd20aca510ce0154681a3
-Source0:        https://www.kernel.org/pub/software/scm/git/%{name}-%{version}.tar.xz
+#!RemoteAsset:  sha256:e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+Source0:        https://www.kernel.org/pub/software/scm/git/git-%{version}.tar.xz
 Source1:        gitweb-httpd.conf
 Source2:        gitweb.conf.in
 Source3:        git@.service.in
 Source4:        git.socket
 BuildSystem:    autotools
 
-# CVE-2024-52005: https://github.com/gitgitgadget/git/pull/1853
-Patch0:         0001-git-2.51-sanitize-sideband-channel-messages.patch
-
-BuildOption(build):  all
+BuildOption(build):  all NO_RUST=1
+BuildOption(install):  NO_RUST=1
+BuildOption(check):  NO_RUST=1
 
 BuildRequires:  acl
 BuildRequires:  bash
