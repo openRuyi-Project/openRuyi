@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 # Mesa upstream now prohibits building w/ LTO
 %global _lto_cflags %{nil}
 # Mesa contains some features not applicable to Linux that must be disabled
@@ -39,6 +41,9 @@ Patch3:         mesa-26.3.2-zink-kmsro-for-img-blob.patch
 # Patches to fix CTS 1.4.6.x failures and advertise K3 BXM-4-64 as conformant
 # See FD.o gitlab mesa/mesa MRs: !46452 !46329
 Patch4:         mesa-26.3.2-pvr-conformance.patch
+# Backport the llvmpipe test fix for rounding on the generic fallback path.
+# Merged upstream in https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46048
+Patch5:         1000-llvmpipe-fix-fallback-round-test.patch
 
 BuildOption(conf):  -Dgallium-drivers=llvmpipe,softpipe,r300,r600,radeonsi,nouveau,virgl,iris,etnaviv,zink,crocus
 BuildOption(conf):  -Dvulkan-drivers=amd,intel,swrast,imagination,virtio,gfxstream,intel_hasvk,nouveau
@@ -77,6 +82,12 @@ BuildOption(conf):  -Dgallium-va=enabled
 BuildOption(conf):  -Dvulkan-manifest-per-architecture=false
 BuildOption(conf):  -Dvulkan-layers=device-select,overlay,screenshot,vram-report-limit
 BuildOption(conf):  -Dxlib-lease=enabled
+%if %{with tests}
+BuildOption(conf):  -Dbuild-tests=true
+BuildOption(conf):  -Dinstall-intel-gpu-tests=true
+%else
+BuildOption(conf):  -Dinstall-intel-gpu-tests=false
+%endif
 
 BuildRequires:  meson
 BuildRequires:  pkgconfig(python3)
@@ -218,6 +229,9 @@ This package contains libva drivers based on Gallium.
 
 %package        vulkan-drivers
 Summary:        Vulkan drivers provided by Mesa
+%if %{with tests}
+License:        MIT AND BSD-3-Clause
+%endif
 # See the comment at gallium subpackage above about why open-coding version
 Requires:       %{name}-drirc
 
@@ -296,8 +310,14 @@ update_crate_wrap paste-1
 %{_libdir}/dri/*_drv_video.so
 
 %files vulkan-drivers
+%if %{with tests}
+%license src/gtest/src/gtest-all.cc
+%endif
 %{_libdir}/libvulkan_*.so
 %{_datadir}/vulkan/icd.d/*.json
+%if %{with tests}
+%{_bindir}/intel_*_mi_builder_test
+%endif
 
 %files vulkan-layers
 %{_libdir}/libVkLayer_*.so
