@@ -1,7 +1,9 @@
 #%PAM-1.0
-# Standard login uses the openRuyi authselect policy.
+# Standard login uses the openRuyi authselect policy. The auth stack is a
+# substack so a sufficient module there does not skip postlogin below.
 auth      requisite      pam_nologin.so
-auth      include        system-auth
+auth      substack       system-auth
+auth      include        postlogin
 account   include        system-auth
 password  include        system-auth
 session   required       pam_loginuid.so
