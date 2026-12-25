@@ -1,23 +1,25 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           kronosnet
-Version:        1.33
+Version:        1.36
 Release:        %autorelease
 Summary:        Multipoint-to-Multipoint VPN engine for clustering
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later
 URL:            https://kronosnet.org
 VCS:            git:https://github.com/kronosnet/kronosnet.git
-#!RemoteAsset:  sha256:638fb9bb8e689fa9fbfd6b364583988b8ef6453a277d46114e807b48f8c04674
+#!RemoteAsset:  sha256:d23b3cb909202839c297bef3bfd8c077dfb90a31d382eb69c39087acad40a1ae
 Source:         %{url}/releases/%{name}-%{version}.tar.bz2
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-libknet-sctp
 BuildOption(conf):  --disable-libnozzle
 BuildOption(conf):  --disable-static
+BuildOption(conf):  --disable-wireshark-dissector
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -63,7 +65,7 @@ rm -rf %{buildroot}%{_docdir}/%{name}
 # that are not available inside the build chroot.
 
 %files
-%doc README README.licence
+%doc README.md README.licence
 %license COPYING.applications COPYING.libraries COPYRIGHT
 %{_libdir}/libknet.so.*
 %dir %{_libdir}/kronosnet
