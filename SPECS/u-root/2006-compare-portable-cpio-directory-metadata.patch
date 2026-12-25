@@ -1,0 +1,23 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 07:54:00 +0800
+Subject: [PATCH] Compare archived file sizes only for non-directory entries
+
+Directory sizes describe filesystem storage, not archive contents. Empty
+source and extracted directories can have different sizes on the same
+worker. Keep the exact size checks for files and hardlinks, along with all
+mode, ownership, link-count and directory-type checks.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/cmds/core/cpio/cpio_posix_test.go
++++ b/cmds/core/cpio/cpio_posix_test.go
+@@ -20,7 +20,7 @@
+ 	statT := ent.FileInfo.Sys().(*syscall.Stat_t)
+ 	t.Logf("Entry %v statT %v old ino %d new Ino %d", ent, newFileInfo, statT.Ino, newStatT.Ino)
+ 	if ent.FileInfo.Name() != newFileInfo.Name() ||
+-		ent.FileInfo.Size() != newFileInfo.Size() ||
++		(!ent.FileInfo.IsDir() && ent.FileInfo.Size() != newFileInfo.Size()) ||
+ 		ent.FileInfo.Mode() != newFileInfo.Mode() ||
+ 		ent.FileInfo.IsDir() != newFileInfo.IsDir() ||
+ 		statT.Mode != newStatT.Mode ||
