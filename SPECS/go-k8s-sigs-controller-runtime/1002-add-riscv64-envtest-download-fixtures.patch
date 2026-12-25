@@ -1,0 +1,37 @@
+Include Linux riscv64 in the fake envtest release index.
+
+The downloader tests use an HTTP server populated with synthetic archives.
+Include riscv64 so the version selection, checksum, and extraction assertions
+also run on that architecture. The real release index and production code
+are unaffected.
+
+Reference: https://github.com/kubernetes-sigs/controller-runtime/blob/v0.24.1/pkg/envtest/binaries_test.go
+Status: Downstream test fixture correction.
+
+diff --git a/pkg/envtest/binaries_test.go b/pkg/envtest/binaries_test.go
+--- a/pkg/envtest/binaries_test.go
++++ b/pkg/envtest/binaries_test.go
+@@ -233,6 +233,7 @@
+ 				"envtest-v1.32.0-linux-amd64.tar.gz":   {},
+ 				"envtest-v1.32.0-linux-arm64.tar.gz":   {},
+ 				"envtest-v1.32.0-linux-ppc64le.tar.gz": {},
++				"envtest-v1.32.0-linux-riscv64.tar.gz": {},
+ 				"envtest-v1.32.0-linux-s390x.tar.gz":   {},
+ 				"envtest-v1.32.0-windows-amd64.tar.gz": {},
+ 			},
+@@ -242,6 +243,7 @@
+ 				"envtest-v1.31.4-linux-amd64.tar.gz":   {},
+ 				"envtest-v1.31.4-linux-arm64.tar.gz":   {},
+ 				"envtest-v1.31.4-linux-ppc64le.tar.gz": {},
++				"envtest-v1.31.4-linux-riscv64.tar.gz": {},
+ 				"envtest-v1.31.4-linux-s390x.tar.gz":   {},
+ 				"envtest-v1.31.4-windows-amd64.tar.gz": {},
+ 			},
+@@ -251,6 +253,7 @@
+ 				"envtest-v1.31.0-linux-amd64.tar.gz":   {},
+ 				"envtest-v1.31.0-linux-arm64.tar.gz":   {},
+ 				"envtest-v1.31.0-linux-ppc64le.tar.gz": {},
++				"envtest-v1.31.0-linux-riscv64.tar.gz": {},
+ 				"envtest-v1.31.0-linux-s390x.tar.gz":   {},
+ 				"envtest-v1.31.0-windows-amd64.tar.gz": {},
+ 			},

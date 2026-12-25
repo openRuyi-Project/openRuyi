@@ -1,0 +1,24 @@
+From 846efe50c27bd713a6afa8bfec06512f0f9cc338 Mon Sep 17 00:00:00 2001
+From: Jefftree <jeffrey.ying86@live.com>
+Date: Mon, 1 Jun 2026 08:36:23 -0400
+Subject: [PATCH] Add GetStream to mockKV for etcd client v3 KV interface
+
+Kubernetes-commit: a8371e8d05d7ed8e8f7d24fe7bf0a8e5c889ddbf
+---
+ pkg/storage/storagebackend/factory/factory_test.go | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/pkg/storage/storagebackend/factory/factory_test.go b/pkg/storage/storagebackend/factory/factory_test.go
+index c513b5d4c..3fbd5ccc0 100644
+--- a/pkg/storage/storagebackend/factory/factory_test.go
++++ b/pkg/storage/storagebackend/factory/factory_test.go
+@@ -42,6 +42,9 @@ func (mkv mockKV) Put(ctx context.Context, key, val string, opts ...clientv3.OpO
+ func (mkv mockKV) Get(ctx context.Context, key string, opts ...clientv3.OpOption) (*clientv3.GetResponse, error) {
+ 	return mkv.get(ctx)
+ }
++func (mockKV) GetStream(ctx context.Context, key string, opts ...clientv3.OpOption) (clientv3.GetStreamChan, error) {
++	return nil, nil
++}
+ func (mockKV) Delete(ctx context.Context, key string, opts ...clientv3.OpOption) (*clientv3.DeleteResponse, error) {
+ 	return nil, nil
+ }
