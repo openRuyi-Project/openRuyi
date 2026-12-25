@@ -3,19 +3,20 @@
 # SPDX-FileContributor: Suyun114 <ziyu.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libsigsegv
-Version:        2.15
+Version:        2.16
 Release:        %autorelease
 Summary:        Library for Handling Page Faults in User Mode
 License:        GPL-2.0-or-later
 URL:            https://www.gnu.org/software/libsigsegv/
 VCS:            git:https://git.savannah.gnu.org/git/libsigsegv.git
-#!RemoteAsset:  sha256:036855660225cb3817a190fc00e6764ce7836051bacb48d35e26444b8c1729d9
+#!RemoteAsset:  sha256:f8b2fac06c091fc29d6474733d118dc163ed7cd6be4783240d31ad7af11efa30
 Source0:        https://ftpmirror.gnu.org/gnu/%{name}/%{name}-%{version}.tar.gz
-#!RemoteAsset:  sha256:72a772fbea15850a1dac43bf4a05822367fb29725d8e0d69ae4759953874f3fe
+#!RemoteAsset:  sha256:616a2d7273825b1e9e820d82fc6c04a4a06d93bba0ccb1363308ddf8a90ada50
 Source1:        https://ftpmirror.gnu.org/gnu/%{name}/%{name}-%{version}.tar.gz.sig
 BuildSystem:    autotools
 

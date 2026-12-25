@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Yafen Fang <yafen@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libcerror
-Version:        20260703
+Version:        20261202
 Release:        %autorelease
 Summary:        Library for cross-platform C error functions
 License:        LGPL-3.0-or-later
 URL:            https://github.com/libyal/libcerror
-#!RemoteAsset:  sha256:a3659a1aeb9bc82428a95e9b54283659314e522e47e1afe8a3d3c66bca391bfd
+#!RemoteAsset:  sha256:e9675e9112f4dfa8d9cd1f7f0df62e3e82e6219b457a309d56ed72aa78326a28
 Source0:        %{url}/releases/download/%{version}/%{name}-beta-%{version}.tar.gz
 BuildSystem:    autotools
 
