@@ -1,0 +1,21 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 17:00:00 +0800
+Subject: [PATCH] framebuffer: use the fork import path in the example
+
+The example must import the packaged module so it compiles against
+the same public API as the library.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/framebuffer/example_test.go
++++ b/framebuffer/example_test.go
+@@ -8,7 +8,7 @@
+ 	"fmt"
+ 	"log"
+ 
+-	"github.com/kaey/framebuffer"
++	"github.com/orangecms/go-framebuffer/framebuffer"
+ )
+ 
+ func Example() {
