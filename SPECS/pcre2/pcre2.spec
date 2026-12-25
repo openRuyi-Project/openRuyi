@@ -8,13 +8,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           pcre2
-Version:        10.49
+Version:        10.50
 Release:        %autorelease
 Summary:        A library for Perl-compatible regular expressions
 License:        BSD-3-Clause WITH PCRE2-exception
 URL:            https://pcre2project.github.io/pcre2/
 VCS:            git:https://github.com/PCRE2Project/pcre2.git
-#!RemoteAsset:  sha256:53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384
+#!RemoteAsset:  sha256:7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d
 Source0:        https://github.com/PCRE2Project/pcre2/releases/download/pcre2-%{version}/pcre2-%{version}.tar.bz2
 BuildSystem:    autotools
 
@@ -52,7 +52,7 @@ for compiling applications that use the PCRE2 library.
 autoreconf -fiv
 
 %files
-%doc AUTHORS.md ChangeLog NEWS README
+%doc AUTHORS.md ChangeLog NEWS README.md
 %license LICENCE.md
 %{_libdir}/libpcre2-8.so.0*
 %{_libdir}/libpcre2-16.so.0*
