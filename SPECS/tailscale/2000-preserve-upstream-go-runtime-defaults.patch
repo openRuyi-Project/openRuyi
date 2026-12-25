@@ -1,0 +1,31 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] preserve module runtime defaults when building in GOPATH
+
+The upstream go.mod selects Go 1.27 runtime compatibility defaults.
+Retain those defaults for both Linux commands when RPM builds disable
+module mode. User GODEBUG environment overrides continue to work.
+
+Reference: https://go.dev/doc/godebug
+Upstream-Status: Inappropriate [distribution GOPATH build]
+---
+--- a/cmd/tailscale/tailscale.go
++++ b/cmd/tailscale/tailscale.go
+@@ -1,5 +1,7 @@
+ // Copyright (c) Tailscale Inc & contributors
+ // SPDX-License-Identifier: BSD-3-Clause
++
++//go:debug default=go1.27
+ 
+ // The tailscale command is the Tailscale command-line client. It interacts
+ // with the tailscaled node agent.
+--- a/cmd/tailscaled/tailscaled.go
++++ b/cmd/tailscaled/tailscaled.go
+@@ -2,6 +2,8 @@
+ // SPDX-License-Identifier: BSD-3-Clause
+ 
+ //go:build go1.23
++
++//go:debug default=go1.27
+ 
+ // The tailscaled program is the Tailscale client daemon. It's configured
+ // and controlled via the tailscale CLI program.

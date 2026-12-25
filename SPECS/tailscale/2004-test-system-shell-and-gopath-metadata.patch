@@ -1,0 +1,98 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: account for system shell and GOPATH metadata
+
+Bash can exec the last ls command, making /proc/$$/fd refer to ls itself
+and exposing its directory descriptor. Keep the shell alive with a final
+builtin so the existing assertion checks only inherited descriptors.
+Probe the system shell's default TERM with an empty environment instead
+of assuming that only macOS initializes TERM=dumb. Retain the rejection
+and valid-environment assertions.
+
+GOPATH-built executables have build settings but no module records. Check
+the appropriate metadata prefix for the selected Go build mode.
+
+Upstream: https://github.com/tailscale/tailscale/tree/v1.104.7/ssh/tailssh
+Upstream: https://github.com/tailscale/tailscale/blob/v1.104.7/version/modinfo_test.go
+Status: Not submitted; distribution shell and build-mode test integration.
+
+--- a/ssh/tailssh/monitor_test.go
++++ b/ssh/tailssh/monitor_test.go
+@@ -297,7 +297,7 @@
+ 		t.Skip("/proc/<pid>/fd listing is linux-only")
+ 	}
+ 	mc := startTestMonitor(t, os.Getuid(), os.Getgid(), testGroups(t))
+-	out := runChild(t, mc, []string{"/bin/sh", "-c", "ls -1 /proc/$$/fd"}, nil)
++	out := runChild(t, mc, []string{"/bin/sh", "-c", "ls -1 /proc/$$/fd; :"}, nil)
+ 	assertChildHasStdioOnly(t, out)
+ }
+ 
+@@ -320,7 +320,7 @@
+ 		unix.Close(stray[1])
+ 	})
+ 	mc := startTestMonitor(t, os.Getuid(), os.Getgid(), testGroups(t))
+-	out := runChild(t, mc, []string{"/bin/sh", "-c", "ls -1 /proc/$$/fd"}, nil)
++	out := runChild(t, mc, []string{"/bin/sh", "-c", "ls -1 /proc/$$/fd; :"}, nil)
+ 	assertChildHasStdioOnly(t, out)
+ }
+ 
+--- a/ssh/tailssh/sessmonitor_test.go
++++ b/ssh/tailssh/sessmonitor_test.go
+@@ -24,7 +24,6 @@
+ 	"os"
+ 	"os/exec"
+ 	"os/user"
+-	"runtime"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -746,17 +745,16 @@
+ 		return out.String()
+ 	}
+ 
+-	// No environ TERM: the bad pty TERM is dropped, so the child has no
+-	// TERM from us (not the bad value, not a sanitized one). What the
+-	// child's shell then does with an absent TERM is the shell's own
+-	// business: macOS's /bin/sh (bash 3.2) initializes TERM=dumb itself
+-	// when the environment lacks one, while other shells leave it unset.
+-	// The pinned invariant is the absence of the rejected value.
++	// A shell may initialize TERM itself even with an empty environment.
++	// Compare with this system's shell while still rejecting the PTY value.
++	sh := exec.Command("/bin/sh", "-c", `printf '%s' "${TERM-unset}"`)
++	sh.Env = []string{}
++	shellTerm, err := sh.Output()
++	if err != nil {
++		t.Fatal(err)
++	}
+ 	wantDropped := "x/bad-term"
+-	wantLine := "TERM=unset\r"
+-	if runtime.GOOS == "darwin" {
+-		wantLine = "TERM=dumb\r" // /bin/sh initializes it; see above
+-	}
++	wantLine := "TERM=" + string(shellTerm) + "\r"
+ 	if got := check(false); strings.Contains(got, wantDropped) || !strings.Contains(got, wantLine) {
+ 		t.Errorf("child TERM after rejecting PTY TERM = %q; want %q", got, wantLine)
+ 	}
+--- a/version/modinfo_test.go
++++ b/version/modinfo_test.go
+@@ -5,6 +5,7 @@
+ 
+ import (
+ 	"flag"
++	"os"
+ 	"os/exec"
+ 	"path/filepath"
+ 	"strings"
+@@ -29,7 +30,12 @@
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	prefix := "path\ttailscale.com/cmd/tailscaled\nmod\ttailscale.com"
++	prefix := "path\ttailscale.com/cmd/tailscaled\n"
++	if os.Getenv("GO111MODULE") == "off" {
++		prefix += "build\t"
++	} else {
++		prefix += "mod\ttailscale.com"
++	}
+ 	if !strings.HasPrefix(modinfo, prefix) {
+ 		t.Errorf("unexpected modinfo contents %q", modinfo)
+ 	}
