@@ -39,6 +39,9 @@ Patch3:         mesa-26.3.2-zink-kmsro-for-img-blob.patch
 # Patches to fix CTS 1.4.6.x failures and advertise K3 BXM-4-64 as conformant
 # See FD.o gitlab mesa/mesa MRs: !46452 !46329
 Patch4:         mesa-26.3.2-pvr-conformance.patch
+# Fix llvmpipe test expectations for fallback rounding
+# See FD.o gitlab mesa/mesa MRs: !46048
+Patch5:         1000-llvmpipe-fix-fallback-round-test.patch
 
 BuildOption(conf):  -Dgallium-drivers=llvmpipe,softpipe,r300,r600,radeonsi,nouveau,virgl,iris,etnaviv,zink,crocus
 BuildOption(conf):  -Dvulkan-drivers=amd,intel,swrast,imagination,virtio,gfxstream,intel_hasvk,nouveau

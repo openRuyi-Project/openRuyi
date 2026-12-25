@@ -1,0 +1,51 @@
+From 924b0c27be148c5a140476f8d2ba683cccd3bd00 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <uwu@icenowy.me>
+Date: Sat, 18 Oct 2025 18:36:54 +0800
+Subject: [PATCH 1/2] gallium/llvmpipe/test: fix the logic for fallback round
+ codepath
+
+The fallback implementation of lp_build_round() implements IEEE754
+convertToIntegerExactTiesToAway operation instead of
+convertToIntegerExactTiesToEven; we currently has some code to handle
+this in the unit test lp_test_arit, but the condition checks a vector
+vector length of 2 for all architectures despite the check is only
+intended to x86 with SSE2 but not SSE4.1.
+
+Rewrite the check using the same condition for
+lp_build_iround_nearest_sse2() in lp_build_iround().
+
+Signed-off-by: Icenowy Zheng <uwu@icenowy.me>
+Signed-off-by: Xi Ruoyao <xry111@xry111.site>
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/46048>
+---
+ src/gallium/drivers/llvmpipe/lp_test_arit.c | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/src/gallium/drivers/llvmpipe/lp_test_arit.c b/src/gallium/drivers/llvmpipe/lp_test_arit.c
+index 8cf5a8f50526..18d2a0ee0841 100644
+--- a/src/gallium/drivers/llvmpipe/lp_test_arit.c
++++ b/src/gallium/drivers/llvmpipe/lp_test_arit.c
+@@ -502,15 +502,17 @@ test_unary(unsigned verbose, FILE *fp, const struct unary_test_t *test, unsigned
+             continue;
+          }
+ 
+-         if (test->ref == &nearbyintf && length == 2 &&
++         if (test->ref == &nearbyintf &&
+              !util_get_cpu_caps()->has_altivec &&
+              !util_get_cpu_caps()->has_neon &&
+              DETECT_ARCH_S390 == false &&
+              !util_get_cpu_caps()->has_sse4_1 &&
++             !(util_get_cpu_caps()->has_sse2 &&
++               (length == 1 || length == 4
++                || (util_get_cpu_caps()->has_avx && length == 8))) &&
+              ref != roundf(testval)) {
+-            /* FIXME: The generic (non SSE) path in lp_build_iround, which is
+-             * always taken for length==2 regardless of native round support,
+-             * does not round to even. */
++            /* FIXME: The generic (non SSE) path in lp_build_iround does
++             * not round to even. */
+             expected_pass = false;
+          }
+ 
+-- 
+GitLab
