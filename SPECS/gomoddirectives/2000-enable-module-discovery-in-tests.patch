@@ -1,0 +1,51 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: enable module discovery for Go subprocesses
+
+These three tests ask go env for GOMOD. A parent GOPATH build otherwise
+disables module discovery and returns an empty path. Enable module mode only
+inside the affected tests and keep the subprocesses offline with the installed
+toolchain. All original directives and assertions remain covered.
+
+Upstream: https://github.com/ldez/gomoddirectives/blob/v0.10.0/module_test.go
+Status: Pending; downstream GOPATH test compatibility.
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+diff --git a/module_test.go b/module_test.go
+--- a/module_test.go
++++ b/module_test.go
+@@ -8,6 +8,10 @@
+ )
+ 
+ func TestGetModuleFile(t *testing.T) {
++	t.Setenv("GO111MODULE", "on")
++	t.Setenv("GOTOOLCHAIN", "local")
++	t.Setenv("GOPROXY", "off")
++	t.Setenv("GOSUMDB", "off")
+ 	t.Chdir("./testdata/replace/")
+ 
+ 	file, err := GetModuleFile()
+@@ -17,6 +21,10 @@
+ }
+ 
+ func TestGetModuleFile_here(t *testing.T) {
++	t.Setenv("GO111MODULE", "on")
++	t.Setenv("GOTOOLCHAIN", "local")
++	t.Setenv("GOPROXY", "off")
++	t.Setenv("GOSUMDB", "off")
+ 	file, err := GetModuleFile()
+ 	require.NoError(t, err)
+ 
+diff --git a/gomoddirectives_test.go b/gomoddirectives_test.go
+--- a/gomoddirectives_test.go
++++ b/gomoddirectives_test.go
+@@ -15,6 +15,10 @@
+ )
+ 
+ func TestAnalyze(t *testing.T) {
++	t.Setenv("GO111MODULE", "on")
++	t.Setenv("GOTOOLCHAIN", "local")
++	t.Setenv("GOPROXY", "off")
++	t.Setenv("GOSUMDB", "off")
+ 	t.Chdir("./testdata/replace/")
+ 
+ 	results, err := Analyze(Options{})

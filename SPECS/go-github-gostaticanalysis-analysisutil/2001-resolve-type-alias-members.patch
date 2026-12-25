@@ -1,0 +1,70 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] unwrap Go type aliases in field and method lookup
+
+Modern go/types represents aliases as *types.Alias. Field and MethodOf
+previously returned no result for these types even when the underlying named
+type had the requested member. Unwrap aliases before the existing lookup.
+Retain the original alias regression and cover alias chains, pointer aliases,
+named methods and missing methods.
+
+Upstream: https://github.com/gostaticanalysis/analysisutil/blob/v0.7.1/types.go
+Status: Pending; downstream Go type alias compatibility.
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+diff --git a/types.go b/types.go
+--- a/types.go
++++ b/types.go
+@@ -51,7 +51,7 @@
+ 
+ // MethodOf returns a method which has given name in the type.
+ func MethodOf(typ types.Type, name string) *types.Func {
+-	switch typ := typ.(type) {
++	switch typ := types.Unalias(typ).(type) {
+ 	case *types.Named:
+ 		for i := 0; i < typ.NumMethods(); i++ {
+ 			if f := typ.Method(i); f.Name() == name {
+@@ -138,7 +138,7 @@
+ // Field calls itself recursively with
+ // an underlying type or an element type of pointer.
+ func Field(t types.Type, name string) (int, *types.Var) {
+-	switch t := t.(type) {
++	switch t := types.Unalias(t).(type) {
+ 	case *types.Pointer:
+ 		return Field(t.Elem(), name)
+ 	case *types.Named:
+diff --git a/types_test.go b/types_test.go
+--- a/types_test.go
++++ b/types_test.go
+@@ -143,6 +143,8 @@
+ 		"ptr":        {"var a *struct{n, m int}", "a", "m", 1},
+ 		"namednamed": {"type a struct{n int}; type b a", "b", "n", 0},
+ 		"alias":      {"type a struct{n int}; type b = a", "b", "n", 0},
++		"aliaschain": {"type a struct{n int}; type b = a; type c = b", "c", "n", 0},
++		"aliasptr":   {"type a struct{n int}; type b = *a", "b", "n", 0},
+ 	}
+ 
+ 	for name, tt := range cases {
+@@ -173,3 +175,23 @@
+ 		})
+ 	}
+ }
++
++func TestMethodOfAliases(t *testing.T) {
++	pkg := types.NewPackage("example.org/alias", "alias")
++	named := types.NewNamed(types.NewTypeName(token.NoPos, pkg, "Original", nil), types.NewStruct(nil, nil), nil)
++	method := types.NewFunc(token.NoPos, pkg, "Method", types.NewSignatureType(types.NewVar(token.NoPos, pkg, "", named), nil, nil, nil, nil, false))
++	named.AddMethod(method)
++	alias := types.NewAlias(types.NewTypeName(token.NoPos, pkg, "Alias", nil), named)
++	chain := types.NewAlias(types.NewTypeName(token.NoPos, pkg, "Chain", nil), alias)
++	pointer := types.NewAlias(types.NewTypeName(token.NoPos, pkg, "Pointer", nil), types.NewPointer(named))
++	for name, typ := range map[string]types.Type{"named": named, "alias": alias, "chain": chain, "pointer": pointer} {
++		t.Run(name, func(t *testing.T) {
++			if got := analysisutil.MethodOf(typ, "Method"); got != method {
++				t.Errorf("got %v, want %v", got, method)
++			}
++			if got := analysisutil.MethodOf(typ, "Missing"); got != nil {
++				t.Errorf("unexpected method: %v", got)
++			}
++		})
++	}
++}
