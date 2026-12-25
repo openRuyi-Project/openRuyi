@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           erofs-utils
-Version:        1.9.1
+Version:        1.9.4
 Release:        %autorelease
 Summary:        Utilities for the Extendable Read-Only Filesystem (EROFS)
 License:        GPL-2.0-or-later
 URL:            https://github.com/erofs/erofs-utils
 VCS:            git:https://github.com/erofs/erofs-utils.git
-#!RemoteAsset:  sha256:a9ef5ab67c4b8d2d3e9ed71f39cd008bda653142a720d8a395a36f1110d0c432
+#!RemoteAsset:  sha256:7d135aa2550326a5acf20f53c518aea5a8900015ce50700044e40f818c31dd80
 Source:         https://github.com/erofs/erofs-utils/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    autotools
 
