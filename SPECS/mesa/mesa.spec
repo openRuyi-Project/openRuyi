@@ -18,12 +18,12 @@
 
 Name:           mesa
 Summary:        The Mesa 3D graphics library
-Version:        26.3.2
+Version:        26.3.3
 Release:        %autorelease
 License:        MIT
 URL:            https://mesa3d.org/
 VCS:            git:https://gitlab.freedesktop.org/mesa/mesa
-#!RemoteAsset:  sha256:a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d
+#!RemoteAsset:  sha256:36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025
 Source:         https://archive.mesa3d.org/mesa-%{version}.tar.xz
 BuildSystem:    meson
 
@@ -36,9 +36,14 @@ Patch2:         mesa-26.3.2-zink-remove-nulldescriptor-requirement.patch
 # Patches for proper Zink kmsro operation on libVK_IMG
 # Might be never submitted because of the status of !37115
 Patch3:         mesa-26.3.2-zink-kmsro-for-img-blob.patch
+# Patches backporting PowerVR fixes from main
+Patch4:         mesa-26.3.3-pvr-fix-backport.patch
 # Patches to fix CTS 1.4.6.x failures and advertise K3 BXM-4-64 as conformant
 # See FD.o gitlab mesa/mesa MRs: !46452 !46329
-Patch4:         mesa-26.3.2-pvr-conformance.patch
+Patch5:         mesa-26.3.2-pvr-conformance.patch
+# Pending PVR patches for optimization
+# See FD.o gitlab mesa/mesa MRs: !47218 !47290 !47288 !47409 !47512 !47607
+Patch6:         mesa-26.3.3-pvr-pending-optimization.patch
 
 BuildOption(conf):  -Dgallium-drivers=llvmpipe,softpipe,r300,r600,radeonsi,nouveau,virgl,iris,etnaviv,zink,crocus
 BuildOption(conf):  -Dvulkan-drivers=amd,intel,swrast,imagination,virtio,gfxstream,intel_hasvk,nouveau
