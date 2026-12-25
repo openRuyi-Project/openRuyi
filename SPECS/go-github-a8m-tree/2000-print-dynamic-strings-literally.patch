@@ -1,0 +1,44 @@
+From 5f207351f96f967dc709905f9383aa167c629c33 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 00:40:18 +0800
+Subject: [PATCH] Print dynamic strings without interpreting format directives.
+
+These calls have no formatting arguments. Use Fprint to preserve the text
+and satisfy the printf analyzer in current Go releases.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ cmd/tree/tree.go | 2 +-
+ node.go          | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/cmd/tree/tree.go b/cmd/tree/tree.go
+index 30010b2..72cfe01 100644
+--- a/cmd/tree/tree.go
++++ b/cmd/tree/tree.go
+@@ -166,7 +166,7 @@ func main() {
+ 
+ func usageAndExit(msg string) {
+ 	if msg != "" {
+-		fmt.Fprintf(os.Stderr, msg)
++		fmt.Fprint(os.Stderr, msg)
+ 		fmt.Fprintf(os.Stderr, "\n\n")
+ 	}
+ 	flag.Usage()
+diff --git a/node.go b/node.go
+index c0882b3..138f181 100644
+--- a/node.go
++++ b/node.go
+@@ -399,10 +399,10 @@ func (node *Node) print(indent string, opts *Options) {
+ 			add = ""
+ 		} else {
+ 			if i == len(node.nodes)-1 {
+-				fmt.Fprintf(opts.OutFile, indent+"└── ")
++				fmt.Fprint(opts.OutFile, indent+"└── ")
+ 				add = "    "
+ 			} else {
+-				fmt.Fprintf(opts.OutFile, indent+"├── ")
++				fmt.Fprint(opts.OutFile, indent+"├── ")
+ 			}
+ 		}
+ 		nnode.print(indent+add, opts)
