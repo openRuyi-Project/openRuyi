@@ -20,6 +20,9 @@ BuildSystem:    golangmodules
 
 BuildOption(prep):  -n %{_name}-%{version}
 
+# Return decode error instead of panicking on unexported nil squashed struct pointers.
+Patch0:         0001-fix-guard-unexported-nil-squashed-struct-pointer.patch
+
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 # For tests.

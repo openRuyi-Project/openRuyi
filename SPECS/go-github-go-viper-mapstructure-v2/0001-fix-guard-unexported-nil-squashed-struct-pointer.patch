@@ -1,0 +1,44 @@
+diff -uNr a/mapstructure.go b/mapstructure.go
+--- a/mapstructure.go
++++ b/mapstructure.go
+@@ -1625,6 +1625,13 @@
+ 				case reflect.Ptr:
+ 					if fieldVal.Type().Elem().Kind() == reflect.Struct {
+ 						if fieldVal.IsNil() {
++							if !fieldVal.CanSet() {
++								errs = append(errs, newDecodeError(
++									name+"."+fieldType.Name,
++									fmt.Errorf("unsupported type for squash: %s", fieldVal.Kind()),
++								))
++								continue
++							}
+ 							fieldVal.Set(reflect.New(fieldVal.Type().Elem()))
+ 						}
+ 						structs = append(structs, fieldVal.Elem())
+diff -uNr a/mapstructure_test.go b/mapstructure_test.go
+--- a/mapstructure_test.go
++++ b/mapstructure_test.go
+@@ -4673,3 +4673,23 @@
+ 		t.Errorf("expected Age 30, got %v", result["Age"])
+ 	}
+ }
++
++type unexportedEmbeddedSquash struct {
++	Value string `mapstructure:"value"`
++}
++
++func TestDecode_SquashUnexportedNilStructPointer(t *testing.T) {
++	t.Parallel()
++
++	target := &struct {
++		*unexportedEmbeddedSquash `mapstructure:",squash"`
++	}{}
++
++	err := Decode(map[string]any{"value": "ok"}, target)
++	if err == nil {
++		t.Fatal("expected error for unexported nil squashed struct pointer, got nil")
++	}
++	if !strings.Contains(err.Error(), "unsupported type for squash") {
++		t.Fatalf("expected 'unsupported type for squash' error, got: %v", err)
++	}
++}
