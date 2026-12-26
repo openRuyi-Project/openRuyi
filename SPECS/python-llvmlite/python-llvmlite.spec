@@ -53,6 +53,11 @@ provides a Python API for generating LLVM IR and a C API wrapper around LLVM.
 %build -p
 export CMAKE_PREFIX_PATH="%{_libdir}/llvm22"
 export CMAKE_ARGS="-DLLVM_DIR=%{_libdir}/llvm22/lib/cmake/llvm"
+%ifarch riscv64
+# The ffi CMakeLists maps AllTargetsCodeGens to every target's static library.
+# The X86 archives are broken on riscv64, so link only the native target.
+sed -i 's/AllTargetsCodeGens/RISCVCodeGen/g; s/AllTargetsAsmParsers/RISCVAsmParser/g' ffi/CMakeLists.txt
+%endif
 
 %check -a
 %pytest -v llvmlite/tests
