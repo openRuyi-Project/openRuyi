@@ -1,0 +1,61 @@
+From 6475303e3e9f4b9742985fa819b7c9077626b5a3 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Sat, 26 Dec 2026 20:47:53 +0800
+Subject: [PATCH] unit: test-eap-sim: check kernel HMAC support before running
+ crypto tests
+
+test_calc_mac uses HMAC-SHA1 and test_aka_prf_prime uses HMAC-SHA256
+via ELL's kernel AF_ALG checksum API. Unlike unit/test-hmac-sha1.c and
+unit/test-hmac-sha256.c, unit/test-eap-sim.c did not gate those tests
+on l_checksum_is_supported(), causing assertion failures on build hosts
+whose kernel does not expose AF_ALG HMAC algorithms.
+
+Gate the HMAC-SHA1 and HMAC-SHA256 test cases with
+l_test_add_data_func_precheck() so they skip cleanly when kernel HMAC
+support is unavailable while continuing to run normally when supported.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ unit/test-eap-sim.c | 19 ++++++++++++++++---
+ 1 file changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/unit/test-eap-sim.c b/unit/test-eap-sim.c
+index 1c096ff..04e1604 100644
+--- a/unit/test-eap-sim.c
++++ b/unit/test-eap-sim.c
+@@ -354,16 +354,29 @@ static void test_aka_prf_prime(const void *data)
+ 	assert(memcmp(emsk, vals->emsk, EAP_SIM_EMSK_LEN) == 0);
+ }
+ 
++static bool test_hmac_sha1_precheck(const void *data)
++{
++	return l_checksum_is_supported(L_CHECKSUM_SHA1, true);
++}
++
++static bool test_hmac_sha256_precheck(const void *data)
++{
++	return l_checksum_is_supported(L_CHECKSUM_SHA256, true);
++}
++
+ int main(int argc, char *argv[])
+ {
+ 	l_test_init(&argc, &argv);
+ 
+ 	l_test_add("EAP-SIM next attribute test", test_next_attribute, NULL);
+ 	l_test_add("EAP-SIM add attribute test", test_add_attribute, NULL);
+-	l_test_add("EAP-SIM calculate MAC test", test_calc_mac, NULL);
++	l_test_add_data_func_precheck("EAP-SIM calculate MAC test", NULL,
++			test_calc_mac, test_hmac_sha1_precheck, 0);
+ 	l_test_add("EAP-SIM PRNG test", test_prng, NULL);
+-	l_test_add("EAP-AKA' Test Case 1", test_aka_prf_prime, &test_case_1);
+-	l_test_add("EAP-AKA' Test Case 2", test_aka_prf_prime, &test_case_2);
++	l_test_add_data_func_precheck("EAP-AKA' Test Case 1", &test_case_1,
++			test_aka_prf_prime, test_hmac_sha256_precheck, 0);
++	l_test_add_data_func_precheck("EAP-AKA' Test Case 2", &test_case_2,
++			test_aka_prf_prime, test_hmac_sha256_precheck, 0);
+ 
+ 	return l_test_run();
+ }
+-- 
+2.47.3
+

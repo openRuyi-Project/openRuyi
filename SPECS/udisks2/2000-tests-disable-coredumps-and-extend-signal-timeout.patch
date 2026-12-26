@@ -1,0 +1,75 @@
+From 480c0322bec3cf58da09489a7461be092d9a8aba Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Sat, 26 Dec 2026 21:11:08 +0800
+Subject: [PATCH] tests: disable core dumps in crash helper and extend signal
+ wait timeout
+
+test_spawned_job_abnormal_termination spawns udisks-test-helper to
+deliberately trigger SIGSEGV and SIGABRT. When the host kernel invokes a
+core dump handler on those crashes, the helper process can take longer
+than the hardcoded 5-second timeout in _g_assert_signal_received_run()
+on loaded RISC-V build workers.
+
+Mark the crash test cases non-dumpable via prctl(PR_SET_DUMPABLE, 0)
+before faulting and raise the test signal/property wait timeout in
+src/tests/testutil.c from 5 to 30 seconds.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ src/tests/helper.c   | 3 +++
+ src/tests/testutil.c | 4 ++--
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/tests/helper.c b/src/tests/helper.c
+index 2c375c8..d437447 100644
+--- a/src/tests/helper.c
++++ b/src/tests/helper.c
+@@ -22,6 +22,7 @@
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <sys/prctl.h>
+ 
+ #include <udisks/udisks.h>
+ 
+@@ -64,6 +65,7 @@ main (int argc, char *argv[])
+ 
+     case 4:
+       /* cause abnormal termination, segfault */
++      prctl (PR_SET_DUMPABLE, 0);
+       g_print ("OK, deliberately causing a segfault\n");
+       {
+         const gchar **p = NULL;
+@@ -75,6 +77,7 @@ main (int argc, char *argv[])
+ 
+     case 5:
+       /* abort */
++      prctl (PR_SET_DUMPABLE, 0);
+       g_print ("OK, deliberately abort()'ing\n");
+       abort ();
+       g_assert_not_reached ();
+diff --git a/src/tests/testutil.c b/src/tests/testutil.c
+index 53d5266..8aa94ed 100644
+--- a/src/tests/testutil.c
++++ b/src/tests/testutil.c
+@@ -43,7 +43,7 @@ _g_assert_property_notify_run (gpointer     object,
+                                  G_CALLBACK (on_property_notify),
+                                  &data);
+   g_free (s);
+-  timeout_id = g_timeout_add (5 * 1000,
++  timeout_id = g_timeout_add (30 * 1000,
+                               on_property_notify_timeout,
+                               &data);
+   g_main_loop_run (data.loop);
+@@ -101,7 +101,7 @@ _g_assert_signal_received_run (gpointer     object,
+                                          signal_name,
+                                          G_CALLBACK (on_signal_received),
+                                          &data);
+-  timeout_id = g_timeout_add (5 * 1000,
++  timeout_id = g_timeout_add (30 * 1000,
+                               on_signal_received_timeout,
+                               &data);
+   g_main_loop_run (data.loop);
+-- 
+2.47.3
+
