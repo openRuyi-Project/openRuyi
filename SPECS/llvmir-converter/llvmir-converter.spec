@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: YunQiang Su <yunqiang@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -11,12 +12,15 @@
 
 Name:           llvmir-converter
 Version:        0+%{git_ver}
-Release:        %{autorelease}
+Release:        %autorelease
 Summary:        Convert LLVM IR bitcode command files to ELF outputs
 License:        Apache-2.0
 URL:            https://github.com/openRuyi-Project/llvmir-converter.git
 #!RemoteAsset:  sha256:2c081a04feb01084eb493b38ec5c55b3161ca7e9264f309f0d842d34cd04468c
 Source0:        https://github.com/openRuyi-Project/llvmir-converter/archive/%{git_commit}.tar.gz
+
+# Adapt codegen command-line flags API for LLVM 24.
+Patch2000:      2000-Adapt-codegen-command-line-flags-API-for-LLVM-24.patch
 
 BuildRequires:  clang22
 BuildRequires:  llvm22-devel
@@ -36,7 +40,7 @@ scripts into ELF executable or shared library outputs. The package builds one
 converter executable for each clang major version installed on the build host.
 
 %prep
-%autosetup -n %{name}-%{git_commit}
+%autosetup -p1 -n %{name}-%{git_commit}
 
 %build
 set -eu
@@ -109,7 +113,7 @@ install -m 0644 llvmir-converter.tmpfile %{buildroot}%{_tmpfilesdir}/%{name}.con
 %{llvmir_bindir}/llvmir_batch_runner.py
 %{llvmir_bindir}/llvmir_pgo_rebuild.py
 %{_unitdir}/llvmir-converter.service
-%{_tmpfilesdir}/%{name}.conf
+%{_tmpfilesdir}/llvmir-converter.conf
 %config(noreplace) %{_sysconfdir}/default/llvmir-converter
 %dir %attr(0755,root,root) %{llvmir_statedir}
 %dir %attr(0755,root,root) %{llvmir_statedir}/normal

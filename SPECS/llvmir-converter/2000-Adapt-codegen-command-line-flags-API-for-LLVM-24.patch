@@ -1,0 +1,97 @@
+From 1a78311d117c6a393e6062f77dcdcad35031ffcd Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Sat, 26 Dec 2026 19:33:49 +0800
+Subject: [PATCH] Adapt codegen command-line flags API for LLVM 24
+
+Recent LLVM 24 snapshots replaced llvm::codegen::RegisterCodeGenFlags and the
+zero-argument llvm::codegen::getFeaturesStr() helper with
+cl::LibraryOptionsContext and
+cl::parseCommandLineOptions(..., codegen::getToolOptions(), ...).
+
+Detect getToolOptions in LLVM's CommandFlags.h (via llvm-config --includedir
+with standard distro path fallbacks) from the Makefile and guard the new
+LibraryOptionsContext API behind LLVMIR_USE_CODEGEN_LIBRARY_OPTIONS so
+llvmir-converter builds against LLVM 22, LLVM 23, and both pre- and post-API
+change LLVM 24 snapshots.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ Makefile             |  4 +++-
+ llvmir-converter.cpp | 21 +++++++++++++++++++++
+ 2 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index 689477c..9bc92f6 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,9 @@
+ LLVM_VER ?= 22
++LLVM_INCLUDEDIR := $(shell llvm-config-$(LLVM_VER) --includedir 2>/dev/null)
++LLVM_USE_CODEGEN_LIBRARY_OPTIONS := $(shell grep -qs 'getToolOptions' $(if $(LLVM_INCLUDEDIR),$(LLVM_INCLUDEDIR)/llvm/CodeGen/CommandFlags.h) /usr/lib64/llvm$(LLVM_VER)/include/llvm/CodeGen/CommandFlags.h /usr/include/llvm-$(LLVM_VER)/llvm/CodeGen/CommandFlags.h && echo 1 || echo 0)
+ 
+ llvmir-converter-$(LLVM_VER): llvmir-converter.cpp
+-	clang++-${LLVM_VER} -g -O2 llvmir-converter.cpp \
++	clang++-${LLVM_VER} -g -O2 -DLLVMIR_USE_CODEGEN_LIBRARY_OPTIONS=$(LLVM_USE_CODEGEN_LIBRARY_OPTIONS) llvmir-converter.cpp \
+ 		-I /usr/include/llvm-$(LLVM_VER) \
+ 		-I /usr/include/llvm-c-$(LLVM_VER) \
+ 		-I /usr/lib64/llvm$(LLVM_VER)/include \
+diff --git a/llvmir-converter.cpp b/llvmir-converter.cpp
+index 97fefab..6794609 100644
+--- a/llvmir-converter.cpp
++++ b/llvmir-converter.cpp
+@@ -27,6 +27,12 @@
+ #include "llvm/TargetParser/RISCVISAInfo.h"
+ #include "llvm/TargetParser/Triple.h"
+ #include "llvm/Config/llvm-config.h"
++#ifndef LLVMIR_USE_CODEGEN_LIBRARY_OPTIONS
++#define LLVMIR_USE_CODEGEN_LIBRARY_OPTIONS 0
++#endif
++#if LLVMIR_USE_CODEGEN_LIBRARY_OPTIONS
++#include "llvm/Support/LibraryOptionsContext.h"
++#endif
+ #include <memory>
+ #include <optional>
+ #include <sstream>
+@@ -49,7 +55,11 @@ static constexpr size_t VERSION_SCRIPT_ARG_LEN = sizeof("-Wl,--version-script=")
+ 
+ using namespace llvm;
+ 
++#if LLVMIR_USE_CODEGEN_LIBRARY_OPTIONS
++static cl::LibraryOptionsContext CodeGenOptions;
++#else
+ static codegen::RegisterCodeGenFlags CGF;
++#endif
+ 
+ cl::OptionCategory ConverterCat("llvmir-converter Options");
+ 
+@@ -636,7 +646,11 @@ static bool processIR(const std::string &InputPath,
+   }
+ 
+   // Get default features from codegen flags (can be set via command line)
++#if LLVMIR_USE_CODEGEN_LIBRARY_OPTIONS
++  std::string FeaturesStr = codegen::getFeaturesStr(CodeGenOptions);
++#else
+   std::string FeaturesStr = codegen::getFeaturesStr();
++#endif
+   std::string TemplateFeaturesStr;
+ 
+   // Step 2: Load template module if specified
+@@ -1211,8 +1225,15 @@ int main(int argc, char **argv) {
+   }
+   
+   cl::HideUnrelatedOptions(ConverterCat);
++#if LLVMIR_USE_CODEGEN_LIBRARY_OPTIONS
++  cl::parseCommandLineOptions(
++      CodeGenOptions, codegen::getToolOptions(),
++      ArrayRef<const char *>(argv, static_cast<size_t>(argc)),
++      "Convert LLVM IR to ELF executable/shared library\n");
++#else
+   cl::ParseCommandLineOptions(argc, argv, 
+     "Convert LLVM IR to ELF executable/shared library\n");
++#endif
+ 
+   // Handle --version flag
+   if (ShowVersion) {
+-- 
+2.47.3
+
