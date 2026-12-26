@@ -14,12 +14,20 @@ VCS:            git:https://github.com/microsoft/vscode-ripgrep.git
 #!RemoteAsset:  sha256:d9677700d668a961326cfaeee32498fb694fc9e2e17e664b387af2d600adb3a6
 Source0:        https://registry.npmjs.org/@vscode/ripgrep/-/ripgrep-1.18.0.tgz
 Provides:       npm(@vscode/ripgrep) = 1.18.0
-BuildArch:      noarch
+ExclusiveArch:  x86_64 riscv64
 
 BuildRequires:  nodejs
 Requires:       nodejs
+
+%ifarch x86_64
+BuildRequires:  npm(@vscode/ripgrep-linux-x64) = 1.18.0
+Requires:       npm(@vscode/ripgrep-linux-x64) = 1.18.0
+%endif
+
+%ifarch riscv64
 BuildRequires:  npm(@vscode/ripgrep-linux-riscv64) = 1.18.0
 Requires:       npm(@vscode/ripgrep-linux-riscv64) = 1.18.0
+%endif
 
 %description
 A module for using ripgrep in a Node project

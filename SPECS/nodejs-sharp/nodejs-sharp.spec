@@ -14,20 +14,30 @@ VCS:            git:https://github.com/lovell/sharp.git
 #!RemoteAsset:  sha256:ea38fb930d7c4c0f568b36fd89f1bc689151fc9b7b09a0683c6c1f1b7c1fee85
 Source0:        https://registry.npmjs.org/sharp/-/sharp-0.35.5.tgz
 Provides:       npm(sharp) = 0.35.5
-BuildArch:      noarch
+ExclusiveArch:  x86_64 riscv64
 
 BuildRequires:  nodejs
 Requires:       nodejs
 BuildRequires:  npm(@img/colour) = 1.1.0
 BuildRequires:  npm(detect-libc) = 2.1.2
 BuildRequires:  npm(semver) = 7.8.6
-BuildRequires:  npm(@img/sharp-libvips-linux-riscv64) = 1.3.4
-BuildRequires:  npm(@img/sharp-linux-riscv64) = 0.35.5
 Requires:       npm(@img/colour) = 1.1.0
 Requires:       npm(detect-libc) = 2.1.2
 Requires:       npm(semver) = 7.8.6
-Requires:       npm(@img/sharp-libvips-linux-riscv64) = 1.3.4
+
+%ifarch x86_64
+BuildRequires:  npm(@img/sharp-linux-x64) = 0.35.5
+BuildRequires:  npm(@img/sharp-libvips-linux-x64) = 1.3.4
+Requires:       npm(@img/sharp-linux-x64) = 0.35.5
+Requires:       npm(@img/sharp-libvips-linux-x64) = 1.3.4
+%endif
+
+%ifarch riscv64
+BuildRequires:  npm(@img/sharp-linux-riscv64) = 0.35.5
+BuildRequires:  npm(@img/sharp-libvips-linux-riscv64) = 1.3.4
 Requires:       npm(@img/sharp-linux-riscv64) = 0.35.5
+Requires:       npm(@img/sharp-libvips-linux-riscv64) = 1.3.4
+%endif
 
 %description
 High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images
