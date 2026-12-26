@@ -1,0 +1,78 @@
+From f54935c48b27289927c5bc7be46013fb4860e82a Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Sat, 26 Dec 2026 19:33:49 +0800
+Subject: [PATCH] Drain stdin in EmailLogging tests to avoid SIGPIPE race
+
+EmailLogging.ValidAddress and EmailLogging.MultipleAddresses set
+FLAGS_logmailer to /usr/bin/true, which exits immediately without reading
+stdin. SendEmailInternal() writes the email body via popen(..., "w") and
+flushes on pclose(), which races with /usr/bin/true exiting and can fail
+with SIGPIPE or EPIPE.
+
+Use a temporary per-PID POSIX shell script that drains stdin via
+cat >/dev/null so SendEmail() completes reliably.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ src/logging_unittest.cc | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/src/logging_unittest.cc b/src/logging_unittest.cc
+index 321f38f..620d1fe 100644
+--- a/src/logging_unittest.cc
++++ b/src/logging_unittest.cc
+@@ -1542,9 +1542,37 @@ TEST(LogMsgTime, gmtoff) {
+   EXPECT_TRUE((gmtoff >= utc_min_offset) && (gmtoff <= utc_max_offset));
+ }
+ 
++#ifndef GLOG_OS_WINDOWS
++namespace {
++class ScopedDummyMailer {
++ public:
++  explicit ScopedDummyMailer(const string& path) : path_(path) {
++    ofstream script(path_);
++    CHECK(script.is_open()) << ": failed to create " << path_;
++    script << "#!/bin/sh\nexec cat >/dev/null\n";
++    script.close();
++    CHECK_EQ(chmod(path_.c_str(), 0755), 0) << ": chmod failed";
++  }
++
++  ~ScopedDummyMailer() { unlink(path_.c_str()); }
++
++  const string& path() const { return path_; }
++
++ private:
++  string path_;
++};
++}  // namespace
++#endif
++
+ TEST(EmailLogging, ValidAddress) {
+   FlagSaver saver;
++#ifndef GLOG_OS_WINDOWS
++  ScopedDummyMailer mailer(FLAGS_test_tmpdir + "/dummy_logmailer_" +
++                           std::to_string(getpid()) + ".sh");
++  FLAGS_logmailer = mailer.path();
++#else
+   FLAGS_logmailer = "/usr/bin/true";
++#endif
+ 
+   EXPECT_TRUE(
+       SendEmail("example@example.com", "Example subject", "Example body"));
+@@ -1552,7 +1580,13 @@ TEST(EmailLogging, ValidAddress) {
+ 
+ TEST(EmailLogging, MultipleAddresses) {
+   FlagSaver saver;
++#ifndef GLOG_OS_WINDOWS
++  ScopedDummyMailer mailer(FLAGS_test_tmpdir + "/dummy_logmailer_" +
++                           std::to_string(getpid()) + ".sh");
++  FLAGS_logmailer = mailer.path();
++#else
+   FLAGS_logmailer = "/usr/bin/true";
++#endif
+ 
+   EXPECT_TRUE(SendEmail("example@example.com,foo@bar.com", "Example subject",
+                         "Example body"));
+-- 
+2.47.3
+

@@ -1,0 +1,36 @@
+From 7dd55efe0745a63567b1e1fef325435a9d1988be Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Sat, 26 Dec 2026 17:15:16 +0800
+Subject: [PATCH] Align ethtool_perm_addr buffer in SmiNic::perm_address
+
+Casting a uint8_t buffer pointer directly to struct ethtool_perm_addr*
+triggers -Werror=cast-align on strict-alignment targets such as rva22.
+
+Use an alignas(struct ethtool_perm_addr) byte array so the storage meets
+the struct alignment requirement without triggering -Wcast-align.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ src/nic/ai-nic/amdsmi_unified/src/smi_nic.cpp | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/nic/ai-nic/amdsmi_unified/src/smi_nic.cpp b/src/nic/ai-nic/amdsmi_unified/src/smi_nic.cpp
+index 755e946..625c942 100644
+--- a/src/nic/ai-nic/amdsmi_unified/src/smi_nic.cpp
++++ b/src/nic/ai-nic/amdsmi_unified/src/smi_nic.cpp
+@@ -522,8 +522,10 @@ std::optional<std::string> SmiNic::perm_address() const {
+   constexpr size_t addr_len = 6;
+   // ethtool_perm_addr has a flexible array member data[], so we must
+   // allocate extra space beyond the struct header for the address bytes.
+-  std::vector<uint8_t> buf(sizeof(struct ethtool_perm_addr) + addr_len, 0);
+-  auto* permaddr = reinterpret_cast<struct ethtool_perm_addr*>(buf.data());
++  alignas(struct ethtool_perm_addr)
++      std::array<uint8_t, sizeof(struct ethtool_perm_addr) + addr_len> buf{};
++  auto* permaddr =
++      static_cast<struct ethtool_perm_addr*>(static_cast<void*>(buf.data()));
+   permaddr->cmd = ETHTOOL_GPERMADDR;
+   permaddr->size = addr_len;
+ 
+-- 
+2.47.3
+
