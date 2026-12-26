@@ -6,9 +6,14 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 0
+
 %global pypi_name pyside6
 %global camel_name PySide6
 %global qt6ver 6.12.0
+# Bound CMake and nested build-tool concurrency on OBS workers.
+%global _smp_build_ncpus 2
+%global _smp_mflags -j%{_smp_build_ncpus}
 
 Name:           python-%{pypi_name}
 Version:        6.12.0
@@ -35,6 +40,12 @@ BuildOption(conf):  -DCMAKE_SKIP_INSTALL_RPATH=ON
 BuildOption(conf):  -DCMAKE_BUILD_RPATH_USE_ORIGIN=ON
 BuildOption(conf):  -DFORCE_LIMITED_API=no
 BuildOption(conf):  -DNUMPY_INCLUDE_DIR="$(%{__python3} -c 'import numpy; print(numpy.get_include())')"
+%if %{with tests}
+BuildOption(conf):  -DINSTALL_TESTS=ON
+BuildOption(conf):  -DTEST_INSTALL_DIR=share/shiboken6/tests
+%else
+BuildOption(conf):  -DINSTALL_TESTS=OFF
+%endif
 
 BuildRequires:  cmake
 BuildRequires:  ninja
@@ -113,6 +124,11 @@ BuildRequires:  qt6-designer
 Provides:       python3-%{pypi_name} = %{version}-%{release}
 Provides:       python3-%{pypi_name}%{?_isa} = %{version}-%{release}
 %python_provide python3-%{pypi_name}
+
+%if %{with tests}
+Requires:       gcc-c++
+Requires:       python-shiboken6%{?_isa} = %{version}-%{release}
+%endif
 
 %description
 PySide6 is the official Python module from the Qt for Python project, which
@@ -217,6 +233,10 @@ export LD_LIBRARY_PATH="%{buildroot}%{_libdir}"
 %{_libdir}/libpyside6*.so.6*
 %{python3_sitelib}/PySide6/
 %{python3_sitearch}/PySide6-%{version}-py%{python3_version}.egg-info/
+%if %{with tests}
+%{_datadir}/apiextractor/tests/
+%{_datadir}/shiboken6/tests/
+%endif
 
 %files -n python-pyside6-devel
 %{_datadir}/PySide6/
