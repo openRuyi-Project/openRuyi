@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025, 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -15,6 +16,9 @@ URL:            https://github.com/google/glog
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
 
+# Drain stdin in EmailLogging tests to avoid SIGPIPE/EPIPE races with /usr/bin/true.
+Patch2000:      2000-Drain-stdin-in-EmailLogging-tests-to-avoid-SIGPIPE-r.patch
+
 BuildOption(conf):  -DBUILD_SHARED_LIBS=ON
 %ifarch riscv64
 # TODO: We need to add ucontext/mcontext support for riscv64
@@ -24,7 +28,6 @@ BuildOption(check):  --output-on-failure -E stacktrace
 %endif
 
 BuildRequires:  gcc-c++
-BuildRequires:  gcc
 BuildRequires:  pkgconfig(gflags)
 BuildRequires:  cmake
 BuildRequires:  make
@@ -43,7 +46,8 @@ The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %files
-%doc ChangeLog COPYING README.rst
+%doc ChangeLog README.rst
+%license COPYING
 %{_libdir}/libglog.so.*
 
 %files devel
