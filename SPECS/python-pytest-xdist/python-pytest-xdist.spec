@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Jvle <keke.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -47,6 +48,8 @@ Recommends:     python3dist(setproctitle)
 %patchlist
 0001-python-pytest-xdist-3.8.0-fix-for-pytest-9.0+.patch
 0002-python-pytest-xdist-3.8.0-update-biapp.patch
+# Avoid worker startup order race in loadscope workqueue ordering tests
+2000-test-loadscope-avoid-worker-startup-order-race.patch
 
 %description
 The pytest-xdist plugin extends pytest with new test execution
