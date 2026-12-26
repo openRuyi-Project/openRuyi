@@ -22,8 +22,6 @@ BuildRequires:  go
 BuildRequires:  go(golang.org/x/mod)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(golang.org/x/tools/go/expect) = %{version}
-
 Requires:       go(golang.org/x/mod)
 
 %description

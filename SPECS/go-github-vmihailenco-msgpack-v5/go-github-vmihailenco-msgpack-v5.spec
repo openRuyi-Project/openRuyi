@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/vmihailenco/tagparser/v2)
 BuildRequires:  go(google.golang.org/appengine)
 
-Provides:       go(github.com/vmihailenco/msgpack/v5) = %{version}
-
 Requires:       go(github.com/vmihailenco/tagparser/v2)
 Requires:       go(google.golang.org/appengine)
 

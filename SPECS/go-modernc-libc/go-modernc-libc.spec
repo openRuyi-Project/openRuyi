@@ -27,8 +27,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(modernc.org/mathutil)
 BuildRequires:  go(modernc.org/memory)
 
-Provides:       go(modernc.org/libc) = %{version}
-
 Requires:       go(github.com/dustin/go-humanize)
 Requires:       go(github.com/google/uuid)
 Requires:       go(golang.org/x/sys)

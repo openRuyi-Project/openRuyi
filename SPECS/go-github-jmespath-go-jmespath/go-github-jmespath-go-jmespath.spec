@@ -33,8 +33,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/objx)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(github.com/jmespath/go-jmespath) = %{version}
-
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/pmezard/go-difflib)
 Requires:       go(github.com/stretchr/objx)

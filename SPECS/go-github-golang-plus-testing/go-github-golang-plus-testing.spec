@@ -23,8 +23,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/golang-plus/testing) = %{version}
-
 %description
 Assertion helpers for Go tests.
 

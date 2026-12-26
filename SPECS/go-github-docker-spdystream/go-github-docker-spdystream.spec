@@ -28,8 +28,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/gorilla/websocket)
 
-Provides:       go(github.com/docker/spdystream) = %{version}
-
 Requires:       go(github.com/gorilla/websocket)
 
 %description

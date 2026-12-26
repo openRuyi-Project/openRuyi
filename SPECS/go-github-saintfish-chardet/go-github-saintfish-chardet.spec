@@ -26,8 +26,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/saintfish/chardet) = %{version}
-
 %description
 chardet is library to automatically detect charset of texts for
 Go programming language. It's based on the algorithm and data

@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Go package for LaTeX
 License:        BSD-3-Clause
 URL:            https://codeberg.org/go-latex/latex
-#!RemoteAsset:  sha256:84e97e9929c43a369e3b2f48106e0a77e0090f36f553b79dd83640efe4f532a0
+#!RemoteAsset:  sha256:eefad51454584191eb6d2b0ea6a508363491cc5283cca75ed49876d297c2da03
 Source0:        https://codeberg.org/go-latex/latex/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,8 +31,6 @@ BuildRequires:  go(codeberg.org/go-fonts/stix)
 BuildRequires:  go(codeberg.org/go-pdf/fpdf)
 BuildRequires:  go(git.sr.ht/~sbinet/gg)
 BuildRequires:  go(golang.org/x/image)
-
-Provides:       go(codeberg.org/go-latex/latex) = %{version}
 
 Requires:      go(codeberg.org/go-fonts/dejavu)
 Requires:      go(codeberg.org/go-fonts/latin-modern)

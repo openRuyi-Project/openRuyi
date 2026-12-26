@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/remyoudompheng/bigfft)
 
-Provides:       go(modernc.org/mathutil) = %{version}
-
 Requires:       go(github.com/remyoudompheng/bigfft)
 
 %description

@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/wagoodman/go-partybus) = %{version}
-
 %description
 An event bus in go.
 

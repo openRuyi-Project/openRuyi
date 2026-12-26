@@ -58,14 +58,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/genproto)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(google.golang.org/grpc) = %{version}
-Provides:       go(google.golang.org/grpc/codes) = %{version}
-Provides:       go(google.golang.org/grpc/credentials) = %{version}
-Provides:       go(google.golang.org/grpc/metadata) = %{version}
-Provides:       go(google.golang.org/grpc/peer) = %{version}
-Provides:       go(google.golang.org/grpc/stats) = %{version}
-Provides:       go(google.golang.org/grpc/status) = %{version}
-
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/cncf/xds/go)
 Requires:       go(github.com/golang/glog)

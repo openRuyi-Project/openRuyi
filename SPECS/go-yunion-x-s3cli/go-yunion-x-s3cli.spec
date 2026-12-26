@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/minio/minio-go/v6)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(yunion.io/x/s3cli) = %{version}
-
 Requires:       go(github.com/minio/minio-go/v6)
 Requires:       go(golang.org/x/net)
 

@@ -34,8 +34,6 @@ BuildRequires:  go(golang.org/x/mod)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(gotest.tools/v3) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(golang.org/x/tools)
 
