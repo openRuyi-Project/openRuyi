@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Dingli Zhang <dingli@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -32,6 +33,8 @@ Requires:       java-headless
 2002-Enable-DWARF-unwinding-on-RISC-V.patch
 # Fall back to dynamic symbols when .symtab has no usable entries.
 2003-Fall-back-to-dynsym-for-empty-ELF-symbol-tables.patch
+# Fault in anonymous pages before querying /proc/self/stat RSS on high-core-count hosts.
+2004-Ensure-non-zero-RSS-in-GetBasicProcessInfo_self_proc.patch
 
 %description
 Async-profiler is a sampling profiler for JVM applications. It can profile
