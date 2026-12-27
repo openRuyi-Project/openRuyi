@@ -42,6 +42,10 @@ by oapi-codegen, including OpenAPI parameter and request handling helpers.
 %doc README*
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/strictmiddleware/echo
+%exclude %{go_sys_gopath}/%{go_import_path}/strictmiddleware/echo-v5
+%exclude %{go_sys_gopath}/%{go_import_path}/strictmiddleware/iris
 
 %changelog
 %autochangelog
