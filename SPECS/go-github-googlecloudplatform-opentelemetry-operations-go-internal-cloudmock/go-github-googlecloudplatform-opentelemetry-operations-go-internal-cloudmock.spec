@@ -52,6 +52,9 @@ This package provides cloud mock helpers for OpenTelemetry Google Cloud tests.
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/e2e-test-server
+%exclude %{go_sys_gopath}/%{go_import_path}/exporter/collector
 
 %changelog
 %autochangelog
