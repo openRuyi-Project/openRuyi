@@ -21,13 +21,13 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/muesli/clusters)
-BuildRequires:  go(github.com/wcharczuk/go-chart)
+BuildRequires:  go(github.com/wcharczuk/go-chart/v2)
 BuildRequires:  go(github.com/golang/freetype)
 BuildRequires:  go(golang.org/x/image)
 BuildRequires:  go(github.com/lucasb-eyer/go-colorful)
 
 Requires:       go(github.com/muesli/clusters)
-Requires:       go(github.com/wcharczuk/go-chart)
+Requires:       go(github.com/wcharczuk/go-chart/v2)
 
 %description
 k-means clustering algorithm implementation written in Go
