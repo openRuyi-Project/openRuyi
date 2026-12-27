@@ -51,6 +51,8 @@ go test -c -o /dev/null %{go_import_path}
 %doc README.md
 %license LICENSE.md
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/internal/integration
 
 %changelog
 %autochangelog
