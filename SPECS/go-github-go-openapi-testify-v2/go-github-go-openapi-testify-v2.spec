@@ -50,6 +50,8 @@ go-openapi/errors and go-openapi/strfmt.
 %doc README*
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/codegen
 
 %changelog
 %autochangelog
