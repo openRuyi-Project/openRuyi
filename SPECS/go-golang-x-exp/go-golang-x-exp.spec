@@ -63,6 +63,9 @@ This package holds experimental and deprecated (in the old directory) packages.
 %doc README*
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/event/adapter/gokit
+%exclude %{go_sys_gopath}/%{go_import_path}/shiny
 
 %changelog
 %autochangelog
