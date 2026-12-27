@@ -113,6 +113,8 @@ sed -i 's/kitty\.Options{ID: 1337, Quite: 1}/kitty.Options{ID: 1337, Quiet: 1}/'
 %doc README*
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/sshkey
 
 %changelog
 %autochangelog
