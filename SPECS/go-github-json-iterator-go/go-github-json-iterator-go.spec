@@ -47,6 +47,11 @@ Requires:       go(github.com/stretchr/testify)
 This package provides a high-performance 100% compatible drop-in
 replacement of "encoding/json"
 
+%check -p
+# The tests compare results and errors with encoding/json v1, but Go 1.27 uses
+# the jsonv2 implementation by default.
+export GOEXPERIMENT=nojsonv2
+
 %files
 %license LICENSE*
 %doc README*
