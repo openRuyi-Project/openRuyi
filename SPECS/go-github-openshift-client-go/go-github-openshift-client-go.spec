@@ -5,15 +5,15 @@
 
 %define _name           client-go
 %define go_import_path  github.com/openshift/client-go
-%define commit_id       db0dee36e2355947f6e1af7f47b27e3180e5e86e
+%define commit_id       6bc166b3ca6be5b9dddbdd5a8dacda0e4f84165f
 
 Name:           go-github-openshift-client-go
-Version:        0+git20260817.db0dee3
+Version:        0+git20261227.6bc166b
 Release:        %autorelease
 Summary:        Go clients for OpenShift clusters
 License:        Apache-2.0
 URL:            https://github.com/openshift/client-go
-#!RemoteAsset:  sha256:8bed4abefd18aa25065fef22f84242d813870f33747a188dc88d4b3a2c9da61a
+#!RemoteAsset:  sha256:9b79dd9440c238e7a25694ad9dc90e8beb5b0fc337b100237062f8c21cc1ba41
 Source0:        https://github.com/openshift/client-go/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
