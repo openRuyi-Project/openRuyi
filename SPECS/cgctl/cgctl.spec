@@ -112,6 +112,8 @@ cp -a %{_builddir}/%{v3_dir}/. %{buildroot}%{go_sys_gopath}/%{v3_import_path}/
 rm -rf %{buildroot}%{go_sys_gopath}/%{root_import_path}/cmd
 rm -rf %{buildroot}%{go_sys_gopath}/%{v3_import_path}/cmd
 rm -f %{buildroot}%{go_sys_gopath}/%{root_import_path}/{README.v3.md,LICENSE.v3}
+%go_generate_provides -i %{root_import_path} -v %{root_version}
+%go_generate_provides -i %{v3_import_path} -v %{v3_version}
 
 %check -a
 %go_common
