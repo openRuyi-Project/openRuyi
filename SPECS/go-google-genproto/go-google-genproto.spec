@@ -18,6 +18,14 @@
 %define version_root    0+git20260107.e7812ac
 %define version_api     0+git20260722.62b3387
 %define version_rpc     0+git20260722.7ab31c2
+%global go_submodules %{expand:
+%{go_import_path}/googleapis/api %{version_api}
+%{go_import_path}/googleapis/api/apikeys %{version_api}
+%{go_import_path}/googleapis/api/servicecontrol %{version_api}
+%{go_import_path}/googleapis/api/servicemanagement %{version_api}
+%{go_import_path}/googleapis/api/serviceusage %{version_api}
+%{go_import_path}/googleapis/rpc %{version_rpc}
+}
 %define dir_root        go-genproto-%{commit_root}
 %define dir_api         go-genproto-%{commit_api}
 %define dir_rpc         go-genproto-%{commit_rpc}
@@ -82,6 +90,7 @@ cp -a %{dir_rpc}/googleapis/rpc %{dir_root}/googleapis/rpc
 %install
 install -d %{buildroot}%{go_sys_gopath}/$(dirname %{go_import_path})
 cp -a %{dir_root} %{buildroot}%{go_sys_gopath}/%{go_import_path}
+%go_generate_provides -v %{version_root}
 
 %check
 export GO111MODULE=off
