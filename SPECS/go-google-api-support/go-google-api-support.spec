@@ -42,6 +42,7 @@ install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/internal/third_party
 cp -a googleapi %{buildroot}%{go_sys_gopath}/%{go_import_path}/googleapi
 cp -a iterator %{buildroot}%{go_sys_gopath}/%{go_import_path}/iterator
 cp -a internal/third_party/uritemplates %{buildroot}%{go_sys_gopath}/%{go_import_path}/internal/third_party/uritemplates
+%go_generate_provides
 
 %check
 %buildsystem_golangmodules_check
