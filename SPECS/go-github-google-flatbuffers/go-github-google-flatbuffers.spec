@@ -21,7 +21,7 @@ Release:        %autorelease
 Summary:        FlatBuffers: Memory Efficient Serialization Library
 License:        Apache-2.0
 URL:            https://github.com/google/flatbuffers
-#!RemoteAsset
+#!RemoteAsset:  sha256:f81c3162b1046fe8b84b9a0dbdd383e24fdbcf88583b9cb6028f90d04d90696a
 Source0:        https://github.com/google/flatbuffers/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -43,6 +43,8 @@ great forwards/backwards compatibility.
 %license LICENSE*
 %doc README*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/tests
 
 %changelog
-%{?autochangelog}
+%autochangelog
