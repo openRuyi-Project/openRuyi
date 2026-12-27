@@ -16,6 +16,10 @@ URL:            https://github.com/alecthomas/chroma
 Source0:        https://github.com/alecthomas/chroma/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildSystem:    golang
 
+# https://github.com/alecthomas/chroma/commit/1aa77eb66448739b481ab2b5358d371f5f229349
+# Backport the test fix for newer github.com/alecthomas/repr.
+Patch1000:      1000-Fix-TestInclude-with-newer-repr.patch
+
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/alecthomas/assert/v2)

@@ -1,0 +1,66 @@
+From 1aa77eb66448739b481ab2b5358d371f5f229349 Mon Sep 17 00:00:00 2001
+From: "renovate[bot]" <29139614+renovate[bot]@users.noreply.github.com>
+Date: Fri, 7 Aug 2026 23:46:05 +0000
+Subject: [PATCH] chore(deps): update all non-major dependencies (#1331)
+
+Only the mutators_test.go change is kept. repr prints repeated pointers
+differently in newer releases, which breaks the old whole-map comparison.
+---
+
+diff --git a/mutators_test.go b/mutators_test.go
+--- a/mutators_test.go
++++ b/mutators_test.go
+@@ -1,6 +1,8 @@
+ package chroma
+ 
+ import (
++	"maps"
++	"slices"
+ 	"testing"
+ 
+ 	assert "github.com/alecthomas/assert/v2"
+@@ -18,29 +20,22 @@
+ 	lexer := &RegexLexer{rules: actual}
+ 	err := include.Mutator.(LexerMutator).MutateLexer(lexer.rules, "root", 0)
+ 	assert.NoError(t, err)
+-	expected := CompiledRules{
+-		"root": {
+-			{Rule: Rule{
+-				Pattern: "//.+",
+-				Type:    Comment,
+-			}},
+-			{Rule: Rule{
+-				Pattern: `"[^"]*"`,
+-				Type:    String,
+-			}},
+-		},
+-		"other": {
+-			{Rule: Rule{
+-				Pattern: "//.+",
+-				Type:    Comment,
+-			}},
+-			{Rule: Rule{
+-				Pattern: `"[^"]*"`,
+-				Type:    String,
+-			}},
+-		},
++	expected := []*CompiledRule{
++		{Rule: Rule{
++			Pattern: "//.+",
++			Type:    Comment,
++		}},
++		{Rule: Rule{
++			Pattern: `"[^"]*"`,
++			Type:    String,
++		}},
+ 	}
+-	assert.Equal(t, expected, actual)
++	// Include splices the included state's rule pointers into the target state,
++	// so "root" and "other" alias the same rules. Assert per-state to keep this
++	// independent of how a whole-map comparison renders shared pointers.
++	assert.Equal(t, []string{"other", "root"}, slices.Sorted(maps.Keys(actual)))
++	assert.Equal(t, expected, actual["other"])
++	assert.Equal(t, expected, actual["root"])
+ }
+ 
+ func TestCombine(t *testing.T) {
