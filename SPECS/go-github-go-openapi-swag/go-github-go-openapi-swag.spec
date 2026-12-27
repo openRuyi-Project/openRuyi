@@ -53,6 +53,8 @@ Package swag contains helper functions for go-openapi and go-swagger projects.
 %doc README*
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/jsonutils/fixtures_test
 
 %changelog
 %autochangelog
