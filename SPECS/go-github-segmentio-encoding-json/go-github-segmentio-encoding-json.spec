@@ -44,6 +44,11 @@ Requires:       go(google.golang.org/protobuf)
 This package contains efficient encoders and decoders for JSON and related data
 formats.
 
+%check -p
+# The tests compare results and errors with encoding/json v1, but Go 1.27 uses
+# the jsonv2 implementation by default.
+export GOEXPERIMENT=nojsonv2
+
 %files
 %doc README.md
 %license LICENSE
