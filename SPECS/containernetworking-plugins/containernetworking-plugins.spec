@@ -121,6 +121,12 @@ test "${plugin_count}" -eq 18
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/pkg/ip
+%exclude %{go_sys_gopath}/%{go_import_path}/pkg/ipam
+%exclude %{go_sys_gopath}/%{go_import_path}/pkg/link
+%exclude %{go_sys_gopath}/%{go_import_path}/pkg/utils
+%exclude %{go_sys_gopath}/%{go_import_path}/plugins
 
 %changelog
 %autochangelog
