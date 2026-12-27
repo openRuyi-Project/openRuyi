@@ -57,6 +57,7 @@ for dir in internal/optional internal/testutil internal/trace internal/uid inter
     install -dm0755 %{buildroot}%{go_sys_gopath}/cloud.google.com/go/$dir
     cp -a $dir/*.go %{buildroot}%{go_sys_gopath}/cloud.google.com/go/$dir/
 done
+%go_generate_provides
 
 %check
 mkdir -p _build/src/cloud.google.com/go/internal
