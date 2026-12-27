@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Go configuration with fangs
 License:        MIT
 URL:            https://github.com/spf13/viper
-#!RemoteAsset
+#!RemoteAsset:  sha256:20117b2c3e4f3b0594c39ad7c4df61ab7e0acdf5e51202a8b8c72393ebce0723
 Source0:        https://github.com/spf13/viper/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -72,6 +72,8 @@ configuration needs.
 %license LICENSE*
 %doc README*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/remote
 
 %changelog
-%{?autochangelog}
+%autochangelog
