@@ -131,6 +131,8 @@ rm -rf %{buildroot}%{go_sys_gopath}/%{api_import_path}/{docs,releases,scripts,te
 rm -f %{buildroot}%{go_sys_gopath}/%{api_import_path}/{Dockerfile,Makefile,README.md,LICENSE,swagger-gen.yaml,swagger.yaml}
 rm -rf %{buildroot}%{go_sys_gopath}/%{client_import_path}/releases
 rm -f %{buildroot}%{go_sys_gopath}/%{client_import_path}/{README.md,LICENSE}
+%go_generate_provides -i %{api_import_path} -v %{api_version}
+%go_generate_provides -i %{client_import_path} -v %{client_version}
 
 %check
 %{buildroot}%{_bindir}/dockerd --version
