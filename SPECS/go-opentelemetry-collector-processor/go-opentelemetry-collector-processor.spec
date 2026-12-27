@@ -81,6 +81,10 @@ go test -v %{go_test_include}
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/batchprocessor
+%exclude %{go_sys_gopath}/%{go_import_path}/memorylimiterprocessor
+%exclude %{go_sys_gopath}/%{go_import_path}/queuebatchprocessor
 
 %changelog
 %autochangelog
