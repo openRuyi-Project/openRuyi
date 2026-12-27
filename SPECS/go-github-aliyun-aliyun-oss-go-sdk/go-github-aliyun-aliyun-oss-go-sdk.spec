@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Aliyun OSS SDK for Go
 License:        MIT
 URL:            https://github.com/aliyun/aliyun-oss-go-sdk
-#!RemoteAsset
+#!RemoteAsset:  sha256:5a17697d860320995fc948d96695b56c837c5d0b8e576a607f3361038eba72d3
 Source0:        https://github.com/aliyun/aliyun-oss-go-sdk/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -41,6 +41,8 @@ anytime and anywhere conveniently.
 %license LICENSE*
 %doc README*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/oss/crypto
 
 %changelog
-%{?autochangelog}
+%autochangelog
