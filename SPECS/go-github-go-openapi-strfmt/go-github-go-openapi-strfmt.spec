@@ -54,6 +54,8 @@ projects for marshalling and validating typed string values.
 %doc README*
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/enable/mongodb
 
 %changelog
 %autochangelog
