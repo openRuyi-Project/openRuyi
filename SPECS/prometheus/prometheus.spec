@@ -553,6 +553,7 @@ cd %{_builddir}/go/src/%{go_import_path}
 %__install -D -m 0755 %{_builddir}/promtool %{buildroot}%{_bindir}/promtool
 %__install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}
 %__cp -a %{_builddir}/go/src/%{go_import_path}/. %{buildroot}%{go_sys_gopath}/%{go_import_path}/
+%go_generate_provides -v %{module_version}
 
 %check
 %buildsystem_golangmodules_check -- -tags builtinassets
