@@ -62,6 +62,9 @@ export GODEBUG=httpmuxgo121=0
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/sentryutil
+%exclude %{go_sys_gopath}/%{go_import_path}/testutil/sentrytest
 
 %changelog
 %autochangelog
