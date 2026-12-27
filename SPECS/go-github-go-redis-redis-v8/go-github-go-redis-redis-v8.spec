@@ -50,6 +50,9 @@ Sentinel, clusters, pipelines, transactions, scripting, and Pub/Sub.
 %doc README*
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/extra/rediscensus
+%exclude %{go_sys_gopath}/%{go_import_path}/extra/redisotel
 
 %changelog
 %autochangelog
