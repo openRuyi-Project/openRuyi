@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           go-chart
-%define go_import_path  github.com/wcharczuk/go-chart
+%define go_import_path  github.com/wcharczuk/go-chart/v2
 
 Name:           go-github-wcharczuk-go-chart
 Version:        2.1.2
