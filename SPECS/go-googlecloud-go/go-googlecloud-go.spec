@@ -106,6 +106,17 @@ go test -v ./...
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/agentplatform
+%exclude %{go_sys_gopath}/%{go_import_path}/bigquery
+%exclude %{go_sys_gopath}/%{go_import_path}/bigtable/bttest
+%exclude %{go_sys_gopath}/%{go_import_path}/chat
+%exclude %{go_sys_gopath}/%{go_import_path}/datastore
+%exclude %{go_sys_gopath}/%{go_import_path}/firestore
+%exclude %{go_sys_gopath}/%{go_import_path}/pubsub
+%exclude %{go_sys_gopath}/%{go_import_path}/pubsublite
+%exclude %{go_sys_gopath}/%{go_import_path}/spanner
+%exclude %{go_sys_gopath}/%{go_import_path}/vertexai
 # These directories are standalone Go modules packaged separately; keep the
 # aggregate root package from owning the same files. - HNO3Miracle
 %exclude %{go_sys_gopath}/%{go_import_path}/auth
