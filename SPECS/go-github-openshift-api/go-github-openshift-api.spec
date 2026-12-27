@@ -5,28 +5,30 @@
 
 %define _name           api
 %define go_import_path  github.com/openshift/api
-%define commit_id       264e80a2b6e74bdab2212839a617974aa378d2e3
-# The envtest suite requires external kubebuilder control-plane assets.
-%define go_test_exclude  github.com/openshift/api/tests
+%define commit_id       9abfa327cff2ae3c06e255303ee339db7e2612e1
+# The envtest suite requires external kubebuilder control-plane assets. The code
+# generators in tools are a separate module with its own unpackaged dependencies.
+%define go_test_exclude_glob %{shrink:
+    github.com/openshift/api/tests*
+    github.com/openshift/api/tools*
+}
 
 Name:           go-github-openshift-api
-Version:        0+git20260817.264e80a
+Version:        0+git20261227.9abfa32
 Release:        %autorelease
 Summary:        OpenShift API types
 License:        Apache-2.0
 URL:            https://github.com/openshift/api
-#!RemoteAsset:  sha256:3d7535915d7a0a9dc59d18c48fe50ec0939a1c7d9ec7f03bc1d51af4b2fbbe24
+#!RemoteAsset:  sha256:a4220108c20981eed563f500b2a764e073c4beb53da1826fda26f49ce10d0726
 Source0:        https://github.com/openshift/api/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
-
-# Fix non-constant format strings in code-generation tools for current Go vet.
-Patch2000:      2000-fix-codegen-tools-for-current-go-vet.patch
 
 BuildOption(prep):  -n api-%{commit_id}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
+BuildRequires:  go(github.com/blang/semver/v4)
 BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/emicklei/go-restful/v3)
 BuildRequires:  go(github.com/fxamacker/cbor/v2)
@@ -65,6 +67,7 @@ BuildRequires:  go(sigs.k8s.io/randfill)
 BuildRequires:  go(sigs.k8s.io/structured-merge-diff/v6)
 BuildRequires:  go(sigs.k8s.io/yaml)
 
+Requires:       go(github.com/blang/semver/v4)
 Requires:       go(github.com/gogo/protobuf)
 Requires:       go(golang.org/x/tools)
 Requires:       go(k8s.io/api)
@@ -77,12 +80,16 @@ Requires:       go(sigs.k8s.io/yaml)
 This module provides the API type definitions used by OpenShift clients and
 controllers.
 
+%prep -a
+# Use the distribution dependencies instead of the vendored copies.
+rm -rf vendor tests/vendor tools/vendor
+
 %files
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
-# Use the distribution dependencies instead of shipping vendored copies.
-%exclude %{go_sys_gopath}/%{go_import_path}/vendor
+%exclude %{go_sys_gopath}/%{go_import_path}/tests
+%exclude %{go_sys_gopath}/%{go_import_path}/tools
 
 %changelog
 %autochangelog
