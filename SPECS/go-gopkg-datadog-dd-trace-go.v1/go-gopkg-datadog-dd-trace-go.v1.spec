@@ -59,6 +59,29 @@ instrumentation libraries for Go applications using the v1 import path.
 %doc README.md
 %license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
+# Not needed by any package, and their dependencies are not available.
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/Shopify/sarama
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/cloud.google.com/go
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/confluentinc/confluent-kafka-go/kafka
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/garyburd/redigo
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/globalsign/mgo
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/go-chi/chi
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/go-chi/chi.v5
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/go-pg/pg.v10
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/go-redis/redis
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/go-redis/redis.v7
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/gocql/gocql
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/gofiber/fiber.v2
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/gopkg.in/jinzhu/gorm.v1
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/gorm.io/gorm.v1
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/graph-gophers/graphql-go
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/hashicorp/vault
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/jinzhu/gorm
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/labstack/echo
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/labstack/echo.v4
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/tidwall/buntdb
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/twitchtv/twirp
+%exclude %{go_sys_gopath}/%{go_import_path}/contrib/zenazn/goji.v1/web
 
 %changelog
 %autochangelog
