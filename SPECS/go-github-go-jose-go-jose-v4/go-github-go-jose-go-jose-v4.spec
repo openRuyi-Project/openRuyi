@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           go-jose
-%define go_import_path  github.com/go-jose/go-jose
+%define go_import_path  github.com/go-jose/go-jose/v4
 
 Name:           go-github-go-jose-go-jose-v4
 Version:        4.1.4
