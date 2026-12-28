@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname debugpy
 
 Name:           python-%{srcname}
-Version:        1.8.21
+Version:        1.8.22
 Release:        %autorelease
 Summary:        Debug Adapter Protocol implementation for Python
 License:        MIT
 URL:            https://github.com/microsoft/debugpy
-#!RemoteAsset:  sha256:a3c53278e84c94e11bd87c53970ec391d1a67396c8b22609fcac576520e611a6
+#!RemoteAsset:  sha256:e489c7268e1c7b41e13b438d9c533d2a7af73fb59bf8cd30fead8286c1c39c4e
 Source0:        https://files.pythonhosted.org/packages/source/d/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
