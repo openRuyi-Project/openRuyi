@@ -9,10 +9,12 @@
 %define otelgrpc_path   instrumentation/google.golang.org/grpc/otelgrpc
 %define otelhttp_path   instrumentation/net/http/otelhttp
 %define oteltrace_path  instrumentation/net/http/httptrace/otelhttptrace
+%define otelaws_path    instrumentation/github.com/aws/aws-sdk-go-v2/otelaws
 
 %define dir_otelgrpc    opentelemetry-go-contrib-instrumentation-google.golang.org-grpc-otelgrpc-v%{version}
 %define dir_otelhttp    opentelemetry-go-contrib-instrumentation-net-http-otelhttp-v%{version}
 %define dir_oteltrace   opentelemetry-go-contrib-instrumentation-net-http-httptrace-otelhttptrace-v%{version}
+%define dir_otelaws     opentelemetry-go-contrib-instrumentation-github.com-aws-aws-sdk-go-v2-otelaws-v%{version}
 
 Name:           go-opentelemetry-contrib
 Version:        0.69.0
@@ -32,8 +34,16 @@ Source0:        https://github.com/open-telemetry/opentelemetry-go-contrib/archi
 Source1:        https://github.com/open-telemetry/opentelemetry-go-contrib/archive/refs/tags/%{otelhttp_path}/v%{version}.tar.gz#/%{_name}-otelhttp-%{version}.tar.gz
 #!RemoteAsset:  sha256:f4fe446462d214049ce4a17e77180f473169017ed27be697b8d271827c101560
 Source2:        https://github.com/open-telemetry/opentelemetry-go-contrib/archive/refs/tags/%{oteltrace_path}/v%{version}.tar.gz#/%{_name}-oteltrace-%{version}.tar.gz
+#!RemoteAsset:  sha256:53ae3f82bcd42dfc0f56a794aa41ef78ba0bdeb6d8f00716156bd30f08f3338c
+Source3:        https://github.com/open-telemetry/opentelemetry-go-contrib/archive/refs/tags/%{otelaws_path}/v%{version}.tar.gz#/%{_name}-otelaws-%{version}.tar.gz
 
 BuildRequires:  go
+BuildRequires:  go(github.com/aws/aws-sdk-go-v2)
+BuildRequires:  go(github.com/aws/aws-sdk-go-v2/service/dynamodb)
+BuildRequires:  go(github.com/aws/aws-sdk-go-v2/service/route53)
+BuildRequires:  go(github.com/aws/aws-sdk-go-v2/service/sns)
+BuildRequires:  go(github.com/aws/aws-sdk-go-v2/service/sqs)
+BuildRequires:  go(github.com/aws/smithy-go)
 BuildRequires:  go(github.com/cespare/xxhash/v2)
 BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/felixge/httpsnoop)
@@ -61,10 +71,17 @@ BuildRequires:  go-rpm-macros
 
 # Keep the umbrella virtual provide used by existing openRuyi consumers.
 Provides:       go(go.opentelemetry.io/contrib) = %{version}
+Provides:       go(go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws) = %{version}
 Provides:       go(go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc) = %{version}
 Provides:       go(go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace) = %{version}
 Provides:       go(go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp) = %{version}
 
+Requires:       go(github.com/aws/aws-sdk-go-v2)
+Requires:       go(github.com/aws/aws-sdk-go-v2/service/dynamodb)
+Requires:       go(github.com/aws/aws-sdk-go-v2/service/route53)
+Requires:       go(github.com/aws/aws-sdk-go-v2/service/sns)
+Requires:       go(github.com/aws/aws-sdk-go-v2/service/sqs)
+Requires:       go(github.com/aws/smithy-go)
 Requires:       go(github.com/felixge/httpsnoop)
 Requires:       go(go.opentelemetry.io/otel)
 Requires:       go(google.golang.org/grpc)
@@ -72,23 +89,27 @@ Requires:       go(google.golang.org/protobuf)
 
 %description
 This package provides selected OpenTelemetry Go contrib instrumentation modules:
-gRPC, HTTP, and HTTP trace instrumentation.
+gRPC, HTTP, HTTP trace, and AWS SDK v2 instrumentation.
 
 %prep
 %setup -q -c -T -a 0
 %setup -q -D -T -a 1
 %setup -q -D -T -a 2
+%setup -q -D -T -a 3
 
 %install
 install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/$(dirname %{otelgrpc_path})
 install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/$(dirname %{otelhttp_path})
 install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/$(dirname %{oteltrace_path})
+install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/$(dirname %{otelaws_path})
 cp -a %{dir_otelgrpc}/%{otelgrpc_path} \
     %{buildroot}%{go_sys_gopath}/%{go_import_path}/%{otelgrpc_path}
 cp -a %{dir_otelhttp}/%{otelhttp_path} \
     %{buildroot}%{go_sys_gopath}/%{go_import_path}/%{otelhttp_path}
 cp -a %{dir_oteltrace}/%{oteltrace_path} \
     %{buildroot}%{go_sys_gopath}/%{go_import_path}/%{oteltrace_path}
+cp -a %{dir_otelaws}/%{otelaws_path} \
+    %{buildroot}%{go_sys_gopath}/%{go_import_path}/%{otelaws_path}
 
 %check
 export GO111MODULE=off
@@ -99,7 +120,8 @@ export GODEBUG="${GODEBUG:+${GODEBUG},}httpmuxgo121=0"
 for _entry in \
     "%{dir_otelgrpc}:%{otelgrpc_path}" \
     "%{dir_otelhttp}:%{otelhttp_path}" \
-    "%{dir_oteltrace}:%{oteltrace_path}"; do
+    "%{dir_oteltrace}:%{oteltrace_path}" \
+    "%{dir_otelaws}:%{otelaws_path}"; do
     _dir=${_entry%%:*}
     _subdir=${_entry#*:}
     _import_path=%{go_import_path}/${_subdir}
@@ -107,7 +129,7 @@ for _entry in \
     rm -rf "%{_builddir}/go/src/${_import_path}"
     cp -a "${_dir}/${_subdir}" "%{_builddir}/go/src/${_import_path}"
 done
-for _subdir in %{otelgrpc_path} %{otelhttp_path} %{oteltrace_path}; do
+for _subdir in %{otelgrpc_path} %{otelhttp_path} %{oteltrace_path} %{otelaws_path}; do
     _import_path=%{go_import_path}/${_subdir}
     pushd "%{_builddir}/go/src/${_import_path}"
     go test -v $(go list -e -f '{{.ImportPath}}' ./...)
@@ -119,6 +141,7 @@ done
 %{go_sys_gopath}/%{go_import_path}/%{otelgrpc_path}
 %{go_sys_gopath}/%{go_import_path}/%{otelhttp_path}
 %{go_sys_gopath}/%{go_import_path}/%{oteltrace_path}
+%{go_sys_gopath}/%{go_import_path}/%{otelaws_path}
 
 %changelog
 %autochangelog
