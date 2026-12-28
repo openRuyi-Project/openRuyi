@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname blobfile
 
 Name:           python-%{srcname}
-Version:        3.2.0
+Version:        3.3.0
 Release:        %autorelease
 Summary:        Read GCS, ABS and local paths with the same interface
 License:        Unlicense
 URL:            https://github.com/blobfile/blobfile
-#!RemoteAsset:  sha256:78514a9265b9aa7d4607042dc77c5e6461ab27036450ad8e1f6ef9a7f29bf958
+#!RemoteAsset:  sha256:98bd9fafed8d0175d315a5b605680f522949057e16cb4932b07ce5a5f67e8985
 Source:         https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
