@@ -3,109 +3,75 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define _name           azure-kusto-go
-%define go_import_path  github.com/Azure/azure-kusto-go
-# Root tests assert host DNS error text, which differs in the OBS network.
-# End-to-end tests require external Azure services and a private config file.
-%define go_test_exclude  %{go_import_path}/azkustodata %{go_import_path}/azkustodata/test/etoe
+%global go2spec_combine 1
+%global go_import_path github.com/Azure/azure-kusto-go
+
+%global go_submodules %{expand:
+github.com/Azure/azure-kusto-go/azkustodata 1.2.4
+github.com/Azure/azure-kusto-go/azkustoingest 1.2.4
+}
+
+# %check leaves out the tests of these packages.
+%global go_test_exclude github.com/Azure/azure-kusto-go/azkustodata github.com/Azure/azure-kusto-go/azkustodata/test/etoe
 
 Name:           go-github-azure-azure-kusto-go
 Version:        1.2.4
 Release:        %autorelease
-Summary:        Azure Data Explorer client library for Go
+Summary:        Go library sources for github.com/Azure/azure-kusto-go
 License:        MIT
 URL:            https://github.com/Azure/azure-kusto-go
-#!RemoteAsset:  sha256:6dc3d80616dab16d540d7387c53721bbdebe90d57a842151996ab32da83c1b29
-Source0:        https://github.com/Azure/azure-kusto-go/archive/refs/tags/azkustodata/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
+# Module: github.com/Azure/azure-kusto-go/azkustodata@v1.2.4
+#!RemoteAsset:  sha256:2b2ed8a1639aa20320e05409c8723fda957ff4f7c640c9ea313c9d87c70ae4fb
+Source0:        https://proxy.golang.org/github.com/!azure/azure-kusto-go/azkustodata/@v/v1.2.4.zip#/module-0-v1.2.4.zip
+# Module: github.com/Azure/azure-kusto-go/azkustoingest@v1.2.4
+#!RemoteAsset:  sha256:5e3b20af72abbe273ef70761a0818529769301ed839d1cba669af23a7c348675
+Source1:        https://proxy.golang.org/github.com/!azure/azure-kusto-go/azkustoingest/@v/v1.2.4.zip#/module-1-v1.2.4.zip
+
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
-BuildOption(prep):  -n %{_name}-azkustodata-v%{version}
-
-BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go >= 1.25.0
+BuildRequires:  go-rpm-macros >= 0.4
 BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/azcore)
+BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/azcore/policy)
 BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/azidentity)
 BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/data/aztables)
-BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/internal/diag)
 BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/storage/azblob)
+BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blob)
+BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/service)
 BuildRequires:  go(github.com/Azure/azure-sdk-for-go/sdk/storage/azqueue)
-BuildRequires:  go(github.com/AzureAD/microsoft-authentication-library-for-go)
 BuildRequires:  go(github.com/cenkalti/backoff/v4)
-BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/gofrs/uuid)
-BuildRequires:  go(github.com/golang-jwt/jwt/v5)
 BuildRequires:  go(github.com/google/uuid)
-BuildRequires:  go(github.com/kylelemons/godebug)
-BuildRequires:  go(github.com/pkg/browser)
-BuildRequires:  go(github.com/pmezard/go-difflib)
+BuildRequires:  go(github.com/kylelemons/godebug/pretty)
 BuildRequires:  go(github.com/samber/lo)
 BuildRequires:  go(github.com/shopspring/decimal)
-BuildRequires:  go(github.com/stretchr/testify)
-BuildRequires:  go(github.com/tj/assert)
+BuildRequires:  go(github.com/stretchr/testify/assert)
+BuildRequires:  go(github.com/stretchr/testify/require)
 BuildRequires:  go(go.uber.org/goleak)
-BuildRequires:  go(golang.org/x/crypto)
-BuildRequires:  go(golang.org/x/net)
-BuildRequires:  go(golang.org/x/sync)
-BuildRequires:  go(golang.org/x/sys)
-BuildRequires:  go(golang.org/x/text)
-BuildRequires:  go(gopkg.in/yaml.v3)
-
-Provides:       go(%{go_import_path}) = %{version}
 
 Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/azcore)
+Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/azcore/policy)
 Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/azidentity)
 Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/data/aztables)
 Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/storage/azblob)
+Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blob)
+Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/service)
 Requires:       go(github.com/Azure/azure-sdk-for-go/sdk/storage/azqueue)
 Requires:       go(github.com/cenkalti/backoff/v4)
 Requires:       go(github.com/gofrs/uuid)
 Requires:       go(github.com/google/uuid)
-Requires:       go(github.com/kylelemons/godebug)
+Requires:       go(github.com/kylelemons/godebug/pretty)
 Requires:       go(github.com/samber/lo)
 Requires:       go(github.com/shopspring/decimal)
-Requires:       go(golang.org/x/sync)
 
 %description
-Azure Kusto Go provides data query and ingestion clients for Azure Data
-Explorer. This package installs all modules from the upstream repository.
-
-# Preserve the sibling module directories under the shared repository path.
-%install
-install -d "%{buildroot}%{go_sys_gopath}/%{go_import_path}"
-cp -a ./. "%{buildroot}%{go_sys_gopath}/%{go_import_path}/"
-
-# Test each module from one GOPATH tree so sibling imports resolve locally.
-# Compile excluded packages without running their environment-dependent tests.
-%check
-export GO111MODULE=off
-# Select Go 1.23 synchronous timer behavior explicitly for GOPATH test binaries.
-export GODEBUG=asynctimerchan=0
-export GOPATH=%{_builddir}/go:%{_datadir}/gocode
-install -d "%{_builddir}/go/src/%{go_import_path}"
-cp -a ./. "%{_builddir}/go/src/%{go_import_path}/"
-pushd "%{_builddir}/go/src/%{go_import_path}"
-while IFS= read -r -d '' _go_mod; do
-    _module_dir=${_go_mod%/go.mod}
-    pushd "${_module_dir}"
-    _go_pkgs=$(go list -e -f '{{.ImportPath}}' ./...)
-    _go_test_pkgs=
-    for _go_pkg in ${_go_pkgs}; do
-        case " %{go_test_exclude} " in
-            *" ${_go_pkg} "*) go test -run '^$' "${_go_pkg}" ;;
-            *) _go_test_pkgs="${_go_test_pkgs} ${_go_pkg}" ;;
-        esac
-    done
-    if [ -n "${_go_test_pkgs}" ]; then
-        go test -v ${_go_test_pkgs}
-    fi
-    popd
-done < <(find . -name go.mod -print0 | sort -z)
-popd
+Go library sources for the following independently versioned modules:
+- github.com/Azure/azure-kusto-go/azkustodata v1.2.4
+- github.com/Azure/azure-kusto-go/azkustoingest v1.2.4
 
 %files
-%doc README.md
-%license LICENSE
+%license _go_licenses/*
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
