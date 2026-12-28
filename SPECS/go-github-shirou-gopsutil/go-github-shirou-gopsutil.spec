@@ -33,9 +33,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/tklauser/go-sysconf)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/process) = %{version}
-
 Requires:       go(github.com/tklauser/go-sysconf)
 Requires:       go(golang.org/x/sys)
 

@@ -25,8 +25,6 @@ BuildRequires:  go(golang.org/x/sys)
 # For tests: time-range validation loads named time zones.
 BuildRequires:  tzdata
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/nats-io/nkeys)
 
 %description

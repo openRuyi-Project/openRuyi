@@ -32,8 +32,6 @@ BuildRequires:  go(cloud.google.com/go/internal)
 BuildRequires:  go(github.com/google/martian/v3)
 BuildRequires:  go(google.golang.org/api)
 
-Provides:       go(cloud.google.com/go/httpreplay) = %{version}
-
 Requires:       go(cloud.google.com/go/internal)
 Requires:       go(github.com/google/martian/v3)
 Requires:       go(google.golang.org/api)

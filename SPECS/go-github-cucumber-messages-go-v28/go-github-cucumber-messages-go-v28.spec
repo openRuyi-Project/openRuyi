@@ -25,8 +25,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/google/uuid)
 
 %description

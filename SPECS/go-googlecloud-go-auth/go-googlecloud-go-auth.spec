@@ -68,8 +68,6 @@ BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(cloud.google.com/go/auth) = %{version}
-
 Requires:       go(cloud.google.com/go/compute/metadata)
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/felixge/httpsnoop)

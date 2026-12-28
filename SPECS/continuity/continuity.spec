@@ -37,7 +37,6 @@ filesystem metadata manifests.
 %package     -n go-github-containerd-continuity
 Summary:        Filesystem metadata manifest library for Go
 BuildArch:      noarch
-Provides:       go(%{go_import_path}) = %{version}
 
 Requires:       go(github.com/containerd/log)
 Requires:       go(github.com/opencontainers/go-digest)

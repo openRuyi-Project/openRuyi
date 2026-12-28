@@ -65,8 +65,6 @@ BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(google.golang.org/grpc/gcp/observability) = %{version}
-
 Requires:       go(cloud.google.com/go/logging)
 Requires:       go(contrib.go.opencensus.io/exporter/stackdriver)
 Requires:       go(github.com/aws/aws-sdk-go-v2)

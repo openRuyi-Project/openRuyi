@@ -83,8 +83,6 @@ BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(cloud.google.com/go/storage) = %{version}
-
 Requires:       go(cel.dev/expr)
 Requires:       go(cloud.google.com/go/auth)
 Requires:       go(cloud.google.com/go/auth/oauth2adapt)

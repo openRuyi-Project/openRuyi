@@ -43,7 +43,6 @@ Linux containers.
 Summary:        Go libraries for Container Network Interface plugins
 BuildArch:      noarch
 Provides:       go(github.com/containernetworking/plugins) = %{version}
-Provides:       go(github.com/containernetworking/plugins/pkg/ns) = %{version}
 
 Requires:       go(golang.org/x/sys)
 

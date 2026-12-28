@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/alecthomas/chroma/v2)
 BuildRequires:  go(github.com/yuin/goldmark)
 
-Provides:       go(github.com/yuin/goldmark-highlighting/v2) = %{version}
-
 Requires:       go(github.com/alecthomas/chroma/v2)
 Requires:       go(github.com/yuin/goldmark)
 

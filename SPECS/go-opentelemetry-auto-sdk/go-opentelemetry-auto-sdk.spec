@@ -34,8 +34,6 @@ BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/auto/sdk) = %{version}
-
 Requires:       go(go.opentelemetry.io/otel)
 
 %description

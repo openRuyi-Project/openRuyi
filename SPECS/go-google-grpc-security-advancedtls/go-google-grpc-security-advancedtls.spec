@@ -43,8 +43,6 @@ BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/grpc/examples)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(google.golang.org/grpc/security/advancedtls) = %{version}
-
 Requires:       go(github.com/spiffe/go-spiffe/v2)
 Requires:       go(golang.org/x/crypto)
 Requires:       go(golang.org/x/net)

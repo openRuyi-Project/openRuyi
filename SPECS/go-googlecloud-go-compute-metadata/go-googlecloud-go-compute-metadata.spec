@@ -28,8 +28,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(cloud.google.com/go/compute/metadata) = %{version}
-
 %description
 This package provides a Go client for the Google Compute metadata service.
 

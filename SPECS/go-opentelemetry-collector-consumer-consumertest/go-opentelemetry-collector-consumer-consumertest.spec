@@ -38,8 +38,6 @@ BuildRequires:  go(go.uber.org/multierr)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/collector/consumer/consumertest) = %{version}
-
 Requires:       go(go.opentelemetry.io/collector/consumer)
 Requires:       go(go.opentelemetry.io/collector/pdata)
 

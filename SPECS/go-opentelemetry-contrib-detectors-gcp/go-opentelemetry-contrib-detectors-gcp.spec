@@ -45,8 +45,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/contrib/detectors/gcp) = %{version}
-
 Requires:       go(cloud.google.com/go/compute/metadata)
 Requires:       go(github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp)
 Requires:       go(go.opentelemetry.io/otel)

@@ -32,7 +32,6 @@ input and renders them as human-friendly, colorized output.
 %package     -n go-github-aybabtme-humanlog
 Summary:        Human-friendly structured log handling library for Go
 BuildArch:      noarch
-Provides:       go(github.com/aybabtme/humanlog) = %{version}
 Requires:       go(github.com/aybabtme/rgbterm)
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/go-logfmt/logfmt)

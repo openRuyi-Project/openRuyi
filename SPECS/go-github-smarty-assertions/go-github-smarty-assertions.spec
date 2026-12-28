@@ -27,7 +27,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
 Provides:       go(github.com/smartystreets/assertions) = %{version}
 
 %description

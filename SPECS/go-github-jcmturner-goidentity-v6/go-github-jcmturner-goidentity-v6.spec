@@ -25,9 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/hashicorp/go-uuid)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/jcmturner/goidentity/v6) = %{version}
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/hashicorp/go-uuid)
 
 %description

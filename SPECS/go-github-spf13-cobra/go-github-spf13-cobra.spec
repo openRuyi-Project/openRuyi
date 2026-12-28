@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/cpuguy83/go-md2man/v2)
 BuildRequires:  go(github.com/spf13/pflag)
 BuildRequires:  go(go.yaml.in/yaml/v3)
 
-Provides:       go(github.com/spf13/cobra) = %{version}
-
 Requires:       go(github.com/cpuguy83/go-md2man/v2)
 Requires:       go(github.com/spf13/pflag)
 Requires:       go(github.com/spf13/viper)

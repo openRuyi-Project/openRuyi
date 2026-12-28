@@ -38,8 +38,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 
-Provides:       go(cloud.google.com/go/auth/oauth2adapt) = %{version}
-
 Requires:       go(cloud.google.com/go/auth)
 Requires:       go(golang.org/x/oauth2)
 Requires:       go(golang.org/x/oauth2/google)

@@ -29,8 +29,6 @@ BuildRequires:  go(gonum.org/v1/gonum)
 BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 HdrHistogram provides a Go implementation of the High Dynamic Range Histogram
 data structure for recording and analyzing sampled values.

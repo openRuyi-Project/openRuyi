@@ -29,8 +29,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/aws/aws-sdk-go)
 BuildRequires:  go(golang.org/x/oauth2)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/aws/aws-sdk-go)
 Requires:       go(golang.org/x/oauth2)
 

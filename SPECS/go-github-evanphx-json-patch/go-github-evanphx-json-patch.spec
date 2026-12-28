@@ -23,9 +23,6 @@ BuildRequires:  go
 BuildRequires:  go(github.com/jessevdk/go-flags)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/v5) = %{version}
-
 Requires:       go(github.com/jessevdk/go-flags)
 
 %description

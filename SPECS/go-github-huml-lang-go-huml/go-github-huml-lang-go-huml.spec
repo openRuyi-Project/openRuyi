@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Go-huml parses, encodes, and decodes documents written in Human-oriented
 Markup Language.

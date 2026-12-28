@@ -26,8 +26,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/elliotchance/orderedmap/v3) = %{version}
-
 %description
 Generic Go ordered map implementation that preserves insertion order.
 

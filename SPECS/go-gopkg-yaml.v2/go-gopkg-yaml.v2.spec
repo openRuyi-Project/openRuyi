@@ -23,7 +23,6 @@ BuildOption(prep):  -n go-yaml-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.yaml.in/yaml/v2) = %{version}
 # Preserve the legacy import path required by existing consumers.
 Provides:       go(gopkg.in/yaml.v2) = %{version}
 
