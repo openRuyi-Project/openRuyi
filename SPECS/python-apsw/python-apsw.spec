@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname apsw
 
 Name:           python-%{srcname}
-Version:        3.50.4.0
+Version:        3.53.4.0
 Release:        %autorelease
 Summary:        Another Python SQLite Wrapper
 License:        any-OSI
 URL:            https://github.com/rogerbinns/apsw
-#!RemoteAsset:  sha256:a817c387ce2f4030ab7c3064cf21e9957911155f24f226c3ad4938df3a155e11
+#!RemoteAsset:  sha256:4250fab667cc41c55170028ab095a9d4a4ae66363f4bc0720771c20519702625
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
