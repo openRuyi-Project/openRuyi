@@ -28,11 +28,7 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
-
-Provides:       go(google.golang.org/api/googleapi) = %{version}
-Provides:       go(google.golang.org/api/internal/third_party/uritemplates) = %{version}
-Provides:       go(google.golang.org/api/iterator) = %{version}
+BuildRequires:  go-rpm-macros >= 0.4
 
 %description
 This package provides bootstrap support packages for google.golang.org/api.
