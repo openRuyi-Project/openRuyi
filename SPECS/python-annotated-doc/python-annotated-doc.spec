@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,13 +9,13 @@
 %global pypi_name annotated_doc
 
 Name:           python-%{srcname}
-Version:        0.0.4
+Version:        0.0.5
 Release:        %autorelease
 Summary:        Document parameters and attributes inline with Annotated
 License:        MIT
 URL:            https://github.com/fastapi/annotated-doc
 VCS:            git:https://github.com/fastapi/annotated-doc.git
-#!RemoteAsset:  sha256:fbcda96e87e9c92ad167c2e53839e57503ecfda18804ea28102353485033faa4
+#!RemoteAsset:  sha256:c7e58ce09192557605d8bbd92836d7e1d520ac9580096042c0bfd197efacf1bb
 Source:         https://files.pythonhosted.org/packages/source/a/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
