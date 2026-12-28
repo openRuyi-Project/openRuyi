@@ -24,10 +24,8 @@ BuildSystem:    golangmodules
 # just to satisfy cloud.google.com/go/compute. - HNO3Miracle
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.4
 BuildRequires:  go(google.golang.org/protobuf)
-
-Provides:       go(google.golang.org/genproto/googleapis/cloud/extendedops) = %{version}
 
 Requires:       go(google.golang.org/protobuf)
 
@@ -38,6 +36,7 @@ Cloud Go clients.
 %install
 install -dm0755 %{buildroot}%{go_sys_gopath}/%{go_import_path}
 cp -a googleapis/cloud/extendedops/*.go %{buildroot}%{go_sys_gopath}/%{go_import_path}/
+%go_generate_provides -i %{go_import_path} -v %{version}
 
 %check
 mkdir -p _build/src/google.golang.org/genproto/googleapis/cloud
