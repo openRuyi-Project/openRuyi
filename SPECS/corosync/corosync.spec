@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           corosync
-Version:        3.1.10
+Version:        3.2.0
 Release:        %autorelease
 Summary:        The Corosync Cluster Engine and Application Programming Interfaces
 License:        BSD-3-Clause
 URL:            https://corosync.github.io/corosync/
 VCS:            git:https://github.com/corosync/corosync.git
-#!RemoteAsset:  sha256:03c55b984380bdb68ecd8d0f9cb1f9f0c2a7e6e7b7f437becc33e9a804018340
-Source:         https://github.com/corosync/corosync/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:be92a882ec738b17528777d344f54c6784245fb7b9dec20fcd9022adaac12bfe
+Source:         https://github.com/corosync/corosync/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
