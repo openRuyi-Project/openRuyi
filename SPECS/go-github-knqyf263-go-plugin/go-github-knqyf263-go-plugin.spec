@@ -40,7 +40,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 
 Provides:       go(github.com/knqyf263/go-plugin) = %{version}
 
-Requires:       go(github.com/planetscale/vtprotobuf) = 0.4.0
 Requires:       go(github.com/tetratelabs/wazero)
 Requires:       go(google.golang.org/protobuf)
 
@@ -51,6 +50,10 @@ go-plugin is an extensible WebAssembly plugin framework for Go.
 %doc README.md
 %license LICENSE
 %{go_sys_gopath}/%{go_import_path}
+# The code generator needs vtprotobuf 0.4, which conflicts with the version that
+# grpc needs. The other packages do not use it.
+%exclude %{go_sys_gopath}/%{go_import_path}/cmd/protoc-gen-go-plugin
+%exclude %{go_sys_gopath}/%{go_import_path}/gen
 
 %changelog
 %autochangelog
