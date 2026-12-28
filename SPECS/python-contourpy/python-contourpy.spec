@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Suyun <ziyu.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname contourpy
 
 Name:           python-%{srcname}
-Version:        1.3.3
+Version:        1.4.0
 Release:        %autorelease
 Summary:        Python library for calculating contours in 2D quadrilateral grids
 License:        BSD-3-Clause
 URL:            https://contourpy.readthedocs.io/
-#!RemoteAsset:  sha256:083e12155b210502d0bca491432bb04d56dc3432f95a979b429f2848c3dbe880
+#!RemoteAsset:  sha256:20156f5a1ac4f8ce02656e39a61e82164a3d359796dc8026f75b062783d500e1
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
