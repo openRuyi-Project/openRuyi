@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname chardet
 
 Name:           python-%{srcname}
-Version:        7.4.3
+Version:        7.6.0
 Release:        %autorelease
 Summary:        Python character encoding detector
-License:        LGPL-2.0-or-later
+License:        0BSD
 URL:            https://github.com/chardet/chardet
-#!RemoteAsset:  sha256:cc1d4eb92a4ec1c2df3b490836ffa46922e599d34ce0bb75cf41fd2bf6303d56
+#!RemoteAsset:  sha256:93d9df6089ded42ed1fe9f57e272c0b74bd0464d45c0c7d50f09f26f31105c3c
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -33,6 +34,7 @@ Python module for character encoding auto-detection.
 
 %files -f %{pyproject_files}
 %doc README.md
+%license LICENSE
 %{_bindir}/chardetect
 
 %changelog
