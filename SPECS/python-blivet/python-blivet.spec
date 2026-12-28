@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname blivet
 
 Name:           python-blivet
-Version:        3.13.1
+Version:        3.14.2
 Release:        %autorelease
 Summary:        Blivet is a python module for system storage configuration.
-License:        LGPL-2.1-or-later
+License:        GPL-2.0-or-later
 URL:            https://github.com/storaged-project/blivet
-#!RemoteAsset:  sha256:68d981b900f92637c636dfd3d7b93c698b3b1a2112649a95b43bac385f61bf1c
+#!RemoteAsset:  sha256:db2cd996ed354d47fdc60740d912a102250a0fc469bfe17df6bced649c172e5b
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    autotools
