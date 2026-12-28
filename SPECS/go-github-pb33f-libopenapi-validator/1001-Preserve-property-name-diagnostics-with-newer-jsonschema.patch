@@ -1,0 +1,405 @@
+From a1069e36e3b3e73d59f2e8c587a0c4f0b3d80178 Mon Sep 17 00:00:00 2001
+From: Dave Shanley <dave@quobix.com>
+Date: Tue, 6 Oct 2026 10:18:13 -0400
+Subject: [PATCH] fix: use the maintained JSON Schema fork and preserve document diagnostics
+
+Includes the follow-up commit b1808fec4e5a. Only the fix for newer jsonschema
+releases and its tests are kept. The switch to the pb33f forks is left out.
+---
+
+diff --git a/schema_validation/document_property_names.go b/schema_validation/document_property_names.go
+new file mode 100644
+index 0000000..9973bad
+--- /dev/null
++++ b/schema_validation/document_property_names.go
+@@ -0,0 +1,69 @@
++// Copyright 2023-2026 Princess Beef Heavy Industries, LLC / Dave Shanley
++// SPDX-License-Identifier: MIT
++
++package schema_validation
++
++import (
++	"go.yaml.in/yaml/v4"
++	"github.com/santhosh-tekuri/jsonschema/v6"
++	"github.com/santhosh-tekuri/jsonschema/v6/kind"
++
++	liberrors "github.com/pb33f/libopenapi-validator/errors"
++	"github.com/pb33f/libopenapi-validator/helpers"
++)
++
++// Index the original property-name errors by their typed kind. Flattened output
++// retains these kinds, but its children use locations relative to the key string.
++func documentPropertyNameErrors(root *jsonschema.ValidationError) map[*kind.PropertyNames]*jsonschema.ValidationError {
++	var found map[*kind.PropertyNames]*jsonschema.ValidationError
++	var visit func(*jsonschema.ValidationError)
++	visit = func(err *jsonschema.ValidationError) {
++		if name, ok := err.ErrorKind.(*kind.PropertyNames); ok {
++			if found == nil {
++				found = make(map[*kind.PropertyNames]*jsonschema.ValidationError)
++			}
++			found[name] = err
++			return
++		}
++		for _, cause := range err.Causes {
++			visit(cause)
++		}
++	}
++	visit(root)
++	return found
++}
++
++func documentPropertyNamePattern(err *jsonschema.ValidationError) string {
++	if _, ok := err.ErrorKind.(*kind.ContentSchema); ok {
++		return "" // Patterns in decoded content do not constrain the property name itself.
++	}
++	if pattern, ok := err.ErrorKind.(*kind.Pattern); ok {
++		return pattern.Want
++	}
++	for _, cause := range err.Causes {
++		if pattern := documentPropertyNamePattern(cause); pattern != "" {
++			return pattern
++		}
++	}
++	return ""
++}
++
++func applyDocumentPropertyNameError(root *yaml.Node, err *jsonschema.ValidationError, name string, failure *liberrors.SchemaValidationFailure) {
++	failure.FieldName = name
++	failure.InstancePath = appendPathSegment(err.InstanceLocation, name)
++	failure.FieldPath = helpers.ExtractJSONPathFromInstanceLocation(failure.InstancePath)
++	if pattern := documentPropertyNamePattern(err); pattern != "" {
++		failure.Reason = buildEnhancedReason(name, pattern)
++	} else {
++		failure.Reason = err.Error()
++	}
++	parent := root
++	if len(err.InstanceLocation) > 0 {
++		parent = LocateSchemaPropertyNodeByJSONPath(root, buildJSONPointer(err.InstanceLocation))
++	}
++	if key := findMapKeyNode(parent, name); key != nil {
++		failure.Line = key.Line
++		failure.Column = key.Column
++		failure.ReferenceObject = key.Value
++	}
++}
+diff --git a/schema_validation/document_property_names_test.go b/schema_validation/document_property_names_test.go
+new file mode 100644
+index 0000000..03269f3
+--- /dev/null
++++ b/schema_validation/document_property_names_test.go
+@@ -0,0 +1,204 @@
++// Copyright 2023-2026 Princess Beef Heavy Industries, LLC / Dave Shanley
++// SPDX-License-Identifier: MIT
++
++package schema_validation
++
++import (
++	"fmt"
++	"testing"
++
++	"github.com/santhosh-tekuri/jsonschema/v6"
++	"github.com/pb33f/libopenapi"
++	"github.com/pb33f/testify/assert"
++	"github.com/pb33f/testify/require"
++
++	liberrors "github.com/pb33f/libopenapi-validator/errors"
++	"github.com/pb33f/libopenapi-validator/helpers"
++)
++
++func TestDocumentPropertyNamesKeepEachLocation(t *testing.T) {
++	for _, version := range []string{"3.1.0", "3.2.0"} {
++		t.Run(version, func(t *testing.T) {
++			doc, err := libopenapi.NewDocument([]byte(fmt.Sprintf(`openapi: %s
++info:
++  title: Property name locations
++  version: '1'
++paths: {}
++components:
++  schemas:
++    $bad:
++      type: object
++    "$a'~/b":
++      type: string
++  responses:
++    $bad:
++      description: Invalid component name
++  x-example:
++    $bad: This extension key is valid
++`, version)))
++			require.NoError(t, err)
++			valid, failures := ValidateOpenAPIDocument(doc)
++			require.False(t, valid)
++			require.Len(t, failures, 1)
++			require.Len(t, failures[0].SchemaValidationErrors, 3)
++			byLine := make(map[int]*liberrors.SchemaValidationFailure)
++			for _, failure := range failures[0].SchemaValidationErrors {
++				byLine[failure.Line] = failure
++			}
++			for _, want := range []struct {
++				line    int
++				name    string
++				section string
++				path    string
++			}{
++				{8, "$bad", "schemas", "$.components.schemas['$bad']"},
++				{10, "$a'~/b", "schemas", "$.components.schemas['$a\\'~/b']"},
++				{13, "$bad", "responses", "$.components.responses['$bad']"},
++			} {
++				failure := byLine[want.line]
++				require.NotNil(t, failure, "missing error at line %d", want.line)
++				assert.Equal(t, 5, failure.Column)
++				assert.Equal(t, want.name, failure.FieldName)
++				assert.Equal(t, want.path, failure.FieldPath)
++				assert.Equal(t, []string{"components", want.section, want.name}, failure.InstancePath)
++				assert.Contains(t, failure.Reason, want.name)
++				assert.Contains(t, failure.Reason, "does not match pattern")
++				assert.Equal(t, want.name, failure.ReferenceObject)
++				assert.NotNil(t, failure.OriginalJsonSchemaError)
++			}
++		})
++	}
++}
++
++func TestDocumentPropertyNamesDoNotReplaceValueErrors(t *testing.T) {
++	doc, err := libopenapi.NewDocument([]byte(`openapi: 3.1.0
++info:
++  title: Mixed errors
++  version: 42
++components:
++  schemas:
++    $bad:
++      type: object
++`))
++	require.NoError(t, err)
++	valid, failures := ValidateOpenAPIDocument(doc)
++	require.False(t, valid)
++	require.Len(t, failures, 1)
++	var nameError, valueError bool
++	for _, failure := range failures[0].SchemaValidationErrors {
++		if failure.FieldName == "$bad" {
++			nameError = true
++			assert.Equal(t, 7, failure.Line)
++		}
++		if failure.FieldPath == "$.info.version" {
++			valueError = true
++			assert.NotContains(t, failure.Reason, "$bad")
++			assert.Equal(t, 4, failure.Line)
++		}
++	}
++	assert.True(t, nameError)
++	assert.True(t, valueError)
++}
++
++func TestDocumentPropertyNamesPrecompiledRootConstraint(t *testing.T) {
++	doc, err := libopenapi.NewDocument([]byte(`openapi: 3.1.0
++info: {title: Test, version: '1'}
++x: true
++`))
++	require.NoError(t, err)
++	compiler := jsonschema.NewCompiler()
++	require.NoError(t, compiler.AddResource("root.json", map[string]any{
++		"propertyNames":     map[string]any{"minLength": 2},
++		"dependentRequired": map[string]any{"x": []any{"missing"}},
++	}))
++	schema, err := compiler.Compile("root.json")
++	require.NoError(t, err)
++	valid, failures := ValidateOpenAPIDocumentWithPrecompiled(doc, schema)
++	require.False(t, valid)
++	require.Len(t, failures, 1)
++	require.Len(t, failures[0].SchemaValidationErrors, 2)
++	failure := failures[0].SchemaValidationErrors[0]
++	assert.Equal(t, "x", failure.FieldName)
++	assert.Equal(t, "$.x", failure.FieldPath)
++	assert.Equal(t, []string{"x"}, failure.InstancePath)
++	assert.Equal(t, 3, failure.Line)
++	assert.Equal(t, 1, failure.Column)
++	assert.Contains(t, failure.Reason, "minLength")
++	assert.Contains(t, failures[0].SchemaValidationErrors[1].Reason, "missing")
++	assert.Equal(t, helpers.Schema, failures[0].ValidationType)
++}
++
++func TestDocumentPropertyNamesKeepFollowingArrayErrors(t *testing.T) {
++	for _, rule := range []any{false, map[string]any{"minLength": 2}} {
++		t.Run(fmt.Sprint(rule), func(t *testing.T) {
++			doc, err := libopenapi.NewDocument([]byte(`openapi: 3.1.0
++info: {title: Test, version: '1'}
++x-items:
++  - x: true
++  - 42
++`))
++			require.NoError(t, err)
++			compiler := jsonschema.NewCompiler()
++			require.NoError(t, compiler.AddResource("array.json", map[string]any{
++				"properties": map[string]any{"x-items": map[string]any{
++					"items": map[string]any{"type": "object", "propertyNames": rule},
++				}},
++			}))
++			schema, err := compiler.Compile("array.json")
++			require.NoError(t, err)
++			valid, failures := ValidateOpenAPIDocumentWithPrecompiled(doc, schema)
++			require.False(t, valid)
++			require.Len(t, failures, 1)
++			require.Len(t, failures[0].SchemaValidationErrors, 2)
++			name, value := failures[0].SchemaValidationErrors[0], failures[0].SchemaValidationErrors[1]
++			assert.Equal(t, "$['x-items'][0].x", name.FieldPath)
++			assert.Equal(t, 4, name.Line)
++			assert.Equal(t, 5, name.Column)
++			assert.Equal(t, "$['x-items'][1]", value.FieldPath)
++			assert.Contains(t, value.Reason, "want object")
++		})
++	}
++}
++
++func TestDocumentPropertyNamesWithNestedContentConstraints(t *testing.T) {
++	for _, rule := range []any{map[string]any{"minLength": 2}, map[string]any{"pattern": "^valid$"}} {
++		t.Run(fmt.Sprint(rule), func(t *testing.T) {
++			doc, err := libopenapi.NewDocument([]byte(`openapi: 3.1.0
++info: {title: Test, version: '1'}
++x-items:
++  - '{"x":true}': true
++  - 42
++`))
++			require.NoError(t, err)
++			compiler := jsonschema.NewCompiler()
++			compiler.AssertContent()
++			require.NoError(t, compiler.AddResource("nested.json", map[string]any{
++				"properties": map[string]any{"x-items": map[string]any{
++					"items": map[string]any{
++						"type": "object",
++						"propertyNames": map[string]any{
++							"contentMediaType": "application/json",
++							"contentSchema":    map[string]any{"propertyNames": rule},
++						},
++					},
++				}},
++			}))
++			schema, err := compiler.Compile("nested.json")
++			require.NoError(t, err)
++			valid, failures := ValidateOpenAPIDocumentWithPrecompiled(doc, schema)
++			require.False(t, valid)
++			require.Len(t, failures, 1)
++			require.Len(t, failures[0].SchemaValidationErrors, 2)
++			name, value := failures[0].SchemaValidationErrors[0], failures[0].SchemaValidationErrors[1]
++			assert.Equal(t, `{"x":true}`, name.FieldName)
++			assert.Equal(t, []string{"x-items", "0", `{"x":true}`}, name.InstancePath)
++			assert.Equal(t, `$['x-items'][0]['{"x":true}']`, name.FieldPath)
++			assert.Equal(t, 4, name.Line)
++			assert.Equal(t, 5, name.Column)
++			assert.Contains(t, name.Reason, "contentSchema")
++			assert.Contains(t, name.Reason, "'x'")
++			assert.Equal(t, "$['x-items'][1]", value.FieldPath)
++			assert.Contains(t, value.Reason, "want object")
++		})
++	}
++}
+diff --git a/schema_validation/validate_document.go b/schema_validation/validate_document.go
+index 02f838d..1b1a6b4 100644
+--- a/schema_validation/validate_document.go
++++ b/schema_validation/validate_document.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/pb33f/libopenapi"
+ 	"github.com/santhosh-tekuri/jsonschema/v6"
++	"github.com/santhosh-tekuri/jsonschema/v6/kind"
+ 	"go.yaml.in/yaml/v4"
+ 	"golang.org/x/text/language"
+ 	"golang.org/x/text/message"
+@@ -341,14 +342,26 @@ func ValidateOpenAPIDocumentWithPrecompiled(doc libopenapi.Document, compiledSch
+ 			// flatten the validationErrors
+ 			schFlatErrs := jk.BasicOutput().Errors
+ 
+-			// Extract property name info once before processing errors (performance optimization)
+-			propertyInfo := extractPropertyNameFromError(jk)
++			propertyErrors := documentPropertyNameErrors(jk)
++			var propertySchemaLocation string
+ 
+ 			for q := range schFlatErrs {
+ 				er := schFlatErrs[q]
++				propertyName, isPropertyName := er.Error.Kind.(*kind.PropertyNames)
++				if isPropertyName && propertyErrors[propertyName] == nil {
++					continue // Nested key constraints belong to the outer property-name diagnostic.
++				}
++				if !isPropertyName && propertySchemaLocation != "" && (er.KeywordLocation == propertySchemaLocation || strings.HasPrefix(er.KeywordLocation, propertySchemaLocation+"/")) {
++					continue // The parent diagnostic describes this key's constraint failure.
++				}
++				propertySchemaLocation = ""
++				if isPropertyName {
++					// Remove the error kind's keyword, retaining the propertyNames schema location.
++					propertySchemaLocation = strings.TrimSuffix(er.KeywordLocation, "/propertyNames")
++				}
+ 
+ 				errMsg := er.Error.Kind.LocalizedString(message.NewPrinter(language.Tag{}))
+-				if er.KeywordLocation == "" || helpers.IgnorePolyRegex.MatchString(errMsg) {
++				if er.KeywordLocation == "" || helpers.IgnoreRegex.MatchString(errMsg) {
+ 					continue // ignore this error, it's useless tbh, utter noise.
+ 				}
+ 				if errMsg != "" {
+@@ -363,6 +376,11 @@ func ValidateOpenAPIDocumentWithPrecompiled(doc libopenapi.Document, compiledSch
+ 						KeywordLocation:         er.KeywordLocation,
+ 						OriginalJsonSchemaError: jk,
+ 					}
++					if isPropertyName {
++						applyDocumentPropertyNameError(info.RootNode.Content[0], propertyErrors[propertyName], propertyName.Property, violation)
++						schemaValidationErrors = append(schemaValidationErrors, violation)
++						continue
++					}
+ 
+ 					// if we have a location within the schema, add it to the error
+ 					if located != nil {
+@@ -381,9 +399,6 @@ func ValidateOpenAPIDocumentWithPrecompiled(doc libopenapi.Document, compiledSch
+ 						if source, err := yaml.Marshal(located); err == nil {
+ 							violation.ReferenceObject = strings.TrimSpace(string(source))
+ 						}
+-					} else {
+-						// handles property name validation errors that don't provide useful InstanceLocation
+-						applyPropertyNameFallback(propertyInfo, info.RootNode.Content[0], violation)
+ 					}
+ 					schemaValidationErrors = append(schemaValidationErrors, violation)
+ 				}
+diff --git a/schema_validation/validate_document_test.go b/schema_validation/validate_document_test.go
+index 662d110..aa51170 100644
+--- a/schema_validation/validate_document_test.go
++++ b/schema_validation/validate_document_test.go
+@@ -52,7 +52,13 @@ func TestValidateDocument_Invalid31(t *testing.T) {
+ 
+ 	assert.False(t, valid)
+ 	assert.Len(t, errors, 1)
+-	assert.Len(t, errors[0].SchemaValidationErrors, 6)
++	assert.Len(t, errors[0].SchemaValidationErrors, 4)
++	var fields []string
++	for _, failure := range errors[0].SchemaValidationErrors {
++		fields = append(fields, failure.FieldPath)
++		assert.NotEqual(t, "validation failed", failure.Reason)
++	}
++	assert.ElementsMatch(t, []string{"$.info.contact.invalid", "$.info.license", "$.info.license.invalid", "$.info.title"}, fields)
+ }
+ 
+ func TestValidateDocument_UnquotedIntegerResponseCodeHelpfulError(t *testing.T) {
+@@ -423,7 +429,10 @@ info:
+ 
+ 	assert.False(t, valid)
+ 	assert.Len(t, errors, 1)
+-	assert.Len(t, errors[0].SchemaValidationErrors, 6)
++	assert.Len(t, errors[0].SchemaValidationErrors, 5)
++	for _, failure := range errors[0].SchemaValidationErrors {
++		assert.NotEqual(t, "validation failed", failure.Reason)
++	}
+ }
+ 
+ func TestValidateDocument_NilSpecJSON(t *testing.T) {
+@@ -497,13 +506,13 @@ func TestValidateDocument_WithPrecompiledSchema_Invalid(t *testing.T) {
+ 	valid, errs := ValidateOpenAPIDocumentWithPrecompiled(doc, compiledSchema)
+ 	assert.False(t, valid)
+ 	assert.Len(t, errs, 1)
+-	assert.Len(t, errs[0].SchemaValidationErrors, 6)
++	assert.Len(t, errs[0].SchemaValidationErrors, 4)
+ 
+ 	// Validate without precompiled schema (should produce identical error count)
+ 	valid2, errs2 := ValidateOpenAPIDocument(doc)
+ 	assert.False(t, valid2)
+ 	assert.Len(t, errs2, 1)
+-	assert.Len(t, errs2[0].SchemaValidationErrors, 6)
++	assert.Len(t, errs2[0].SchemaValidationErrors, 4)
+ }
+ 
+ func TestValidateDocument_SpecJSONBytesPath(t *testing.T) {
