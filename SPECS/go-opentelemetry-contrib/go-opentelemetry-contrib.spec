@@ -4,121 +4,114 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define _name           opentelemetry-go-contrib
-%define go_import_path  go.opentelemetry.io/contrib
-%define otelgrpc_path   instrumentation/google.golang.org/grpc/otelgrpc
-%define otelhttp_path   instrumentation/net/http/otelhttp
-%define oteltrace_path  instrumentation/net/http/httptrace/otelhttptrace
+%global go2spec_combine 1
+%global go_import_path go.opentelemetry.io/contrib
 
-%define dir_otelgrpc    opentelemetry-go-contrib-instrumentation-google.golang.org-grpc-otelgrpc-v%{version}
-%define dir_otelhttp    opentelemetry-go-contrib-instrumentation-net-http-otelhttp-v%{version}
-%define dir_oteltrace   opentelemetry-go-contrib-instrumentation-net-http-httptrace-otelhttptrace-v%{version}
+%global go_submodules %{expand:
+go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc 0.69.0
+go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace 0.69.0
+go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp 0.69.0
+}
 
 Name:           go-opentelemetry-contrib
 Version:        0.69.0
 Release:        %autorelease
-Summary:        OpenTelemetry instrumentation modules for Go
+Summary:        Go library sources for go.opentelemetry.io/contrib
 License:        Apache-2.0
 URL:            https://github.com/open-telemetry/opentelemetry-go-contrib
+# Module: go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.69.0
+#!RemoteAsset:  sha256:585897bc2aa280a9bc3dd2fb49ba36bf77590c212b4fbc57f230b17f461c34d6
+Source0:        https://proxy.golang.org/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc/@v/v0.69.0.zip#/module-0-v0.69.0.zip
+# Module: go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace@v0.69.0
+#!RemoteAsset:  sha256:e3b7cf115c38a13d624b729013a865f79087c149d653c6da54e3adc2aa54db10
+Source1:        https://proxy.golang.org/go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace/@v/v0.69.0.zip#/module-1-v0.69.0.zip
+# Module: go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.69.0
+#!RemoteAsset:  sha256:6f2e1d300fe09d55ef13886efa33b06e9bcbd4d5f04f0014b0a2871402a28a28
+Source2:        https://proxy.golang.org/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp/@v/v0.69.0.zip#/module-2-v0.69.0.zip
+
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
-# The modules are independently tagged at different repository commits, so use
-# each module's exact official tag archive instead of assuming one tag contains
-# the other modules at the same version.
-#!RemoteAsset:  sha256:b37b3916da7ad1eeb6230b20612c01a08a1227977bd02213e1d6c2c5c3c98c98
-Source0:        https://github.com/open-telemetry/opentelemetry-go-contrib/archive/refs/tags/%{otelgrpc_path}/v%{version}.tar.gz#/%{_name}-otelgrpc-%{version}.tar.gz
-#!RemoteAsset:  sha256:323ba7865cfb62bd19a2119bca1b39f5f6d64e3629b010f58d5f6c8a02d3e349
-Source1:        https://github.com/open-telemetry/opentelemetry-go-contrib/archive/refs/tags/%{otelhttp_path}/v%{version}.tar.gz#/%{_name}-otelhttp-%{version}.tar.gz
-#!RemoteAsset:  sha256:f4fe446462d214049ce4a17e77180f473169017ed27be697b8d271827c101560
-Source2:        https://github.com/open-telemetry/opentelemetry-go-contrib/archive/refs/tags/%{oteltrace_path}/v%{version}.tar.gz#/%{_name}-oteltrace-%{version}.tar.gz
-
-BuildRequires:  go
-BuildRequires:  go(github.com/cespare/xxhash/v2)
-BuildRequires:  go(github.com/davecgh/go-spew)
+BuildRequires:  go >= 1.25.0
+BuildRequires:  go-rpm-macros >= 0.4
 BuildRequires:  go(github.com/felixge/httpsnoop)
-BuildRequires:  go(github.com/go-logr/logr)
-BuildRequires:  go(github.com/go-logr/stdr)
-BuildRequires:  go(github.com/google/go-cmp)
-BuildRequires:  go(github.com/google/uuid)
-BuildRequires:  go(github.com/pmezard/go-difflib)
-BuildRequires:  go(github.com/stretchr/testify)
+BuildRequires:  go(github.com/google/go-cmp/cmp)
+BuildRequires:  go(github.com/stretchr/testify/assert)
+BuildRequires:  go(github.com/stretchr/testify/require)
+# Transitive dependency of go.opentelemetry.io/otel/internal/global (omitted from otel Requires to break bootstrap cycle).
 BuildRequires:  go(go.opentelemetry.io/auto/sdk)
 BuildRequires:  go(go.opentelemetry.io/otel)
-BuildRequires:  go(go.opentelemetry.io/otel/exporters/stdout/stdoutmetric)
-BuildRequires:  go(go.opentelemetry.io/otel/exporters/stdout/stdouttrace)
+BuildRequires:  go(go.opentelemetry.io/otel/attribute)
+BuildRequires:  go(go.opentelemetry.io/otel/baggage)
+BuildRequires:  go(go.opentelemetry.io/otel/codes)
 BuildRequires:  go(go.opentelemetry.io/otel/metric)
-BuildRequires:  go(go.opentelemetry.io/otel/sdk)
+BuildRequires:  go(go.opentelemetry.io/otel/metric/embedded)
+BuildRequires:  go(go.opentelemetry.io/otel/metric/noop)
+BuildRequires:  go(go.opentelemetry.io/otel/propagation)
+BuildRequires:  go(go.opentelemetry.io/otel/sdk/instrumentation)
+BuildRequires:  go(go.opentelemetry.io/otel/sdk/metric)
+BuildRequires:  go(go.opentelemetry.io/otel/sdk/metric/metricdata)
+BuildRequires:  go(go.opentelemetry.io/otel/sdk/metric/metricdata/metricdatatest)
+BuildRequires:  go(go.opentelemetry.io/otel/sdk/trace)
+BuildRequires:  go(go.opentelemetry.io/otel/sdk/trace/tracetest)
+BuildRequires:  go(go.opentelemetry.io/otel/semconv/v1.37.0)
+BuildRequires:  go(go.opentelemetry.io/otel/semconv/v1.37.0/rpcconv)
+BuildRequires:  go(go.opentelemetry.io/otel/semconv/v1.41.0)
+BuildRequires:  go(go.opentelemetry.io/otel/semconv/v1.41.0/httpconv)
+BuildRequires:  go(go.opentelemetry.io/otel/semconv/v1.41.0/rpcconv)
 BuildRequires:  go(go.opentelemetry.io/otel/trace)
-BuildRequires:  go(golang.org/x/net)
-BuildRequires:  go(golang.org/x/sys)
-BuildRequires:  go(golang.org/x/text)
-BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
+BuildRequires:  go(go.opentelemetry.io/otel/trace/noop)
 BuildRequires:  go(google.golang.org/grpc)
-BuildRequires:  go(google.golang.org/protobuf)
-BuildRequires:  go(gopkg.in/yaml.v3)
-BuildRequires:  go-rpm-macros
+BuildRequires:  go(google.golang.org/grpc/codes)
+BuildRequires:  go(google.golang.org/grpc/credentials/insecure)
+BuildRequires:  go(google.golang.org/grpc/grpclog)
+BuildRequires:  go(google.golang.org/grpc/interop/grpc_testing)
+BuildRequires:  go(google.golang.org/grpc/metadata)
+BuildRequires:  go(google.golang.org/grpc/peer)
+BuildRequires:  go(google.golang.org/grpc/stats)
+BuildRequires:  go(google.golang.org/grpc/status)
+BuildRequires:  go(google.golang.org/grpc/test/bufconn)
+BuildRequires:  go(google.golang.org/protobuf/proto)
 
 # Keep the umbrella virtual provide used by existing openRuyi consumers.
 Provides:       go(go.opentelemetry.io/contrib) = %{version}
-Provides:       go(go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc) = %{version}
-Provides:       go(go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace) = %{version}
-Provides:       go(go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp) = %{version}
 
 Requires:       go(github.com/felixge/httpsnoop)
 Requires:       go(go.opentelemetry.io/otel)
+Requires:       go(go.opentelemetry.io/otel/attribute)
+Requires:       go(go.opentelemetry.io/otel/baggage)
+Requires:       go(go.opentelemetry.io/otel/codes)
+Requires:       go(go.opentelemetry.io/otel/metric)
+Requires:       go(go.opentelemetry.io/otel/propagation)
+Requires:       go(go.opentelemetry.io/otel/semconv/v1.37.0)
+Requires:       go(go.opentelemetry.io/otel/semconv/v1.37.0/rpcconv)
+Requires:       go(go.opentelemetry.io/otel/semconv/v1.41.0)
+Requires:       go(go.opentelemetry.io/otel/semconv/v1.41.0/httpconv)
+Requires:       go(go.opentelemetry.io/otel/semconv/v1.41.0/rpcconv)
+Requires:       go(go.opentelemetry.io/otel/trace)
 Requires:       go(google.golang.org/grpc)
-Requires:       go(google.golang.org/protobuf)
+Requires:       go(google.golang.org/grpc/codes)
+Requires:       go(google.golang.org/grpc/grpclog)
+Requires:       go(google.golang.org/grpc/interop/grpc_testing)
+Requires:       go(google.golang.org/grpc/metadata)
+Requires:       go(google.golang.org/grpc/stats)
+Requires:       go(google.golang.org/grpc/status)
+Requires:       go(google.golang.org/protobuf/proto)
 
 %description
-This package provides selected OpenTelemetry Go contrib instrumentation modules:
-gRPC, HTTP, and HTTP trace instrumentation.
+Go library sources for the following independently versioned modules:
+- go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.69.0
+- go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace v0.69.0
+- go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.69.0
 
-%prep
-%setup -q -c -T -a 0
-%setup -q -D -T -a 1
-%setup -q -D -T -a 2
-
-%install
-install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/$(dirname %{otelgrpc_path})
-install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/$(dirname %{otelhttp_path})
-install -d %{buildroot}%{go_sys_gopath}/%{go_import_path}/$(dirname %{oteltrace_path})
-cp -a %{dir_otelgrpc}/%{otelgrpc_path} \
-    %{buildroot}%{go_sys_gopath}/%{go_import_path}/%{otelgrpc_path}
-cp -a %{dir_otelhttp}/%{otelhttp_path} \
-    %{buildroot}%{go_sys_gopath}/%{go_import_path}/%{otelhttp_path}
-cp -a %{dir_oteltrace}/%{oteltrace_path} \
-    %{buildroot}%{go_sys_gopath}/%{go_import_path}/%{oteltrace_path}
-
-%check
-export GO111MODULE=off
-export GOPATH=%{_builddir}/go:%{_datadir}/gocode
+%check -p
 # TestWithSpanNameFormatter expects Go 1.22+ ServeMux pattern matching;
-# force the current behavior in workers that default to httpmuxgo121=1.
+# GOPATH mode (GO111MODULE=off) defaults to httpmuxgo121=1.
 export GODEBUG="${GODEBUG:+${GODEBUG},}httpmuxgo121=0"
-for _entry in \
-    "%{dir_otelgrpc}:%{otelgrpc_path}" \
-    "%{dir_otelhttp}:%{otelhttp_path}" \
-    "%{dir_oteltrace}:%{oteltrace_path}"; do
-    _dir=${_entry%%:*}
-    _subdir=${_entry#*:}
-    _import_path=%{go_import_path}/${_subdir}
-    mkdir -p "%{_builddir}/go/src/$(dirname "${_import_path}")"
-    rm -rf "%{_builddir}/go/src/${_import_path}"
-    cp -a "${_dir}/${_subdir}" "%{_builddir}/go/src/${_import_path}"
-done
-for _subdir in %{otelgrpc_path} %{otelhttp_path} %{oteltrace_path}; do
-    _import_path=%{go_import_path}/${_subdir}
-    pushd "%{_builddir}/go/src/${_import_path}"
-    go test -v $(go list -e -f '{{.ImportPath}}' ./...)
-    popd
-done
 
 %files
-%license %{dir_otelgrpc}/LICENSE
-%{go_sys_gopath}/%{go_import_path}/%{otelgrpc_path}
-%{go_sys_gopath}/%{go_import_path}/%{otelhttp_path}
-%{go_sys_gopath}/%{go_import_path}/%{oteltrace_path}
+%license _go_licenses/*
+%{go_sys_gopath}/%{go_import_path}
 
 %changelog
 %autochangelog
