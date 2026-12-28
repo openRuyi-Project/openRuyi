@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: tangyihong <yihong.or@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -12,12 +13,12 @@
 # GPUs and a distributed multi-process setup not available in the build env.
 
 Name:           python-%{srcname}
-Version:        0.19.6
+Version:        0.19.7
 Release:        %autorelease
 Summary:        Deep learning optimization library for distributed training and inference
 License:        Apache-2.0
 URL:            https://pypi.org/project/deepspeed/
-#!RemoteAsset:  sha256:31593acffbe4794c74446094122b1bc29d8c73a137e37aff899ca4a6480df2d8
+#!RemoteAsset:  sha256:c6640ecbda08ec6b4b6c72521155351719f145f48d850687b7332f503992921c
 Source0:        https://files.pythonhosted.org/packages/source/d/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
