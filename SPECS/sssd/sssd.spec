@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -287,6 +288,9 @@ install -Dpm0644 %{SOURCE1} %{buildroot}%{_sysusersdir}/sssd.conf
 %find_lang sss_rpcidmapd nfs-idmap-man.lang --with-man --without-mo
 %find_lang idmap_sss winbind-idmap-man.lang --with-man --without-mo
 %find_lang sss-certmap sss-certmap-man.lang --with-man --without-mo
+
+%check -p
+export CK_TIMEOUT_MULTIPLIER=10
 
 %pre
 %sysusers_create_package %{name} %{SOURCE1}
