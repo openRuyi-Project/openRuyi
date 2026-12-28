@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Jvle <keke.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname claripy
 
 Name:           python-%{srcname}
-Version:        9.2.214
+Version:        9.3.5
 Release:        %autorelease
 Summary:        An abstraction layer for constraint solvers.
 License:        BSD-2-Clause
 URL:            https://github.com/angr/claripy
-#!RemoteAsset:  sha256:7739f3710588e3d5f2cb1009b6ac1cf50c5b47d4aee95d2f1d8659c25e47f02a
+#!RemoteAsset:  sha256:6ec519ab39d851496c5a1f467b2d723c1f473eae6096df90cd567be6bcd646ca
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
