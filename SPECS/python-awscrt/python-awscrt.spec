@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname awscrt
 
 Name:           python-%{srcname}
-Version:        0.32.0
+Version:        0.36.4
 Release:        %autorelease
 Summary:        Python bindings for the AWS Common Runtime
 License:        Apache-2.0
 URL:            https://github.com/awslabs/aws-crt-python
-#!RemoteAsset:  sha256:92e749fce6c61da8db1af0baa6b7e96f7acf8a5574760b3d7880d190cedee8a0
+#!RemoteAsset:  sha256:5b6a53f10e8dd060e7c0c91d063831137239c234877a6d1f03b277dfbac0c507
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
