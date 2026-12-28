@@ -34,8 +34,6 @@ BuildRequires:  go(google.golang.org/api)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(cloud.google.com/go/internal) = %{version}
-
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/googleapis/gax-go/v2)
 Requires:       go(go.opentelemetry.io/otel)
