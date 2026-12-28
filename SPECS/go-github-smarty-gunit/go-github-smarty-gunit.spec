@@ -27,7 +27,6 @@ BuildRequires:  go-rpm-macros
 # TestShouldEqual_TimeValues panics without the America/Denver and New_York zones.
 BuildRequires:  tzdata
 
-Provides:       go(github.com/smarty/gunit) = %{version}
 Provides:       go(github.com/smartystreets/gunit) = %{version}
 
 %description

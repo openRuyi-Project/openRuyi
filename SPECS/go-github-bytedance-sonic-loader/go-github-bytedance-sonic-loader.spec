@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/bytedance/sonic/loader) = %{version}
-
 %description
 sonic/loader loads machine code and function metadata into the Go runtime as
 callable functions. It is intended for runtime code generation and is used by

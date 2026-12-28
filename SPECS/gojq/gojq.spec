@@ -31,7 +31,6 @@ transformation functionality as both a command and a reusable library.
 %package     -n go-github-itchyny-gojq
 Summary:        jq-compatible query library for Go
 BuildArch:      noarch
-Provides:       go(github.com/itchyny/gojq) = %{version}
 Requires:       go(github.com/itchyny/timefmt-go)
 Requires:       go(github.com/mattn/go-isatty)
 Requires:       go(github.com/mattn/go-runewidth)

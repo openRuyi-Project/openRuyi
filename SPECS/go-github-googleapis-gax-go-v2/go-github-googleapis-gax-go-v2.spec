@@ -56,8 +56,6 @@ BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/googleapis/gax-go/v2) = %{version}
-
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/go-logr/logr)
 Requires:       go(github.com/go-logr/stdr)
@@ -83,7 +81,6 @@ This package provides Google API extensions used by generated Go clients.
 # legitimately requires google-api for apierror/iterator helpers.
 %package        internallog
 Summary:        Internal logging helpers for generated Google API clients
-Provides:       go(github.com/googleapis/gax-go/v2/internallog) = %{version}
 
 %description    internallog
 This subpackage provides internal logging helpers for generated Google API

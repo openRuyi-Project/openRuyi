@@ -64,7 +64,6 @@ policy-based access and supported external key-store backends.
 %package     -n go-github-minio-kes
 Summary:        Reusable Go source for the KES server and client
 BuildArch:      noarch
-Provides:       go(github.com/minio/kes) = %{version}
 Requires:       go(aead.dev/mem)
 Requires:       go(aead.dev/minisign)
 Requires:       go(aead.dev/mtls)

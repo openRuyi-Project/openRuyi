@@ -29,8 +29,6 @@ BuildOption(check):  -tags kdldeterministic
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Kdl-go encodes and decodes KDL version 1 documents and supports conversion
 between KDL documents and Go data structures.

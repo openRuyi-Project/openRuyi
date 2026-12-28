@@ -27,7 +27,6 @@ BuildRequires:  go(golang.org/x/mod)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(gitlab.com/bosi/decorder) = %{version}
 Provides:       go(gitlab.com/bosi/decorder/cmd/decorder) = %{version}
 
 Requires:       go(golang.org/x/tools)

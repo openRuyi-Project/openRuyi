@@ -24,9 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(github.com/jcmturner/aescts/v2) = %{version}
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Aescts implements Kerberos-compatible AES ciphertext stealing modes for Go.
 

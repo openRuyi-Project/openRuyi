@@ -55,8 +55,6 @@ BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(cloud.google.com/go/longrunning) = %{version}
-
 Requires:       go(cloud.google.com/go/auth)
 Requires:       go(cloud.google.com/go/auth/oauth2adapt)
 Requires:       go(cloud.google.com/go/compute/metadata)

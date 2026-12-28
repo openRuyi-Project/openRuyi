@@ -22,8 +22,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/evanphx/json-patch)
 BuildRequires:  go(github.com/stretchr/testify)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/evanphx/json-patch)
 
 %description

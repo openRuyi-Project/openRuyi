@@ -38,8 +38,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 
-Provides:       go(github.com/jcmturner/gokrb5/v8) = %{version}
-
 Requires:       go(github.com/gorilla/sessions)
 Requires:       go(github.com/hashicorp/go-uuid)
 Requires:       go(github.com/jcmturner/aescts/v2)

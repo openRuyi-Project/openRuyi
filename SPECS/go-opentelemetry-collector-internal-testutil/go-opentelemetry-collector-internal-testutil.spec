@@ -31,8 +31,6 @@ BuildRequires:  go(go.uber.org/goleak)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/collector/internal/testutil) = %{version}
-
 Requires:       go(github.com/stretchr/testify)
 
 %description

@@ -52,8 +52,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/otel/exporters/prometheus) = %{version}
-
 Requires:       go(github.com/beorn7/perks)
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/davecgh/go-spew)

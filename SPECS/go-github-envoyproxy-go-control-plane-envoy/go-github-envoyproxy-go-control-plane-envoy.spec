@@ -36,8 +36,6 @@ BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/envoyproxy/go-control-plane/envoy) = %{version}
-
 Requires:       go(cel.dev/expr)
 Requires:       go(github.com/cncf/xds/go)
 Requires:       go(github.com/envoyproxy/go-control-plane)

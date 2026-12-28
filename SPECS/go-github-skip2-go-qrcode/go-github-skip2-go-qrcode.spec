@@ -25,8 +25,6 @@ Patch2000:      2000-tests-make-rune-conversion-explicit.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/skip2/go-qrcode) = %{version}
-
 %description
 Go library for encoding text and binary data as QR Codes with configurable
 size and error correction levels.

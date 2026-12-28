@@ -29,8 +29,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/collector/pipeline) = %{version}
-
 %description
 This package provides the Go library go.opentelemetry.io/collector/pipeline.
 

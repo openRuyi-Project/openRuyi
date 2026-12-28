@@ -30,8 +30,6 @@ BuildOption(check):  -vet=off
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(gopkg.in/evanphx/json-patch.v4) = %{version}
-
 %description
 This package provides the Go library gopkg.in/evanphx/json-patch.v4.
 

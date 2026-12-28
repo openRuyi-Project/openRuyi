@@ -79,16 +79,6 @@ by the matching support subpackage to break the jsonutils dependency cycle.
 %package        support
 Summary:        Base Go helpers for jsonutils and the Yunion executor
 
-Provides:       go(yunion.io/x/pkg/errors) = %{version}
-Provides:       go(yunion.io/x/pkg/gotypes) = %{version}
-Provides:       go(yunion.io/x/pkg/sortedmap) = %{version}
-Provides:       go(yunion.io/x/pkg/tristate) = %{version}
-Provides:       go(yunion.io/x/pkg/util/reflectutils) = %{version}
-Provides:       go(yunion.io/x/pkg/util/regutils) = %{version}
-Provides:       go(yunion.io/x/pkg/util/signalutils) = %{version}
-Provides:       go(yunion.io/x/pkg/util/timeutils) = %{version}
-Provides:       go(yunion.io/x/pkg/utils) = %{version}
-
 Requires:       go(github.com/pkg/errors)
 Requires:       go(yunion.io/x/log)
 

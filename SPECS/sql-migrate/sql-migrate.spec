@@ -39,7 +39,6 @@ SQL schema migration tool for Go.
 %package     -n go-github-rubenv-sql-migrate
 Summary:        Go source for sql-migrate
 BuildArch:      noarch
-Provides:       go(github.com/rubenv/sql-migrate) = %{version}
 Requires:       go(github.com/Masterminds/sprig/v3)
 Requires:       go(github.com/hashicorp/errwrap)
 Requires:       go(github.com/denisenkom/go-mssqldb)

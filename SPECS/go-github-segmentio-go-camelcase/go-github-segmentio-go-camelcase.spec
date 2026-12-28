@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/segmentio/go-camelcase) = %{version}
-
 %description
 Go-camelcase provides a small and fast function for splitting camel case
 strings into words.

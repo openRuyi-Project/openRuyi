@@ -45,8 +45,6 @@ BuildRequires:  go(go.yaml.in/yaml/v3)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/collector/confmap/xconfmap) = %{version}
-
 Requires:       go(go.opentelemetry.io/collector/confmap)
 
 %description

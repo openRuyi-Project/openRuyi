@@ -27,8 +27,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pborman/getopt/v2) = %{version}
-
 %description
 Package getopt provides traditional getopt processing for implementing
 commands that use traditional command lines.

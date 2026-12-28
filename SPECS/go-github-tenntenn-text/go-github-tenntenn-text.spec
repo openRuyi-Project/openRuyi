@@ -24,8 +24,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(golang.org/x/text/transform)
 
-Provides:       go(github.com/tenntenn/text/transform) = %{version}
-
 Requires:       go(golang.org/x/text)
 Requires:       go(golang.org/x/text/transform)
 

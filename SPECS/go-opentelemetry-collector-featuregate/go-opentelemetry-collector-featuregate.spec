@@ -35,8 +35,6 @@ BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(go.opentelemetry.io/collector/featuregate) = %{version}
-
 Requires:       go(github.com/hashicorp/go-version)
 Requires:       go(go.uber.org/multierr)
 

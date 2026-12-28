@@ -30,8 +30,6 @@ BuildRequires:  go(go.opentelemetry.io/auto/sdk)
 BuildRequires:  go(go.opentelemetry.io/otel)
 BuildRequires:  go(go.opentelemetry.io/otel/trace)
 
-Provides:       go(github.com/github/copilot-sdk/go) = %{version}
-
 Requires:       go(github.com/google/jsonschema-go)
 Requires:       go(github.com/google/uuid)
 Requires:       go(github.com/klauspost/compress)

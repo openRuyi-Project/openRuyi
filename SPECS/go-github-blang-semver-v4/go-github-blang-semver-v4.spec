@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/blang/semver/v4) = %{version}
-
 %description
 Semantic Versioning library for Go. It implements version 2.0.0 of the
 Semantic Versioning specification.

@@ -34,13 +34,6 @@ Gohai is a command-line tool for collecting system information.
 Summary:        System information collector library for Go
 BuildArch:      noarch
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/cpu) = %{version}
-Provides:       go(%{go_import_path}/filesystem) = %{version}
-Provides:       go(%{go_import_path}/memory) = %{version}
-Provides:       go(%{go_import_path}/network) = %{version}
-Provides:       go(%{go_import_path}/platform) = %{version}
-Provides:       go(%{go_import_path}/processes) = %{version}
-Provides:       go(%{go_import_path}/utils) = %{version}
 
 Requires:       go(github.com/cihub/seelog)
 Requires:       go(github.com/shirou/gopsutil/v3)

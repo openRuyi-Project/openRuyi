@@ -29,8 +29,6 @@ Patch2000:      2000-fix-non-constant-fprintf-format.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pborman/getopt) = %{version}
-
 %description
 Package getopt provides traditional getopt-style command-line option
 processing for Go programs.

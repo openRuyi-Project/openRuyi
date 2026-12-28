@@ -26,7 +26,6 @@ BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(gopkg.in/ini.v1) = %{version}
 # minio-go/v7 imports github.com/go-ini/ini; same module as gopkg.in/ini.v1.
 Provides:       go(github.com/go-ini/ini) = %{version}
 

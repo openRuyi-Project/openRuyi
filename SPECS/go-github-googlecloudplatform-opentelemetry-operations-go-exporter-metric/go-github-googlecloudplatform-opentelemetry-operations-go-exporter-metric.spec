@@ -65,8 +65,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric) = %{version}
-
 Requires:       go(cloud.google.com/go/auth)
 Requires:       go(cloud.google.com/go/monitoring)
 Requires:       go(github.com/googleapis/gax-go/v2)
