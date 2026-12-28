@@ -29,12 +29,7 @@ BuildRequires:  go(github.com/evanw/esbuild)
 BuildRequires:  go(github.com/hdevalence/ed25519consensus)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
-BuildRequires:  go-rpm-macros
-
-Provides:       go(c2sp.org/CCTV/age) = %{version}
-Provides:       go(c2sp.org/CCTV/ed25519) = %{version}
-Provides:       go(c2sp.org/CCTV/ML-KEM/modulus) = %{version}
-Provides:       go(c2sp.org/CCTV/ML-KEM/unluckysample) = %{version}
+BuildRequires:  go-rpm-macros >= 0.4
 
 Requires:       go(filippo.io/edwards25519)
 Requires:       go(github.com/evanw/esbuild)
@@ -55,6 +50,7 @@ while IFS= read -r modfile; do
     install -d "%{buildroot}%{go_sys_gopath}/${modpath}"
     cp -a "${moddir}"/. "%{buildroot}%{go_sys_gopath}/${modpath}/"
 done < <(find . -name go.mod -not -path './.git/*' | sort)
+%go_generate_provides
 
 %check
 %go_common
