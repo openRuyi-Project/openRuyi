@@ -21,7 +21,7 @@ BuildSystem:    golangmodules
 BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go >= 1.25
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.4
 BuildRequires:  go(github.com/cespare/xxhash/v2)
 BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/go-logr/logr)
@@ -73,10 +73,6 @@ BuildRequires:  go(go.yaml.in/yaml/v3)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(%{go_import_path}/internal/exp/metrics) = %{version}
-Provides:       go(%{go_import_path}/pkg/pdatautil) = %{version}
-Provides:       go(%{go_import_path}/processor/deltatocumulativeprocessor) = %{version}
-
 Requires:       go(github.com/cespare/xxhash/v2)
 Requires:       go(github.com/google/go-cmp)
 Requires:       go(github.com/puzpuzpuz/xsync/v4)
@@ -107,6 +103,7 @@ for module in %{go_modules}; do
     install -d "$target"
     cp -a "$module/." "$target/"
 done
+%go_generate_provides
 
 %check
 # The three upstream tags share this source revision. The metrics tests
