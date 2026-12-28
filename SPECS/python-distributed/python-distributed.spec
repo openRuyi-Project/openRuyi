@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname distributed
 
 Name:           python-%{srcname}
-Version:        2026.3.0
+Version:        2026.8.0
 Release:        %autorelease
 Summary:        Distributed scheduler for Dask
 License:        BSD-3-Clause
 URL:            https://distributed.dask.org/
 VCS:            git:https://github.com/dask/distributed.git
-#!RemoteAsset:  sha256:4a8fc6102fededfbaae45288501276da2297a054d74eb6589f01b087c7f95c26
+#!RemoteAsset:  sha256:6f55008ecacf96ba945309fc12e680544764995e27bd63cc5e109afb97d7044d
 Source0:        https://files.pythonhosted.org/packages/source/d/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -38,7 +39,7 @@ BuildRequires:  pkgconfig(python3)
 BuildRequires:  python3dist(bokeh)
 BuildRequires:  python3dist(click)
 BuildRequires:  python3dist(cloudpickle)
-BuildRequires:  python3dist(dask)
+BuildRequires:  python3dist(dask) >= 2026.8
 BuildRequires:  python3dist(h5py)
 BuildRequires:  python3dist(jinja2)
 BuildRequires:  python3dist(locket)
@@ -77,9 +78,6 @@ It extends Dask's scheduling capabilities to clusters of machines.
 %files -f %{pyproject_files}
 %doc README.rst
 %license LICENSE.txt
-%{_bindir}/dask-scheduler
-%{_bindir}/dask-ssh
-%{_bindir}/dask-worker
 
 %changelog
 %autochangelog
