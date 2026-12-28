@@ -49,9 +49,6 @@ BuildRequires:  go(github.com/tv42/httpunix)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/armon/go-metrics) = %{version}
-Provides:       go(github.com/hashicorp/go-metrics) = %{version}
-
 Requires:       go(github.com/DataDog/datadog-go)
 Requires:       go(github.com/beorn7/perks)
 Requires:       go(github.com/cespare/xxhash/v2)

@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Zero-dependency assertions library
 License:        Apache-2.0
 URL:            https://github.com/go-openapi/testify
-#!RemoteAsset
+#!RemoteAsset:  sha256:a33b224820f978f355c7499ebfe57d0f1248fb7c9ddf5aca12f05735bf956be6
 Source0:        https://github.com/go-openapi/testify/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -25,8 +25,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(go.yaml.in/yaml/v3)
-
-Provides:       go(github.com/go-openapi/testify) = %{version}
 
 %description
 A set of go packages that provide tools for testifying (verifying) that
@@ -46,9 +44,9 @@ Main features:
  * searchable documentation (https://go-openapi.github.io/testify)
 
 %files
-%license LICENSE*
 %doc README*
+%license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

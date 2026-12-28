@@ -38,8 +38,6 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(github.com/goccy/go-graphviz) = %{version}
-
 Requires:       go(github.com/bufbuild/protocompile)
 Requires:       go(github.com/disintegration/imaging)
 Requires:       go(github.com/flopp/go-findfont)

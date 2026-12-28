@@ -34,8 +34,6 @@ BuildRequires:  go(google.golang.org/protobuf/reflect)
 BuildRequires:  go(google.golang.org/protobuf/runtime)
 BuildRequires:  go(golang.org/x/net/context)
 
-Provides:       go(google.golang.org/appengine) = %{version}
-
 Requires:       go(github.com/golang/protobuf)
 Requires:       go(golang.org/x/text)
 Requires:       go(google.golang.org/protobuf/reflect)

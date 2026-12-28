@@ -29,8 +29,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/pierrec/lz4/v4) = %{version}
-
 %description
 This package provides a streaming interface to LZ4 data streams
 (http://fastcompression.blogspot.fr/2013/04/lz4-streaming-format-

@@ -70,28 +70,7 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/aws/smithy-go)
 
-Provides:       go(github.com/aws/aws-sdk-go-v2) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/config) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/credentials) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/feature/ec2/imds) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/internal/configsources) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/internal/endpoints/v2) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/internal/v4a) = %{version}
 Provides:       go(github.com/aws/aws-sdk-go-v2/internal/ini) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/appconfig) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/ec2) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/ecs) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/elasticache) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/internal/presigned-url) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/kafka) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/lightsail) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/rds) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/signin) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/ssm) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/sso) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/ssooidc) = %{version}
-Provides:       go(github.com/aws/aws-sdk-go-v2/service/sts) = %{version}
 
 Requires:       go(github.com/aws/smithy-go)
 

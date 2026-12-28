@@ -31,8 +31,6 @@ BuildRequires:  go(github.com/go-openapi/swag)
 BuildRequires:  go(github.com/go-openapi/testify/v2)
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(github.com/go-openapi/analysis) = %{version}
-
 Requires:       go(github.com/go-openapi/jsonpointer)
 Requires:       go(github.com/go-openapi/spec)
 Requires:       go(github.com/go-openapi/strfmt)

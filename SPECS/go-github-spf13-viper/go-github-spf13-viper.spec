@@ -34,8 +34,6 @@ BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/subosito/gotenv)
 BuildRequires:  go(go.yaml.in/yaml/v3)
 
-Provides:       go(github.com/spf13/viper) = %{version}
-
 Requires:       go(github.com/fsnotify/fsnotify)
 Requires:       go(github.com/go-viper/mapstructure/v2)
 Requires:       go(github.com/pelletier/go-toml/v2)

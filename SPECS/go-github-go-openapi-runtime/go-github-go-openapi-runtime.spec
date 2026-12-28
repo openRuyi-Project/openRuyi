@@ -35,8 +35,6 @@ BuildRequires:  go(go.opentelemetry.io/otel)
 BuildRequires:  go(go.yaml.in/yaml/v3)
 BuildRequires:  go(golang.org/x/sync)
 
-Provides:       go(github.com/go-openapi/runtime) = %{version}
-
 Requires:       go(github.com/docker/go-units)
 Requires:       go(github.com/go-openapi/analysis)
 Requires:       go(github.com/go-openapi/errors)

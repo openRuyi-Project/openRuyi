@@ -63,8 +63,6 @@ BuildRequires:  go(gopkg.in/h2non/gock.v1)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go(gotest.tools)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/DataDog/zstd)
 Requires:       go(github.com/goccy/go-json)
 Requires:       go(github.com/golang/protobuf)

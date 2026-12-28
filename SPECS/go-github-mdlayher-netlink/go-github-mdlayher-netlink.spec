@@ -33,8 +33,6 @@ BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  iproute2
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/mdlayher/socket)
 Requires:       go(golang.org/x/net)
 Requires:       go(golang.org/x/sys)

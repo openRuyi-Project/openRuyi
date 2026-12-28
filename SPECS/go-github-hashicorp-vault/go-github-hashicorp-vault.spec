@@ -87,18 +87,6 @@ BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/yaml.v3)
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/hashicorp/vault/api) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/approle) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/aws) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/azure) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/cert) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/gcp) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/kubernetes) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/ldap) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/auth/userpass) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/cliconfig) = %{version}
-Provides:       go(github.com/hashicorp/vault/api/tokenhelper) = %{version}
-
 Requires:       go(cloud.google.com/go/compute/metadata)
 Requires:       go(cloud.google.com/go/iam)
 Requires:       go(github.com/aws/aws-sdk-go)

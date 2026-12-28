@@ -32,8 +32,6 @@ BuildRequires:  go(github.com/xo/terminfo)
 BuildRequires:  go(golang.org/x/sync)
 BuildRequires:  go(golang.org/x/sys)
 
-Provides:       go(github.com/charmbracelet/ultraviolet) = %{version}
-
 Requires:       go(github.com/charmbracelet/colorprofile)
 Requires:       go(github.com/charmbracelet/x)
 Requires:       go(github.com/clipperhouse/uax29/v2)

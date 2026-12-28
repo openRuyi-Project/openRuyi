@@ -30,8 +30,6 @@ BuildRequires:  go(go.opentelemetry.io/otel)
 BuildRequires:  go(go.opentelemetry.io/otel/exporters/stdout/stdoutlog)
 BuildRequires:  go(go.opentelemetry.io/otel/sdk/log)
 
-Provides:       go(github.com/phuslu/log) = %{version}
-
 Requires:       go(go.opentelemetry.io/auto/sdk)
 Requires:       go(go.opentelemetry.io/otel)
 Requires:       go(go.opentelemetry.io/otel/exporters/stdout/stdoutlog)

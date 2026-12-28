@@ -33,8 +33,6 @@ BuildRequires:  go(github.com/segmentio/encoding)
 BuildRequires:  go(github.com/valyala/fastjson)
 BuildRequires:  go(github.com/wI2L/jettison)
 
-Provides:       go(github.com/goccy/go-json) = %{version}
-
 Requires:       go(github.com/francoispqt/gojay)
 Requires:       go(github.com/mailru/easyjson)
 Requires:       go(github.com/pquerna/ffjson)
