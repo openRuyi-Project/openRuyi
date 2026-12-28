@@ -4,6 +4,7 @@
 # SPDX-FileContributor: Jingkun Zheng <zhengjingkun@iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -24,7 +25,7 @@
 
 # HotSpot emits fence.i, which requires Zifencei.
 %ifarch riscv64
-%if "%{openruyi_riscv_arch}" == "-march=rva20u64" || "%{openruyi_riscv_arch}" == "-march=rva23u64"
+%if "%{openruyi_riscv_arch}" == "-march=rva20u64" || "%{openruyi_riscv_arch}" == "-march=rva22u64" || "%{openruyi_riscv_arch}" == "-march=rva23u64"
 %global openruyi_riscv_arch %{openruyi_riscv_arch}_zifencei
 %endif
 %endif
