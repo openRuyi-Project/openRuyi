@@ -49,12 +49,12 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.4
 BuildRequires:  go(github.com/golang/protobuf)
 
+# The root and googleapis directories contain no importable library packages.
 Provides:       go(google.golang.org/genproto) = %{version_root}
 Provides:       go(google.golang.org/genproto/googleapis) = %{version}
-Provides:       go(google.golang.org/genproto/googleapis/api) = %{version_api}
 
 Requires:       %{name}-googleapis-rpc = %{version}-%{release}
 Requires:       go(github.com/golang/protobuf)
