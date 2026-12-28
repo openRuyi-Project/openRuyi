@@ -138,40 +138,8 @@ BuildRequires:  go(google.golang.org/protobuf)
 BuildRequires:  go(gopkg.in/check.v1)
 BuildRequires:  go(gopkg.in/square/go-jose.v2)
 BuildRequires:  go(gopkg.in/yaml.v3)
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.4
 
-Provides:       go(github.com/knadh/koanf/maps) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/dotenv) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/hcl) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/hjson) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/huml) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/json) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/kdl) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/nestedtext) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/toml) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/toml/v2) = %{version}
-Provides:       go(github.com/knadh/koanf/parsers/yaml) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/appconfig/v2) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/azkeyvault) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/basicflag) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/cliflagv2) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/cliflagv3) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/confmap) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/consul/v2) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/env/v2) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/etcd/v2) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/file) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/fs) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/k8smount) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/kiln) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/nats) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/parameterstore/v2) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/posflag) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/rawbytes) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/s3) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/structs) = %{version}
-Provides:       go(github.com/knadh/koanf/providers/vault/v2) = %{version}
-Provides:       go(github.com/knadh/koanf/v2) = %{version}
 Provides:       go-github-knadh-koanf-maps = %{version}-%{release}
 Provides:       go-github-knadh-koanf-providers-confmap = %{version}-%{release}
 
@@ -238,6 +206,7 @@ install -d %{buildroot}%{go_sys_gopath}/github.com/knadh/koanf/parsers/toml
 cp -a parsers/toml/. \
     %{buildroot}%{go_sys_gopath}/github.com/knadh/koanf/parsers/toml/
 cp -a mock %{buildroot}%{go_sys_gopath}/github.com/knadh/koanf/
+%go_generate_provides -i github.com/knadh/koanf -v %{version}
 
 %check
 %go_common
