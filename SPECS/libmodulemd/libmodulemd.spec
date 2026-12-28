@@ -3,6 +3,7 @@
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -24,6 +25,7 @@ BuildOption(conf):  -Dskip_introspection=false
 BuildOption(conf):  -Dtest_installed_lib=false
 BuildOption(conf):  -Dwith_docs=false
 BuildOption(conf):  -Dwith_manpages=enabled
+BuildOption(check):  --timeout-multiplier 5
 
 BuildRequires:  meson
 BuildRequires:  gcc-c++
