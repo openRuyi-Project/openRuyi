@@ -24,8 +24,6 @@ Patch2000:      2000-stabilize-clean-test-timestamps.patch
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/sebdah/goldie/v2) = %{version}
-
 %description
 Golden test utility for Go
 

@@ -47,7 +47,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(google.golang.org/protobuf)
 
 Provides:       go(github.com/prometheus/client_golang) = %{version}
-Provides:       go(github.com/prometheus/client_golang/exp) = %{version}
 
 Requires:       go(github.com/beorn7/perks)
 Requires:       go(github.com/cespare/xxhash/v2)

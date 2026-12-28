@@ -37,7 +37,6 @@ pure Go and based on Pygments concepts.
 %package     -n go-github-alecthomas-chroma-v2
 Summary:        General-purpose syntax highlighting library for Go
 BuildArch:      noarch
-Provides:       go(github.com/alecthomas/chroma/v2) = %{version}
 Requires:       go(github.com/alecthomas/kong)
 Requires:       go(github.com/dlclark/regexp2)
 Requires:       go(github.com/mattn/go-colorable)

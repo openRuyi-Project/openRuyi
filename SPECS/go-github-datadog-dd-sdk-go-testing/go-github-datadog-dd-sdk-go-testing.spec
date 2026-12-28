@@ -33,8 +33,6 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/time)
 BuildRequires:  go(gopkg.in/DataDog/dd-trace-go.v1)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/Microsoft/go-winio)
 Requires:       go(github.com/google/uuid)
 Requires:       go(github.com/mitchellh/go-homedir)

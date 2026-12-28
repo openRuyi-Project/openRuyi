@@ -62,7 +62,6 @@ BuildRequires:  go(gopkg.in/yaml.v2)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
 Provides:       go(%{go_import_path}) = %{version}
-Provides:       go(%{go_import_path}/go/runfiles) = %{version}
 Provides:       go(github.com/bazel-contrib/rules_go/examples/basic_gazelle) = %{version}
 
 Requires:       go(github.com/aymanbagabas/go-udiff)

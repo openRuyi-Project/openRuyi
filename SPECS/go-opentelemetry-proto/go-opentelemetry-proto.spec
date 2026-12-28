@@ -28,11 +28,7 @@ BuildRequires:  go(google.golang.org/protobuf)
 Provides:       go(go.opentelemetry.io/proto) = %{version}
 Provides:       go(go.opentelemetry.io/proto/internal/tools) = %{version}
 Provides:       go(go.opentelemetry.io/proto/otlp) = %{version}
-Provides:       go(go.opentelemetry.io/proto/otlp/collector/profiles/v1development) = %{version}
-Provides:       go(go.opentelemetry.io/proto/otlp/profiles/v1development) = %{version}
 Provides:       go(go.opentelemetry.io/proto/slim/otlp) = %{version}
-Provides:       go(go.opentelemetry.io/proto/slim/otlp/collector/profiles/v1development) = %{version}
-Provides:       go(go.opentelemetry.io/proto/slim/otlp/profiles/v1development) = %{version}
 
 Requires:       go(github.com/grpc-ecosystem/grpc-gateway/v2)
 Requires:       go(google.golang.org/genproto/googleapis/rpc)

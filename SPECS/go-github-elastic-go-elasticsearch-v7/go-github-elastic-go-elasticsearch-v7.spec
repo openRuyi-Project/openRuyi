@@ -37,8 +37,6 @@ BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(gopkg.in/yaml.v2)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 %description
 Go-elasticsearch is the official Go client for Elasticsearch. This package
 provides the version 7 API.

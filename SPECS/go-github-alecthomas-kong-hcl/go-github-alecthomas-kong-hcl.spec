@@ -30,8 +30,6 @@ BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(github.com/zclconf/go-cty)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/alecthomas/kong)
 Requires:       go(github.com/alecthomas/repr)
 Requires:       go(github.com/hashicorp/hcl)

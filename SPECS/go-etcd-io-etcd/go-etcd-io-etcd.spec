@@ -41,7 +41,6 @@ BuildRequires:  go-rpm-macros
 
 Provides:       go(go.etcd.io/etcd/api/v3) = %{version}
 Provides:       go(go.etcd.io/etcd/client/pkg/v3) = %{version}
-Provides:       go(go.etcd.io/etcd/client/v3) = %{version}
 
 Requires:       go(github.com/coreos/go-semver)
 Requires:       go(github.com/coreos/go-systemd/v22)

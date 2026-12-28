@@ -50,8 +50,6 @@ BuildRequires:  go(golang.org/x/tools)
 BuildRequires:  go(gopkg.in/yaml.v2)
 BuildRequires:  go(gopkg.in/yaml.v3)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(github.com/elastic/elastic-transport-go/v8)
 Requires:       go(go.opentelemetry.io/otel)
 

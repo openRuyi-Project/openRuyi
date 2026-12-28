@@ -30,16 +30,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/go-openapi/testify/v2) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/assert) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/enable) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/enable/colors) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/enable/stubs) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/enable/stubs/colors) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/enable/stubs/yaml) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/enable/yaml) = %{version}
-Provides:       go(github.com/go-openapi/testify/v2/require) = %{version}
-
 %description
 A self-contained fork of stretchr/testify maintained by the go-openapi
 project. It provides the assert and require assertion helpers (with spew

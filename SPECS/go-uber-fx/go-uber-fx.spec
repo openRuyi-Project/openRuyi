@@ -34,8 +34,6 @@ BuildRequires:  go(go.uber.org/zap)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/tools)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(go.uber.org/dig)
 Requires:       go(go.uber.org/multierr)
 Requires:       go(go.uber.org/zap)

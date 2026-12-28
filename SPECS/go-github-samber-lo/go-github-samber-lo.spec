@@ -26,8 +26,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/text)
 
-Provides:       go(%{go_import_path}) = %{version}
-
 Requires:       go(golang.org/x/text)
 
 %description

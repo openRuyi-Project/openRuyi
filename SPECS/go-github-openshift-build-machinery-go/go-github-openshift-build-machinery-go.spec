@@ -25,8 +25,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/openshift/build-machinery-go) = %{version}
-
 %description
 Build machinery and helper tooling used by OpenShift projects.
 

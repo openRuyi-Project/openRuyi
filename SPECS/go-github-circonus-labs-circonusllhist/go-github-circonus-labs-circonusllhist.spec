@@ -21,8 +21,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/circonus-labs/circonusllhist) = %{version}
-
 %description
 This package provides a Go implementation of OpenHistogram log-linear
 histograms.

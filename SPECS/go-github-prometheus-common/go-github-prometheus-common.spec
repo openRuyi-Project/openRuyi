@@ -40,8 +40,6 @@ BuildRequires:  go(golang.org/x/oauth2)
 BuildRequires:  go(google.golang.org/protobuf)
 
 Provides:       go(github.com/prometheus/common) = %{version}
-Provides:       go(github.com/prometheus/common/assets) = %{version}
-Provides:       go(github.com/prometheus/common/version) = %{version}
 
 Requires:       go(github.com/alecthomas/kingpin/v2)
 Requires:       go(github.com/golang-jwt/jwt/v5)

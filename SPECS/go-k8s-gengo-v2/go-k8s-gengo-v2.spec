@@ -42,7 +42,6 @@ BuildRequires:  go-k8s-klog-v2
 BuildRequires:  go(k8s.io/klog/v2)
 
 Provides:       go(k8s.io/gengo) = %{version}
-Provides:       go(k8s.io/gengo/v2) = %{version}
 
 Requires:       go(github.com/go-logr/logr)
 Requires:       go(github.com/spf13/pflag)

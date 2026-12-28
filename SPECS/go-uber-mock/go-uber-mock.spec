@@ -28,7 +28,6 @@ BuildRequires:  go(golang.org/x/mod)
 BuildRequires:  go(golang.org/x/tools)
 
 Provides:       go(go.uber.org/mock) = %{version}
-Provides:       go(go.uber.org/mock/gomock) = %{version}
 Provides:       go(go.uber.org/mock/mockgen) = %{version}
 
 Requires:       go(golang.org/x/mod)
