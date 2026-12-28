@@ -5,24 +5,23 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global srcname curl_cffi
+%global srcname curl-cffi
+%global pypi_name curl_cffi
 
 Name:           python-curl-cffi
-Version:        0.15.0
+Version:        0.16.3
 Release:        %autorelease
 Summary:        Python binding for curl-impersonate fork via cffi
 License:        MIT
 URL:            https://github.com/lexiforest/curl_cffi
-#!RemoteAsset:  sha256:ea0c67652bf6893d34ee0f82c944f37e488f6147e9421bef1771cc6545b02ded
-Source:         https://files.pythonhosted.org/packages/source/c/%{srcname}/%{srcname}-%{version}.tar.gz
+#!RemoteAsset:  sha256:d15d0c2a35f2d75bec430c28946c2a833f421c85773bdb0795182cc5c515665b
+Source:         https://files.pythonhosted.org/packages/source/c/%{pypi_name}/%{pypi_name}-%{version}.tar.gz
 # it is arch specific since it depends on C FFI lib
 BuildSystem:    pyproject
 
-# use dynamic libs instead of static ones
-Patch0:         0001-curl_cffi-use-system-dynamic-libs.patch
+BuildOption(install):  -l %{pypi_name}
 
-BuildOption(install):  -l %{srcname}
-
+BuildRequires:  pyproject-rpm-macros
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  curl-impersonate-chrome
 BuildRequires:  python3dist(cffi)
@@ -40,8 +39,19 @@ Requires:       curl-impersonate-chrome
 %description
 %{summary}
 
+%prep -a
+# Use the distribution library name for both discovery and linking.
+sed -i -e 's/"libcurl-impersonate.so"/"libcurl-impersonate-chrome.so"/' \
+       -e 's/return \["curl-impersonate"\]/return ["curl-impersonate-chrome"]/' scripts/build.py
+
 %generate_buildrequires
+export IMPERSONATE_BUILD_DIR=%{_libdir}
+export IMPERSONATE_LINK_TYPE=dynamic
 %pyproject_buildrequires
+
+%build -p
+export IMPERSONATE_BUILD_DIR=%{_libdir}
+export IMPERSONATE_LINK_TYPE=dynamic
 
 %files -f %{pyproject_files}
 %doc README.md
