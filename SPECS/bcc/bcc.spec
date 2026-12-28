@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%global llvm_maj_ver 22
+%global llvm_maj_ver 23
 
 Name:           bcc
 Version:        0.37.0
@@ -15,6 +15,9 @@ URL:            https://github.com/iovisor/bcc
 #!RemoteAsset:  sha256:c89f63bafc688abb4749e901006321e329ab90941433d85f442f9c03bb3c7824
 Source0:        https://github.com/iovisor/bcc/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    cmake
+
+# from https://github.com/iovisor/bcc/pull/5539
+Patch1000:      1000-fix-build-with-llvm23.patch
 
 BuildOption(conf):  -DREVISION_LAST=%{version}
 BuildOption(conf):  -DREVISION=%{version}
