@@ -4,53 +4,75 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define _name           go-secure-stdlib
-%define go_import_path  github.com/hashicorp/go-secure-stdlib
-%define ver_parseutil   0.2.0
-%define ver_strutil     0.1.2
-%define ver_awsutil     0.3.0
-%define dir_parseutil   go-secure-stdlib-parseutil-v%{ver_parseutil}
-%define dir_awsutil     go-secure-stdlib-awsutil-v%{ver_awsutil}
-# Go 1.26 rejects invalid IP literals that the old parseutil tests accept.
-%define go_test_exclude  %{go_import_path}/parseutil
+%global go2spec_combine 1
+%global go_import_path github.com/hashicorp/go-secure-stdlib
+
+%global go_submodules %{expand:
+github.com/hashicorp/go-secure-stdlib/awsutil 0.3.0
+github.com/hashicorp/go-secure-stdlib/parseutil 0.2.0
+github.com/hashicorp/go-secure-stdlib/strutil 0.1.2
+}
+
+# %check leaves out the tests of these packages.
+%global go_test_exclude github.com/hashicorp/go-secure-stdlib/parseutil
 
 Name:           go-github-hashicorp-go-secure-stdlib
 Version:        0.3.0
 Release:        %autorelease
-Summary:        Security utility modules for HashiCorp Go projects
+Summary:        Go library sources for github.com/hashicorp/go-secure-stdlib
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/go-secure-stdlib
-# The parseutil tag supplies parseutil and strutil, while the newer awsutil tag
-# supplies awsutil. Each directory is an independently versioned Go module.
-#!RemoteAsset:  sha256:b5496b263f0b94972f4aac96a3f09243cd9e9591b6361c25969a3cbe5f6f8428
-Source0:        https://github.com/hashicorp/go-secure-stdlib/archive/refs/tags/parseutil/v%{ver_parseutil}.tar.gz#/%{_name}-parseutil-%{ver_parseutil}.tar.gz
-#!RemoteAsset:  sha256:0e476be20601d2fb8383f65dd28a4bd69cf53d536cc442f88a27a3fb3f9cd77b
-Source1:        https://github.com/hashicorp/go-secure-stdlib/archive/refs/tags/awsutil/v%{ver_awsutil}.tar.gz#/%{_name}-awsutil-%{ver_awsutil}.tar.gz
+# Module: github.com/hashicorp/go-secure-stdlib/awsutil@v0.3.0
+#!RemoteAsset:  sha256:530afad01659037af8f05f30a9efa96cf5ea7ac4ef3bfcf5e783e98ecf867b33
+Source0:        https://proxy.golang.org/github.com/hashicorp/go-secure-stdlib/awsutil/@v/v0.3.0.zip#/module-0-v0.3.0.zip
+# Module: github.com/hashicorp/go-secure-stdlib/parseutil@v0.2.0
+#!RemoteAsset:  sha256:715aecec5d925467704774d3ab4bd3c4eead5ddb525a4bceb06c6f1e697ddba8
+Source1:        https://proxy.golang.org/github.com/hashicorp/go-secure-stdlib/parseutil/@v/v0.2.0.zip#/module-1-v0.2.0.zip
+# Module: github.com/hashicorp/go-secure-stdlib/strutil@v0.1.2
+#!RemoteAsset:  sha256:8070c67bc97e15488b99b172ddb6631412dca0fcb8cea90e37fe55d95e1af00a
+Source2:        https://proxy.golang.org/github.com/hashicorp/go-secure-stdlib/strutil/@v/v0.1.2.zip#/module-2-v0.1.2.zip
+
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
-BuildRequires:  go
-BuildRequires:  go-rpm-macros
-BuildRequires:  go(github.com/aws/aws-sdk-go)
-BuildRequires:  go(github.com/davecgh/go-spew)
+BuildRequires:  go >= 1.20
+BuildRequires:  go-rpm-macros >= 0.4
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/awserr)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/credentials)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/credentials/stscreds)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/defaults)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/ec2metadata)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/endpoints)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/request)
+BuildRequires:  go(github.com/aws/aws-sdk-go/aws/session)
+BuildRequires:  go(github.com/aws/aws-sdk-go/service/iam)
+BuildRequires:  go(github.com/aws/aws-sdk-go/service/iam/iamiface)
+BuildRequires:  go(github.com/aws/aws-sdk-go/service/sts)
+BuildRequires:  go(github.com/aws/aws-sdk-go/service/sts/stsiface)
 BuildRequires:  go(github.com/hashicorp/errwrap)
 BuildRequires:  go(github.com/hashicorp/go-cleanhttp)
 BuildRequires:  go(github.com/hashicorp/go-hclog)
 BuildRequires:  go(github.com/hashicorp/go-multierror)
 BuildRequires:  go(github.com/hashicorp/go-sockaddr)
-BuildRequires:  go(github.com/jmespath/go-jmespath)
 BuildRequires:  go(github.com/mitchellh/mapstructure)
-BuildRequires:  go(github.com/pmezard/go-difflib)
 BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(github.com/ryanuber/go-glob)
-BuildRequires:  go(github.com/stretchr/testify)
-BuildRequires:  go(gopkg.in/yaml.v3)
+BuildRequires:  go(github.com/stretchr/testify/assert)
+BuildRequires:  go(github.com/stretchr/testify/require)
 
-Provides:       go(%{go_import_path}/awsutil) = %{ver_awsutil}
-Provides:       go(%{go_import_path}/parseutil) = %{ver_parseutil}
-Provides:       go(%{go_import_path}/strutil) = %{ver_strutil}
-
-Requires:       go(github.com/aws/aws-sdk-go)
+Requires:       go(github.com/aws/aws-sdk-go/aws)
+Requires:       go(github.com/aws/aws-sdk-go/aws/credentials)
+Requires:       go(github.com/aws/aws-sdk-go/aws/credentials/stscreds)
+Requires:       go(github.com/aws/aws-sdk-go/aws/defaults)
+Requires:       go(github.com/aws/aws-sdk-go/aws/ec2metadata)
+Requires:       go(github.com/aws/aws-sdk-go/aws/endpoints)
+Requires:       go(github.com/aws/aws-sdk-go/aws/request)
+Requires:       go(github.com/aws/aws-sdk-go/aws/session)
+Requires:       go(github.com/aws/aws-sdk-go/service/iam)
+Requires:       go(github.com/aws/aws-sdk-go/service/iam/iamiface)
+Requires:       go(github.com/aws/aws-sdk-go/service/sts)
+Requires:       go(github.com/aws/aws-sdk-go/service/sts/stsiface)
 Requires:       go(github.com/hashicorp/errwrap)
 Requires:       go(github.com/hashicorp/go-cleanhttp)
 Requires:       go(github.com/hashicorp/go-hclog)
@@ -61,40 +83,13 @@ Requires:       go(github.com/pkg/errors)
 Requires:       go(github.com/ryanuber/go-glob)
 
 %description
-This package bundles the awsutil, parseutil, and strutil modules from
-HashiCorp's Go security utility repository.
-
-%prep
-# Combine the independently tagged module trees into their canonical paths.
-%setup -q -c -T -a 0
-%setup -q -D -T -a 1
-
-%install
-install -d "%{buildroot}%{go_sys_gopath}/%{go_import_path}"
-cp -a "%{dir_parseutil}/parseutil" "%{dir_parseutil}/strutil" \
-    "%{buildroot}%{go_sys_gopath}/%{go_import_path}/"
-cp -a "%{dir_awsutil}/awsutil" \
-    "%{buildroot}%{go_sys_gopath}/%{go_import_path}/"
-
-%check
-export GO111MODULE=off
-export GOPATH=%{_builddir}/go:%{_datadir}/gocode
-install -d "%{_builddir}/go/src/%{go_import_path}"
-cp -a "%{buildroot}%{go_sys_gopath}/%{go_import_path}/." \
-    "%{_builddir}/go/src/%{go_import_path}/"
-pushd "%{_builddir}/go/src/%{go_import_path}/parseutil"
-go test -run '^$' $(go list -e -f '{{.ImportPath}}' ./...)
-popd
-pushd "%{_builddir}/go/src/%{go_import_path}/strutil"
-go test -v $(go list -e -f '{{.ImportPath}}' ./...)
-popd
-pushd "%{_builddir}/go/src/%{go_import_path}/awsutil"
-go test -v $(go list -e -f '{{.ImportPath}}' ./...)
-popd
+Go library sources for the following independently versioned modules:
+- github.com/hashicorp/go-secure-stdlib/awsutil v0.3.0
+- github.com/hashicorp/go-secure-stdlib/parseutil v0.2.0
+- github.com/hashicorp/go-secure-stdlib/strutil v0.1.2
 
 %files
-%doc %{dir_parseutil}/README.md
-%license %{dir_parseutil}/LICENSE
+%license _go_licenses/*
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
