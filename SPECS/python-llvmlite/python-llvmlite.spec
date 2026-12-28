@@ -53,6 +53,8 @@ provides a Python API for generating LLVM IR and a C API wrapper around LLVM.
 %build -p
 export CMAKE_PREFIX_PATH="%{_libdir}/llvm22"
 export CMAKE_ARGS="-DLLVM_DIR=%{_libdir}/llvm22/lib/cmake/llvm"
+# See https://llvmlite.readthedocs.io/en/stable/admin-guide/install.html#compiling-llvmlite:~:text=LLVMLITE%5FSHARED
+export LLVMLITE_SHARED=1
 
 %check -a
 %pytest -v llvmlite/tests
