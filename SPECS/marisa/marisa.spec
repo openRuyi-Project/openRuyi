@@ -1,16 +1,17 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Suyun <ziyu.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           marisa
-Version:        0.3.0
+Version:        0.3.1
 Release:        %autorelease
 Summary:        Static and space-efficient trie data structure library
 License:        BSD-2-Clause OR LGPL-2.1-or-later
 URL:            https://github.com/s-yata/marisa-trie
-#!RemoteAsset:  sha256:a3057d0c2da0a9a57f43eb8e07b73715bc5ff053467ee8349844d01da91b5efb
+#!RemoteAsset:  sha256:986ed5e2967435e3a3932a8c95980993ae5a196111e377721f0849cad4e807f3
 Source0:        https://github.com/s-yata/marisa-trie/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
