@@ -36,14 +36,10 @@ BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/net)
 BuildRequires:  go(golang.org/x/oauth2)
 BuildRequires:  go(google.golang.org/appengine)
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.4
 
-Provides:       go(github.com/google/go-github/scrape) = %{version}
-Provides:       go(github.com/google/go-github/update-urls) = %{version}
+# The v43 module root holds no Go package, so the macro does not generate it.
 Provides:       go(github.com/google/go-github/v43) = %{version}
-Provides:       go(github.com/google/go-github/v43/example/appengine) = %{version}
-Provides:       go(github.com/google/go-github/v43/github) = %{version}
-Provides:       go(github.com/google/go-github/v43/test/integration) = %{version}
 
 Requires:       go(github.com/GoKillers/libsodium-go)
 Requires:       go(github.com/PuerkitoBio/goquery)
@@ -73,6 +69,7 @@ done <<'GO_MODULES'
 scrape github.com/google/go-github/scrape
 update-urls github.com/google/go-github/update-urls
 GO_MODULES
+%go_generate_provides -i github.com/google/go-github -v %{version}
 
 %check
 %go_common
