@@ -1,0 +1,38 @@
+From 3e70fe6f6c1bf8ff1f1411781e781138360a2d21 Mon Sep 17 00:00:00 2001
+From: quobix <dave@quobix.com>
+Date: Tue, 6 Oct 2026 13:24:34 +0000
+Subject: [PATCH] fix: preserve validation diagnostics in the pb33f schema fork
+
+Only the output.go fix is kept. The flattened output dropped all but the first
+error behind a reference.
+---
+
+--- a/output.go
++++ b/output.go
+@@ -194,10 +194,13 @@
+ 	}
+ 	for _, cause := range e.Causes {
+ 		causeOut := cause.output(flatten, inRef, schemaURL, kwLoc, p)
+-		if cause.skip() {
+-			causeOut = causeOut.Errors[0]
+-		}
+ 		if flatten {
++			if cause.skip() {
++				// The reference wrapper is omitted, but all flattened child
++				// errors retain their own kinds and locations.
++				out.Errors = append(out.Errors, causeOut.Errors...)
++				continue
++			}
+ 			errors := causeOut.Errors
+ 			causeOut.Errors = nil
+ 			causeOut.Error = &OutputError{cause.ErrorKind, p}
+@@ -206,6 +209,9 @@
+ 				out.Errors = append(out.Errors, errors...)
+ 			}
+ 		} else {
++			if cause.skip() {
++				causeOut = causeOut.Errors[0]
++			}
+ 			out.Errors = append(out.Errors, causeOut)
+ 		}
+ 	}
