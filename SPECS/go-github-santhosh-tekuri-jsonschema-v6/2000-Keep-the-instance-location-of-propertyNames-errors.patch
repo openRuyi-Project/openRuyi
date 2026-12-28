@@ -1,0 +1,151 @@
+From 1a47002eaf5bd8b76b93bbcb909125c88b3a3c43 Mon Sep 17 00:00:00 2001
+From: upiksaleh <upik@codeup.id>
+Date: Sat, 12 Dec 2026 12:45:30 +0800
+Subject: [PATCH] validator: clone instance location of propertyNames and
+ contentSchema errors
+
+The errors of propertyNames and contentSchema kept vd.vloc without
+copying it. Validating a later sibling appends to vd.vloc and can write
+into the same backing array, so InstanceLocation pointed at that
+sibling. Use vd.instanceLocation(), which clones it, as vd.error does.
+
+Fixes #276
+---
+ .../contentSchema-instance-location.json      | 31 +++++++++
+ testdata/Extra-Test-Suite/propertyNames.json  | 66 +++++++++++++++++++
+ validator.go                                  |  4 +-
+ 3 files changed, 99 insertions(+), 2 deletions(-)
+ create mode 100644 testdata/Extra-Test-Suite/optional/contentSchema-instance-location.json
+ create mode 100644 testdata/Extra-Test-Suite/propertyNames.json
+
+diff --git a/testdata/Extra-Test-Suite/optional/contentSchema-instance-location.json b/testdata/Extra-Test-Suite/optional/contentSchema-instance-location.json
+new file mode 100644
+index 0000000..3559631
+--- /dev/null
++++ b/testdata/Extra-Test-Suite/optional/contentSchema-instance-location.json
+@@ -0,0 +1,31 @@
++{
++	"tests": [
++		{
++			"description": "contentSchema error keeps its instance location when the next item is validated",
++			"compatibility": "2019",
++			"schema": {
++				"items": {
++					"contentMediaType": "application/json",
++					"contentSchema": {
++						"required": [
++							"foo"
++						]
++					}
++				}
++			},
++			"tests": [
++				{
++					"description": "invalid document in the first item, valid second item",
++					"data": [
++						"{}",
++						"{\"foo\": 1}"
++					],
++					"valid": false,
++					"errors": [
++						"at '/0' [S#/items/contentSchema]: 'contentSchema' failed"
++					]
++				}
++			]
++		}
++	]
++}
+diff --git a/testdata/Extra-Test-Suite/propertyNames.json b/testdata/Extra-Test-Suite/propertyNames.json
+new file mode 100644
+index 0000000..89c4cd6
+--- /dev/null
++++ b/testdata/Extra-Test-Suite/propertyNames.json
+@@ -0,0 +1,66 @@
++{
++	"tests": [
++		{
++			"description": "propertyNames error keeps its instance location when the next item is validated",
++			"compatibility": "6",
++			"schema": {
++				"items": {
++					"propertyNames": {
++						"maxLength": 2
++					}
++				}
++			},
++			"tests": [
++				{
++					"description": "invalid name in the first item, valid second item",
++					"data": [
++						{
++							"abc": 1
++						},
++						{
++							"ok": 1
++						}
++					],
++					"valid": false,
++					"errors": [
++						"at '/0' [S#/items/propertyNames",
++						"invalid propertyName 'abc'"
++					]
++				}
++			]
++		},
++		{
++			"description": "propertyNames error keeps its instance location in a nested array",
++			"compatibility": "6",
++			"schema": {
++				"properties": {
++					"a": {
++						"items": {
++							"propertyNames": {
++								"maxLength": 2
++							}
++						}
++					}
++				}
++			},
++			"tests": [
++				{
++					"description": "invalid name in the first item, valid second item",
++					"data": {
++						"a": [
++							{
++								"abc": 1
++							},
++							{}
++						]
++					},
++					"valid": false,
++					"errors": [
++						"at '/a/0' [S#/properties/a/items/propertyNames",
++						"invalid propertyName 'abc'"
++					]
++				}
++			]
++		}
++	]
++}
+diff --git a/validator.go b/validator.go
+index a322be1..90bd563 100644
+--- a/validator.go
++++ b/validator.go
+@@ -296,7 +296,7 @@ func (vd *validator) objValidate(obj map[string]any) {
+ 			}
+ 			if err := sch.validate(pname, vd.regexpEngine, meta, resources, vd.assertVocabs, vd.vocabularies); err != nil {
+ 				verr := err.(*ValidationError)
+-				verr.InstanceLocation = vd.vloc
++				verr.InstanceLocation = vd.instanceLocation()
+ 				verr.SchemaURL = s.PropertyNames.Location
+ 				verr.ErrorKind = &kind.PropertyNames{Property: pname}
+ 				vd.addErr(verr)
+@@ -510,7 +510,7 @@ func (vd *validator) strValidate(str string) {
+ 		}
+ 		if err = sch.validate(*deserialized, vd.regexpEngine, meta, resources, vd.assertVocabs, vd.vocabularies); err != nil {
+ 			verr := err.(*ValidationError)
+-			verr.InstanceLocation = vd.vloc
++			verr.InstanceLocation = vd.instanceLocation()
+ 			verr.SchemaURL = s.Location
+ 			verr.ErrorKind = &kind.ContentSchema{}
+ 			vd.addErr(verr)

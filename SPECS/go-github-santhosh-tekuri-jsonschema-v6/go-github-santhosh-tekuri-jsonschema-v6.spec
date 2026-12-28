@@ -21,6 +21,11 @@ Source0:        https://github.com/santhosh-tekuri/jsonschema/archive/refs/tags/
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
+# https://github.com/santhosh-tekuri/jsonschema/pull/303
+Patch2000:      2000-Keep-the-instance-location-of-propertyNames-errors.patch
+# https://github.com/pb33f/jsonschema/commit/3e70fe6f6c1b
+Patch2001:      2001-Keep-all-errors-behind-a-reference-in-the-output.patch
+
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/dlclark/regexp2)
