@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname arpy
 
 Name:           python-%{srcname}
-Version:        2.3.0
+Version:        2.4.0
 Release:        %autorelease
 Summary:        Library for accessing "ar" files
-License:        BSD-3-Clause
+License:        BSD-2-Clause
 URL:            https://github.com/viraptor/arpy
-#!RemoteAsset:  sha256:8302829a991cfcef2630b61e00f315db73164021cecbd7fb1fc18525f83f339c
+#!RemoteAsset:  sha256:e2ce13869a2df98b420adeaf7429b63796e8c000969d2dfe471854c0be3d9a54
 Source:         https://files.pythonhosted.org/packages/source/a/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
@@ -40,6 +41,7 @@ does not support the symbol tables, but can ignore them gracefully.
 
 %files -f %{pyproject_files}
 %doc README.md
+%license LICENSE
 
 %changelog
 %autochangelog
