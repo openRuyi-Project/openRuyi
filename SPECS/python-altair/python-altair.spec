@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname altair
 
 Name:           python-%{srcname}
-Version:        6.1.0
+Version:        6.3.0
 Release:        %autorelease
 Summary:        Declarative statistical visualization library for Python
 License:        BSD-3-Clause
 URL:            https://github.com/vega/altair
-#!RemoteAsset:  sha256:dda699216cf85b040d968ae5a569ad45957616811e38760a85e5118269daca67
+#!RemoteAsset:  sha256:fa632121aca6d0fcb198a3d8a9f7d937fa5b7518ec947951cfffb44e736d97c8
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
