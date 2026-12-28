@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname bokeh
 
 Name:           python-%{srcname}
-Version:        3.9.0
+Version:        3.10.0
 Release:        %autorelease
 Summary:        Interactive plots and applications in the browser from Python
 License:        BSD-3-Clause
 URL:            https://bokeh.org
 VCS:            git:https://github.com/bokeh/bokeh.git
-#!RemoteAsset:  sha256:775219714a8496973ddbae16b1861606ba19fe670a421e4d43267b41148e07a3
+#!RemoteAsset:  sha256:73f0b0c06d7925ca2b6d52b2dc51c2533a11f667cc6944f1f06c039ccc57c5ce
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
