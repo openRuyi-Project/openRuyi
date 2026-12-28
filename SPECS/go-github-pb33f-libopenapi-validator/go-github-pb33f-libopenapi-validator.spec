@@ -18,6 +18,10 @@ Source0:        https://github.com/pb33f/libopenapi-validator/archive/v%{version
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
+# https://github.com/pb33f/libopenapi-validator/commit/949b538ade94
+Patch1000:      1000-Fix-external-references-with-libopenapi-0.39.patch
+# https://github.com/pb33f/libopenapi-validator/commit/a1069e36e3b3
+Patch1001:      1001-Preserve-property-name-diagnostics-with-newer-jsonschema.patch
 # Keep schema-loading tests offline by directing them to their mock servers.
 # https://github.com/pb33f/libopenapi-validator/pull/311
 Patch2000:      2000-tests-use-mock-servers-for-schema-loading.patch
@@ -48,6 +52,11 @@ Requires:       go(golang.org/x/text)
 %description
 Libopenapi-validator validates OpenAPI 3.x documents, HTTP requests and
 responses, parameters, and JSON Schema content.
+
+%check -p
+# The tests expect the errors of encoding/json v1, but Go 1.27 uses the jsonv2
+# implementation by default.
+export GOEXPERIMENT=nojsonv2
 
 %files
 %doc README.md

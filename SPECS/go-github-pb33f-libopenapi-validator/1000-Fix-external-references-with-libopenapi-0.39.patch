@@ -1,0 +1,124 @@
+From 949b538ade94a8ae3b31ba02c7ef16a0ae095270 Mon Sep 17 00:00:00 2001
+From: quobix <dave@quobix.com>
+Date: Mon, 28 Sep 2026 11:31:24 -0400
+Subject: [PATCH] chore: upgrade to libopenapi v0.41.1 and github.com/pb33f/go-yaml
+
+Only the fix for libopenapi 0.39 and its test are kept. The switch to the
+pb33f/go-yaml fork is left out.
+---
+
+diff --git a/schema_validation/schema_resources.go b/schema_validation/schema_resources.go
+index c881b7f..42338d4 100644
+--- a/schema_validation/schema_resources.go
++++ b/schema_validation/schema_resources.go
+@@ -10,11 +10,12 @@ import (
+ 	"strconv"
+ 	"strings"
+ 
++	"go.yaml.in/yaml/v4"
+ 	"github.com/pb33f/libopenapi/datamodel/high/base"
++	lowbase "github.com/pb33f/libopenapi/datamodel/low/base"
+ 	"github.com/pb33f/libopenapi/index"
+ 	"github.com/pb33f/libopenapi/utils"
+ 	"github.com/santhosh-tekuri/jsonschema/v6"
+-	"go.yaml.in/yaml/v4"
+ 
+ 	"github.com/pb33f/libopenapi-validator/cache"
+ 	"github.com/pb33f/libopenapi-validator/config"
+@@ -298,7 +299,7 @@ func buildSchemaDocumentResources(
+ 		return nil, nil
+ 	}
+ 
+-	schemaPointer, ok := jsonPointerForNode(schemaIndex.GetRootNode(), schema.GoLow().GetRootNode())
++	schemaIndex, schemaPointer, ok := schemaRootLocation(schema.GoLow())
+ 	if !ok {
+ 		return nil, fmt.Errorf("schema node was not found in its root document")
+ 	}
+@@ -665,6 +666,26 @@ func pruneDirectionalRequiredEverywhere(node *yaml.Node, purpose SchemaValidatio
+ 	}
+ }
+ 
++// schemaRootLocation returns the index whose document holds the schema's root node, and the node's JSON pointer
++// in that document. A schema built from a $ref reports the index of the file its content came from (libopenapi
++// v0.39 and later), while its root node stays the authored $ref node, in the file of its parent proxy.
++func schemaRootLocation(lowSchema *lowbase.Schema) (*index.SpecIndex, string, bool) {
++	rootNode := lowSchema.GetRootNode()
++	candidates := []*index.SpecIndex{lowSchema.GetIndex()}
++	if lowSchema.ParentProxy != nil {
++		candidates = append(candidates, lowSchema.ParentProxy.GetIndex())
++	}
++	for _, idx := range candidates {
++		if idx == nil {
++			continue
++		}
++		if pointer, ok := jsonPointerForNode(idx.GetRootNode(), rootNode); ok {
++			return idx, pointer, true
++		}
++	}
++	return nil, "", false
++}
++
+ // jsonPointerForNode returns the RFC 6901 pointer to targetNode relative to rootNode.
+ func jsonPointerForNode(rootNode, targetNode *yaml.Node) (string, bool) {
+ 	if rootNode == nil || targetNode == nil {
+diff --git a/schema_validation/schema_resources_test.go b/schema_validation/schema_resources_test.go
+index 5ab1a63..b7f7287 100644
+--- a/schema_validation/schema_resources_test.go
++++ b/schema_validation/schema_resources_test.go
+@@ -4,18 +4,19 @@
+ package schema_validation
+ 
+ import (
++	"context"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
++	"go.yaml.in/yaml/v4"
+ 	"github.com/pb33f/libopenapi"
+ 	"github.com/pb33f/libopenapi/datamodel"
+ 	"github.com/pb33f/libopenapi/datamodel/high/base"
+ 	"github.com/pb33f/libopenapi/index"
+ 	"github.com/pb33f/testify/assert"
+ 	"github.com/pb33f/testify/require"
+-	"go.yaml.in/yaml/v4"
+ 
+ 	lowbase "github.com/pb33f/libopenapi/datamodel/low/base"
+ 
+@@ -1307,3 +1308,35 @@ components:
+ 		"name": "Desk",
+ 	}))
+ }
++
++func TestSchemaRootLocation(t *testing.T) {
++	doc, err := libopenapi.NewDocument([]byte(`openapi: 3.1.0
++info:
++  title: Test
++  version: 1.0.0
++components:
++  schemas:
++    Pet:
++      type: object`))
++	require.NoError(t, err)
++	model, errs := doc.BuildV3Model()
++	require.Empty(t, errs)
++
++	// a schema whose root node is in its own index's document.
++	pet := model.Model.Components.Schemas.GetOrZero("Pet").Schema().GoLow()
++	idx, pointer, ok := schemaRootLocation(pet)
++	require.True(t, ok)
++	assert.Same(t, pet.GetIndex(), idx)
++	assert.Equal(t, "/components/schemas/Pet", pointer)
++
++	// a root node in no candidate document, with a parent proxy that has no index.
++	var detached yaml.Node
++	require.NoError(t, yaml.Unmarshal([]byte("type: string"), &detached))
++	orphan := new(lowbase.Schema)
++	require.NoError(t, orphan.Build(context.Background(), detached.Content[0], pet.GetIndex()))
++	orphan.ParentProxy = new(lowbase.SchemaProxy)
++	idx, pointer, ok = schemaRootLocation(orphan)
++	assert.False(t, ok)
++	assert.Nil(t, idx)
++	assert.Empty(t, pointer)
++}
