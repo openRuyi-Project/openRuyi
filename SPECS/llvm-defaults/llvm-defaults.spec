@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,7 +11,7 @@
 
 Name:           llvm-defaults
 Version:        %{maj_ver}
-Release:        %{autorelease}
+Release:        %autorelease
 Summary:        Default symlinks for LLVM %{maj_ver} tools
 License:        Apache-2.0 WITH LLVM-exception OR NCSA
 URL:            http://llvm.org
@@ -504,7 +505,6 @@ fi
 %{_bindir}/tco
 
 %files -n compiler-rt
-%dir %{_prefix}/lib/clang
 
 %files -n libomp
 %{_libdir}/libarcher.so
