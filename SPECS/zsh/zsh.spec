@@ -7,13 +7,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           zsh
-Version:        5.9.2
+Version:        5.9.3
 Release:        %autorelease
 Summary:        Powerful interactive shell
 License:        MIT-Modern-Variant AND ISC AND GPL-2.0-only
 URL:            https://zsh.sourceforge.net/
 VCS:            git:git://git.code.sf.net/p/zsh/code
-#!RemoteAsset:  sha256:36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81
+#!RemoteAsset:  sha256:460a07591097aab196da8befad6941e9495bd8412d1470e2fc3fac6b74d40c26
 Source0:        https://downloads.sourceforge.net/%{name}/%{name}-%{version}.tar.xz
 Source1:        zlogin.rhs
 Source2:        zlogout.rhs
