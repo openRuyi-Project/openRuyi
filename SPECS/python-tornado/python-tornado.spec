@@ -10,12 +10,12 @@
 %global srcname tornado
 
 Name:           python-%{srcname}
-Version:        6.6
+Version:        6.6.2
 Release:        %autorelease
 Summary:        Scalable, non-blocking web server and tools
 License:        Apache-2.0
 URL:            https://github.com/tornadoweb/tornado
-#!RemoteAsset:  sha256:34c4aa916d7f2b2d5cadee2c6850f5a4a7f3d688cbf58399ea9bd3057af4abd5
+#!RemoteAsset:  sha256:1e33a35c0c4add27f741305ba03a8730db5d15d2198c7bb85101843822bd1595
 Source0:        https://files.pythonhosted.org/packages/source/t/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
