@@ -7,6 +7,9 @@
 %define go_import_path  github.com/cilium/ebpf
 # eBPF program-loading tests require capabilities unavailable in OBS.
 %define go_test_ignore_failure 1
+# The source tree ships prebuilt eBPF objects as examples and test data. The
+# host strip cannot process them, and they must be installed unmodified.
+%global __strip         /bin/true
 
 Name:           go-github-cilium-ebpf
 Version:        0.22.0
