@@ -9,12 +9,12 @@
 %global srcname bibtexparser
 
 Name:           python-%{srcname}
-Version:        2.1.0
+Version:        2.1.1
 Release:        %autorelease
 Summary:        A BibTeX parsing library
 License:        MIT
 URL:            https://github.com/sciunto-org/python-bibtexparser
-#!RemoteAsset:  sha256:9f48851eef4693cb7ef6897f7628966c5d0ef49b6403b13a862679a4c313d176
+#!RemoteAsset:  sha256:efc4b968be2a964b67fc18e752bde858aebf968aa49d62d4ded033cf7e0c0aaa
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
