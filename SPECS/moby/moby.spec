@@ -66,7 +66,6 @@ userland proxy from the Moby source tree.
 Version:        %{api_version}
 Summary:        Moby Docker Engine API types (source)
 BuildArch:      noarch
-Provides:       go(%{api_import_path}) = %{api_version}
 
 Requires:       go(github.com/docker/go-units)
 Requires:       go(github.com/moby/docker-image-spec)
@@ -81,7 +80,6 @@ by Prometheus' Docker and Docker Swarm service discovery.
 Version:        %{client_version}
 Summary:        Moby Docker Engine API client (source)
 BuildArch:      noarch
-Provides:       go(%{client_import_path}) = %{client_version}
 
 Requires:       go(github.com/Microsoft/go-winio)
 Requires:       go(github.com/containerd/errdefs)
