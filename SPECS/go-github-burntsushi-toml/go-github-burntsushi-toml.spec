@@ -24,8 +24,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 
-Provides:       go(github.com/burntsushi/toml) = %{version}
-
 %description
 TOML stands for Tom's Obvious, Minimal Language. This Go package
 provides a reflection interface similar to Go's standard library json
