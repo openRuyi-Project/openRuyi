@@ -1,4 +1,4 @@
-From 3c74deab48776ec3c4e223bc12aa7346e1eaedef Mon Sep 17 00:00:00 2001
+From 78ead5a329c45c9a4606aca55299a27213240f0b Mon Sep 17 00:00:00 2001
 From: Solomon Jacobs <solomonjacobs@protonmail.com>
 Date: Wed, 17 Jun 2026 09:52:31 +0000
 Subject: [PATCH] Bump dependencies (#5308)
@@ -47,13 +47,15 @@ Updates `go.opentelemetry.io/otel/trace` from 1.43.0 to 1.44.0
 - [Changelog](https://github.com/open-telemetry/opentelemetry-go/blob/main/CHANGELOG.md)
 - [Commits](https://github.com/open-telemetry/opentelemetry-go/compare/v1.43.0...v1.44.0)
 
-openRuyi adaptation: use semconv v1.43.0 instead of v1.41.0 to match the resource schema in packaged OpenTelemetry 1.46.0. Preserve the original backport scope and author information.
+openRuyi adaptation: use semconv v1.45.0 instead of v1.41.0 to match the resource schema in packaged OpenTelemetry 1.48.0. Preserve the original backport scope and author information.
+
+Signed-off-by: Xiang'ao Liu <xiangao.or@isrc.iscas.ac.cn>
 ---
  tracing/tracing.go | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/tracing/tracing.go b/tracing/tracing.go
-index 77a8684..4ca3a48 100644
+index 77a8684..5165722 100644
 --- a/tracing/tracing.go
 +++ b/tracing/tracing.go
 @@ -31,7 +31,7 @@ import (
@@ -61,10 +63,10 @@ index 77a8684..4ca3a48 100644
  	"go.opentelemetry.io/otel/sdk/resource"
  	tracesdk "go.opentelemetry.io/otel/sdk/trace"
 -	semconv "go.opentelemetry.io/otel/semconv/v1.40.0"
-+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
++	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
  	"go.opentelemetry.io/otel/trace"
  	"go.opentelemetry.io/otel/trace/noop"
  	"google.golang.org/grpc/credentials"
 -- 
-2.43.0
+2.53.0
 
