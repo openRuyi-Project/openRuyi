@@ -8,12 +8,12 @@
 %global srcname environs
 
 Name:           python-%{srcname}
-Version:        15.3.0
+Version:        15.3.1
 Release:        %autorelease
 Summary:        Python library for parsing environment variables
 License:        MIT
 URL:            https://github.com/sloria/environs
-#!RemoteAsset:  sha256:e58b0b6c3e3e181c9d2488f98cdc2e8533c94e9b92431e04efd7affc1ffee8b6
+#!RemoteAsset:  sha256:f2be70057153b43c488d572158f9389f883ff49614d98c734e5a9eb401980372
 Source0:        https://files.pythonhosted.org/packages/source/e/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
