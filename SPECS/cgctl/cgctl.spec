@@ -10,7 +10,7 @@
 # containerd v1.7.28 pins these two modules in go.mod. They use separate tags
 # in the cgroups repository.
 %define root_version       1.1.0
-%define v3_version         3.0.2
+%define v3_version         3.1.3
 %define root_dir           cgroups-%{root_version}
 %define v3_dir             cgroups-%{v3_version}
 
@@ -22,7 +22,7 @@ License:        Apache-2.0
 URL:            https://github.com/containerd/cgroups
 #!RemoteAsset:  sha256:d1d1e60f6e6e963e6d5b6c79ea99690a6c5b60f5175a5eb0f05b0aed4c504bc6
 Source0:        https://github.com/containerd/cgroups/archive/refs/tags/v%{root_version}.tar.gz#/%{_name}-%{root_version}.tar.gz
-#!RemoteAsset:  sha256:b701202abd4a97705de9d1ffa7549b0cb0e761ad5974eb248a4a00c1b0296946
+#!RemoteAsset:  sha256:246d6751b872531ad22185549d6310e6f580a63647377c4ae744956f95e0a618
 Source1:        https://github.com/containerd/cgroups/archive/refs/tags/v%{v3_version}.tar.gz#/%{_name}-%{v3_version}.tar.gz
 BuildSystem:    golangmodules
 
@@ -31,20 +31,20 @@ BuildSystem:    golangmodules
 Patch1000:      1000-cgroups-use-withsymbol.patch
 # https://github.com/containerd/cgroups/commit/34ef430d727e569c31b4f2bbc7d83bffeb1c0165
 Patch1001:      1001-cgroups-root-adapt-to-runtime-spec-1.3.patch
-# https://github.com/containerd/cgroups/commit/34ef430d727e569c31b4f2bbc7d83bffeb1c0165
-Patch1002:      1002-cgroups-v3-adapt-to-runtime-spec-1.3.patch
 
 BuildOption(prep):  -n %{root_dir} -N
 BuildOption(check):  -vet=off -run '^$'
 
-BuildRequires:  go
+BuildRequires:  go >= 1.22.0
 BuildRequires:  go-rpm-macros
 BuildRequires:  make
 BuildRequires:  go(github.com/cilium/ebpf)
+BuildRequires:  go(github.com/containerd/log)
 BuildRequires:  go(github.com/coreos/go-systemd/v22)
 BuildRequires:  go(github.com/docker/go-units)
 BuildRequires:  go(github.com/godbus/dbus/v5)
 BuildRequires:  go(github.com/gogo/protobuf)
+BuildRequires:  go(github.com/moby/sys/userns)
 BuildRequires:  go(github.com/opencontainers/runtime-spec)
 BuildRequires:  go(github.com/sirupsen/logrus)
 BuildRequires:  go(github.com/stretchr/testify)
@@ -60,14 +60,14 @@ cgroup v2 hierarchies and systemd cgroups.
 %package     -n go-github-containerd-cgroups
 Summary:        Go libraries for Linux control groups
 BuildArch:      noarch
-Provides:       go(%{root_import_path}) = %{root_version}
-Provides:       go(%{v3_import_path}) = %{v3_version}
 
 Requires:       go(github.com/cilium/ebpf)
+Requires:       go(github.com/containerd/log)
 Requires:       go(github.com/coreos/go-systemd/v22)
 Requires:       go(github.com/docker/go-units)
 Requires:       go(github.com/godbus/dbus/v5)
 Requires:       go(github.com/gogo/protobuf)
+Requires:       go(github.com/moby/sys/userns)
 Requires:       go(github.com/opencontainers/runtime-spec)
 Requires:       go(github.com/sirupsen/logrus)
 Requires:       go(golang.org/x/sys)
@@ -86,10 +86,6 @@ github.com/containerd/cgroups.
 rm -f pids_test.go
 
 tar -xzf %{SOURCE1} -C %{_builddir}
-pushd %{_builddir}/%{v3_dir}
-%patch -P 1002 -p1
-rm -f cgroup1/pids_test.go
-popd
 
 # BuildSystem prepares the root module. Add the independently tagged v3 module
 # at its own import path for cgctl and the appended checks.
