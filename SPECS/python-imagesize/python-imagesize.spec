@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname imagesize
 
 Name:           python-%{srcname}
-Version:        2.0.1
+Version:        2.0.2
 Release:        %autorelease
 Summary:        Get image size from PNG, JPEG, JPEG2000, WebP and GIF files
 License:        MIT
 URL:            https://github.com/shibukawa/imagesize_py
 VCS:            git:https://github.com/shibukawa/imagesize_py.git
-#!RemoteAsset:  sha256:b2ba6a4dea487a7ebcd53248d3476aca449d30db12a2dde5e0c5ca9624fd77e5
+#!RemoteAsset:  sha256:04bb6059acb22cbc4bc4bd6f292bd8ade46cd9fa0aa26095eb94e21611d38196
 Source0:        https://files.pythonhosted.org/packages/source/i/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
