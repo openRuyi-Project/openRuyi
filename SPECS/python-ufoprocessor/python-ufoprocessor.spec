@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname ufoprocessor
 
 Name:           python-%{srcname}
-Version:        1.14.1
+Version:        1.14.6
 Release:        %autorelease
 Summary:        Read, write and generate UFOs with designspace data
 License:        MIT
 URL:            https://github.com/LettError/ufoProcessor
-#!RemoteAsset:  sha256:fd38d3cc359b94171ba8d3fdc1e4defde2206acef4f97d75b48503bb8ac03b01
+#!RemoteAsset:  sha256:6cdfb8d3b06da3b53f699cec82d237f0375416bfc838b4298ac2e00c0a51f930
 Source0:        https://files.pythonhosted.org/packages/source/u/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
