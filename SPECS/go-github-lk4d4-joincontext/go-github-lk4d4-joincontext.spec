@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        Join contexts like never before!
 License:        MIT
 URL:            https://github.com/lk4d4/joincontext
-#!RemoteAsset
+#!RemoteAsset:  sha256:8235b5f194638c527d07dc5be854a5a8c57940523f51ca5a64100213a2b68a70
 Source0:        https://github.com/lk4d4/joincontext/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/net)
-
-Provides:       go(github.com/lk4d4/joincontext) = %{version}
 
 Requires:       go(golang.org/x/net)
 
@@ -33,9 +31,9 @@ it might be useful for grpc server to cancel all handlers in addition to
 provided handler context.
 
 %files
-%license LICENSE*
 %doc README*
+%license LICENSE*
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog
