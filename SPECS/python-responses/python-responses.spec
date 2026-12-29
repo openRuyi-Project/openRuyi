@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname responses
 
 Name:           python-%{srcname}
-Version:        0.26.0
+Version:        0.26.3
 Release:        %autorelease
 Summary:        Python library to mock out calls with Python requests
 License:        Apache-2.0
 URL:            https://github.com/getsentry/responses
-#!RemoteAsset:  sha256:c7f6923e6343ef3682816ba421c006626777893cb0d5e1434f674b649bac9eb4
+#!RemoteAsset:  sha256:b0c11ca8131b8b227b8d5108e6ed39772222bd5aab030ed430e8f99057c4c409
 Source:         https://files.pythonhosted.org/packages/source/r/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
