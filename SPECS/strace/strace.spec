@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025, 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           strace
-Version:        6.19
+Version:        7.4
 Release:        %autorelease
 Summary:        Tracks and displays system calls associated with a running process
 License:        LGPL-2.1-or-later
 URL:            http://strace.io/
 VCS:            git:https://github.com/strace/strace.git
-#!RemoteAsset:  sha256:e076c851eec0972486ec842164fdc54547f9d17abd3d1449de8b120f5d299143
+#!RemoteAsset:  sha256:0f25f761009ddf1da342570ee30ebcda48306a30a88c3689aa99f7ee8f4ec2b4
 Source0:        https://strace.io/files/%{version}/strace-%{version}.tar.xz
 BuildSystem:    autotools
 
@@ -39,6 +40,7 @@ received by a process.
 %files
 %defattr(-,root,root)
 %doc CREDITS README doc/README-linux-ptrace NEWS
+%license COPYING LGPL-2.1-or-later
 %{_bindir}/strace
 %{_bindir}/strace-log-merge
 %{_mandir}/man1/strace.1*
