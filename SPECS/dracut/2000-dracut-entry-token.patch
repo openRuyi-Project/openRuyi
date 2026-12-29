@@ -1,0 +1,212 @@
+From 8ba8026db57f562e0a605b8c002bbb8d14cf298e Mon Sep 17 00:00:00 2001
+From: Max Schwaab <max.schwaab@gmail.com>
+Date: Fri, 25 Dec 2026 11:01:59 +0100
+Subject: [PATCH] fix(dracut): use entry token to find the initrd path
+
+If no output file is given, dracut looks for the boot loader entry
+directory by machine-id. On systems configured with another entry token
+(e.g. via "bootctl --entry-token=os-id") that directory is named after
+the entry token, so it is not found and the initrd ends up in the wrong
+place.
+
+Take the entry token from $KERNEL_INSTALL_ENTRY_TOKEN or
+/etc/kernel/entry-token and fall back to the machine-id. An empty entry
+token is ignored, like kernel-install does. With --sysroot the
+environment variable is ignored, since it describes the running host.
+
+Kernels installed before the entry token was set are still in the
+machine-id directory, so keep using it for them.
+
+A configured entry token now also takes precedence over an existing
+"Default" directory. The default UKI filename is unchanged.
+
+Test this in TEST-43 in a private mount namespace, so that /boot and
+/etc/kernel of the host are not modified.
+
+Fixes: https://github.com/dracut-ng/dracut/issues/2445
+(cherry picked from commit 8b953070a57e5284bf96d632f943b8fa61ef3ca2)
+---
+ dracut.sh                           | 46 +++++++++++++++-------
+ man/dracut.8.adoc                   |  7 ++++
+ test/TEST-43-KERNEL-INSTALL/test.sh | 60 +++++++++++++++++++++++++++++
+ 3 files changed, 100 insertions(+), 13 deletions(-)
+
+diff --git a/dracut.sh b/dracut.sh
+index ab4b1954..e4a1ad56 100755
+--- a/dracut.sh
++++ b/dracut.sh
+@@ -1241,6 +1241,7 @@ readonly DRACUT_TMPDIR
+ . "$dracutbasedir"/dracut-functions.sh
+
+ if ! [[ $outfile ]]; then
++    ENTRY_TOKEN=""
+     if [[ $machine_id != "no" ]]; then
+         if [[ -d "${dracutsysrootdir-}"/efi/Default ]] \
+             || [[ -d "${dracutsysrootdir-}"/boot/Default ]] \
+@@ -1252,6 +1253,25 @@ if ! [[ $outfile ]]; then
+         else
+             MACHINE_ID="Default"
+         fi
++
++        # The environment variable describes the running host, not the sysroot.
++        if [[ -z ${dracutsysrootdir-} ]]; then
++            ENTRY_TOKEN="${KERNEL_INSTALL_ENTRY_TOKEN-}"
++        fi
++        if [[ -z $ENTRY_TOKEN && -f "${dracutsysrootdir-}"/etc/kernel/entry-token ]]; then
++            read -r ENTRY_TOKEN < "${dracutsysrootdir-}"/etc/kernel/entry-token
++        fi
++        # Like kernel-install, ignore an empty entry token.
++        [[ $ENTRY_TOKEN ]] || ENTRY_TOKEN="$MACHINE_ID"
++
++        # Kernels installed before the entry token was set are still in the
++        # machine-id directory.
++        if [[ ! -d "${dracutsysrootdir-}"/efi/${ENTRY_TOKEN}/${kernel} ]] \
++            && [[ ! -d "${dracutsysrootdir-}"/boot/${ENTRY_TOKEN}/${kernel} ]] \
++            && [[ ! -d "${dracutsysrootdir-}"/boot/efi/${ENTRY_TOKEN}/${kernel} ]] \
++            && [[ -d "${dracutsysrootdir-}"/efi/${MACHINE_ID}/${kernel} || -d "${dracutsysrootdir-}"/boot/${MACHINE_ID}/${kernel} || -d "${dracutsysrootdir-}"/boot/efi/${MACHINE_ID}/${kernel} ]]; then
++            ENTRY_TOKEN="$MACHINE_ID"
++        fi
+     fi
+
+     if [[ $uefi == "yes" ]]; then
+@@ -1291,17 +1311,17 @@ if ! [[ $outfile ]]; then
+             initrdname="initramfs-${kernel}.img"
+         fi
+         if [[ -d "${dracutsysrootdir-}"/efi/loader/entries || -L "${dracutsysrootdir-}"/efi/loader/entries ]] \
+-            && [[ $MACHINE_ID ]] \
+-            && [[ -d "${dracutsysrootdir-}"/efi/${MACHINE_ID} || -L "${dracutsysrootdir-}"/efi/${MACHINE_ID} ]]; then
+-            outfile="${dracutsysrootdir-}/efi/${MACHINE_ID}/${kernel}/initrd"
++            && [[ $ENTRY_TOKEN ]] \
++            && [[ -d "${dracutsysrootdir-}"/efi/${ENTRY_TOKEN} || -L "${dracutsysrootdir-}"/efi/${ENTRY_TOKEN} ]]; then
++            outfile="${dracutsysrootdir-}/efi/${ENTRY_TOKEN}/${kernel}/initrd"
+         elif [[ -d "${dracutsysrootdir-}"/boot/loader/entries || -L "${dracutsysrootdir-}"/boot/loader/entries ]] \
+-            && [[ $MACHINE_ID ]] \
+-            && [[ -d "${dracutsysrootdir-}"/boot/${MACHINE_ID} || -L "${dracutsysrootdir-}"/boot/${MACHINE_ID} ]]; then
+-            outfile="${dracutsysrootdir-}/boot/${MACHINE_ID}/${kernel}/initrd"
++            && [[ $ENTRY_TOKEN ]] \
++            && [[ -d "${dracutsysrootdir-}"/boot/${ENTRY_TOKEN} || -L "${dracutsysrootdir-}"/boot/${ENTRY_TOKEN} ]]; then
++            outfile="${dracutsysrootdir-}/boot/${ENTRY_TOKEN}/${kernel}/initrd"
+         elif [[ -d "${dracutsysrootdir-}"/boot/efi/loader/entries || -L "${dracutsysrootdir-}"/boot/efi/loader/entries ]] \
+-            && [[ $MACHINE_ID ]] \
+-            && [[ -d "${dracutsysrootdir-}"/boot/efi/${MACHINE_ID} || -L "${dracutsysrootdir-}"/boot/efi/${MACHINE_ID} ]]; then
+-            outfile="${dracutsysrootdir-}/boot/efi/${MACHINE_ID}/${kernel}/initrd"
++            && [[ $ENTRY_TOKEN ]] \
++            && [[ -d "${dracutsysrootdir-}"/boot/efi/${ENTRY_TOKEN} || -L "${dracutsysrootdir-}"/boot/efi/${ENTRY_TOKEN} ]]; then
++            outfile="${dracutsysrootdir-}/boot/efi/${ENTRY_TOKEN}/${kernel}/initrd"
+         elif [[ -f "${dracutsysrootdir-}"/lib/modules/${kernel}/initrd ]]; then
+             outfile="${dracutsysrootdir-}/lib/modules/${kernel}/initrd"
+         elif [[ -e ${dracutsysrootdir-}/boot/vmlinuz-${kernel} ||
+@@ -1309,13 +1329,13 @@ if ! [[ $outfile ]]; then
+             -e ${dracutsysrootdir-}/boot/kernel-${kernel} ]]; then
+             outfile="${dracutsysrootdir-}/boot/$initrdname"
+         elif [[ -z ${dracutsysrootdir-} ]] \
+-            && [[ $MACHINE_ID ]] \
++            && [[ $ENTRY_TOKEN ]] \
+             && mountpoint -q /efi; then
+-            outfile="/efi/${MACHINE_ID}/${kernel}/initrd"
++            outfile="/efi/${ENTRY_TOKEN}/${kernel}/initrd"
+         elif [[ -z ${dracutsysrootdir-} ]] \
+-            && [[ $MACHINE_ID ]] \
++            && [[ $ENTRY_TOKEN ]] \
+             && mountpoint -q /boot/efi; then
+-            outfile="/boot/efi/${MACHINE_ID}/${kernel}/initrd"
++            outfile="/boot/efi/${ENTRY_TOKEN}/${kernel}/initrd"
+         else
+             outfile="${dracutsysrootdir-}/boot/$initrdname"
+         fi
+diff --git a/man/dracut.8.adoc b/man/dracut.8.adoc
+index f0037b36..be475bc1 100644
+--- a/man/dracut.8.adoc
++++ b/man/dracut.8.adoc
+@@ -21,6 +21,13 @@ If <kernel version> is omitted, then the version of the actual running
+ kernel is used. If <image> is omitted or empty, the default location will be
+ determined by the local configuration or Linux distribution policy.
+
++If the boot partition contains _loader/entries_ and a directory named after the
++entry token, the default location is _<ENTRY_TOKEN>/<kernel version>/initrd_ on
++that partition. The entry token is taken from `$KERNEL_INSTALL_ENTRY_TOKEN`
++(ignored with **--sysroot**) or _/etc/kernel/entry-token_. If neither is set, or
++if only the machine ID directory contains a directory for the kernel version, the
++machine ID is used.
++
+ dracut creates an initial image used by the kernel for preloading the block
+ device modules (such as IDE, SCSI or RAID) which are needed to access the root
+ filesystem, mount the root filesystem and boot into the real system.
+diff --git a/test/TEST-43-KERNEL-INSTALL/test.sh b/test/TEST-43-KERNEL-INSTALL/test.sh
+index 4a4fcaf5..04e71faa 100755
+--- a/test/TEST-43-KERNEL-INSTALL/test.sh
++++ b/test/TEST-43-KERNEL-INSTALL/test.sh
+@@ -31,6 +31,64 @@ test_run() {
+     test_marker_check
+ }
+
++# Run dracut without an output file and check where it puts the initrd. /boot and
++# /etc/kernel are bind mounted in a private mount namespace to not touch the host.
++# Usage: check_entry_token <content of entry-token file> <KERNEL_INSTALL_ENTRY_TOKEN>
++#                          <expected directory> [<dracut option>...]
++# The array boot_dirs contains the directories to create in /boot.
++check_entry_token() {
++    local token_file_content="$1" token_env="$2" expected="$3"
++    shift 3
++    local dir="$TESTDIR"/entry-token
++
++    rm -rf "$dir"
++    # "Default" makes dracut use that name instead of the machine-id
++    mkdir -p "$dir"/etc-kernel "$dir"/boot/loader/entries "${boot_dirs[@]/#/"$dir"/boot/}"
++    printf "%s" "$token_file_content" > "$dir"/etc-kernel/entry-token
++
++    # shellcheck disable=SC2016
++    KERNEL_INSTALL_ENTRY_TOKEN="$token_env" unshare -m sh -c '
++        mount --bind "$1"/boot /boot && mount --bind "$1"/etc-kernel /etc/kernel && shift && exec "$@"
++    ' sh "$dir" "$DRACUT" --tmpdir "$TESTDIR" -m base --no-kernel --kver "$KVERSION" -f "$@"
++
++    if [[ ! -s "$dir/boot/$expected/$KVERSION/initrd" ]]; then
++        echo "Error: dracut did not create /boot/$expected/$KVERSION/initrd, found:" >&2
++        find "$dir"/boot -type f >&2
++        return 1
++    fi
++    rm -rf "$dir"
++}
++
++# runs in a subshell to limit the trap to this function
++test_entry_token() (
++    local boot_dirs=({Default,file-token,env-token}/"$KVERSION")
++
++    # The bind mounts need existing directories, remove them again if they were missing.
++    local dir created=()
++    trap '[[ ${#created[@]} -eq 0 ]] || rmdir "${created[@]}"' EXIT
++    for dir in /boot /etc/kernel; do
++        [[ -d $dir ]] && continue
++        mkdir "$dir"
++        created+=("$dir")
++    done
++
++    check_entry_token $'file-token\n' "" file-token
++    check_entry_token $'file-token\n' env-token env-token
++    # an empty entry token is ignored
++    check_entry_token "" "" Default
++    check_entry_token $'\n' "" Default
++    # the environment variable describes the host and is ignored with --sysroot
++    ln -sfn / "$TESTDIR"/sysroot
++    check_entry_token $'file-token\n' env-token file-token --sysroot "$TESTDIR"/sysroot
++
++    # kernels installed before the entry token was set stay in the machine-id directory
++    boot_dirs=(Default/"$KVERSION")
++    check_entry_token $'file-token\n' "" Default
++    boot_dirs+=(file-token)
++    check_entry_token $'file-token\n' "" Default
++    check_entry_token $'file-token\n' "" Default --sysroot "$TESTDIR"/sysroot
++)
++
+ test_setup() {
+     # shellcheck source=./dracut-functions.sh
+     . "$PKGLIBDIR"/dracut-functions.sh
+@@ -55,6 +113,8 @@ test_setup() {
+     # enable rescue boot config
+     cp "${basedir}"/dracut.conf.d/rescue/*.conf /run/initramfs/dracut.conf.d/
+
++    test_entry_token
++
+     # using kernell-install to invoke dracut
+     mkdir -p "$BOOT_ROOT/$TOKEN/$KVERSION" "$BOOT_ROOT/loader/entries" "$BOOT_ROOT/$TOKEN/0-rescue/loader/entries"
+     kernel-install add "$KVERSION" "$KIMAGE"

@@ -15,6 +15,9 @@ License:        GPL-2.0-or-later AND LGPL-2.0-or-later
 URL:            https://github.com/dracut-ng/dracut-ng
 #!RemoteAsset:  sha256:a476ed20c8675ab6fd760a8210b2393afca0321d411747f3976f54fbb4b436b3
 Source:         %{url}/archive/refs/tags/%{version}.tar.gz
+# https://github.com/dracut-ng/dracut/pull/2446
+Patch2000:      2000-dracut-entry-token.patch
+Patch2001:      2001-lsinitrd-entry-token.patch
 BuildSystem:    autotools
 
 BuildOption(conf):  --systemdsystemunitdir=%{_unitdir}
