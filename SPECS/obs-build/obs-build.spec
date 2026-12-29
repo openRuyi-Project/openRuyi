@@ -5,12 +5,12 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           obs-build
-Version:        20260623
+Version:        20261221
 Release:        %autorelease
 Summary:        A Script to Build Linux RPMs
 License:        GPL-2.0-only OR GPL-3.0-only
 URL:            https://github.com/openSUSE/obs-build
-#!RemoteAsset:  sha256:2c3c070e35d886f087dbffa2a9a45a5d86d9bc32d0127da59d91248479e74493
+#!RemoteAsset:  sha256:ab9ec380efc94e68a3d9c4931e45ac18caa0cc55440853a1c6c90a94c90c2214
 Source0:        %{url}/archive/%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 
