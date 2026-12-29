@@ -25,8 +25,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/exp)
 
-Provides:       go(github.com/code-hex/go-generics-cache) = %{version}
-
 %description
 go-generics-cache is an in-memory key:value store/cache that is suitable
 for applications running on a single machine. This in-memory cache uses
