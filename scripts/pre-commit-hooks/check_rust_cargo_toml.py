@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -13,6 +14,20 @@ import tomllib
 
 
 CRATE_TAG_RE = re.compile(r"^(BuildRequires|Requires|Provides)\s*:.*crate\(")
+CRATE_PACKAGE_TAG_RE = re.compile(r"^(Requires|Provides)\s*:.*crate\(")
+CARGO_BUILDSYSTEM_RE = re.compile(r"^BuildSystem\s*:\s*(?:rust|rustcrates|cargo)\b")
+CARGO_MACRO_RE = re.compile(r"%\{?(?:rust_setup_registry|cargo_)\w*\}?")
+CARGO_BUILDREQUIRES_RE = re.compile(
+    r"^BuildRequires\s*:.*(?<!crate\()(?<![/\w-])"
+    r"(?:rust-rpm-macros|cargo-rpm-macros|cargo-c|cargo|maturin|"
+    r"python3dist\((?:maturin|setuptools-rust)\))(?![/\w-])"
+)
+CARGO_INVOCATION_RE = re.compile(
+    r"(?:^|[;&|(]\s*|\s)cargo\s+"
+    r"(?:build|check|clippy|doc|fetch|generate-lockfile|install|"
+    r"metadata|nextest|package|publish|run|rustc|test|tree|update|vendor|"
+    r"verify-project)\b"
+)
 
 
 def find_repo_root() -> Path:
@@ -57,14 +72,28 @@ def is_spec_path(path: Path) -> bool:
     )
 
 
-def spec_uses_crate_tag(spec_path: Path) -> bool:
+def spec_requires_cargo_toml(spec_path: Path) -> bool:
+    uses_crate_tag = False
+    is_cargo_managed = False
+
     with spec_path.open(encoding="utf-8") as f:
         for line in f:
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
             if CRATE_TAG_RE.search(stripped):
+                uses_crate_tag = True
+            if (
+                CRATE_PACKAGE_TAG_RE.search(stripped)
+                or CARGO_BUILDSYSTEM_RE.search(stripped)
+                or CARGO_MACRO_RE.search(stripped)
+                or CARGO_BUILDREQUIRES_RE.search(stripped)
+                or CARGO_INVOCATION_RE.search(stripped)
+            ):
+                is_cargo_managed = True
+            if uses_crate_tag and is_cargo_managed:
                 return True
+
     return False
 
 
@@ -98,14 +127,14 @@ def main() -> int:
     for spec_file in sorted(spec_files):
         spec_path = repo_root / spec_file
         try:
-            uses_crate_tag = spec_uses_crate_tag(spec_path)
+            requires_cargo_toml = spec_requires_cargo_toml(spec_path)
         except (UnicodeDecodeError, OSError) as e:
             errors.append(f"{spec_file}: {e}")
             continue
 
-        if uses_crate_tag and not (spec_path.parent / "Cargo.toml").is_file():
+        if requires_cargo_toml and not (spec_path.parent / "Cargo.toml").is_file():
             errors.append(
-                f"{spec_file}: uses crate(...) in BuildRequires/Requires/Provides "
+                f"{spec_file}: Cargo-managed spec uses crate(...) "
                 "but missing Cargo.toml in the same directory"
             )
 
