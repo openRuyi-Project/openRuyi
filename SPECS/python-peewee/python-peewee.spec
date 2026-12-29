@@ -8,12 +8,12 @@
 %global srcname peewee
 
 Name:           python-%{srcname}
-Version:        4.5.3
+Version:        4.5.5
 Release:        %autorelease
 Summary:        Small and expressive ORM
 License:        MIT
 URL:            https://github.com/coleifer/peewee
-#!RemoteAsset:  sha256:434576afaf806428a01f84af74c42fde59372c4f6a6eba26d9b5372113344a8a
+#!RemoteAsset:  sha256:87e5b50d73371ce4da89a80828b65ec062292ca7336eb3d44f93d3127c739535
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
