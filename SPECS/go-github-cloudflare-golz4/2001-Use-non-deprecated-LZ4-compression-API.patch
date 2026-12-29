@@ -1,0 +1,42 @@
+From 2930f5f467e122dfdd363cd1a02da4232126832a Mon Sep 17 00:00:00 2001
+From: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+Date: Tue, 29 Dec 2026 11:06:48 +0800
+Subject: [PATCH] Use non-deprecated LZ4 compression API
+
+LZ4 1.11 removed header declarations for LZ4_compress_limitedOutput and LZ4_compressHC2_limitedOutput, which were deprecated in favor of LZ4_compress_default and LZ4_compress_HC respectively. Switch to the current functions with identical arguments and return semantics.
+
+Signed-off-by: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+---
+ lz4.go    | 2 +-
+ lz4_hc.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/lz4.go b/lz4.go
+index 14de615..d02f624 100644
+--- a/lz4.go
++++ b/lz4.go
+@@ -46,7 +46,7 @@ func CompressBound(in []byte) int {
+ // should have enough space for the compressed data (use CompressBound
+ // to calculate). Returns the number of bytes in the out slice.
+ func Compress(in, out []byte) (outSize int, err error) {
+-	outSize = int(C.LZ4_compress_limitedOutput(p(in), p(out), clen(in), clen(out)))
++	outSize = int(C.LZ4_compress_default(p(in), p(out), clen(in), clen(out)))
+ 	if outSize == 0 {
+ 		err = fmt.Errorf("insufficient space for compression")
+ 	}
+diff --git a/lz4_hc.go b/lz4_hc.go
+index 7795deb..74356a1 100644
+--- a/lz4_hc.go
++++ b/lz4_hc.go
+@@ -29,7 +29,7 @@ func CompressHCLevel(in, out []byte, level int) (outSize int, err error) {
+ 		return Compress(in, out)
+ 	}
+ 
+-	outSize = int(C.LZ4_compressHC2_limitedOutput(p(in), p(out), clen(in), clen(out), C.int(level)))
++	outSize = int(C.LZ4_compress_HC(p(in), p(out), clen(in), clen(out), C.int(level)))
+ 	if outSize == 0 {
+ 		err = fmt.Errorf("insufficient space for compression")
+ 	}
+-- 
+2.54.0
+

@@ -20,9 +20,11 @@ BuildSystem:    golangmodules
 
 # The bundled LZ4 r126 crashes in high-compression tests with the current toolchain.
 Patch2000:      2000-Use-system-LZ4.patch
+# LZ4 1.11 removed header declarations for deprecated LZ4_compress_limitedOutput and LZ4_compressHC2_limitedOutput.
+Patch2001:      2001-Use-non-deprecated-LZ4-compression-API.patch
 
 # Exact compressed byte counts vary with the system LZ4 version.
-BuildOption(check):  -skip '^TestCompressionHCLevels$'
+BuildOption(check):  -skip '^TestCompression(Ratio|HCLevels)$'
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
