@@ -9,6 +9,9 @@
 %define go_import_path  github.com/containerd/errdefs
 # The v1.0.0 archive includes the pkg module at the pkg/v0.3.0 tag content.
 %define pkg_version     0.3.0
+%global go_submodules %{expand:
+%{go_import_path}/pkg %{pkg_version}
+}
 
 Name:           go-github-containerd-errdefs
 Version:        1.0.0
@@ -22,13 +25,12 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.4
 BuildRequires:  go(github.com/containerd/typeurl/v2)
 BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(%{go_import_path}) = %{version}
 Provides:       go(%{go_import_path}/pkg) = %{pkg_version}
 
 Requires:       go(github.com/containerd/typeurl/v2)
