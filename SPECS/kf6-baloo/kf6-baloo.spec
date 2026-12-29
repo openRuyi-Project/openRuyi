@@ -4,21 +4,21 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname baloo
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-baloo
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Framework for searching and managing metadata
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-only
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/baloo.git
-#!RemoteAsset:  sha256:305c0e41dab070cac27d2e9530a81aab95157dd76c1c00ffe87d1ad08734dad7
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:4d78d6336d73605688af0ec89325587d14d556bef7fc897f2aff48d1869a204e
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 # Fall back to a smaller LMDB mmap when 256 GByte does not fit (riscv64 Sv39)
@@ -105,7 +105,9 @@ package contains aditional command line utilities. Development files.
 export QT_QPA_PLATFORM=offscreen
 export QT_LOGGING_TO_CONSOLE=1
 # fileindexerconfigtest is flaky (fails intermittently on both x86_64 and riscv64)
-dbus-run-session -- sh -c '%{ctest -E "^fileindexerconfigtest$"}'
+# filewatchtest, filtereddiriteratortest and modifiedfileindexertest
+# overwrite the same baloofilerc with different indexing settings.
+dbus-run-session -- sh -c '%{ctest --parallel 1 -E "^fileindexerconfigtest$"}'
 
 %files -f %{name}.lang
 %license LICENSES/*
