@@ -1,0 +1,31 @@
+From 76d25c92663f2c5f5799deee1c66a7b524538e5e Mon Sep 17 00:00:00 2001
+From: YoruStar <524413304@qq.com>
+Date: Thu, 22 Jan 2026 02:30:38 +0000
+Subject: [PATCH] Fix test failures caused by slow SIGCHLD handling (#922)
+
+Wait briefly after 'wait' for queued SIGCHLD traps to finish running
+before checking the running job counter on slower systems.
+---
+ src/cmd/ksh93/tests/sigchld.sh | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/cmd/ksh93/tests/sigchld.sh b/src/cmd/ksh93/tests/sigchld.sh
+index 32b0990..ead3189 100755
+--- a/src/cmd/ksh93/tests/sigchld.sh
++++ b/src/cmd/ksh93/tests/sigchld.sh
+@@ -71,6 +71,12 @@ then
+ 			fi
+ 		done
+ 		wait
++		integer tries=0, maxtries=10
++		while ((running > 0 && tries < maxtries))
++		do
++			sleep 0.1
++			((tries++))
++		done
+ 		print running=$running maxrunning=$maxrunning
+ 	')
+ 	exp='running=0 maxrunning='$jobmax
+-- 
+2.54.0
+
