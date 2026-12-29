@@ -132,6 +132,10 @@ BuildOption(conf):  -Dtty-gid=5
 BuildOption(conf):  -Dtranslations=false
 BuildOption(conf):  -Dfdisk=enabled
 BuildOption(conf):  -Dsysupdate=enabled
+%ifarch riscv64
+# Multiple Python-based ukify invocations in test-kernel-install exceed Meson's 30s default timeout on riscv64.
+BuildOption(check):  --timeout-multiplier 5
+%endif
 
 #BuildRequires:  clang
 BuildRequires:  coreutils
