@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,12 +10,12 @@
 %global pypi_name python_pam
 
 Name:           python-%{srcname}
-Version:        2.1.1
+Version:        2.1.3
 Release:        %autorelease
 Summary:        Python PAM module using ctypes, py3
 License:        MIT
 URL:            https://github.com/FirefighterBlu3/python-pam
-#!RemoteAsset:  sha256:d5bf50bd619a7d93514149a34aa4e4f9f174c90b38ec9657054f6a2017f65bb5
+#!RemoteAsset:  sha256:13a01d90ac0f4af8ddaa44368999e8bd87336aa2b0348a7a45f86708370d8734
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
