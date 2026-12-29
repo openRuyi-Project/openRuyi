@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libeot
-Version:        0.0.3
+Version:        0.0.4
 Release:        %autorelease
 # Upstream changed versioning from 0.01 to 0.0.3, and RPM sorts 0.01 > 0.0.3; keep Epoch permanently.
 Epoch:          1
 Summary:        Embedded OpenType font decoder
 License:        MPL-2.0
 URL:            https://github.com/umanwizard/libeot
-#!RemoteAsset:  sha256:2cb904cbe291019b928dbc2231620bcf273be0298f596c2494348e7be1d7051a
+#!RemoteAsset:  sha256:753853b989f5b54585e6b78de831e4711e5e62baa099efd43347d33cc18c9879
 Source0:        https://github.com/umanwizard/libeot/archive/refs/tags/v%{version}.tar.gz#/libeot-%{version}.tar.gz
 BuildSystem:    autotools
 
