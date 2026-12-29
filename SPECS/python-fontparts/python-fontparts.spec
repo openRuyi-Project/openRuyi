@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname fontparts
 
 Name:           python-%{srcname}
-Version:        1.1.1
+Version:        1.1.2
 Release:        %autorelease
 Summary:        Python interface for editing font objects
 License:        MIT
 URL:            https://github.com/robotools/fontParts
-#!RemoteAsset:  sha256:7ceed66dc176c05f2274e9d09b401b124ce00c46e758e4fecb7f5f19f3d34c61
+#!RemoteAsset:  sha256:36b0b37433c4c00d9d1f23bd8afe70827b1e9e5a7a7fe46109537880ba327d4d
 Source0:        https://files.pythonhosted.org/packages/source/f/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
