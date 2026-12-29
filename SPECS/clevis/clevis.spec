@@ -37,6 +37,8 @@ BuildRequires:  pkgconfig(udisks2)
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(libcryptsetup)
 BuildRequires:  pkgconfig(luksmeta)
+BuildRequires:  opensc
+BuildRequires:  pcsc-lite
 BuildRequires:  cryptsetup
 BuildRequires:  curl
 
@@ -45,7 +47,13 @@ Requires:       jose >= 8
 Requires:       curl
 Requires:       cryptsetup
 Requires:       luksmeta >= 8
+Requires:       opensc
+Requires:       pcsc-lite
+Requires:       socat
 Requires:       openssl
+Requires:       systemd-cryptsetup
+Requires:       dracut
+%{?systemd_requires}
 
 %description
 Clevis is a framework for automated decryption. It allows you to encrypt
