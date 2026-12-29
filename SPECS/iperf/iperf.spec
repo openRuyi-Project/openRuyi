@@ -4,17 +4,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           iperf
-Version:        3.22.1
+Version:        3.22.2
 Release:        %autorelease
 Summary:        A TCP, UDP, and SCTP network bandwidth measurement tool
 License:        BSD-3-Clause
 URL:            https://software.es.net/iperf/
 VCS:            git:https://github.com/esnet/iperf
-#!RemoteAsset:  sha256:3551bec8ccd166f90404809dd962a62549fada39d98425921887ee13f0ed201c
+#!RemoteAsset:  sha256:336c78cdccc3d46665b903e96b785ccda58d4856d8ce1404832711d10ef748fa
 Source0:        https://github.com/esnet/iperf/archive/%{version}/iperf-%{version}.tar.gz
 BuildSystem:    autotools
 
