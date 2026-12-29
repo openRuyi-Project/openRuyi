@@ -18,6 +18,10 @@ Source0:        https://github.com/peterbourgon/diskv/archive/v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
+# Use deterministic compressible test data compatible with Go 1.27 compress/flate.
+# https://github.com/peterbourgon/diskv/pull/80
+Patch2000:      2000-test-use-deterministic-compressible-data-in-compression-tests.patch
+
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/google/btree)
