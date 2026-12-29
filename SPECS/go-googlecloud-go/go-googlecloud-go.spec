@@ -69,7 +69,6 @@ BuildRequires:  go(google.golang.org/genproto/googleapis/rpc)
 BuildRequires:  go(google.golang.org/grpc)
 BuildRequires:  go(google.golang.org/protobuf)
 
-Provides:       go(cloud.google.com/go) = %{version}
 Provides:       go(cloud.google.com/go/secretmanager) = %{ver_secretmanager}
 
 Requires:       go(cloud.google.com/go/iam)
