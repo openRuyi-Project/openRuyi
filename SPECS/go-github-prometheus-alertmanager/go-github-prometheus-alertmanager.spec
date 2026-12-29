@@ -76,9 +76,9 @@ Requires:       tzdata
 
 %patchlist
 # Align Alertmanager v0.33.1 with the semantic conventions used by packaged
-# OpenTelemetry 1.46; adapt the upstream import update to schema 1.43.0.
+# OpenTelemetry 1.48; adapt the upstream import update to schema 1.45.0.
 # https://github.com/prometheus/alertmanager/commit/a57a6da433a8cf8a7c065e0f0a8dc7d8343d7fab
-1000-tracing-align-semantic-conventions-with-OpenTelemetry-1.46.patch
+1000-tracing-align-semantic-conventions-with-OpenTelemetry-1.48.patch
 # GC removes alerts before running callbacks outside the store lock. Wait for
 # both the empty store and callback counters, allowing for busy build workers.
 2000-allow-alert-store-gc-to-settle.patch
