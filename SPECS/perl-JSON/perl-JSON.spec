@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           perl-JSON
-Version:        4.11
+Version:        4.12
 Release:        %autorelease
 Summary:        JSON (JavaScript Object Notation) encoder/decoder
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/dist/JSON
-#!RemoteAsset:  sha256:713bdbe724dbb915ed50265ffe47e079a511980cb2427aa19076788bb64c3182
+#!RemoteAsset:  sha256:9a91c1ce0920c141c932bea0ed1dc7e9230e3a443b0da1c315b8086f1b3092cc
 Source0:        https://www.cpan.org/authors/id/I/IS/ISHIGAKI/JSON-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    perlmaker
