@@ -1,0 +1,152 @@
+From bb45fa9a51a9ed1c2389b892d626022339e85b01 Mon Sep 17 00:00:00 2001
+From: Moritz Buhl <moritz.buhl@infineon.com>
+Date: Sat, 15 Aug 2026 07:02:14 +0200
+Subject: [PATCH] ci, test: avoid undefined behavior in FILE mocking
+
+The FILE mocking code showed undefined behavior with -Og:
+
+[ RUN      ] test_tpm2_auth_util_from_optarg_file
+[  ERROR   ] --- Test failed with exception: Segmentation fault(11)
+[  FAILED  ] test_tpm2_auth_util_from_optarg_file
+
+ #0  0x00007ffff7536e89 in __fread_chk (ptr=ptr@entry=0x5555555d1f80, ptrlen=ptrlen@entry=18446744073709551615, size=size@entry=1,
+    n=n@entry=133, stream=stream@entry=0x5555555c51c0 <mocked_file_stream>) at ./debug/fread_chk.c:50
+ #1  0x000055555556cb3b in fread (__stream=0x5555555c51c0 <mocked_file_stream>, __n=133, __size=1, __ptr=0x5555555d1f80)
+    at /usr/include/x86_64-linux-gnu/bits/stdio2.h:296
+ #2  readx (f=f@entry=0x5555555c51c0 <mocked_file_stream>, data=data@entry=0x5555555d1f80 "", size=133) at ../lib/files.c:86
+ #3  0x000055555556d1d5 in file_read_bytes_from_file (f=f@entry=0x5555555c51c0 <mocked_file_stream>, buf=buf@entry=0x5555555d1f80 "",
+    size=size@entry=0x7fffffffd06e, path=path@entry=0x5555555ab0b5 "test_tpm2_auth_util_foobar") at ../lib/files.c:164
+ #4  0x000055555556d2e7 in files_load_bytes_from_path (path=path@entry=0x5555555ab0b5 "test_tpm2_auth_util_foobar",
+    buf=buf@entry=0x5555555d1f80 "", size=0x7fffffffd06e) at ../lib/files.c:187
+ #5  0x000055555556f7e3 in files_load_bytes_from_buffer_or_file_or_stdin (input_buffer=input_buffer@entry=0x0,
+    path=path@entry=0x5555555ab0b5 "test_tpm2_auth_util_foobar", size=size@entry=0x7fffffffd06e, buf=0x5555555d1f80 "") at ../lib/files.c:665
+ #6  0x000055555556adc9 in get_auth_for_file_param (password=password@entry=0x5555555ab0b5 "test_tpm2_auth_util_foobar",
+    auth=auth@entry=0x7fffffffd190) at lib/tpm2_auth_util.c:80
+ #7  0x000055555556b2be in handle_file (ectx=ectx@entry=0x0, path=0x5555555ab0b5 "test_tpm2_auth_util_foobar",
+    path@entry=0x5555555ab0b0 "file:test_tpm2_auth_util_foobar", session=session@entry=0x7fffffffd230) at lib/tpm2_auth_util.c:427
+ #8  0x000055555556b4f5 in tpm2_auth_util_from_optarg (ectx=ectx@entry=0x0,
+    password=password@entry=0x5555555ab0b0 "file:test_tpm2_auth_util_foobar", session=session@entry=0x7fffffffd230,
+    is_restricted=is_restricted@entry=true) at lib/tpm2_auth_util.c:456
+ #9  0x000055555556bba6 in test_tpm2_auth_util_from_optarg_file (state=<optimized out>) at /tmp/test_tpm2_auth_util_old.c:155
+ #10 0x00007ffff7fabfdf in ?? () from /lib/x86_64-linux-gnu/libcmocka.so.0
+ #11 0x00007ffff7fac755 in _cmocka_run_group_tests () from /lib/x86_64-linux-gnu/libcmocka.so.0
+ #12 0x000055555556ca83 in main (argc=<optimized out>, argv=<optimized out>) at /tmp/test_tpm2_auth_util_old.c:399
+
+The failure is due to incomplete mocking of FILE operations. Replace the
+mocking with real file operations on a temporary file to avoid
+complexity.
+
+Signed-off-by: Moritz Buhl <moritz.buhl@infineon.com>
+---
+ test/unit/test_tpm2_auth_util.c | 61 ++++++++++++---------------------
+ 1 file changed, 22 insertions(+), 39 deletions(-)
+
+diff --git a/test/unit/test_tpm2_auth_util.c b/test/unit/test_tpm2_auth_util.c
+index c2e07481..2904703c 100644
+--- a/test/unit/test_tpm2_auth_util.c
++++ b/test/unit/test_tpm2_auth_util.c
+@@ -89,79 +89,62 @@ static void test_tpm2_auth_util_from_optarg_str_escaped_hex_prefix(
+     tpm2_session_close(&session);
+ }
+ 
+-FILE mocked_file_stream;
+-const char *mocked_file_data = "sekretpasswrd";
+-
+ FILE * __real_fopen(const char *path, const char *mode);
+ FILE * __wrap_fopen(const char *path, const char *mode) {
+-    if (strcmp(path, "test_tpm2_auth_util_foobar")) {
+-        return __real_fopen(path, mode);
+-    }
+-    return mock_ptr_type(FILE*);
++    return __real_fopen(path, mode);
+ }
+ 
+ size_t __real_fread(void *ptr, size_t size, size_t nmemb, FILE *stream);
+ size_t __wrap_fread(void *ptr, size_t size, size_t nmemb, FILE *stream) {
+-    if (stream != &mocked_file_stream) {
+-        return __real_fread(ptr, size, nmemb, stream);
+-    }
+-    strncpy(ptr, mocked_file_data, size * nmemb);
+-    return mock_type(size_t);
++    return __real_fread(ptr, size, nmemb, stream);
+ }
+ 
+ long __real_ftell(FILE *stream);
+ long __wrap_ftell(FILE *stream) {
+-    if (stream != &mocked_file_stream) {
+-        return __real_ftell(stream);
+-    }
+-    return mock_type(long);
++    return __real_ftell(stream);
+ }
+ 
+ int __real_fseek(FILE *stream, long offset, int whence);
+ int __wrap_fseek(FILE *stream, long offset, int whence) {
+-    if (stream != &mocked_file_stream) {
+-        return __real_fseek(stream, offset, whence);
+-    }
+-    return 0;
++    return __real_fseek(stream, offset, whence);
+ }
+ 
+ int __real_feof(FILE *stream);
+ int __wrap_feof(FILE *stream) {
+-    if (stream != &mocked_file_stream) {
+-        return __real_feof(stream);
+-    }
+-    return 0;
++    return __real_feof(stream);
+ }
+ 
+ int __real_fclose(FILE *stream);
+ int __wrap_fclose(FILE *stream) {
+-    if (stream != &mocked_file_stream) {
+-        return __real_fclose(stream);
+-    }
+-    return 0;
++    return __real_fclose(stream);
+ }
+ 
+ static void test_tpm2_auth_util_from_optarg_file(void **state) {
+     UNUSED(state);
+ 
+     tpm2_session *session;
+-
+-    will_return(__wrap_fopen, &mocked_file_stream);
+-
+-    will_return(__wrap_fread, (size_t) strlen(mocked_file_data));
+-    will_return(__wrap_ftell, (long) strlen(mocked_file_data));
+-    will_return(__wrap_ftell, (long) strlen(mocked_file_data));
+-
+-    tool_rc rc = tpm2_auth_util_from_optarg(NULL, "file:test_tpm2_auth_util_foobar",
+-        &session, true);
++    ssize_t n;
++    int fd;
++    const char *password = "sekretpasswrd";
++    char file_path[] = "file:/tmp/test_tpm2_auth_util_foobar-XXXXXXXXXX";
++    char *path = &file_path[strlen("file:")];
++
++    fd = mkstemp(path);
++    assert_true(fd >= 0);
++    n = write(fd, password, strlen(password));
++    assert_int_equal(n, strlen(password));
++    close(fd);
++
++    tool_rc rc = tpm2_auth_util_from_optarg(NULL, file_path, &session, true);
+     assert_int_equal(rc, tool_rc_success);
+ 
+     const TPM2B_AUTH *auth = tpm2_session_get_auth_value(session);
+ 
+-    assert_int_equal(auth->size, strlen(mocked_file_data));
+-    assert_memory_equal(auth->buffer, mocked_file_data, strlen(mocked_file_data));
++    assert_int_equal(auth->size, strlen(password));
++    assert_memory_equal(auth->buffer, password, strlen(password));
+ 
+     tpm2_session_close(&session);
++    unlink(path);
+ }
+ 
+ #define PCR_SPECIFICATION "sha256:0,1,2,3+sha1:0,1,2,3"
+-- 
+2.54.0
+
