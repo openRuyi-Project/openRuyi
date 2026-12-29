@@ -5,16 +5,16 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global crate_name icu_locale_data
-%global full_version 2.2.0
+%global full_version 2.4.1
 %global pkgname icu-locale-data-2
 
 Name:           rust-icu-locale-data-2
-Version:        2.2.0
+Version:        2.4.1
 Release:        %autorelease
 Summary:        Rust crate "icu_locale_data"
 License:        Unicode-3.0
 URL:            https://icu4x.unicode.org
-#!RemoteAsset:  sha256:d5fdcc9ac77c6d74ff5cf6e65ef3181d6af32003b16fce3a77fb451d2f695993
+#!RemoteAsset:  sha256:52956d2a1d20a9ce7777efbadbc199782dae77bac8638597fee58a4e50382f1d
 Source:         https://static.crates.io/crates/%{crate_name}/%{full_version}/download#/%{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    rustcrates
