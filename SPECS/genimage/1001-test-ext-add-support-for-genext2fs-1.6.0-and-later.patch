@@ -1,0 +1,32 @@
+From 2fd7bd78fef90cfc9880209ff90cf43d14a47dd9 Mon Sep 17 00:00:00 2001
+From: Michael Olbrich <m.olbrich@pengutronix.de>
+Date: Sun, 14 Jun 2026 20:39:14 +0200
+Subject: [PATCH] test: ext: add support for genext2fs 1.6.0 and later
+
+That version added unconditional support for the sparse_super filesystem
+feature. Having that feature is o, but it is listed in the dumpe2fs
+output, so filter it out the get the expected output.
+
+Fixes: #330
+
+Signed-off-by: Michael Olbrich <m.olbrich@pengutronix.de>
+---
+ test/ext.test | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/test/ext.test b/test/ext.test
+index 4b52f06..3072bdb 100755
+--- a/test/ext.test
++++ b/test/ext.test
+@@ -37,6 +37,8 @@ check_ext() {
+ 	# some architectures (including arm64) use unsigned char
+ 	sed -i 's/un\(signed_directory_hash\)/\1/' "dump" &&
+ 	if [ "${4}" = "genext2fs" ]; then
++		# genext2fs 1.6.0 added filesystem feature sparse_super unconditionally
++		sed -i -e 's/  sparse_super/  (none)/' -e 's/ sparse_super//' "dump" &&
+ 		if [ "$(genext2fs --version)" = "genext2fs 1.4.1" ]; then
+ 			version=0
+ 		else
+-- 
+2.54.0
+
