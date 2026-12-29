@@ -8,12 +8,12 @@
 %define go_import_path  github.com/tidwall/gjson
 
 Name:           go-github-tidwall-gjson
-Version:        1.19.0
+Version:        1.19.1
 Release:        %autorelease
 Summary:        JSON value getter for Go
 License:        MIT
 URL:            https://github.com/tidwall/gjson
-#!RemoteAsset:  sha256:2470bedce4658fe5161d3651cf2ccc799b58c64630fddde8c5414aee0b5a4f6b
+#!RemoteAsset:  sha256:ce8e9b79e20a056d25565080d633f0678516561439aeb8a588c76e245b62eef9
 Source0:        https://github.com/tidwall/gjson/archive/refs/tags/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
