@@ -7,13 +7,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           kf6-extra-cmake-modules
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        CMake modules
 License:        BSD-3-Clause
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/extra-cmake-modules
-#!RemoteAsset:  sha256:50a155fc375e1e10f8be85f618a5c32c0c3cb5ec4a1dea5965bc3424ee6e5011
+#!RemoteAsset:  sha256:c6d55b257eb90bb0d061cf0755115eb7ee13760572f52cc91618c5804601d321
 Source0:        https://invent.kde.org/frameworks/extra-cmake-modules/-/archive/v%{version}/extra-cmake-modules-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    cmake
