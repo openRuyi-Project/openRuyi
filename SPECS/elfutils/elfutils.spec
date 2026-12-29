@@ -29,11 +29,15 @@ BuildRequires:  flex
 BuildRequires:  gcc-c++
 BuildRequires:  make
 BuildRequires:  pkgconfig
-BuildRequires:  rpm-devel
 BuildRequires:  pkgconfig(json-c)
 BuildRequires:  pkgconfig(bzip2)
-BuildRequires:  pkgconfig(libcurl)
-BuildRequires:  pkgconfig(libmicrohttpd)
+BuildRequires:  pkgconfig(zlib)
+BuildRequires:  pkgconfig(libzstd)
+
+# If we want to enable debuginfod, uncomment them again
+# BuildRequires:  rpm-devel
+# BuildRequires:  pkgconfig(libcurl)
+# BuildRequires:  pkgconfig(libmicrohttpd)
 
 %description
 elfutils is a collection of utilities and libraries to read, create
