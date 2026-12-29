@@ -4,27 +4,25 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname ksvg
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-ksvg
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Components for handling SVGs
 License:        GPL-2.0-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/ksvg
-#!RemoteAsset:  sha256:8299498d46373a84811d29415f9e5a115f491bd7b5fa11c1648fc36ca9374ad6
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:464193c28bcb92a575441eff1d6c7a942b3514d44b381161456bb0dd217398e3
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 # Tests disabled: theme/SVG autotests need a prepared XDG data dir with test themes and fail in the OBS chroot
 BuildOption(conf):  -DBUILD_TESTING=OFF
-
-Patch0:         0001-Revert-Support-for-fractional-scaling.patch
 
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
 BuildRequires:  cmake(KF6Archive) >= %{_kf6_version}
