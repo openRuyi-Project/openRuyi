@@ -3,17 +3,18 @@
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libgit2
-Version:        1.9.7
+Version:        1.9.8
 Release:        %autorelease
 Summary:        C implementation of the Git core methods as a library with a solid API
 License:        GPL-2.0-only WITH GCC-exception-2.0
 URL:            https://libgit2.org/
 VCS:            git:https://github.com/libgit2/libgit2
-#!RemoteAsset:  sha256:1a4fbe7589e814777ae76b64734ad80f4ecad22cd33a22682a2aaea4ae5375e7
+#!RemoteAsset:  sha256:392a850a06ae1810364c0bbdf0c7c25c969a0b9191455a44c256b8c65d4fa4ff
 Source:         https://github.com/libgit2/libgit2/archive/refs/tags/v%{version}.tar.gz
 BuildSystem:    cmake
 
