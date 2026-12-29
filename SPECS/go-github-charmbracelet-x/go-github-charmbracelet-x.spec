@@ -7,6 +7,44 @@
 %define _name           x
 %define go_import_path  github.com/charmbracelet/x
 %define commit_id       ee8f5034ce23802737c556faec48cfcf1abb7456
+# Assign real module versions to independently tagged submodules; the remaining
+# nested modules in this snapshot inherit the package snapshot version.
+%global go_submodules %{expand:
+%{go_import_path}/ansi 0.11.10
+%{go_import_path}/cellbuf 0.0.15
+%{go_import_path}/colors %{version}
+%{go_import_path}/conpty %{version}
+%{go_import_path}/editor 0.2.0
+%{go_import_path}/errors %{version}
+%{go_import_path}/etag %{version}
+%{go_import_path}/exp/charmtone %{version}
+%{go_import_path}/exp/golden %{version}
+%{go_import_path}/exp/higherorder %{version}
+%{go_import_path}/exp/maps %{version}
+%{go_import_path}/exp/open %{version}
+%{go_import_path}/exp/ordered 0.1.0
+%{go_import_path}/exp/slice %{version}
+%{go_import_path}/exp/strings %{version}
+%{go_import_path}/exp/teatest %{version}
+%{go_import_path}/exp/teatest/v2 %{version}
+%{go_import_path}/exp/toner %{version}
+%{go_import_path}/gitignore %{version}
+%{go_import_path}/input 0.3.7
+%{go_import_path}/json %{version}
+%{go_import_path}/mosaic %{version}
+%{go_import_path}/nerdfont %{version}
+%{go_import_path}/pony %{version}
+%{go_import_path}/powernap %{version}
+%{go_import_path}/sshkey %{version}
+%{go_import_path}/term 0.2.2
+%{go_import_path}/termios 0.1.1
+%{go_import_path}/vcr %{version}
+%{go_import_path}/vt %{version}
+%{go_import_path}/vttest %{version}
+%{go_import_path}/wcwidth %{version}
+%{go_import_path}/windows 0.2.2
+%{go_import_path}/xpty 0.1.3
+}
 # Exclude only subtrees with upward dependency cycles on higher-level Charm
 # modules (lipgloss, bubbletea, huh, ultraviolet, fang).
 %define go_test_exclude_glob %{shrink:
@@ -34,7 +72,7 @@ BuildSystem:    golangmodules
 BuildOption(check):  -skip '^TestRender$|^TestLoadDefaults$/^clangd$'
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.4
 BuildRequires:  go(github.com/aymanbagabas/go-udiff)
 BuildRequires:  go(github.com/bits-and-blooms/bitset)
 BuildRequires:  go(github.com/charmbracelet/colorprofile)
@@ -55,31 +93,7 @@ BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(gopkg.in/dnaeon/go-vcr.v4)
 
 Provides:       go(github.com/charmbracelet/x) = %{version}
-# Dedicated submodule packages were removed as duplicates of this monorepo
-# package. Export providers for the source versions included at this commit.
-Provides:       go(github.com/charmbracelet/x/ansi) = 0.11.10
-Provides:       go(github.com/charmbracelet/x/ansi/iterm2) = %{version}
-Provides:       go(github.com/charmbracelet/x/ansi/kitty) = %{version}
-Provides:       go(github.com/charmbracelet/x/ansi/parser) = %{version}
-Provides:       go(github.com/charmbracelet/x/ansi/sixel) = %{version}
-Provides:       go(github.com/charmbracelet/x/cellbuf) = 0.0.15
-Provides:       go(github.com/charmbracelet/x/conpty) = %{version}
-Provides:       go(github.com/charmbracelet/x/editor) = 0.2.0
-Provides:       go(github.com/charmbracelet/x/errors) = %{version}
-Provides:       go(github.com/charmbracelet/x/exp/charmtone) = %{version}
-Provides:       go(github.com/charmbracelet/x/exp/golden) = %{version}
-Provides:       go(github.com/charmbracelet/x/exp/ordered) = 0.1.0
-Provides:       go(github.com/charmbracelet/x/exp/slice) = %{version}
-Provides:       go(github.com/charmbracelet/x/exp/strings) = %{version}
-Provides:       go(github.com/charmbracelet/x/input) = 0.3.7
-Provides:       go(github.com/charmbracelet/x/mosaic) = %{version}
 Provides:       go(github.com/charmbracelet/x/powernap) = %{version}
-Provides:       go(github.com/charmbracelet/x/term) = 0.2.2
-# These modules are also present in the installed repository snapshot.
-Provides:       go(github.com/charmbracelet/x/termios) = 0.1.1
-Provides:       go(github.com/charmbracelet/x/vt) = %{version}
-Provides:       go(github.com/charmbracelet/x/windows) = 0.2.2
-Provides:       go(github.com/charmbracelet/x/xpty) = 0.1.3
 
 Requires:       go(github.com/aymanbagabas/go-udiff)
 Requires:       go(github.com/bits-and-blooms/bitset)
