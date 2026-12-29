@@ -4,21 +4,21 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname kdnssd
-# Full KF6 version (e.g. 6.23.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-kdnssd
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Network service discovery using Zeroconf
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/kdnssd.git
-#!RemoteAsset:  sha256:60f8de14e4a6026c5e843355a180dadd038d6efe41eb9c9a2444971915466b41
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:2dc9a5e06b0cc8064be80540576f64460ece86b9e72a9deed226387da245b322
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildRequires:  avahi-devel
