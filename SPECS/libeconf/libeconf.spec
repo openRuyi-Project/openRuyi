@@ -7,13 +7,13 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           libeconf
-Version:        0.7.8
+Version:        0.8.8
 Release:        %autorelease
 Summary:        Enhanced config file parser library
 License:        MIT
 URL:            https://github.com/openSUSE/libeconf
-#!RemoteAsset
-Source:         https://github.com/openSUSE/libeconf/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:5a11e1153a9b1d8c0b514d9c341b7509c35ebc2a5b2dcfdff82b925a46b6bbd9
+Source:         https://github.com/openSUSE/libeconf/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
 BuildSystem:    meson
 
 BuildRequires:  meson
@@ -31,14 +31,6 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 This package contains all necessary include files and libraries needed
 to develop applications that use libeconf.
 
-%package        static
-Summary:        Static library for libeconf
-Requires:       %{name}-devel = %{version}-%{release}
-Provides:       %{name}-devel-static = %{version}-%{release}
-
-%description    static
-This package contains the libeconf.a static library.
-
 %package        utils
 Summary:        Command line interface for libeconf
 Requires:       %{name}%{?_isa} = %{version}-%{release}
@@ -51,9 +43,6 @@ This package contains tools for handling configuration files.
 %{_libdir}/libeconf.so.0
 %{_libdir}/libeconf.so.0.*
 
-%files static
-%{_libdir}/libeconf.a
-
 %files devel
 %{_includedir}/*.h
 %{_libdir}/libeconf.so
@@ -65,4 +54,4 @@ This package contains tools for handling configuration files.
 %{_mandir}/man8/econftool.8*
 
 %changelog
-%{?autochangelog}
+%autochangelog
