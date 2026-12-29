@@ -5,17 +5,17 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define rname kwindowsystem
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 Name:           kf6-kwindowsystem
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        KDE Access to window manager
 License:        LGPL-2.1-or-later
 URL:            https://kde.org
 VCS:            git:https://invent.kde.org/frameworks/kwindowsystem
-#!RemoteAsset:  sha256:43a32eb940c740f5acc917ce24c4939ba08b9e08c26091dbb5577ad0ef74f3a0
-Source0:        https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:1ca3494a26ef7dd0a77e71739bd08393b526c750749373ef2bfaaea24e0a4946
+Source0:        https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 # Tests disabled: almost all autotests require a running X11 server (no Xvfb in openRuyi build env)
@@ -29,8 +29,8 @@ BuildRequires:  doxygen
 BuildRequires:  graphviz
 BuildRequires:  xmlto
 BuildRequires:  pkgconfig
-BuildRequires:  kf6-extra-cmake-modules >= 6.32.0
-BuildRequires:  qt6-qtbase-private-devel >= 6.8.0
+BuildRequires:  kf6-extra-cmake-modules >= 6.33.0
+BuildRequires:  qt6-qtbase-private-devel >= %{qt6_version}
 BuildRequires:  cmake(Qt6GuiPrivate)
 BuildRequires:  cmake(Qt6LinguistTools)
 BuildRequires:  qt6-qttools
@@ -63,7 +63,7 @@ interface than the NETWinInfo/NETRootInfo low-level classes.
 %package        devel
 Summary:        KDE Access to window manager: Build Environment
 Requires:       %{name}%{?_isa} = %{version}-%{release}
-Requires:       cmake(Qt6Gui) >= 6.8.0
+Requires:       cmake(Qt6Gui) >= %{qt6_version}
 Requires:       xcb-util
 Requires:       pkgconfig(x11)
 Requires:       pkgconfig(xcb)
