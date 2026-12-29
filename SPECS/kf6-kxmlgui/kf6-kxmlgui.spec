@@ -4,22 +4,22 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname kxmlgui
 
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-kxmlgui
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Framework for managing menu and toolbar actions
 License:        LGPL-2.1-or-later AND GPL-2.0-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/kxmlgui
-#!RemoteAsset:  sha256:3b9be65d4f30e372bc9b77321da5a31dec9fe997a946a6a8a03b64377856ab38
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:c0aaf2b8d5438a628ad061dba3aa637f1144bf1d8aa65e051c4d8f2da9100ff4
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildOption(check):  -E '^ktoolbar_unittest$'
