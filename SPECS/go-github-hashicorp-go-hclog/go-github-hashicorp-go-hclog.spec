@@ -18,6 +18,10 @@ Source0:        https://github.com/hashicorp/go-hclog/archive/v%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
+# Update JSON logger test for Go 1.27 encoding/json U+FFFD output change
+# https://github.com/hashicorp/go-hclog/commit/bbe5bb11081a0fb1e562c5e1630df0ce82052cbd
+Patch0:         0001-test-Update-test-to-handle-Go-1.27.0-JSON-encoding-c.patch
+
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/fatih/color)
