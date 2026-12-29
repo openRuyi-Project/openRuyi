@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Xuhai Chang <xuhai.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypi_name jsonpath_python
 
 Name:           python-%{srcname}
-Version:        1.1.5
+Version:        1.1.6
 Release:        %autorelease
 Summary:        A more powerful JSONPath implementation in modern Python
 License:        MIT
 URL:            https://github.com/sean2077/jsonpath-python
-#!RemoteAsset:  sha256:ceea2efd9e56add09330a2c9631ea3d55297b9619348c1055e5bfb9cb0b8c538
+#!RemoteAsset:  sha256:dded9932b4ec41fb8726e09c83afa4e6be618f938c2db287cc2a81723c639671
 Source0:        https://files.pythonhosted.org/packages/source/j/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
