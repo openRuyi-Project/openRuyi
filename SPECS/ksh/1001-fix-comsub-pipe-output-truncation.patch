@@ -1,0 +1,47 @@
+From 8551268e89fa9d64e14d57cda9b961d074d5a050 Mon Sep 17 00:00:00 2001
+From: Martijn Dekker <martijn@inlv.org>
+Date: Fri, 4 Sep 2026 23:08:19 +0000
+Subject: [PATCH] Fix intermittent failure causing print -u2 breakage
+
+When connecting stdout to a pipe inside a command substitution while
+another writable fd > 1 points to the same regular temp file, set
+O_APPEND on the other fd to prevent interleaved output truncation.
+
+Resolves: https://github.com/ksh93/ksh/issues/975
+---
+ src/cmd/ksh93/sh/xec.c | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/src/cmd/ksh93/sh/xec.c b/src/cmd/ksh93/sh/xec.c
+index a1b6902..fb92bac 100644
+--- a/src/cmd/ksh93/sh/xec.c
++++ b/src/cmd/ksh93/sh/xec.c
+@@ -1584,6 +1584,25 @@ int sh_exec(const Shnode_t *t, int flags)
+ 				}
+ 				if(type&FPOU)
+ 				{
++					int fd, flags;
++					struct stat s1, s2;
++					if(sh.fdstatus[1]&IOWRITE && fstat(1,&s1)==0 && S_ISREG(s1.st_mode))
++					{	/*
++						 * We're about to connect standard output (1) to an open pipe. If another
++						 * open file descriptor fd > 1 is redirected to the same regular file as
++						 * current standard output, both it and the pipe will write to the same
++						 * file. By default, each would use their own buffering, which would
++						 * produce indeterminate results. To avoid this, put the other open file
++						 * descriptor(s) in O_APPEND mode for atomic writes to current end of file.
++						 */
++						for(fd=2; fd < sh.lim.open_max; fd++)
++						{
++							if(sh.fdstatus[fd]&IOWRITE && fstat(fd,&s2)==0
++							&& s1.st_dev==s2.st_dev && s1.st_ino==s2.st_ino
++							&& (flags = fcntl(fd,F_GETFL)) >= 0 && !(flags&O_APPEND))
++								fcntl(fd,F_SETFL,flags|O_APPEND);
++						}
++					}
+ 					sh_iorenumber(sh.outpipe[1],1);
+ 					sh_pclose(sh.outpipe);
+ 				}
+-- 
+2.54.0
+
