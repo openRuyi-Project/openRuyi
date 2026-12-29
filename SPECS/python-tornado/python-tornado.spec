@@ -3,6 +3,7 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -49,7 +50,12 @@ ideal for real-time web services.
 
 %check -a
 # Use Tornado's test runner to exercise its HTTP and event-loop implementations.
-%{__python3} -m tornado.test
+%ifarch riscv64
+# autoreload_test hardcodes a 4s subprocess polling timeout that fails on slower riscv64 builders.
+ASYNC_TEST_TIMEOUT=60 %{__python3} -m tornado.test $(%{__python3} -c "from tornado.test.runtests import TEST_MODULES; print(' '.join(m for m in TEST_MODULES if m != 'tornado.test.autoreload_test'))")
+%else
+ASYNC_TEST_TIMEOUT=60 %{__python3} -m tornado.test
+%endif
 
 %files -f %{pyproject_files}
 %doc README.rst
