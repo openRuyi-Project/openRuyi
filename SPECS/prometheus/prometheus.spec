@@ -5,8 +5,8 @@
 
 %define _name           prometheus
 %define go_import_path  github.com/prometheus/prometheus
-%define prometheus_version  3.13.1
-%define module_version  0.313.1
+%define prometheus_version  3.13.7
+%define module_version  0.313.7
 # Do not run independent nested modules as part of the Prometheus root module tests.
 %define go_test_exclude_glob %{shrink:
     github.com/prometheus/prometheus/compliance*
@@ -19,13 +19,13 @@ Release:        %autorelease
 Summary:        Monitoring system and time series database
 License:        Apache-2.0
 URL:            https://github.com/prometheus/prometheus
-#!RemoteAsset:  sha256:84109edc0eaa0ade4f9d3b96fa826cd3112a0b2f17262c1f8338a58fb9fc7b52
+#!RemoteAsset:  sha256:f5bbf03cd2f2e4ce545d4156fef28f5397360d67b60ccc0891769812cba049f8
 Source0:        https://github.com/prometheus/prometheus/archive/v%{prometheus_version}.tar.gz#/%{_name}-%{prometheus_version}.tar.gz
-#!RemoteAsset:  sha256:2194bfbb5d36457df2b8f480037ce89786ee32f03b5ee6ad5597989f14deafb0
+#!RemoteAsset:  sha256:02c12ea91c3934730713cb7e6b4d90cc5575c198f86c67009b8e9f1d37794d10
 Source1:        https://github.com/prometheus/prometheus/releases/download/v%{prometheus_version}/prometheus-web-ui-%{prometheus_version}.tar.gz
 BuildSystem:    golangmodules
 
-BuildRequires:  go >= 1.25
+BuildRequires:  go >= 1.26
 BuildRequires:  go-rpm-macros
 BuildRequires:  gzip
 BuildRequires:  go(cloud.google.com/go/auth)
@@ -274,6 +274,9 @@ BuildRequires:  go(sigs.k8s.io/yaml)
 1000-hetzner-remove-retired-datacenter-field.patch
 # https://github.com/prometheus/prometheus/pull/19618
 1001-vultr-support-govultr-3.33.patch
+# Give the compaction more than one second to finish on slow build workers.
+# https://github.com/prometheus/prometheus/commit/59c42d47319b2a938c02219e9688b3cdef793f23
+1002-tsdb-wait-longer-for-OOO-compaction-in-querier-tests.patch
 # Use the automemlimit v1 API provided by the repository package.
 2000-use-automemlimit-v1-Set-API.patch
 # Match the OpenTelemetry schema URL provided by the packaged SDK.
