@@ -4,21 +4,21 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname kio
-# Full KF6 version (e.g. 6.21.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-kio
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Network transparent access to files and data
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/kio
-#!RemoteAsset:  sha256:d16d302a3db7a140703082f0a9a7c7127a5bff795c497f2ae7f8cbb53b100b59
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:2b4460a06d667d818e2f957386d3c3cca896c21d3672d39dddaa2c6967b892d7
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
@@ -117,8 +117,9 @@ export QT_LOGGING_TO_CONSOLE=1
 # mimetypefinderjob/openurljob: need network; commandlauncherjob_service: env-dependent
 # The rest rely on KMountPoint (/proc/self/mountinfo) and the trash: in a chroot
 # build (pbuild --vm-type=chroot) mountinfo shows the host's mounts, so mount
-# lookup and trash location fail.
-dbus-run-session -- sh -c '%{ctest -E "^(kiocore-mimetypefinderjobtest|kiogui-openurljobtest|kiogui-commandlauncherjob_servicetest|kioworkers-testtrash|kiocore-kmountpointtest|kiocore-deleteortrashjobtest|kiocore-jobtest|kiocore-kfileitemtest|kiowidgets-dropjobtest|kiowidgets-fileundomanagertest|kiowidgets-kdirmodeltest|kiofilewidgets-kdirlistertest)$"}'
+# lookup and trash location fail. CopyJob falls back to individual copies
+# without a known local mount, so copyjobtest's batch count checks fail.
+dbus-run-session -- sh -c '%{ctest -E "^(kiocore-mimetypefinderjobtest|kiogui-openurljobtest|kiogui-commandlauncherjob_servicetest|kioworkers-testtrash|kiocore-kmountpointtest|kiocore-deleteortrashjobtest|kiocore-jobtest|kiocore-copyjobtest|kiocore-kfileitemtest|kiowidgets-dropjobtest|kiowidgets-fileundomanagertest|kiowidgets-kdirmodeltest|kiofilewidgets-kdirlistertest)$"}'
 
 %files -f %{name}.lang
 %license LICENSES/*
