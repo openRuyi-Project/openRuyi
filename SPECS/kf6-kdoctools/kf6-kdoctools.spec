@@ -4,22 +4,27 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname kdoctools
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-kdoctools
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Tools to create documentation from DocBook
 License:        LGPL-2.1-or-later AND MIT
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/kdoctools
-#!RemoteAsset:  sha256:431b6cb8c419576ed86d38a2488db35c26b720abf7b6f9bc2cfd28056229a10d
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:ef36b2a0ab0f158f8311d45f89dccc0b68db69295857044711cc6c3c9ebf2d73
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
+
+# Configure language entities before generating translated man pages.
+# Upstream-Status: Submitted [https://invent.kde.org/frameworks/kdoctools/-/merge_requests/119]
+# https://invent.kde.org/frameworks/kdoctools/-/commit/09073e74e644f3d09b90513b8a461002c93feb2d
+Patch0:         2000-configure-language-entities-before-translated-manpages.patch
 
 BuildRequires:  docbook-xsl
 BuildRequires:  docbook-dtds

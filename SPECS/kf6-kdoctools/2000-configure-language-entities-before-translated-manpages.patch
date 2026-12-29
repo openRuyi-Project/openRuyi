@@ -1,0 +1,35 @@
+From 8d5a6bbcb12193b5e918ae28be27d10e808f6e8f Mon Sep 17 00:00:00 2001
+From: Kiritake Kumi <pujingyu@iscas.ac.cn>
+Date: Wed, 30 Dec 2026 00:11:19 +0800
+Subject: [PATCH] Fix translated man page generation on a clean build
+
+kdoctools_install() checks for strings.entities in the build tree to
+decide which translations to process. On the first CMake run these
+files are missing until src is configured, so every translated man
+page is skipped.
+
+Process the translations after configuring src so that the language
+check also works when building KDocTools itself.
+---
+ CMakeLists.txt | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5c2eb8a..1ca4e57 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -110,11 +110,11 @@ ecm_set_disabled_deprecation_versions(
+ )
+
++add_subdirectory(common)
++add_subdirectory(docs)
++add_subdirectory(src)
+ if (KF6I18n_FOUND)
+     ki18n_install(po)
+     kdoctools_install(po)
+ endif()
+-add_subdirectory(common)
+-add_subdirectory(docs)
+-add_subdirectory(src)
+ if (BUILD_TESTING)
+     add_subdirectory(autotests)
