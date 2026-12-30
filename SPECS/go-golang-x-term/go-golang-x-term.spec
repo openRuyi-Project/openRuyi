@@ -9,13 +9,13 @@
 %define go_import_path  golang.org/x/term
 
 Name:           go-golang-x-term
-Version:        0.46.0
+Version:        0.47.0
 Release:        %autorelease
 Summary:        Go terminal and console support
 License:        BSD-3-Clause
 URL:            https://golang.org/x/term
 VCS:            git:https://github.com/golang/term
-#!RemoteAsset:  sha256:c0f402290dd7e0cfc58584f36f6ea1764458d1ecd644e8e232b9f5dbe619d364
+#!RemoteAsset:  sha256:d00fc071bba24f1844cdf35d276acf2fbb45a8638721bbbcdc2e6166e48be5ed
 Source0:        https://github.com/golang/term/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
