@@ -9,12 +9,12 @@
 %define go_import_path  github.com/klauspost/compress
 
 Name:           go-github-klauspost-compress
-Version:        1.20.1
+Version:        1.20.5
 Release:        %autorelease
 Summary:        Optimized Go Compression Packages
 License:        BSD-3-Clause AND Apache-2.0 AND MIT
 URL:            https://github.com/klauspost/compress
-#!RemoteAsset:  sha256:819064d9b219782e656cfb9710a1763d18e80b1afc66e146c04d2f88d502b79a
+#!RemoteAsset:  sha256:a24e2e7390ebca5c90aa3de0dcb9f0108517acf2e4a9416180b2d60a104ce9cb
 Source0:        https://github.com/klauspost/compress/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
