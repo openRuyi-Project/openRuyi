@@ -15,13 +15,13 @@
 %define go_golang_x_net_version 0.47.0
 
 Name:           go-golang-x-crypto
-Version:        0.57.0
+Version:        0.58.0
 Release:        %autorelease
 Summary:        Go supplementary cryptography libraries
 License:        BSD-3-Clause
 URL:            https://golang.org/x/crypto
 VCS:            git:https://github.com/golang/crypto
-#!RemoteAsset:  sha256:a0508c7abb5e233f8dd123a7db3dfb828c143530c81a71395a8a5a8715f94335
+#!RemoteAsset:  sha256:c117c7168c33077e93823d9331b36bf373537d4acad922bfc1fd105f4aceb556
 Source0:        https://github.com/golang/crypto/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -31,7 +31,8 @@ BuildSystem:    golangmodules
 # - HNO3Miracle
 Patch2001:      2001-skip-pebble-integration-test.patch
 
-BuildOption(check):  -skip TestWithPebble
+# These tests download and run the Pebble ACME server.
+BuildOption(check):  -skip WithPebble
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
