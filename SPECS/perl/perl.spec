@@ -103,7 +103,6 @@ cp -a lib savelib
 # Let's build with shared libs
 ./configure.gnu -des \
         -Dusethreads \
-        -Dcf_by='openRuyi' \
         -Doptimize="none" \
         -Dprefix=%{_prefix} \
         -Dinstallstyle=lib/perl5 \
@@ -137,9 +136,10 @@ make -j1 clobber
 rm -rf lib
 mv savelib lib
 
+cp %{SOURCE1} .
+
 ./configure.gnu -des \
         -Dusethreads \
-        -Dcf_by='openRuyi' \
         -Doptimize="none" \
         -Dprefix=%{_prefix} \
         -Dinstallstyle=lib/perl5 \
