@@ -1,0 +1,61 @@
+From: Xiang'ao Liu <xiangao.or@isrc.iscas.ac.cn>
+Date: Wed, 30 Dec 2026 18:30:00 +0800
+Subject: [PATCH] tsdb: use the fake clock in TestDelayedCompaction
+
+The "delay not enabled" subtest requires that a compaction finishes in less
+than 5 seconds of real time. On a busy riscv64 build worker it took 29
+seconds, so the test failed although no compaction delay was applied.
+
+Run the subtest with testing/synctest, as the "delay enabled" subtest already
+does. The limit stays the same, but only a real delay counts, not the time
+the machine needs for the work.
+
+---
+diff --git a/tsdb/compact_test.go b/tsdb/compact_test.go
+index ab5246fa3..385d4230f 100644
+--- a/tsdb/compact_test.go
++++ b/tsdb/compact_test.go
+@@ -2004,25 +2004,27 @@ func TestDelayedCompaction(t *testing.T) {
+ 	}
+ 
+ 	t.Run("delay not enabled", func(t *testing.T) {
+-		t.Parallel()
+-		db := newTestDB(t, withRngs(10))
++		// Use the fake clock, so that a slow machine cannot exceed the limit below.
++		synctest.Test(t, func(t *testing.T) {
++			db := newTestDB(t, withRngs(10))
+ 
+-		compactAndCheck := func() {
+-			start := time.Now()
+-			db.Compact(context.Background())
+-			require.False(t, db.head.compactable())
+-			require.Less(t, time.Since(start), delay)
+-		}
++			compactAndCheck := func() {
++				start := time.Now()
++				db.Compact(context.Background())
++				require.False(t, db.head.compactable())
++				require.Less(t, time.Since(start), delay)
++			}
+ 
+-		db.DisableCompactions()
+-		appendSamples(t, db, 0, 11, 21)
+-		compactAndCheck()
+-		require.Equal(t, 1.0, compactorRanCount(db))
++			db.DisableCompactions()
++			appendSamples(t, db, 0, 11, 21)
++			compactAndCheck()
++			require.Equal(t, 1.0, compactorRanCount(db))
+ 
+-		db.DisableCompactions()
+-		appendSamples(t, db, 31, 41)
+-		compactAndCheck()
+-		require.Equal(t, 3.0, compactorRanCount(db))
++			db.DisableCompactions()
++			appendSamples(t, db, 31, 41)
++			compactAndCheck()
++			require.Equal(t, 3.0, compactorRanCount(db))
++		})
+ 	})
+ 
+ 	t.Run("delay enabled", func(t *testing.T) {
