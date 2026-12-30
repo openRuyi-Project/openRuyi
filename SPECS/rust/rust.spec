@@ -5,10 +5,16 @@
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
 # SPDX-FileContributor: panglars <panghao.riscv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %bcond rust_bin 0
+
+# Preserve .rustc metadata sections in rustc-dev proc-macro shared objects.
+%global _find_debuginfo_opts --keep-section '.rustc'
+# Filter private sysroot shared objects under rustlib from global RPM Provides.
+%global __provides_exclude_from ^%{_prefix}/lib/rustlib/
 
 %global llvm_maj_ver 23
 %ifarch x86_64
@@ -80,6 +86,18 @@ Provides:       cargo%{?_isa} = %{version}-%{release}
 %description
 A language empowering everyone to build reliable and efficient software.
 
+# Split rustc-dev (~387 MiB installed) into a separate subpackage because it is
+# only needed at build time by rustc_private tools (e.g. Crubit), avoiding
+# bloating the main rust package and standard Rust buildroots.
+%package     -n rustc-dev
+Summary:        Rust compiler development libraries and metadata
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description -n rustc-dev
+This package provides the rustc-dev component (compiler internal crate
+metadata, libraries, and compiler sources) needed to build tools that use
+rustc_private APIs.
+
 %prep
 %autosetup -n rustc-%{version}-src -p1
 # `rust-src` installer needs this dir but we dont want to package it.
@@ -100,6 +118,18 @@ export %{rust_env}
 DESTDIR=%{buildroot} ./x.py install --target %{rust_arch} --host %{rust_arch}
 rm -rf %{buildroot}/usr/share/doc/docs
 
+# Deduplicate librustc_driver*.so in rustc-dev against %{_prefix}/lib/.
+for f in %{buildroot}%{_prefix}/lib/rustlib/%{rust_arch}/lib/librustc_driver-*.so; do
+    if [ -f "$f" ] && [ -e "%{buildroot}%{_prefix}/lib/$(basename "$f")" ]; then
+        ln -sf "../../../$(basename "$f")" "$f"
+    fi
+done
+
+# Split rustc-dev files via its install manifest.
+sed -n 's|^file:%{buildroot}\(%{_prefix}/lib/rustlib/%{rust_arch}/lib/.*\)|\1|p' \
+    %{buildroot}%{_prefix}/lib/rustlib/manifest-rustc-dev > rustc-dev.files
+sed 's|^|%exclude |' rustc-dev.files > rust-exclude.files
+
 %check
 export %{rust_env}
 %set_build_flags
@@ -113,17 +143,24 @@ export %{rust_env}
 ./x.py test --target %{rust_arch} --host %{rust_arch} rust-analyzer
 ./x.py test --target %{rust_arch} --host %{rust_arch} rustfmt
 
-%files
+%files -f rust-exclude.files
 %license COPYRIGHT LICENSE-APACHE LICENSE-MIT
 %doc %{_defaultdocdir}/*
 %{_bindir}/*
 %{_prefix}/lib/*.so
 %{_prefix}/lib/rustlib/*
+%exclude %{_prefix}/lib/rustlib/manifest-rustc-dev
+%exclude %{_prefix}/lib/rustlib/rustc-src
 %{_libexecdir}/*
 %{_mandir}/man1/*
 %{_datadir}/zsh/site-functions/*
 %{_sysconfdir}/bash_completion.d/*
 %exclude %{_sysconfdir}/target-spec-json-schema.json
+
+%files -n rustc-dev -f rustc-dev.files
+%license COPYRIGHT LICENSE-APACHE LICENSE-MIT
+%{_prefix}/lib/rustlib/manifest-rustc-dev
+%{_prefix}/lib/rustlib/rustc-src
 
 %changelog
 %autochangelog

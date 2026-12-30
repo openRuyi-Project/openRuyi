@@ -17,6 +17,7 @@ tools = [
     "rustdoc",
     "rustfmt",
     "rust-analyzer",
+    "rustc-dev",
     "src"
 ]
 
