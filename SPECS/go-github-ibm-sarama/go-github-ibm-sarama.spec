@@ -7,48 +7,39 @@
 %define go_import_path  github.com/IBM/sarama
 
 Name:           go-github-ibm-sarama
-Version:        1.45.1
+Version:        1.62.0
 Release:        %autorelease
 Summary:        Go client for Apache Kafka
 License:        MIT
 URL:            https://github.com/IBM/sarama
-#!RemoteAsset:  sha256:4e7cf2db71952e261c3076df830a15a95b42203aedca83f6bea5d64a32e85ab1
+#!RemoteAsset:  sha256:7929070bdde1592230dfdc6af82fd2ab3c1115ef63f54eb8d71e26645ffbbed0
 Source0:        https://github.com/IBM/sarama/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
-
-# Fix printf diagnostics while retaining vet and strict unit tests.
-Patch2000:      2000-fix-log-and-mock-error-formatting.patch
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/davecgh/go-spew)
 BuildRequires:  go(github.com/eapache/go-resiliency)
-BuildRequires:  go(github.com/eapache/go-xerial-snappy)
-BuildRequires:  go(github.com/eapache/queue)
-BuildRequires:  go(github.com/fortytw2/leaktest)
-BuildRequires:  go(github.com/hashicorp/errwrap)
-BuildRequires:  go(github.com/hashicorp/go-multierror)
 BuildRequires:  go(github.com/jcmturner/gofork)
 BuildRequires:  go(github.com/jcmturner/gokrb5/v8)
 BuildRequires:  go(github.com/klauspost/compress)
 BuildRequires:  go(github.com/pierrec/lz4/v4)
 BuildRequires:  go(github.com/rcrowley/go-metrics)
 BuildRequires:  go(github.com/stretchr/testify)
+BuildRequires:  go(go.uber.org/goleak)
 BuildRequires:  go(golang.org/x/net)
+BuildRequires:  go(golang.org/x/sys)
 
 Requires:       go(github.com/davecgh/go-spew)
 Requires:       go(github.com/eapache/go-resiliency)
-Requires:       go(github.com/eapache/go-xerial-snappy)
-Requires:       go(github.com/eapache/queue)
-Requires:       go(github.com/hashicorp/errwrap)
-Requires:       go(github.com/hashicorp/go-multierror)
 Requires:       go(github.com/jcmturner/gofork)
 Requires:       go(github.com/jcmturner/gokrb5/v8)
 Requires:       go(github.com/klauspost/compress)
 Requires:       go(github.com/pierrec/lz4/v4)
 Requires:       go(github.com/rcrowley/go-metrics)
 Requires:       go(golang.org/x/net)
+Requires:       go(golang.org/x/sys)
 
 %description
 Sarama is a pure-Go client for Apache Kafka 0.8 and later. MinIO uses
