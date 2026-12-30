@@ -8,13 +8,13 @@
 %global _test_target check
 
 Name:           isl
-Version:        0.28
+Version:        0.28.1
 Release:        %autorelease
 Summary:        Integer Set Library
 License:        MIT
 URL:            https://libisl.sourceforge.io/
 VCS:            git:https://repo.or.cz/isl.git
-#!RemoteAsset:  sha256:3dc31b8e1b18329e42d5dfbf84dd55e15c59b61569a2ab246f61497d9592f727
+#!RemoteAsset:  sha256:e8cd19c1647f98eeb331542b057507e6ed7159288ae0012781d7a481992a16ff
 Source:         https://libisl.sourceforge.io/isl-%{version}.tar.xz
 BuildSystem:    autotools
 
