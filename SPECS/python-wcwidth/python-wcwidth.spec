@@ -8,12 +8,12 @@
 %global srcname wcwidth
 
 Name:           python-%{srcname}
-Version:        0.9.5
+Version:        0.9.6
 Release:        %autorelease
 Summary:        Measures the displayed width of unicode strings in a terminal
 License:        MIT
 URL:            https://github.com/jquast/wcwidth
-#!RemoteAsset:  sha256:713534e2ecb16e0fc39f19e0a5dda997da76d010953e9e8f803e7971f8accd80
+#!RemoteAsset:  sha256:17ed780897b9dcc95eb71324425b2bc0500a6f4d4f2461db6ac4fd212daa3f3c
 Source0:        https://files.pythonhosted.org/packages/source/w/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 

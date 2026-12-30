@@ -1,18 +1,19 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Suyun <ziyu.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname beniget
 
 Name:           python-%{srcname}
-Version:        0.5.0
+Version:        0.5.1
 Release:        %autorelease
 Summary:        Scientific Tools for Python
 License:        BSD-3-Clause
 URL:            https://github.com/serge-sans-paille/beniget/
-#!RemoteAsset:  sha256:e7af11fa8ec7de3d3eb3d98b1e722d15d44017d8b35d8aa11d54f6719b312f22
+#!RemoteAsset:  sha256:976d40c6f22650d133b00291e6fe3ab8e9850a83ba121d834ea5c74db7f66c0d
 Source0:        https://files.pythonhosted.org/packages/source/b/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject

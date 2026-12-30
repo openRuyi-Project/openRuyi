@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2025 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypi_name setuptools_gettext
 
 Name:           python-setuptools-gettext
-Version:        0.1.14
+Version:        0.1.20
 Release:        %autorelease
 Summary:        Setuptools plugin for gettext
 License:        GPL-2.0-or-later
 URL:            https://github.com/breezy-team/setuptools-gettext
-#!RemoteAsset:  sha256:43f099eff31a4712cdfbcbb07e0264b0546ed3ebfd7ea998189326c519390d2c
+#!RemoteAsset:  sha256:c82d3748859b83f9dd301ed7f564c5811980ba6ac1ef5cb285cb52d935ec4856
 Source0:        https://files.pythonhosted.org/packages/source/s/%{pypi_name}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject

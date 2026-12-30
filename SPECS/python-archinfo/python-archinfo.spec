@@ -2,18 +2,19 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Jvle <keke.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname archinfo
 
 Name:           python-%{srcname}
-Version:        10.0.0
+Version:        10.0.10
 Release:        %autorelease
 Summary:        Collection of classes that contain architecture-specific information
 License:        BSD-2-Clause
 URL:            https://github.com/angr/archinfo
-#!RemoteAsset:  sha256:8e0006c77e42266f5bd719b7c1ad5116ed60f018c996bd11c1fe89363eb43e3c
+#!RemoteAsset:  sha256:9f9edfcfeefb6f9905af598d1e47a0381640885e56e8812b8877de0a1744eb4c
 Source0:        https://files.pythonhosted.org/packages/source/a/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject

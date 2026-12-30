@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,12 +10,12 @@
 %global pypi_name cron_converter
 
 Name:           python-%{srcname}
-Version:        2.0.1
+Version:        2.0.3
 Release:        %autorelease
 Summary:        Cron string parser and scheduler for Python
 License:        MIT
 URL:            https://github.com/Sonic0/cron-converter
-#!RemoteAsset:  sha256:767813cda685433707a91ab3eb2326d3a0dc53c017409c01a9a6df6770975b98
+#!RemoteAsset:  sha256:be900efcd4f8e89728d232c8b5726c9a7562099f93a03541028e6bd28948ebaf
 Source0:        https://files.pythonhosted.org/packages/source/c/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject

@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: sunyuechi <sunyuechi@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -8,12 +9,12 @@
 %global pypi_name types_pyyaml
 
 Name:           python-%{srcname}
-Version:        6.0.12.20260518
+Version:        6.0.12.20261229
 Release:        %autorelease
 Summary:        Typing stubs for PyYAML
 License:        Apache-2.0
 URL:            https://github.com/python/typeshed
-#!RemoteAsset:  sha256:d917f83fb38462550338c1297faedd860b3ec83912b96b1e3d73255f7473e466
+#!RemoteAsset:  sha256:2b66296b12c4d482ef45177a6a3011bc6e2fb75b44cca14e772ceb39a669ffb4
 Source0:        https://files.pythonhosted.org/packages/source/t/%{pypi_name}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject

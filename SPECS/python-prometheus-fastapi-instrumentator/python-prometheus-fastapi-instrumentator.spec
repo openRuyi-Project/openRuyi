@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -9,12 +10,12 @@
 %global pypi_name prometheus_fastapi_instrumentator
 
 Name:           python-%{srcname}
-Version:        8.1.0
+Version:        8.1.1
 Release:        %autorelease
 Summary:        Instrument your FastAPI with Prometheus metrics
 License:        ISC
 URL:            https://github.com/trallnag/prometheus-fastapi-instrumentator
-#!RemoteAsset:  sha256:b77f3043665e8d28e2bbd21017506195a43d9adf1d402d01bf95b494b7e560e1
+#!RemoteAsset:  sha256:33e74181815083d8ce7ec3da85089ed6a3d80155f0b575bc717ddc1074c095da
 Source0:        https://files.pythonhosted.org/packages/source/p/%{srcname}/%{pypi_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
