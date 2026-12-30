@@ -277,10 +277,18 @@ BuildRequires:  go(sigs.k8s.io/yaml)
 # Give the compaction more than one second to finish on slow build workers.
 # https://github.com/prometheus/prometheus/commit/59c42d47319b2a938c02219e9688b3cdef793f23
 1002-tsdb-wait-longer-for-OOO-compaction-in-querier-tests.patch
+# Start and stop the Prometheus processes of the test faster.
+# https://github.com/prometheus/prometheus/pull/19192
+1003-cmd-speed-up-TestHeadCompactionWhileScraping.patch
+# Give Prometheus more than five seconds to start on slow build workers.
+# https://github.com/prometheus/prometheus/pull/19341
+1004-cmd-fix-flaky-TestRuntimeGOGCConfig.patch
 # Use the automemlimit v1 API provided by the repository package.
 2000-use-automemlimit-v1-Set-API.patch
 # Match the OpenTelemetry schema URL provided by the packaged SDK.
 2001-align-tracing-semconv-with-packaged-otel.patch
+# Do not count the time a slow build worker needs as a compaction delay.
+2002-tsdb-use-fake-clock-in-TestDelayedCompaction.patch
 
 %description
 Prometheus is an open-source monitoring system with a dimensional data model,
@@ -559,7 +567,8 @@ cd %{_builddir}/go/src/%{go_import_path}
 %go_generate_provides -v %{module_version}
 
 %check
-%buildsystem_golangmodules_check -- -tags builtinassets
+# The tsdb tests take more than the default 10 minutes on slow riscv64 workers.
+%buildsystem_golangmodules_check -- -tags builtinassets -timeout 30m
 
 %files
 %license LICENSE NOTICE

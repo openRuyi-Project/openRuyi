@@ -1,0 +1,172 @@
+From 157ca79bc2d7d558c3d74b8d62ddb91a9eef0afc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Gy=C3=B6rgy=20Krajcsovits?= <gyorgy.krajcsovits@grafana.com>
+Date: Thu, 6 Aug 2026 09:55:53 +0200
+Subject: [PATCH] cmd/prometheus: fix flaky TestRuntimeGOGCConfig
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+TestRuntimeGOGCConfig gave the spawned Prometheus 5 seconds to serve
+/metrics, the shortest deadline in the package. CI runs these tests with
+the race detector, so both the test binary and the Prometheus processes
+it spawns in parallel are instrumented, and 5 seconds is not always
+enough to get as far as creating the web listener:
+
+    --- FAIL: TestRuntimeGOGCConfig/empty_config_file_with_GOGC_env_var_set (5.07s)
+        main_test.go:918: Condition never satisfied
+
+Replace the four copies of the readiness wait spread over the package
+with a single waitForPrometheusReady helper and give it a more generous
+deadline. Waiting on /-/ready instead of /metrics also removes a second
+race: /metrics is served before the initial configuration is applied, so
+the GOGC gauge could still hold the default when it was first scraped.
+
+While here, drop an inherited GOGC from the environment of the spawned
+Prometheus. Without that, running the test with GOGC set in the
+environment fails the cases that expect the default or the configured
+value.
+
+Signed-off-by: György Krajcsovits <gyorgy.krajcsovits@grafana.com>
+---
+ cmd/prometheus/features_test.go | 11 +----------
+ cmd/prometheus/main_test.go     | 35 ++++++++++++---------------------
+ cmd/prometheus/reload_test.go   | 31 +++++++++++++++++++++--------
+ 3 files changed, 37 insertions(+), 40 deletions(-)
+
+diff --git a/cmd/prometheus/features_test.go b/cmd/prometheus/features_test.go
+index 5907c8724..d5e97ce61 100644
+--- a/cmd/prometheus/features_test.go
++++ b/cmd/prometheus/features_test.go
+@@ -23,7 +23,6 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"testing"
+-	"time"
+ 
+ 	"github.com/stretchr/testify/require"
+ 
+@@ -53,15 +52,7 @@ func TestFeaturesAPI(t *testing.T) {
+ 
+ 	baseURL := fmt.Sprintf("http://127.0.0.1:%d", port)
+ 
+-	// Wait for Prometheus to be ready.
+-	require.Eventually(t, func() bool {
+-		resp, err := http.Get(baseURL + "/-/ready")
+-		if err != nil {
+-			return false
+-		}
+-		defer resp.Body.Close()
+-		return resp.StatusCode == http.StatusOK
+-	}, 10*time.Second, 100*time.Millisecond, "Prometheus didn't become ready in time")
++	waitForPrometheusReady(t, port)
+ 
+ 	// Fetch features from the API.
+ 	resp, err := http.Get(baseURL + "/api/v1/features")
+diff --git a/cmd/prometheus/main_test.go b/cmd/prometheus/main_test.go
+index 29cb07135..b4b63060f 100644
+--- a/cmd/prometheus/main_test.go
++++ b/cmd/prometheus/main_test.go
+@@ -178,14 +178,7 @@ storage:
+ 	)
+ 	require.NoError(t, prom.Start())
+ 
+-	require.Eventually(t, func() bool {
+-		r, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/metrics", port))
+-		if err != nil {
+-			return false
+-		}
+-		defer r.Body.Close()
+-		return r.StatusCode == http.StatusOK
+-	}, startupTime, 100*time.Millisecond)
++	waitForPrometheusReady(t, port)
+ 	require.DirExists(t, storagePath)
+ }
+ 
+@@ -902,26 +895,24 @@ global:
+ 				fmt.Sprintf("--storage.tsdb.path=%s", tmpDir),
+ 				"--web.enable-lifecycle",
+ 			)
+-			// Inject GOGC when set.
+-			prom.Env = os.Environ()
++			// Inject GOGC when set, and drop any inherited one otherwise, so
++			// that the environment the test runs in cannot influence the cases
++			// expecting the default or the configured value.
++			prom.Env = slices.DeleteFunc(os.Environ(), func(kv string) bool {
++				return strings.HasPrefix(kv, "GOGC=")
++			})
+ 			if tc.gogcEnvVar != "" {
+ 				prom.Env = append(prom.Env, fmt.Sprintf("GOGC=%s", tc.gogcEnvVar))
+ 			}
+ 			require.NoError(t, prom.Start())
+ 
++			// Wait for the initial configuration to be applied: /metrics is
++			// already served before that happens.
++			waitForPrometheusReady(t, port)
++
+ 			ensureGOGCValue := func(val float64) {
+-				var (
+-					r   *http.Response
+-					err error
+-				)
+-				// Wait for the /metrics endpoint to be ready.
+-				require.Eventually(t, func() bool {
+-					r, err = http.Get(fmt.Sprintf("http://127.0.0.1:%d/metrics", port))
+-					if err != nil {
+-						return false
+-					}
+-					return r.StatusCode == http.StatusOK
+-				}, 5*time.Second, 50*time.Millisecond)
++				r, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/metrics", port))
++				require.NoError(t, err)
+ 				defer r.Body.Close()
+ 
+ 				// Check the final GOGC that's set, consider go_gc_gogc_percent from /metrics as source of truth.
+diff --git a/cmd/prometheus/reload_test.go b/cmd/prometheus/reload_test.go
+index c3b6452af..466698182 100644
+--- a/cmd/prometheus/reload_test.go
++++ b/cmd/prometheus/reload_test.go
+@@ -123,14 +123,7 @@ func runTestSteps(t *testing.T, steps []struct {
+ 	require.NoError(t, prom.Start())
+ 
+ 	baseURL := "http://localhost:" + strconv.Itoa(port)
+-	require.Eventually(t, func() bool {
+-		resp, err := http.Get(baseURL + "/-/ready")
+-		if err != nil {
+-			return false
+-		}
+-		defer resp.Body.Close()
+-		return resp.StatusCode == http.StatusOK
+-	}, 5*time.Second, 100*time.Millisecond, "Prometheus didn't become ready in time")
++	waitForPrometheusReady(t, port)
+ 
+ 	for i, step := range steps {
+ 		t.Logf("Step %d", i)
+@@ -241,3 +234,25 @@ func prometheusCommandWithLogging(t testing.TB, configFilePath string, port int,
+ 	args = append(args, extraArgs...)
+ 	return commandWithLogging(t, nil, promPath, args...)
+ }
++
++// readyTimeout is how long we wait for a Prometheus process to become ready. It
++// is generous on purpose: CI runs these tests with the race detector, which
++// slows down both the test binary and the Prometheus processes it spawns in
++// parallel.
++const readyTimeout = 30 * time.Second
++
++// waitForPrometheusReady waits until the Prometheus instance listening on port
++// reports itself as ready, which means it has opened its storage and applied
++// its initial configuration.
++func waitForPrometheusReady(t testing.TB, port int) {
++	t.Helper()
++
++	require.Eventually(t, func() bool {
++		resp, err := http.Get("http://127.0.0.1:" + strconv.Itoa(port) + "/-/ready")
++		if err != nil {
++			return false
++		}
++		defer resp.Body.Close()
++		return resp.StatusCode == http.StatusOK
++	}, readyTimeout, 100*time.Millisecond, "Prometheus didn't become ready in time")
++}
+-- 
+2.53.0
+
