@@ -3,4 +3,5 @@ osvers="6.6.0"
 myuname="openruyi"
 myhostname="openruyi"
 mydomain='.nonet'
-cf_time=$(LC_ALL=C date --utc -d @$SOURCE_DATE_EPOCH)
+cf_time="`date -u --date="@${SOURCE_DATE_EPOCH:-0}"`"
+cf_by='openRuyi'
