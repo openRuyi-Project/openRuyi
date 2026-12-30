@@ -1,0 +1,56 @@
+From d7de3085c9eb25c4bc95b31c21e88eabf5a298eb Mon Sep 17 00:00:00 2001
+From: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+Date: Tue, 29 Dec 2026 14:13:49 +0800
+Subject: [PATCH] Adapt Cargo workspace and build dependency for offline
+ packaging
+
+Scope workspace.members to the three CLI binaries (cc_bindings_from_rs, cargo-cpp_api_from_rust, and rs_bindings_from_cc) so offline Cargo resolution does not pull unpackaged internal codegen or support crates, and use object 0.37 (matching the packaged rust-object-0.37 crate) in cargo/build/Cargo.toml.
+
+Signed-off-by: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+---
+ Cargo.toml             | 17 -----------------
+ cargo/build/Cargo.toml |  2 +-
+ 2 files changed, 1 insertion(+), 18 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 6e74985..b3637ae 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -6,24 +6,7 @@
+ members = [
+   "cargo/cc_bindings_from_rs/cc_bindings_from_rs",
+   "cargo/cc_bindings_from_rs/cargo-cpp_api_from_rust",
+-  "cargo/rs_bindings_from_cc/ir_codegen",
+   "cargo/rs_bindings_from_cc/rs_bindings_from_cc",
+-  "cargo/support/cref",
+-  "cargo/support/ctor",
+-  "cargo/support/ctor_proc_macros",
+-  "cargo/support/extract_cpp_from_rust/inline_cpp_macro",
+-  "cargo/support/extract_cpp_from_rust/inline_cpp_utils",
+-  "cargo/support/forward_declare",
+-  "cargo/support/forward_declare_proc_macros",
+-  "cargo/support/oops",
+-  "cargo/support/operator",
+-  "cargo/support/rs_std/dyn_callable_rs",
+-  "cargo/support/rs_std/lossy_formatter",
+-  "support/ffi_11",
+-  "support/crubit_bridge_rust",
+-  "support/crubit_hash_rust",
+-  "support/crubit_annotate",
+-  "support/crubit_support",
+ ]
+ exclude = [
+   "cargo/cc_bindings_from_rs/cargo-cpp_api_from_rust/tests/test_project",
+diff --git a/cargo/build/Cargo.toml b/cargo/build/Cargo.toml
+index 9992678..438881c 100644
+--- a/cargo/build/Cargo.toml
++++ b/cargo/build/Cargo.toml
+@@ -11,4 +11,4 @@ path = "lib.rs"
+ 
+ [dependencies]
+ cc = { version = "1", features = [ "parallel" ] }
+-object = { version = "0.36", default-features = false, features = [ "archive", "coff", "read_core" ] }
++object = { version = "0.37", default-features = false, features = [ "archive", "coff", "read_core" ] }
+-- 
+2.54.0
+
