@@ -53,6 +53,14 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Headers, CMake targets, and pkg-config metadata for libcds, including the
 preconstructed-value update interface used by Firebird.
 
+%prep -a
+# Keep test line tables and share the test driver across unit executables.
+sed -i -e '1i add_compile_options(-fno-lto -g1)' \
+       -e '1i add_library(unit-main OBJECT main.cpp)' \
+       -e '1i target_link_libraries(unit-main PRIVATE ${CDS_TEST_LIBRARIES})' \
+       test/unit/CMakeLists.txt
+sed -i 's|\.\./main\.cpp$|$<TARGET_OBJECTS:unit-main>|' test/unit/*/CMakeLists.txt
+
 %files
 %doc readme.md change.log
 %license LICENSE
