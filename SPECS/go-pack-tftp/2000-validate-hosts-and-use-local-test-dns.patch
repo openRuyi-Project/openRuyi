@@ -1,0 +1,94 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] validate malformed hosts consistently and isolate test DNS
+
+Preserve ErrInvalidHostIP for invalid port syntax now rejected by net/url,
+and reject non-IP hosts containing colons before attempting DNS resolution.
+Use a local NXDOMAIN server for the existing negative DNS tests, keeping
+all client and transfer cases enabled without external network access.
+
+Reference: https://github.com/vcabbage/go-tftp/blob/07909dfbde3c/client.go
+
+Upstream-Status: Pending
+---
+--- a/client.go
++++ b/client.go
+@@ -143,6 +143,9 @@
+ 	}
+ 	u, err := url.Parse(tftpURL)
+ 	if err != nil {
++		if parseErr, ok := err.(*url.Error); ok && strings.HasPrefix(parseErr.Err.Error(), "invalid port ") {
++			return nil, ErrInvalidHostIP
++		}
+ 		return nil, err
+ 	}
+ 
+@@ -155,7 +158,8 @@
+ 		file: strings.TrimPrefix(file, "/"),
+ 	}
+ 
+-	if p.host == "" {
++	ipHost, _, _ := strings.Cut(p.host, "%")
++	if p.host == "" || (strings.Contains(p.host, ":") && net.ParseIP(ipHost) == nil) {
+ 		return nil, ErrInvalidHostIP
+ 	}
+ 	if isNumeric(p.host) {
+--- a/client_test.go
++++ b/client_test.go
+@@ -6,9 +6,11 @@
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"fmt"
+ 	"io/ioutil"
+ 	"log"
++	"net"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
+@@ -22,7 +24,44 @@
+ 
+ func TestMain(m *testing.M) {
+ 	log.SetOutput(ioutil.Discard)
+-	os.Exit(m.Run())
++	// A local NXDOMAIN server makes negative lookups independent of the
++	// host resolver and keeps the transfer suite offline.
++	dns, err := net.ListenPacket("udp", "127.0.0.1:0")
++	if err != nil {
++		panic(err)
++	}
++	go func() {
++		buffer := make([]byte, 4096)
++		for {
++			n, addr, err := dns.ReadFrom(buffer)
++			if err != nil {
++				return
++			}
++			if n < 12 {
++				continue
++			}
++			response := append([]byte(nil), buffer[:n]...)
++			response[2], response[3] = 0x81, 0x83 // response, recursion, NXDOMAIN
++			for i := 6; i < 12; i++ {
++				response[i] = 0
++			}
++			// Preserve only the question, omitting any EDNS additional data.
++			end := 12
++			for end < n && response[end] != 0 {
++				end += int(response[end]) + 1
++			}
++			end += 5
++			if end <= n {
++				dns.WriteTo(response[:end], addr)
++			}
++		}
++	}()
++	net.DefaultResolver = &net.Resolver{PreferGo: true, Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
++		return (&net.Dialer{}).DialContext(ctx, network, dns.LocalAddr().String())
++	}}
++	code := m.Run()
++	dns.Close()
++	os.Exit(code)
+ }
+ 
+ func TestNewClient(t *testing.T) {
