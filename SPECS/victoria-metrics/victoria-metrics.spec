@@ -12,7 +12,8 @@ Version:        1.158.0
 Release:        %autorelease
 Summary:        Time series database for monitoring metrics
 License:        Apache-2.0 AND BSD-3-Clause AND MIT
-URL:            https://github.com/VictoriaMetrics/VictoriaMetrics
+URL:            https://victoriametrics.com/
+VCS:            git:https://github.com/VictoriaMetrics/VictoriaMetrics.git
 #!RemoteAsset:  sha256:a3e77760ca42dad2b472ca40063bbcb8a1370092f475101ccc983ceff84d2612
 Source0:        https://codeload.github.com/VictoriaMetrics/VictoriaMetrics/tar.gz/%{core_commit}#/VictoriaMetrics-%{version}.tar.gz
 #!RemoteAsset:  sha256:c2dec6696f6ee3537af51f651be22cdce29ed428789ec623bf337cab53561188
@@ -35,30 +36,28 @@ VictoriaMetrics is a time series database with a Prometheus-compatible
 HTTP API. This package contains the single-node server and its systemd
 unit.
 
-%package common
+%package        common
 Summary:        Shared documentation and licenses for VictoriaMetrics
 BuildArch:      noarch
 
-%description common
+%description    common
 Documentation and bundled dependency licenses shared by VictoriaMetrics.
 
-%package vmagent
+%package        vmagent
 Summary:        Metrics collection and remote write agent
-
 Requires:       %{name}-common = %{version}-%{release}
 Requires:       ca-certificates
 
-%description vmagent
+%description    vmagent
 vmagent scrapes metrics and forwards samples to a Prometheus remote write
 endpoint, with buffering during temporary delivery failures.
 
-%package cluster
+%package        cluster
 Summary:        VictoriaMetrics cluster components
-
 Requires:       %{name}-common = %{version}-%{release}
 Requires:       ca-certificates
 
-%description cluster
+%description    cluster
 The VictoriaMetrics cluster edition contains vminsert for ingestion,
 vmstorage for persistence, and vmselect for queries.
 
@@ -127,8 +126,8 @@ test -s cluster/app/vmselect/vmui/index.html
 %{_sysusersdir}/victoria-metrics.conf
 
 %files common
-%license LICENSE BUNDLED-LICENSES VMUI-NOTICES
 %doc README.md
+%license LICENSE BUNDLED-LICENSES VMUI-NOTICES
 
 %files vmagent
 %{_bindir}/vmagent
