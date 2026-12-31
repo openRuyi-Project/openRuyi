@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Jvle <keke.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Zitao Zhou <zitao.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -70,6 +71,7 @@ BuildArch:      noarch
 # Specifically for python-claripy
 # TODO: remove after this issue is resolved, see above.
 Provides:       python3dist(z3-solver) == %{z3_major_ver}
+Provides:       python%{python3_version}dist(z3-solver) = %{z3_major_ver}
 Provides:       python3-%{srcname}-solver
 %python_provide python3-%{srcname}-solver
 
