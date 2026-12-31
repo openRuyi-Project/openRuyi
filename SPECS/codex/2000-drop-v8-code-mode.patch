@@ -1,0 +1,105 @@
+From: Martin Pluskal <martin@pluskal.org>
+Subject: Drop the V8-based code-mode workspace members
+
+The v8-poc, code-mode-runtime and code-mode-host workspace members depend on
+the v8 crate, whose build script downloads a prebuilt librusty_v8 archive from
+the network (or clones chromium) and therefore cannot be built in an offline
+build environment.  They implement the "code_mode" feature, which upstream
+ships as Stage::UnderDevelopment with default_enabled = false, so removing them
+does not change the behaviour of the shipped codex binary.  Dropping them also
+keeps ~213 MB of unbuilt V8 sources out of the vendor bundle.
+
+The code_mode_host flag naming one of the dropped members is Stage::Stable and
+on by default, but it only selects the session provider in
+core/src/thread_manager.rs, and the surviving provider spawns the very
+codex-code-mode-host binary this patch drops; the in-process alternative lived
+in the removed code-mode-runtime.  Either way the code_mode tool is registered
+only when the UnderDevelopment code_mode flag is on.
+
+Since 0.166.0 the patch also removes the [patch.crates-io] entry pinning
+v8 to a git revision: with no workspace member left using the crate, cargo
+still resolves the git source at lock time, which fails offline.  Removing
+the one line restores the offline build; the remaining git patches
+(crossterm, tungstenite) are used and stay vendored.
+
+The surviving code-mode-protocol member's build script executes a vendored
+prebuilt protoc (protoc-bin-vendored) at build time, which cannot ship in
+the sources.  The patch drops that build-dependency and takes the compiler
+from the PROTOC environment variable instead, i.e. the distribution
+protobuf (BuildRequires: pkgconfig(protobuf), PROTOC export in %build).
+
+Downstream-only distribution policy, not suitable for upstream submission.
+
+--- a/codex-rs/Cargo.toml
++++ b/codex-rs/Cargo.toml
+@@ -29,9 +29,7 @@
+     "install-context",
+     "codex-backend-openapi-models",
+     "code-mode",
+-    "code-mode-host",
+     "code-mode-protocol",
+-    "code-mode-runtime",
+     "plugin-host",
+     "codex-home",
+     "cloud-config",
+@@ -124,7 +122,6 @@
+     "user-verification",
+     "tool-call-id",
+     "tools",
+-    "v8-poc",
+     "websocket-auth",
+     "websocket-client",
+     "windows-sandbox-rs/tests/support",
+@@ -218,7 +218,6 @@
+ codex-cloud-config = { path = "cloud-config" }
+ codex-code-mode = { path = "code-mode" }
+ codex-code-mode-protocol = { path = "code-mode-protocol" }
+-codex-code-mode-runtime = { path = "code-mode-runtime" }
+ codex-plugin-host = { path = "plugin-host" }
+ codex-home = { path = "codex-home" }
+ codex-http-client = { path = "http-client" }
+@@ -590,7 +586,6 @@
+ url = "2"
+ urlencoding = "2.1"
+ uuid = "1"
+-v8 = "=152.2.0"
+ vt100 = "0.16.2"
+ vtparse = "0.6.2"
+ walkdir = "2.5.0"
+@@ -711,7 +706,6 @@
+ sqlx-sqlite = { git = "https://github.com/transact-rs/sqlx", rev = "10462fa4414c6c7f1ed1d39bb31678e3b726878c" }
+ tokio-tungstenite = { git = "https://github.com/openai-oss-forks/tokio-tungstenite", rev = "7a920470d62138955446b64220c7609e46ad770e" }
+ tungstenite = { git = "https://github.com/openai-oss-forks/tungstenite-rs", rev = "e19950ef7828cb311e6d51a6bedcebf0192e055c" }
+-v8 = { git = "https://github.com/openai-oss-forks/rusty_v8.git", rev = "90a65f887a0c0f048f3784afbcb320b373c8a2e0" }
+ 
+ # Uncomment to debug local changes.
+ # rmcp = { path = "../../rust-sdk/crates/rmcp" }
+--- a/codex-rs/code-mode-protocol/Cargo.toml
++++ b/codex-rs/code-mode-protocol/Cargo.toml
+@@ -24,7 +24,6 @@
+ 
+ [build-dependencies]
+ glob = { workspace = true }
+-protoc-bin-vendored = "3.2.0"
+ tonic-prost-build = { version = "=0.14.3", default-features = false, features = ["transport"] }
+ 
+ # Cargo-shear cannot inspect the prost and tonic-prost references in generated gRPC bindings.
+--- a/codex-rs/code-mode-protocol/build.rs
++++ b/codex-rs/code-mode-protocol/build.rs
+@@ -4,8 +4,15 @@
+     println!("cargo:rustc-check-cfg=cfg(codex_bazel)");
+     println!("cargo:rerun-if-changed=src/grpc");
+ 
++    // Distribution build: the protoc-bin-vendored prebuilt protoc cannot
++    // ship in the sources, so the compiler comes from PROTOC (the system
++    // protobuf, see the spec).  Fail fast when it is not set.
++    let protoc = std::env::var_os("PROTOC").map(PathBuf::from).ok_or(
++        "PROTOC must point at the system protoc (BuildRequires: pkgconfig(protobuf))",
++    )?;
++
+     let mut config = tonic_prost_build::Config::new();
+-    config.protoc_executable(protoc_bin_vendored::protoc_bin_path()?);
++    config.protoc_executable(protoc);
+     let proto_files = glob::glob("src/grpc/*.proto")?.collect::<Result<Vec<_>, _>>()?;
+ 
+     tonic_prost_build::configure()
