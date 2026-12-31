@@ -1,0 +1,138 @@
+From 716198879b3b259b49a190e365133c34f90ee7b7 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:22:37 +0800
+Subject: [PATCH] Initialize portable kernels on unsupported SIMD
+ architectures.
+
+The noasm dispatch initializers were excluded on RISC-V, leaving
+min/max, bitmap, sum and Parquet function pointers unset. Select the
+existing pure Go implementations on architectures without a specialized
+initializer, including downstream builds that do not set noasm.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ go/arrow/bitutil/bitmap_ops_noasm.go         | 4 ++--
+ go/arrow/math/float64_noasm.go               | 4 ++--
+ go/arrow/math/int64_noasm.go                 | 4 ++--
+ go/arrow/math/math_noasm.go                  | 2 +-
+ go/arrow/math/type_noasm.go.tmpl             | 2 +-
+ go/arrow/math/uint64_noasm.go                | 4 ++--
+ go/internal/utils/min_max_noasm.go           | 2 +-
+ go/parquet/internal/bmi/bitmap_bmi2_noasm.go | 2 +-
+ 8 files changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/go/arrow/bitutil/bitmap_ops_noasm.go b/go/arrow/bitutil/bitmap_ops_noasm.go
+index e253477..be42024 100644
+--- a/go/arrow/bitutil/bitmap_ops_noasm.go
++++ b/go/arrow/bitutil/bitmap_ops_noasm.go
+@@ -14,8 +14,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package bitutil
+ 
+diff --git a/go/arrow/math/float64_noasm.go b/go/arrow/math/float64_noasm.go
+index bfa3e6e..21cd777 100644
+--- a/go/arrow/math/float64_noasm.go
++++ b/go/arrow/math/float64_noasm.go
+@@ -16,8 +16,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/go/arrow/math/int64_noasm.go b/go/arrow/math/int64_noasm.go
+index 09e945d..8f524fb 100644
+--- a/go/arrow/math/int64_noasm.go
++++ b/go/arrow/math/int64_noasm.go
+@@ -16,8 +16,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/go/arrow/math/math_noasm.go b/go/arrow/math/math_noasm.go
+index 0fa924d..5b8326a 100644
+--- a/go/arrow/math/math_noasm.go
++++ b/go/arrow/math/math_noasm.go
+@@ -14,7 +14,7 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-// +build noasm
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/go/arrow/math/type_noasm.go.tmpl b/go/arrow/math/type_noasm.go.tmpl
+index 66802f0..4bba889 100644
+--- a/go/arrow/math/type_noasm.go.tmpl
++++ b/go/arrow/math/type_noasm.go.tmpl
+@@ -14,7 +14,7 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-// +build noasm
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/go/arrow/math/uint64_noasm.go b/go/arrow/math/uint64_noasm.go
+index c40ecc4..c7196b0 100644
+--- a/go/arrow/math/uint64_noasm.go
++++ b/go/arrow/math/uint64_noasm.go
+@@ -16,8 +16,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
+-// +build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package math
+ 
+diff --git a/go/internal/utils/min_max_noasm.go b/go/internal/utils/min_max_noasm.go
+index 19c24b5..625f0ea 100644
+--- a/go/internal/utils/min_max_noasm.go
++++ b/go/internal/utils/min_max_noasm.go
+@@ -14,7 +14,7 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-//go:build noasm
++//go:build noasm || (!amd64 && !arm64 && !s390x && !ppc64le)
+ 
+ package utils
+ 
+diff --git a/go/parquet/internal/bmi/bitmap_bmi2_noasm.go b/go/parquet/internal/bmi/bitmap_bmi2_noasm.go
+index 6dc4a39..e986b10 100644
+--- a/go/parquet/internal/bmi/bitmap_bmi2_noasm.go
++++ b/go/parquet/internal/bmi/bitmap_bmi2_noasm.go
+@@ -14,7 +14,7 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
+-// +build noasm
++// +build noasm !amd64,!arm64,!s390x,!ppc64le
+ 
+ package bmi
+ 
+-- 
+2.52.0
+

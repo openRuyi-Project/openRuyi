@@ -1,0 +1,35 @@
+From e3adfa30a61ce243063b86362a31871097fcf8c6 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:25:57 +0800
+Subject: [PATCH] Accept experiment suffixes in Go runtime version strings.
+
+Go can append -X:experiment to runtime.Version. Keep checking the
+SDK version, Go version and operating system while accepting that
+valid spelling alongside the older space-separated form.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ sdk/internal/telemetry/telemetry_test.go | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/sdk/internal/telemetry/telemetry_test.go b/sdk/internal/telemetry/telemetry_test.go
+index 3cd5b35..5f3d7b6 100644
+--- a/sdk/internal/telemetry/telemetry_test.go
++++ b/sdk/internal/telemetry/telemetry_test.go
+@@ -22,10 +22,12 @@ func TestFormat(t *testing.T) {
+ 	re := `^azsdk-go-azservicebus/v1.0.0` +
+ 		` ` +
+ 		`\(` +
+-		`go\d+\.\d+(?:|\.\d+|rc\d+)(?:\s[a-zA-Z0-9|:]+)?; (?:Windows_NT|linux|freebsd)` +
++		`go\d+\.\d+(?:|\.\d+|rc\d+)(?:[\s-]X:[a-zA-Z0-9_,]+)?; (?:Windows_NT|linux|freebsd)` +
+ 		`\)$`
+ 
+ 	require.Regexp(t, re, userAgent)
+ 	require.Regexp(t, re, "azsdk-go-azservicebus/v1.0.0 (go1.21rc3; linux)")
+ 	require.Regexp(t, re, "azsdk-go-azservicebus/v1.0.0 (go1.22.0 X:nocoverageredesign; linux)")
++	require.Regexp(t, re, "azsdk-go-azservicebus/v1.0.0 (go1.27.4-X:nodwarf5; linux)")
++	require.NotRegexp(t, re, "azsdk-go-azservicebus/v1.0.0 (invalid; linux)")
+ }
+-- 
+2.52.0
+

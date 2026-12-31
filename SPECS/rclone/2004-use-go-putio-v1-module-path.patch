@@ -1,0 +1,71 @@
+Subject: [PATCH] putio: use the go-putio v1.7.4 module root
+
+The tagged client lives at the repository root. Switch the backend and
+module metadata together. The backend does not use DownloadSubtitle,
+whose signature differs from the 2020 snapshot.
+
+Reference: https://github.com/putdotio/go-putio/tree/v1.7.4
+Upstream-Status: Pending
+---
+diff --git a/backend/putio/error.go b/backend/putio/error.go
+--- a/backend/putio/error.go
++++ b/backend/putio/error.go
+@@ -8,7 +8,7 @@
+ 	"strconv"
+ 	"time"
+ 
+-	"github.com/putdotio/go-putio/putio"
++	"github.com/putdotio/go-putio"
+ 	"github.com/rclone/rclone/fs/fserrors"
+ 	"github.com/rclone/rclone/lib/pacer"
+ )
+diff --git a/backend/putio/fs.go b/backend/putio/fs.go
+--- a/backend/putio/fs.go
++++ b/backend/putio/fs.go
+@@ -14,7 +14,7 @@
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/putdotio/go-putio/putio"
++	"github.com/putdotio/go-putio"
+ 	"github.com/rclone/rclone/fs"
+ 	"github.com/rclone/rclone/fs/config/configmap"
+ 	"github.com/rclone/rclone/fs/config/configstruct"
+diff --git a/backend/putio/object.go b/backend/putio/object.go
+--- a/backend/putio/object.go
++++ b/backend/putio/object.go
+@@ -10,7 +10,7 @@
+ 	"strconv"
+ 	"time"
+ 
+-	"github.com/putdotio/go-putio/putio"
++	"github.com/putdotio/go-putio"
+ 	"github.com/rclone/rclone/fs"
+ 	"github.com/rclone/rclone/fs/fserrors"
+ 	"github.com/rclone/rclone/fs/hash"
+diff --git a/go.mod b/go.mod
+--- a/go.mod
++++ b/go.mod
+@@ -72,7 +72,7 @@
+ 	github.com/pkg/sftp v1.13.13
+ 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2
+ 	github.com/prometheus/client_golang v1.25.0
+-	github.com/putdotio/go-putio/putio v0.0.0-20200123120452-16d982cac2b8
++	github.com/putdotio/go-putio v1.7.4
+ 	github.com/quasilyte/go-ruleguard/dsl v0.3.23
+ 	github.com/rclone/Proton-API-Bridge v1.0.5
+ 	github.com/rclone/go-proton-api v1.0.4
+diff --git a/go.sum b/go.sum
+--- a/go.sum
++++ b/go.sum
+@@ -491,8 +491,8 @@
+ github.com/prometheus/common v0.72.0/go.mod h1:77NWqAQ2tXT7BIK40qjJdw5Acrsrg1TlHAnsQi3i6mk=
+ github.com/prometheus/procfs v0.22.0 h1:6q9+/JL9IKAPbCmBrv9n5O5Ty3NKnciV5X7YGw0oics=
+ github.com/prometheus/procfs v0.22.0/go.mod h1:CvmFr/GVhIjIvWJZW3tgkODBQMRIf0EyWMQLHCHab58=
+-github.com/putdotio/go-putio/putio v0.0.0-20200123120452-16d982cac2b8 h1:Y258uzXU/potCYnQd1r6wlAnoMB68BiCkCcCnKx1SH8=
+-github.com/putdotio/go-putio/putio v0.0.0-20200123120452-16d982cac2b8/go.mod h1:bSJjRokAHHOhA+XFxplld8w2R/dXLH7Z3BZ532vhFwU=
++github.com/putdotio/go-putio v1.7.4 h1:mZo+Nne64KXPf9YjYpMcP/dCFO9rIk35YdxW09hqTss=
++github.com/putdotio/go-putio v1.7.4/go.mod h1:+aHkBGdJZoC428cm766ZFUroWN2py/8mb40ZcPPtkAI=
+ github.com/quasilyte/go-ruleguard/dsl v0.3.23 h1:lxjt5B6ZCiBeeNO8/oQsegE6fLeCzuMRoVWSkXC4uvY=
+ github.com/quasilyte/go-ruleguard/dsl v0.3.23/go.mod h1:KeCP03KrjuSO0H1kTuZQCWlQPulDV6YMIXmpQss17rU=
+ github.com/quic-go/quic-go v0.60.0 h1:xcQioE8OM66UQLeUMHltK1CCcOu3JbVB4JAQdDQSB+0=

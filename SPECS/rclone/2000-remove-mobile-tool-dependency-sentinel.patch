@@ -1,0 +1,30 @@
+From 8282f75467d546710df10c7b3b1f5fe9b16679b4 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:24:52 +0800
+Subject: [PATCH] Remove the mobile tool dependency sentinel from the RPC shim.
+
+The blank key import only keeps golang.org/x/mobile in upstream go.mod.
+The key package has no initialization effects and none of its symbols
+are used by the RPC binding. Retain all mobile binding functions while
+avoiding an unrelated toolchain dependency in the reusable source.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ librclone/gomobile/gomobile.go | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/librclone/gomobile/gomobile.go b/librclone/gomobile/gomobile.go
+index ff3f451..57ccaef 100644
+--- a/librclone/gomobile/gomobile.go
++++ b/librclone/gomobile/gomobile.go
+@@ -7,7 +7,6 @@ import (
+ 	_ "github.com/rclone/rclone/backend/all" // import all backends
+ 	_ "github.com/rclone/rclone/lib/plugin"  // import plugins
+ 
+-	_ "golang.org/x/mobile/event/key" // make go.mod add this as a dependency
+ )
+ 
+ // RcloneInitialize initializes rclone as a library
+-- 
+2.52.0
+
