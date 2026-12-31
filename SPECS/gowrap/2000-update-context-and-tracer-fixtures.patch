@@ -1,0 +1,52 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] test: update context and tracing fixtures
+
+Keep assertions on the serialized context and complete tracer lifecycle
+when testing against current Go and OpenTracing. Context.Background is
+now an empty struct, and ContextWithSpan queries the span tracer.
+
+Reference: https://github.com/hexdigest/gowrap/tree/v1.1.8/templates_tests
+Upstream-Status: Pending
+---
+--- a/templates_tests/interface_with_logrus_test.go
++++ b/templates_tests/interface_with_logrus_test.go
+@@ -43,7 +43,8 @@
+ 		require.NoError(t, err)
+ 		assert.Equal(t, "a1", callingRecord["a1"])
+ 		assert.Nil(t, callingRecord["a2"])
+-		assert.EqualValues(t, 0, callingRecord["ctx"])
++		// Current Go represents an empty context as an empty JSON object.
++		assert.Equal(t, map[string]interface{}{}, callingRecord["ctx"])
+ 		assert.Equal(t, "TestInterfaceWithLogrus: calling F", callingRecord["msg"])
+ 
+ 		finishedRecord := make(map[string]interface{})
+@@ -86,7 +87,8 @@
+ 		require.NoError(t, err)
+ 		assert.Equal(t, "a1", callingRecord["a1"])
+ 		assert.Nil(t, callingRecord["a2"])
+-		assert.EqualValues(t, 0, callingRecord["ctx"])
++		// Current Go represents an empty context as an empty JSON object.
++		assert.Equal(t, map[string]interface{}{}, callingRecord["ctx"])
+ 		assert.Equal(t, "TestInterfaceWithLogrus: calling F", callingRecord["msg"])
+ 
+ 		finishedRecord := make(map[string]interface{})
+--- a/templates_tests/interface_with_opentracing_test.go
++++ b/templates_tests/interface_with_opentracing_test.go
+@@ -22,6 +22,8 @@
+ 		span.FinishMock.Return()
+ 
+ 		tracer := NewTracerMock(mc)
++		// ContextWithSpan consults the span tracer for context extension support.
++		span.TracerMock.Return(tracer)
+ 		tracer.StartSpanMock.Return(span)
+ 
+ 		opentracing.InitGlobalTracer(tracer)
+@@ -45,6 +47,8 @@
+ 		span.LogFieldsMock.Return()
+ 
+ 		tracer := NewTracerMock(mc)
++		// ContextWithSpan consults the span tracer for context extension support.
++		span.TracerMock.Return(tracer)
+ 		tracer.StartSpanMock.Return(span)
+ 
+ 		opentracing.InitGlobalTracer(tracer)
