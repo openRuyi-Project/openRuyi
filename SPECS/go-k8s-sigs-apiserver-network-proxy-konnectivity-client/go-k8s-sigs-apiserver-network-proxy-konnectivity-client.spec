@@ -29,7 +29,7 @@ Patch1000:      1000-fix-test-client-integer-format.patch
 Patch1001:      1001-respect-client-watchlist-capability.patch
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(github.com/google/uuid)
 BuildRequires:  go(github.com/prometheus/client_golang)
 BuildRequires:  go(github.com/spf13/cobra)
@@ -50,22 +50,6 @@ BuildRequires:  go(k8s.io/utils)
 
 Provides:       go(%{go_import_path}) = %{version}
 Provides:       go(%{go_import_path}/konnectivity-client) = %{version}
-
-Requires:       go(github.com/google/uuid)
-Requires:       go(github.com/prometheus/client_golang)
-Requires:       go(github.com/spf13/cobra)
-Requires:       go(github.com/spf13/pflag)
-Requires:       go(go.uber.org/mock)
-Requires:       go(golang.org/x/net)
-Requires:       go(google.golang.org/grpc)
-Requires:       go(google.golang.org/protobuf)
-Requires:       go(k8s.io/api)
-Requires:       go(k8s.io/apimachinery)
-Requires:       go(k8s.io/client-go)
-Requires:       go(k8s.io/component-base)
-Requires:       go(k8s.io/component-helpers)
-Requires:       go(k8s.io/klog/v2)
-Requires:       go(k8s.io/utils)
 
 %description
 This package provides the API server network proxy and the Go client library

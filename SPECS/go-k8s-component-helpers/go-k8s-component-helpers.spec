@@ -18,21 +18,13 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go >= 1.26
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(k8s.io/api)
 BuildRequires:  go(k8s.io/apimachinery)
 BuildRequires:  go(k8s.io/client-go)
 BuildRequires:  go(k8s.io/klog/v2)
 BuildRequires:  go(k8s.io/utils)
-
-Provides:       go(k8s.io/component-helpers) = %{version}
-
-Requires:       go(k8s.io/api)
-Requires:       go(k8s.io/apimachinery)
-Requires:       go(k8s.io/client-go)
-Requires:       go(k8s.io/klog/v2)
-Requires:       go(k8s.io/utils)
 
 %description
 This package contains reusable functions for Kubernetes component authors,

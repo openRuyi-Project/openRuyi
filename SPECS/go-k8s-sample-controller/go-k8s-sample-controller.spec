@@ -18,7 +18,7 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(golang.org/x/time)
 BuildRequires:  go(k8s.io/api)
 BuildRequires:  go(k8s.io/apimachinery)
@@ -29,14 +29,6 @@ BuildRequires:  go(k8s.io/utils)
 BuildRequires:  go(sigs.k8s.io/structured-merge-diff/v6)
 
 Provides:       go(k8s.io/sample-controller) = %{version}
-
-Requires:       go(golang.org/x/time)
-Requires:       go(k8s.io/api)
-Requires:       go(k8s.io/apimachinery)
-Requires:       go(k8s.io/client-go)
-Requires:       go(k8s.io/klog/v2)
-Requires:       go(k8s.io/kube-openapi)
-Requires:       go(sigs.k8s.io/structured-merge-diff/v6)
 
 %description
 The Kubernetes sample controller provides example resource types and

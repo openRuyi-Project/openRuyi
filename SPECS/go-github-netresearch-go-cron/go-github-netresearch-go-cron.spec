@@ -18,11 +18,9 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 # The upstream tests load named IANA time zones.
 BuildRequires:  tzdata
-
-Provides:       go(github.com/netresearch/go-cron) = %{version}
 
 %description
 This library parses cron expressions and schedules recurring Go jobs

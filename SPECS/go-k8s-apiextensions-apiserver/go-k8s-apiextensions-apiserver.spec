@@ -26,7 +26,7 @@ BuildOption(check):  -short
 
 BuildRequires:  etcd
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(github.com/emicklei/go-restful/v3)
 BuildRequires:  go(github.com/fxamacker/cbor/v2)
 BuildRequires:  go(github.com/google/cel-go) >= 0.30.0
@@ -60,31 +60,6 @@ BuildRequires:  go(sigs.k8s.io/structured-merge-diff/v6)
 BuildRequires:  go(sigs.k8s.io/yaml)
 
 Provides:       go(k8s.io/apiextensions-apiserver) = %{version}
-
-Requires:       go(github.com/emicklei/go-restful/v3)
-Requires:       go(github.com/google/cel-go)
-Requires:       go(github.com/google/uuid)
-Requires:       go(github.com/spf13/cobra)
-Requires:       go(github.com/spf13/pflag)
-Requires:       go(github.com/stretchr/testify)
-Requires:       go(go.etcd.io/etcd/client/pkg/v3)
-Requires:       go(go.etcd.io/etcd/client/v3)
-Requires:       go(go.opentelemetry.io/otel)
-Requires:       go(go.opentelemetry.io/otel/trace)
-Requires:       go(golang.org/x/sync)
-Requires:       go(golang.org/x/text)
-Requires:       go(google.golang.org/grpc)
-Requires:       go(k8s.io/api)
-Requires:       go(k8s.io/apimachinery)
-Requires:       go(k8s.io/apiserver)
-Requires:       go(k8s.io/client-go)
-Requires:       go(k8s.io/component-base)
-Requires:       go(k8s.io/klog/v2)
-Requires:       go(k8s.io/kube-openapi)
-Requires:       go(k8s.io/utils)
-Requires:       go(sigs.k8s.io/json)
-Requires:       go(sigs.k8s.io/randfill)
-Requires:       go(sigs.k8s.io/structured-merge-diff/v6)
 
 %description
 The API extensions library provides custom resource types,

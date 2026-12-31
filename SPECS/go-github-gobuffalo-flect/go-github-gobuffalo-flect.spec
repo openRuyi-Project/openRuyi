@@ -18,10 +18,8 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(github.com/stretchr/testify)
-
-Provides:       go(github.com/gobuffalo/flect) = %{version}
 
 %description
 Flect pluralizes and singularizes English nouns and converts strings

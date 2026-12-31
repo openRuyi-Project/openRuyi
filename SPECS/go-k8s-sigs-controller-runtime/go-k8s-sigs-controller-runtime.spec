@@ -29,7 +29,7 @@ Patch3:         1003-check-published-events-without-watch-race.patch
 BuildRequires:  etcd
 BuildRequires:  kubernetes
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(github.com/evanphx/json-patch/v5)
 BuildRequires:  go(github.com/fsnotify/fsnotify)
 BuildRequires:  go(github.com/go-logr/logr)
@@ -56,31 +56,6 @@ BuildRequires:  go(k8s.io/klog/v2)
 BuildRequires:  go(k8s.io/utils)
 BuildRequires:  go(sigs.k8s.io/structured-merge-diff/v6)
 BuildRequires:  go(sigs.k8s.io/yaml)
-
-Provides:       go(sigs.k8s.io/controller-runtime) = %{version}
-
-Requires:       go(github.com/evanphx/json-patch/v5)
-Requires:       go(github.com/fsnotify/fsnotify)
-Requires:       go(github.com/go-logr/logr)
-Requires:       go(github.com/go-logr/zapr)
-Requires:       go(github.com/google/go-cmp)
-Requires:       go(github.com/onsi/gomega)
-Requires:       go(github.com/prometheus/client_golang)
-Requires:       go(go.uber.org/zap)
-Requires:       go(golang.org/x/mod)
-Requires:       go(golang.org/x/sync)
-Requires:       go(golang.org/x/sys)
-Requires:       go(gomodules.xyz/jsonpatch/v2)
-Requires:       go(gopkg.in/evanphx/json-patch.v4)
-Requires:       go(k8s.io/api)
-Requires:       go(k8s.io/apiextensions-apiserver)
-Requires:       go(k8s.io/apimachinery)
-Requires:       go(k8s.io/apiserver)
-Requires:       go(k8s.io/client-go)
-Requires:       go(k8s.io/klog/v2)
-Requires:       go(k8s.io/utils)
-Requires:       go(sigs.k8s.io/structured-merge-diff/v6)
-Requires:       go(sigs.k8s.io/yaml)
 
 %description
 Controller Runtime provides clients, caches, reconcilers, webhook

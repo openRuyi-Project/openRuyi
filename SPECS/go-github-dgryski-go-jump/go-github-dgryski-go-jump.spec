@@ -21,9 +21,7 @@ BuildSystem:    golangmodules
 BuildOption(prep):  -n %{_name}-%{git_commit}
 
 BuildRequires:  go
-BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/dgryski/go-jump) = %{version}
+BuildRequires:  go-rpm-macros >= 0.5
 
 %description
 This package provides a Go implementation of the jump consistent hash

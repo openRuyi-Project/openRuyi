@@ -6,6 +6,14 @@
 %define _name           etcd
 %define go_import_path  go.etcd.io/etcd
 
+%global go_submodules %{expand:
+go.etcd.io/etcd/api/v3 3.7.2
+go.etcd.io/etcd/client/pkg/v3 3.7.2
+go.etcd.io/etcd/client/v3 3.7.2
+go.etcd.io/etcd/pkg/v3 3.7.2
+go.etcd.io/etcd/server/v3 3.7.2
+}
+
 Name:           go-etcd-io-etcd
 Version:        3.7.2
 Release:        %autorelease
@@ -18,7 +26,7 @@ BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go >= 1.26
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(github.com/coreos/go-semver)
 BuildRequires:  go(github.com/coreos/go-systemd/v22)
 BuildRequires:  go(github.com/creack/pty)
@@ -60,53 +68,18 @@ BuildRequires:  go(sigs.k8s.io/yaml)
 
 Provides:       go(go.etcd.io/etcd/api/v3) = %{version}
 Provides:       go(go.etcd.io/etcd/client/pkg/v3) = %{version}
-Provides:       go(go.etcd.io/etcd/client/v3) = %{version}
-Requires:       go(github.com/coreos/go-semver)
-Requires:       go(github.com/coreos/go-systemd/v22)
-Requires:       go(github.com/dustin/go-humanize)
-Requires:       go(github.com/golang/protobuf)
-Requires:       go(github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus)
-Requires:       go(github.com/grpc-ecosystem/grpc-gateway/v2)
-Requires:       go(github.com/prometheus/client_golang)
-Requires:       go(go.uber.org/zap)
-Requires:       go(golang.org/x/sys)
-Requires:       go(google.golang.org/genproto/googleapis/api)
-Requires:       go(google.golang.org/grpc)
-Requires:       go(google.golang.org/protobuf)
-Requires:       go(sigs.k8s.io/yaml)
 
 %description
 This package contains the etcd v3 protobuf and gRPC API, shared client
 helpers, and Go client.
 
-%package server
+%package        server
 Summary:        Go libraries for embedding the etcd server
-Requires:       %{name} = %{version}-%{release}
 Provides:       go(go.etcd.io/etcd/pkg/v3) = %{version}
 Provides:       go(go.etcd.io/etcd/server/v3) = %{version}
-Requires:       go(github.com/golang-jwt/jwt/v5)
-Requires:       go(github.com/grpc-ecosystem/go-grpc-middleware/v2)
-Requires:       go(github.com/jonboulle/clockwork)
-Requires:       go(github.com/prometheus/client_model)
-Requires:       go(github.com/soheilhy/cmux)
-Requires:       go(github.com/spf13/cobra)
-Requires:       go(github.com/spf13/pflag)
-Requires:       go(github.com/tmc/grpc-websocket-proxy)
-Requires:       go(github.com/xiang90/probing)
-Requires:       go(go.etcd.io/bbolt)
-Requires:       go(go.etcd.io/raft/v3)
-Requires:       go(go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc)
-Requires:       go(go.opentelemetry.io/otel)
-Requires:       go(go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc)
-Requires:       go(go.opentelemetry.io/otel/sdk)
-Requires:       go(go.opentelemetry.io/otel/trace)
-Requires:       go(golang.org/x/crypto)
-Requires:       go(golang.org/x/net)
-Requires:       go(golang.org/x/time)
-Requires:       go(gopkg.in/natefinch/lumberjack.v2)
-Requires:       go(k8s.io/utils)
+Requires:       %{name} = %{version}-%{release}
 
-%description server
+%description    server
 The etcd server and shared server packages support programs that embed
 an etcd instance, such as Kubernetes API server test suites.
 

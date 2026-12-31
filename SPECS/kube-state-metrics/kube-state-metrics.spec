@@ -25,7 +25,7 @@ Patch1:         1001-support-client-go-0.36-store.patch
 BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go >= 1.26
-BuildRequires:  go-rpm-macros
+BuildRequires:  go-rpm-macros >= 0.5
 BuildRequires:  go(github.com/KimMachineGun/automemlimit) >= 1.0.0
 BuildRequires:  go(github.com/dgryski/go-jump)
 BuildRequires:  go(github.com/dlclark/regexp2)
@@ -36,6 +36,7 @@ BuildRequires:  go(github.com/google/go-cmp)
 BuildRequires:  go(github.com/netresearch/go-cron)
 BuildRequires:  go(github.com/oklog/run)
 BuildRequires:  go(github.com/prometheus/client_golang)
+BuildRequires:  go(github.com/prometheus/client_model)
 BuildRequires:  go(github.com/prometheus/common)
 BuildRequires:  go(github.com/prometheus/exporter-toolkit)
 BuildRequires:  go(github.com/spf13/cobra)
