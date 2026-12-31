@@ -1,0 +1,53 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 01 Dec 2026 18:06:36 +0800
+Subject: [PATCH] agent: preserve the lease client's watch-list capability
+
+Client-go 0.37 enables WatchList by default. The custom lease informer
+must carry the client's capability marker just like generated informers,
+otherwise fake clients wait forever for initial-event bookmarks they do
+not implement. Real clients retain WatchList support.
+
+Bound cache synchronization and cancel the test informer after each case.
+The existing lease-count assertions cover the fallback list/watch path.
+
+Reference: https://github.com/kubernetes/client-go/blob/v0.37.0/informers/coordination/v1/lease.go
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/pkg/agent/lease_counter.go
++++ b/pkg/agent/lease_counter.go
+@@ -92,7 +92,7 @@
+ 
+ func NewLeaseInformerWithMetrics(client kubernetes.Interface, namespace string, resyncPeriod time.Duration) cache.SharedIndexInformer {
+ 	return cache.NewSharedIndexInformer(
+-		&cache.ListWatch{
++		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
+ 			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+ 				start := time.Now()
+ 				httpCode := 200
+@@ -136,7 +136,7 @@
+ 				metrics.Metrics.ObserveLeaseWatch(200, "")
+ 				return obj, nil
+ 			},
+-		},
++		}, client),
+ 		&coordinationv1api.Lease{},
+ 		resyncPeriod,
+ 		cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc},
+--- a/pkg/agent/lease_counter_test.go
++++ b/pkg/agent/lease_counter_test.go
+@@ -122,8 +122,12 @@
+ 			k8sClient := fake.NewSimpleClientset(leases...)
+ 			selector, _ := labels.Parse(tc.labelSelector)
+ 			leaseInformer := NewLeaseInformerWithMetrics(k8sClient, "", time.Millisecond)
+-			go leaseInformer.Run(context.Background().Done())
+-			cache.WaitForCacheSync(context.Background().Done(), leaseInformer.HasSynced)
++			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++			defer cancel()
++			go leaseInformer.Run(ctx.Done())
++			if !cache.WaitForCacheSync(ctx.Done(), leaseInformer.HasSynced) {
++				t.Fatal("lease informer did not synchronize")
++			}
+ 			leaseLister := coordinationv1lister.NewLeaseLister(leaseInformer.GetIndexer())
+ 
+ 			counter := NewServerLeaseCounter(pc, leaseLister, selector)

@@ -1,0 +1,107 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: use local discovery and current dependency representations
+
+Exercise both discovery protocols against the installed API server by
+requesting the legacy JSON representation for the fallback cases. Keep all
+request-count and mapping assertions without downloading a second server.
+
+jsonpatch 2.5 preserves numbers with json.Number. Match that representation
+while retaining the exact patch content assertions. Use Scheme.Name() in
+complete error-message expectations because the callsite differs between
+module and GOPATH builds.
+
+Upstream: https://github.com/kubernetes-sigs/controller-runtime/tree/v0.25.0
+Status: Not submitted; downstream offline and dependency compatibility.
+
+--- a/pkg/client/apiutil/restmapper_test.go
++++ b/pkg/client/apiutil/restmapper_test.go
+@@ -77,14 +77,6 @@
+ 	testEnv := &envtest.Environment{
+ 		CRDDirectoryPaths: []string{"testdata"},
+ 	}
+-	if disableAggregatedDiscovery {
+-		testEnv.DownloadBinaryAssets = true
+-		testEnv.DownloadBinaryAssetsVersion = "v1.28.0"
+-		binaryAssetsDirectory, err := envtest.SetupEnvtestDefaultBinaryAssetsDirectory()
+-		g.Expect(err).ToNot(gmg.HaveOccurred())
+-		testEnv.BinaryAssetsDirectory = binaryAssetsDirectory
+-		testEnv.ControlPlane.GetAPIServer().Configure().Append("feature-gates", "AggregatedDiscoveryEndpoint=false")
+-	}
+ 
+ 	cfg, err := testEnv.Start()
+ 	g.Expect(err).NotTo(gmg.HaveOccurred())
+@@ -95,7 +87,26 @@
+ 		g.Expect(testEnv.Stop()).To(gmg.Succeed())
+ 	})
+ 
++	if disableAggregatedDiscovery {
++		// Request the legacy discovery representation from the local API server.
++		// This exercises the fallback without downloading Kubernetes 1.28.
++		cfg.WrapTransport = func(rt http.RoundTripper) http.RoundTripper {
++			return legacyDiscoveryRoundTripper{rt}
++		}
++	}
+ 	return cfg
++}
++
++type legacyDiscoveryRoundTripper struct {
++	http.RoundTripper
++}
++
++func (rt legacyDiscoveryRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
++	if req.URL.Path == "/api" || req.URL.Path == "/apis" {
++		req = req.Clone(req.Context())
++		req.Header.Set("Accept", "application/json")
++	}
++	return rt.RoundTripper.RoundTrip(req)
+ }
+ 
+ func TestLazyRestMapperProvider(t *testing.T) {
+--- a/pkg/webhook/admission/defaulter_custom_test.go
++++ b/pkg/webhook/admission/defaulter_custom_test.go
+@@ -19,6 +19,7 @@
+ import (
+ 	"bytes"
+ 	"context"
++	stdjson "encoding/json"
+ 	"maps"
+ 	"net/http"
+ 	"testing"
+@@ -61,7 +62,7 @@
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "add",
+ 				Path:      "/replica",
+-				Value:     2.0,
++				Value:     stdjson.Number("2"),
+ 			},
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "remove",
+@@ -121,7 +122,7 @@
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "add",
+ 				Path:      "/replica",
+-				Value:     2.0,
++				Value:     stdjson.Number("2"),
+ 			},
+ 			jsonpatch.JsonPatchOperation{
+ 				Operation: "remove",
+--- a/pkg/webhook/conversion/conversion_test.go
++++ b/pkg/webhook/conversion/conversion_test.go
+@@ -363,7 +363,7 @@
+ 	It("should return error if hub is not registered in the scheme", func() {
+ 		_, err := conversion.NewHubSpokeConverter(&appsv1.Deployment{})(scheme)
+ 		Expect(err).To(HaveOccurred())
+-		Expect(err.Error()).To(Equal("failed to create hub spoke converter: failed to get GroupVersionKind for hub: no kind is registered for the type v1.Deployment in scheme \"pkg/runtime/scheme.go:111\""))
++		Expect(err.Error()).To(Equal("failed to create hub spoke converter: failed to get GroupVersionKind for hub: no kind is registered for the type v1.Deployment in scheme \"" + scheme.Name() + "\""))
+ 	})
+ 
+ 	It("should return error if spoke is not registered in the scheme", func() {
+@@ -373,7 +373,7 @@
+ 				func(context.Context, *appsv1.Deployment, *jobsv2.ExternalJob) error { return nil }),
+ 		)(scheme)
+ 		Expect(err).To(HaveOccurred())
+-		Expect(err.Error()).To(Equal("failed to create hub spoke converter for ExternalJob: failed to get GroupVersionKind for spoke converter: no kind is registered for the type v1.Deployment in scheme \"pkg/runtime/scheme.go:111\""))
++		Expect(err.Error()).To(Equal("failed to create hub spoke converter for ExternalJob: failed to get GroupVersionKind for spoke converter: no kind is registered for the type v1.Deployment in scheme \"" + scheme.Name() + "\""))
+ 	})
+ 
+ 	It("should return error if spoke does not have the same GroupKind as the hub", func() {

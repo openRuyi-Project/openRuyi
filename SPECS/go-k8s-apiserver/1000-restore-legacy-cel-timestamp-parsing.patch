@@ -1,0 +1,157 @@
+From 304183eb77ab5e4614c22efdded9887651f74102 Mon Sep 17 00:00:00 2001
+From: Cici Huang <cicih@google.com>
+Date: Tue, 27 Oct 2026 23:42:40 +0000
+Subject: [PATCH] Restore legacy CEL timestamp parsing
+
+cel-go v0.30.0 made timestamp(string) accept only strict RFC 3339 strings
+and v0.31.0 started range checking numeric timezone offsets in the
+timestamp accessors. Because ValidateTimestampLiterals also applies to
+the stored expressions environment, stored CRD validation rules and
+admission policies with such timestamp literals would fail to compile
+after the upgrade, and data that used to be accepted would fail to
+evaluate.
+
+Backport the upstream compatibility behavior to cel-go 0.30, which does not
+provide StrictTimestampParsing. Register the same legacy string conversion
+binding locally. Numeric timezone offsets already use legacy parsing in 0.30.
+Retain the upstream regression tests for both new and stored environments.
+
+Upstream: https://github.com/kubernetes/kubernetes/commit/304183eb77ab5e4614c22efdded9887651f74102
+Legacy binding: https://github.com/cel-expr/cel-go/commit/04ffc43a04762f76634cd150594629b4c091eafe
+Adapted for the cel-go 0.30 API and the standalone apiserver source archive.
+---
+diff --git a/pkg/cel/environment/base.go b/pkg/cel/environment/base.go
+--- a/pkg/cel/environment/base.go
++++ b/pkg/cel/environment/base.go
+@@ -66,6 +66,8 @@
+ 			// This is a relatively expensive operation.
+ 			cel.EagerlyValidateDeclarations(true),
+ 			cel.DefaultUTCTimeZone(true),
++			// Keep existing timestamp expressions valid with cel-go 0.30.
++			legacyTimestampParsing(),
+ 
+ 			UnversionedLib(library.URLs),
+ 			UnversionedLib(library.Regex),
+diff --git a/pkg/cel/environment/timestamp_legacy.go b/pkg/cel/environment/timestamp_legacy.go
+--- /dev/null
++++ b/pkg/cel/environment/timestamp_legacy.go
+@@ -0,0 +1,56 @@
++// Copyright 2026 Google LLC
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//      http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package environment
++
++import (
++	"time"
++
++	"github.com/google/cel-go/cel"
++	"github.com/google/cel-go/common/overloads"
++	"github.com/google/cel-go/common/types"
++	"github.com/google/cel-go/common/types/ref"
++)
++
++// legacyTimestampParsing preserves pre-0.30 CEL timestamp strings for stored
++// Kubernetes expressions. It is the string conversion from the upstream
++// StrictTimestampParsing(false) option, adapted to cel-go 0.30.
++func legacyTimestampParsing() cel.EnvOption {
++	return cel.Function(overloads.TypeConvertTimestamp,
++		cel.Overload(overloads.StringToTimestamp, []*cel.Type{cel.StringType}, cel.TimestampType,
++			cel.UnaryBinding(legacyStringToTimestamp)))
++}
++
++const (
++	// Bounds of the CEL timestamp range: 0001-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z.
++	legacyMinUnixTime int64 = -62135596800
++	legacyMaxUnixTime int64 = 253402300799
++)
++
++// legacyStringToTimestamp converts a string to a timestamp the way cel-go did before v0.30.0:
++// any string accepted by time.Parse(time.RFC3339, ...) is accepted.
++func legacyStringToTimestamp(val ref.Val) ref.Val {
++	s, ok := val.(types.String)
++	if !ok {
++		return types.MaybeNoSuchOverloadErr(val)
++	}
++	t, err := time.Parse(time.RFC3339, string(s))
++	if err != nil {
++		return types.NewErr("type conversion error from '%s' to '%s'", types.StringType, types.TimestampType)
++	}
++	if t.Unix() < legacyMinUnixTime || t.Unix() > legacyMaxUnixTime {
++		return types.NewErr("timestamp overflow")
++	}
++	return types.Timestamp{Time: t}
++}
+diff --git a/pkg/cel/environment/base_test.go b/pkg/cel/environment/base_test.go
+--- a/pkg/cel/environment/base_test.go
++++ b/pkg/cel/environment/base_test.go
+@@ -157,3 +157,59 @@
+ 	added   *version.Version
+ 	removed *version.Version
+ }
++
++// TestTimestampParsingCompatibility verifies that timestamp strings and timezone offsets accepted
++// by cel-go releases before v0.30.0 are still accepted, so stored expressions (and the data they
++// evaluate) keep working after the cel-go upgrade. This backport uses the legacy string conversion binding directly.
++func TestTimestampParsingCompatibility(t *testing.T) {
++	cases := []struct {
++		name string
++		expr string
++	}{
++		// Checked at compile time by cel.ValidateTimestampLiterals.
++		{name: "literal with single-digit hour", expr: "timestamp('2024-01-02T3:04:05Z') == timestamp('2024-01-02T03:04:05Z')"},
++		{name: "literal with comma fraction", expr: "timestamp('2024-01-02T03:04:05,5Z') == timestamp('2024-01-02T03:04:05.5Z')"},
++		{name: "literal with offset hours over 23", expr: "timestamp('2024-01-02T03:04:05+24:00') == timestamp('2024-01-01T03:04:05Z')"},
++		// Built at runtime, like strings read from an object.
++		{name: "runtime string with single-digit hour", expr: "timestamp('2024-01-02T' + '3:04:05Z') == timestamp('2024-01-02T03:04:05Z')"},
++		{name: "runtime string with offset minutes over 59", expr: "timestamp('2024-01-02T03:04:05' + '+05:60') == timestamp('2024-01-01T21:04:05Z')"},
++		// Numeric timezone offsets passed to the timestamp accessors.
++		{name: "accessor offset hours over 23", expr: "timestamp('2024-01-02T03:04:05Z').getHours('+24:00') == 3"},
++		{name: "accessor offset minutes over 59", expr: "timestamp('2024-01-02T03:04:05Z').getHours('+00:99') == 4"},
++		// Strings that were never valid remain errors.
++		{name: "space separator still rejected", expr: "timestamp('2024-01-02 ' + '03:04:05Z') == timestamp('2024-01-02T03:04:05Z')"},
++	}
++	envSet := MustBaseEnvSet(DefaultCompatibilityVersion())
++	for _, envType := range []Type{NewExpressions, StoredExpressions} {
++		env, err := envSet.Env(envType)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, tc := range cases {
++			t.Run(string(envType)+"/"+tc.name, func(t *testing.T) {
++				wantErr := strings.Contains(tc.name, "still rejected")
++				ast, iss := env.Compile(tc.expr)
++				if iss.Err() != nil {
++					t.Fatalf("unexpected compile error: %v", iss.Err())
++				}
++				prg, err := env.Program(ast)
++				if err != nil {
++					t.Fatalf("unexpected program error: %v", err)
++				}
++				out, _, err := prg.Eval(cel.NoVars())
++				if wantErr {
++					if err == nil {
++						t.Fatalf("expected evaluation error, got %v", out)
++					}
++					return
++				}
++				if err != nil {
++					t.Fatalf("unexpected evaluation error: %v", err)
++				}
++				if out.Value() != true {
++					t.Errorf("expected true, got %v", out)
++				}
++			})
++		}
++	}
++}
