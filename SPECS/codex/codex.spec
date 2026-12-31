@@ -34,10 +34,6 @@ BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(protobuf)
 BuildRequires:  pkgconfig(sqlite3) >= 3.34.1
 
-Requires:       bubblewrap
-Requires:       git-core
-Recommends:     ripgrep
-
 # TakoPack dependency set for the locked riscv64 graph.
 BuildRequires:  crate(Inflector-0.11) >= 0.11.4
 BuildRequires:  crate(addr2line-0.25) >= 0.25.1
@@ -970,6 +966,10 @@ BuildRequires:  crate(zvariant-4) >= 4.2.0
 BuildRequires:  crate(zvariant-derive-4) >= 4.2.0
 BuildRequires:  crate(zvariant-utils-2) >= 2.1.0
 
+Requires:       bubblewrap
+Requires:       git-core
+Recommends:     ripgrep
+
 %description
 Codex is OpenAI's coding agent for the terminal. It reads and edits code in
 the current directory, runs commands in a sandbox, and drives common
@@ -999,6 +999,8 @@ printf '#!/bin/sh\nexec %{_bindir}/bwrap "$@"\n' > %{buildroot}$pkgdir/codex-res
 printf '#!/bin/sh\nexec %{_bindir}/rg "$@"\n' > %{buildroot}$pkgdir/codex-path/rg
 chmod 0755 %{buildroot}$pkgdir/bin/codex-code-mode-host %{buildroot}$pkgdir/codex-resources/bwrap %{buildroot}$pkgdir/codex-path/rg
 
+# Codex reads this manifest to locate its installed layout. The target field
+# selects the current platform.
 target=$(rustc -vV | sed -n 's/^host: //p')
 cat > %{buildroot}$pkgdir/codex-package.json <<'JSONEOF'
 {
@@ -1016,12 +1018,12 @@ sed -i "s/__TARGET__/$target/" %{buildroot}$pkgdir/codex-package.json
 install -d -m 0755 %{buildroot}%{_bindir}
 ln -s ../libexec/codex/bin/codex %{buildroot}%{_bindir}/codex
 
-install -d -m 0755 %{buildroot}%{_datadir}/bash-completion/completions
-install -d -m 0755 %{buildroot}%{_datadir}/fish/vendor_completions.d
-install -d -m 0755 %{buildroot}%{_datadir}/zsh/site-functions
-codex-rs/target/release/codex completion bash > %{buildroot}%{_datadir}/bash-completion/completions/codex
-codex-rs/target/release/codex completion fish > %{buildroot}%{_datadir}/fish/vendor_completions.d/codex.fish
-codex-rs/target/release/codex completion zsh > %{buildroot}%{_datadir}/zsh/site-functions/_codex
+install -d -m 0755 %{buildroot}%{bash_completions_dir}
+install -d -m 0755 %{buildroot}%{fish_completions_dir}
+install -d -m 0755 %{buildroot}%{zsh_completions_dir}
+codex-rs/target/release/codex completion bash > %{buildroot}%{bash_completions_dir}/codex
+codex-rs/target/release/codex completion fish > %{buildroot}%{fish_completions_dir}/codex.fish
+codex-rs/target/release/codex completion zsh > %{buildroot}%{zsh_completions_dir}/_codex
 
 %check
 export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
@@ -1032,13 +1034,13 @@ cargo test --offline --locked --release -p codex-protocol -p codex-apply-patch -
 %{buildroot}%{_bindir}/codex --version
 
 %files
-%license LICENSE NOTICE
 %doc README.md CHANGELOG.md docs/
+%license LICENSE NOTICE
 %{_bindir}/codex
 %{_libexecdir}/codex/
-%{_datadir}/bash-completion/completions/codex
-%{_datadir}/fish/vendor_completions.d/codex.fish
-%{_datadir}/zsh/site-functions/_codex
+%{bash_completions_dir}/codex
+%{fish_completions_dir}/codex.fish
+%{zsh_completions_dir}/_codex
 
 %changelog
 %autochangelog
