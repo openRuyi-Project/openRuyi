@@ -1,0 +1,46 @@
+From a4d16fa9f3ba386859701136246bf6a41b4c00ef Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Tue, 29 Dec 2026 12:26:30 +0800
+Subject: [PATCH] copy: Fix copying from a stream to a regular file
+
+Passing the unknown size (-1) to ftruncate caused EINVAL after
+clearing the destination.
+
+Signed-off-by: Sun Yuechi <sunyuechi@iscas.ac.cn>
+---
+ copy/copy-file-to-file.sh | 9 +++++++++
+ copy/file-ops.c           | 4 ++++
+ 2 files changed, 13 insertions(+)
+
+diff --git a/copy/copy-file-to-file.sh b/copy/copy-file-to-file.sh
+index a83f1587..fc81f78e 100755
+--- a/copy/copy-file-to-file.sh
++++ b/copy/copy-file-to-file.sh
+@@ -44,3 +44,12 @@ $VG nbdcopy $file $file2
+ 
+ ls -l $file $file2
+ $CMP $file $file2
++
++printf 'data\0\0' > $file
++for opt in "" --allocated; do
++    echo "old contents" > $file2
++    cat $file | $VG nbdcopy $opt - $file2
++    $CMP $file $file2
++    : | $VG nbdcopy $opt - $file2
++    $CMP /dev/null $file2
++done
+diff --git a/copy/file-ops.c b/copy/file-ops.c
+index 21104fa2..e130099d 100644
+--- a/copy/file-ops.c
++++ b/copy/file-ops.c
+@@ -398,6 +398,10 @@ file_truncate (struct rw *rw, int64_t size, bool allocate)
+   if (rwf->is_block)
+     return;
+ 
++  /* For streams, writes determine the final file size. */
++  if (size == -1)
++    size = 0;
++
+   if (ftruncate (rwf->fd, 0) == -1 ||
+       ftruncate (rwf->fd, size) == -1) {
+     fprintf (stderr, "%s: truncate: %m\n", rw->name);
