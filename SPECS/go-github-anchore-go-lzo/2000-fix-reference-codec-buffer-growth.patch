@@ -1,0 +1,54 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Tue, 1 Dec 2026 16:35:00 +0800
+Subject: [PATCH] testdata: safely grow the LZO decompression buffer
+
+The C reference fixture called the unchecked decompressor on a buffer
+smaller than highly compressible input, corrupting its heap before it
+could report LZO_E_OUTPUT_OVERRUN. Use the checked API and retry with a
+growing buffer so fixed and generated codec comparison tests can run.
+
+Reference: https://github.com/anchore/go-lzo/blob/v0.1.0/testdata/lzo-tool.cpp
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/testdata/lzo-tool.cpp
++++ b/testdata/lzo-tool.cpp
+@@ -73,7 +73,7 @@
+         lzo_uint decompressed_size = original_size;
+ 
+         // decompress (skip the header bytes)
+-        int result = lzo1x_decompress(
++        int result = lzo1x_decompress_safe(
+             reinterpret_cast<const unsigned char*>(input.data() + sizeof(lzo_uint)),
+             input.size() - sizeof(lzo_uint),
+             output.data(),
+@@ -93,7 +93,7 @@
+         std::vector<unsigned char> output(estimated_size);
+         lzo_uint decompressed_size = estimated_size;
+ 
+-        int result = lzo1x_decompress(
++        int result = lzo1x_decompress_safe(
+             reinterpret_cast<const unsigned char*>(input.data()),
+             input.size(),
+             output.data(),
+@@ -101,13 +101,16 @@
+             nullptr
+         );
+ 
+-        if (result == LZO_E_OUTPUT_OVERRUN) {
++        while (result == LZO_E_OUTPUT_OVERRUN) {
+             // Buffer was too small, try with a larger buffer
+-            estimated_size = input.size() * 10; // much larger estimate
++            if (estimated_size > output.max_size() / 2) {
++                throw std::runtime_error("Decompressed output is too large");
++            }
++            estimated_size *= 2;
+             output.resize(estimated_size);
+             decompressed_size = estimated_size;
+ 
+-            result = lzo1x_decompress(
++            result = lzo1x_decompress_safe(
+                 reinterpret_cast<const unsigned char*>(input.data()),
+                 input.size(),
+                 output.data(),
