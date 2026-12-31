@@ -1,0 +1,17 @@
+[Unit]
+Description=VictoriaMetrics time series database
+After=network.target
+
+[Service]
+User=victoria-metrics
+Group=victoria-metrics
+StateDirectory=victoria-metrics
+ExecStart=/usr/bin/victoria-metrics -httpListenAddr=127.0.0.1:8428 -storageDataPath=/var/lib/victoria-metrics
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
