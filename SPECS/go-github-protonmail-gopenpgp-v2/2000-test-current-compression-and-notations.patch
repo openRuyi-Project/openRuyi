@@ -1,0 +1,103 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] test: support current compression and signature metadata
+
+Use a sufficiently large compressible plaintext and verify the encrypted
+body is compressed, without fixing a DEFLATE encoding size. Preserve both
+decryption round trips. Validate the context notation separately from
+additional protocol metadata emitted by current go-crypto.
+
+Reference: https://github.com/ProtonMail/gopenpgp/commit/a190a32a3a2bfe3d97b4a5c89cc1dfab1443e4f8
+Reference: https://github.com/ProtonMail/gopenpgp/blob/b138a82ed0527abd91d1252be35166e45babcfae/crypto/signature_test.go
+
+Upstream-Status: Pending
+---
+--- a/crypto/message_test.go
++++ b/crypto/message_test.go
+@@ -6,6 +6,7 @@
+ 	"errors"
+ 	"io"
+ 	"io/ioutil"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -150,7 +151,7 @@
+ 
+ func TestTextMessageEncryptionWithCompression(t *testing.T) {
+ 	var message = NewPlainMessageFromString(
+-		"The secret code is... 1, 2, 3, 4, 5. I repeat: the secret code is... 1, 2, 3, 4, 5",
++		strings.Repeat("The secret code is... 1, 2, 3, 4, 5. ", 1000),
+ 	)
+ 
+ 	ciphertext, err := keyRingTestPublic.EncryptWithCompression(message, nil)
+@@ -163,7 +164,7 @@
+ 		t.Fatal("Expected no error when splitting, got:", err)
+ 	}
+ 
+-	assert.Len(t, split.GetBinaryDataPacket(), 117) // Assert uncompressed encrypted body length
++	assert.Less(t, len(split.GetBinaryDataPacket()), len(message.GetBinary())/2)
+ 
+ 	decrypted, err := keyRingTestPrivate.Decrypt(ciphertext, nil, 0)
+ 	if err != nil {
+--- a/crypto/sessionkey_test.go
++++ b/crypto/sessionkey_test.go
+@@ -5,6 +5,7 @@
+ 	"encoding/hex"
+ 	"errors"
+ 	"io/ioutil"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/ProtonMail/gopenpgp/v2/constants"
+@@ -323,7 +324,7 @@
+ 
+ func TestDataPacketEncryptionWithCompression(t *testing.T) {
+ 	var message = NewPlainMessageFromString(
+-		"The secret code is... 1, 2, 3, 4, 5. I repeat: the secret code is... 1, 2, 3, 4, 5",
++		strings.Repeat("The secret code is... 1, 2, 3, 4, 5. ", 1000),
+ 	)
+ 
+ 	// Encrypt data with session key
+@@ -332,7 +333,7 @@
+ 		t.Fatal("Expected no error when encrypting, got:", err)
+ 	}
+ 
+-	assert.Len(t, dataPacket, 117) // Assert compressed encrypted body length
++	assert.Less(t, len(dataPacket), len(message.GetBinary())/2)
+ 
+ 	// Decrypt data with the good session key
+ 	decrypted, err := testSessionKey.Decrypt(dataPacket)
+--- a/crypto/signature_test.go
++++ b/crypto/signature_test.go
+@@ -300,7 +300,14 @@
+ 	if !ok {
+ 		t.Fatal("Packet was not a signature")
+ 	}
+-	notations := sig.Notations
++	// New go-crypto versions also emit a salt notation. Validate exactly
++	// one context notation, independently of additional protocol metadata.
++	var notations []*packet.Notation
++	for _, notation := range sig.Notations {
++		if notation.Name == constants.SignatureContextName {
++			notations = append(notations, notation)
++		}
++	}
+ 	if len(notations) != 1 {
+ 		t.Fatal("Wrong number of notations")
+ 	}
+@@ -343,7 +350,14 @@
+ 	if !ok {
+ 		t.Fatal("Packet was not a signature")
+ 	}
+-	notations := sig.Notations
++	// New go-crypto versions also emit a salt notation. Validate exactly
++	// one context notation, independently of additional protocol metadata.
++	var notations []*packet.Notation
++	for _, notation := range sig.Notations {
++		if notation.Name == constants.SignatureContextName {
++			notations = append(notations, notation)
++		}
++	}
+ 	if len(notations) != 1 {
+ 		t.Fatal("Wrong number of notations")
+ 	}
