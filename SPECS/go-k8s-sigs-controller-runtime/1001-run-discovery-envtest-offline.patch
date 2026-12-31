@@ -1,0 +1,56 @@
+Use packaged envtest assets for unaggregated discovery tests.
+
+Kubernetes serves unaggregated discovery at the root discovery endpoints
+when the request accepts plain JSON. Request that response format in the
+legacy-discovery fixture, retaining the integration tests and request
+count assertions without downloading a separate control plane.
+
+Reference: https://kubernetes.io/docs/concepts/overview/kubernetes-api/#discovery-api
+Status: Downstream test compatibility patch.
+
+diff --git a/pkg/client/apiutil/restmapper_test.go b/pkg/client/apiutil/restmapper_test.go
+--- a/pkg/client/apiutil/restmapper_test.go
++++ b/pkg/client/apiutil/restmapper_test.go
+@@ -70,6 +70,16 @@
+ 	crt.requestCount = 0
+ }
+ 
++type unaggregatedDiscoveryTransport struct{ http.RoundTripper }
++
++func (rt unaggregatedDiscoveryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
++	if req.URL.Path == "/api" || req.URL.Path == "/apis" {
++		req = req.Clone(req.Context())
++		req.Header.Set("Accept", "application/json")
++	}
++	return rt.RoundTripper.RoundTrip(req)
++}
++
+ func setupEnvtest(t *testing.T, disableAggregatedDiscovery bool) *rest.Config {
+ 	t.Log("Setup envtest")
+ 
+@@ -77,18 +87,16 @@
+ 	testEnv := &envtest.Environment{
+ 		CRDDirectoryPaths: []string{"testdata"},
+ 	}
+-	if disableAggregatedDiscovery {
+-		testEnv.DownloadBinaryAssets = true
+-		testEnv.DownloadBinaryAssetsVersion = "v1.28.0"
+-		binaryAssetsDirectory, err := envtest.SetupEnvtestDefaultBinaryAssetsDirectory()
+-		g.Expect(err).ToNot(gmg.HaveOccurred())
+-		testEnv.BinaryAssetsDirectory = binaryAssetsDirectory
+-		testEnv.ControlPlane.GetAPIServer().Configure().Append("feature-gates", "AggregatedDiscoveryEndpoint=false")
+-	}
+-
+ 	cfg, err := testEnv.Start()
+ 	g.Expect(err).NotTo(gmg.HaveOccurred())
+ 	g.Expect(cfg).NotTo(gmg.BeNil())
++
++	if disableAggregatedDiscovery {
++		// Discovery endpoints still serve the unaggregated format when requested.
++		cfg.Wrap(func(rt http.RoundTripper) http.RoundTripper {
++			return unaggregatedDiscoveryTransport{rt}
++		})
++	}
+ 
+ 	t.Cleanup(func() {
+ 		t.Log("Stop envtest")

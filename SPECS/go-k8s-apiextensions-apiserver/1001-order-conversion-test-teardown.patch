@@ -1,0 +1,43 @@
+Keep the conversion webhook alive until the API server stops.
+
+The unused-version test starts its webhook after the API server. During
+cleanup, route conversion requests from the storage watcher until the
+API server has shut down, as required by the conversion test fixtures.
+
+Reference: https://github.com/kubernetes/kubernetes/issues/129979
+Status: Downstream integration test fix.
+
+diff --git a/test/integration/conversion/conversion_test.go b/test/integration/conversion/conversion_test.go
+--- a/test/integration/conversion/conversion_test.go
++++ b/test/integration/conversion/conversion_test.go
+@@ -88,7 +88,13 @@
+ 		tearDown()
+ 		t.Fatal(err)
+ 	}
+-	defer tearDown()
++	var webhookTearDown func()
++	defer func() {
++		tearDown()
++		if webhookTearDown != nil {
++			webhookTearDown()
++		}
++	}()
+ 
+ 	crd := multiVersionFixture.DeepCopy()
+ 	crd.Spec.Versions[0].Storage = false
+@@ -131,11 +137,10 @@
+ 
+ 	// Setup webhook that checks that it's never called with v1alpha2 version
+ 	upCh, handler := closeOnCall(NewObjectConverterWebhookHandler(t, getUnexpectedVersionCheckConverter(t, "v1alpha2")))
+-	tearDown, webhookClientConfig, err := StartConversionWebhookServer(handler)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	defer tearDown()
++	webhookTearDown, webhookClientConfig, err := StartConversionWebhookServer(handler)
++	if err != nil {
++		t.Fatal(err)
++	}
+ 
+ 	ctc.setConversionWebhook(t, webhookClientConfig, []string{"v1alpha1", "v1beta1", "v1beta2"})
+ 	defer ctc.removeConversionWebhook(t)
