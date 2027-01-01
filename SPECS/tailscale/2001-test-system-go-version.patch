@@ -1,0 +1,57 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: verify the distribution Go toolchain requirement
+
+The RPM uses the installed system Go toolchain and does not include the
+upstream network downloader. Verify the module minimum against that compiler
+without requiring an exact upstream toolchain revision.
+
+Upstream: https://github.com/tailscale/tailscale/blob/v1.104.7/version_test.go
+Status: Not submitted; distribution toolchain integration.
+
+--- a/version_test.go
++++ b/version_test.go
+@@ -4,6 +4,7 @@
+ package tailscaleroot
+ 
+ import (
++	"go/version"
+ 	"os"
+ 	"os/exec"
+ 	"runtime"
+@@ -13,7 +14,7 @@
+ 	"golang.org/x/mod/modfile"
+ )
+ 
+-// TestGoVersion tests that the Go version specified in go.mod matches ./tool/go version.
++// TestGoVersion verifies that the system Go tool meets the module requirement.
+ func TestGoVersion(t *testing.T) {
+ 	// We could special-case ./tool/go path for Windows, but really there is no
+ 	// need to run it there.
+@@ -22,22 +23,22 @@
+ 	}
+ 	goModVersion := mustGetGoModVersion(t)
+ 
+-	goToolCmd := exec.Command("./tool/go", "version")
++	goToolCmd := exec.Command("go", "version")
+ 	goToolOutput, err := goToolCmd.Output()
+ 	if err != nil {
+-		t.Fatalf("Failed to get ./tool/go version: %v", err)
++		t.Fatalf("Failed to get system Go version: %v", err)
+ 	}
+ 
+ 	// Version info will approximately look like 'go version go1.24.4 linux/amd64'.
+ 	parts := strings.Fields(string(goToolOutput))
+ 	if len(parts) < 4 {
+-		t.Fatalf("Unexpected ./tool/go version output format: %s", goToolOutput)
++		t.Fatalf("Unexpected system Go version output format: %s", goToolOutput)
+ 	}
+ 
+ 	goToolVersion := strings.TrimPrefix(parts[2], "go")
+ 
+-	if goModVersion != goToolVersion {
+-		t.Errorf("Go version in go.mod (%q) does not match the version of ./tool/go (%q).\nEnsure that the go.mod refers to the same Go version as ./go.toolchain.rev.",
++	if version.Compare("go"+goToolVersion, "go"+goModVersion) < 0 {
++		t.Errorf("Go version in go.mod (%q) is newer than the system Go version (%q).\nUse a system Go toolchain meeting the module minimum.",
+ 			goModVersion, goToolVersion)
+ 	}
+ }

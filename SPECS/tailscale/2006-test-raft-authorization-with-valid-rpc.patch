@@ -1,0 +1,111 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 02 Dec 2026 10:27:00 +0800
+Subject: [PATCH] Verify Raft authorization with a valid request
+
+A refused connection can report either EOF or a network reset. Sending
+invalid bytes makes both authorized and unauthorized peers close without a
+response, so error types do not reliably distinguish authorization.
+Use the public Raft transport API to send an older-term AppendEntries RPC:
+an untagged peer must receive no response, while a tagged peer must decode
+a valid response containing the established cluster term. The request does
+not alter the cluster's term or log. Close each test transport explicitly.
+
+Upstream-Status: Pending
+Upstream: https://github.com/tailscale/tailscale/blob/v1.104.7/tsconsensus/tsconsensus_test.go
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/tsconsensus/tsconsensus_test.go
++++ b/tsconsensus/tsconsensus_test.go
+@@ -8,7 +8,6 @@
+ 	"bytes"
+ 	"context"
+ 	"encoding/json"
+-	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net"
+@@ -577,6 +576,19 @@
+ 	assertCommandsWorkOnAnyNode(t, ps)
+ }
+ 
++// testRaftStream sends client RPCs through tsnet without filtering the peer,
++// so the test exercises authorization at the receiving StreamLayer.
++type testRaftStream struct {
++	net.Listener
++	server *tsnet.Server
++}
++
++func (s testRaftStream) Dial(address raft.ServerAddress, timeout time.Duration) (net.Conn, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), timeout)
++	defer cancel()
++	return s.server.Dial(ctx, "tcp", string(address))
++}
++
+ func TestOnlyTaggedPeersCanDialRaftPort(t *testing.T) {
+ 	testConfig(t)
+ 	ctx := context.Background()
+@@ -600,37 +612,33 @@
+ 	ipv4, _ := ps[0].ts.TailscaleIPs()
+ 	sAddr := fmt.Sprintf("%s:%d", ipv4, cfg.RaftPort)
+ 
+-	getErrorFromTryingToSend := func(s *tsnet.Server) error {
+-		ctx := context.Background()
+-		conn, err := s.Dial(ctx, "tcp", sAddr)
+-		if err != nil {
+-			t.Fatalf("unexpected Dial err: %v", err)
+-		}
+-		fmt.Fprintf(conn, "hellllllloooooo")
+-		status, err := bufio.NewReader(conn).ReadString('\n')
+-		if status != "" {
+-			t.Fatalf("node sending non-raft message should get empty response, got: '%s' for: %s", status, s.Hostname)
+-		}
+-		if err == nil {
+-			t.Fatalf("node sending non-raft message should get an error but got nil err for: %s", s.Hostname)
+-		}
+-		return err
+-	}
+-
+-	isNetErr := func(err error) bool {
+-		_, ok := errors.AsType[net.Error](err)
+-		return ok
+-	}
+-
+-	err := getErrorFromTryingToSend(untaggedNode)
+-	if !isNetErr(err) {
+-		t.Fatalf("untagged node trying to send should get a net.Error, got: %v", err)
+-	}
+-	// we still get an error trying to send but it's EOF the target node was happy to talk
+-	// to us but couldn't understand what we said.
+-	err = getErrorFromTryingToSend(taggedNode)
+-	if isNetErr(err) {
+-		t.Fatalf("tagged node trying to send should not get a net.Error, got: %v", err)
++	// A rejected connection may end with EOF or a reset. Send a valid Raft
++	// request so that an authorized peer must return a decoded response.
++	appendEntries := func(s *tsnet.Server) (raft.AppendEntriesResponse, error) {
++		ln, err := net.Listen("tcp", "127.0.0.1:0")
++		if err != nil {
++			t.Fatal(err)
++		}
++		transport := raft.NewNetworkTransport(testRaftStream{Listener: ln, server: s}, 0, cfg.ConnTimeout, io.Discard)
++		defer transport.Close()
++		// Term zero is older than the established cluster and cannot alter its log.
++		request := &raft.AppendEntriesRequest{
++			RPCHeader: raft.RPCHeader{ProtocolVersion: raft.ProtocolVersionMax},
++		}
++		var response raft.AppendEntriesResponse
++		err = transport.AppendEntries(raft.ServerID(ipv4.String()), raft.ServerAddress(sAddr), request, &response)
++		return response, err
++	}
++
++	if response, err := appendEntries(untaggedNode); err == nil {
++		t.Fatalf("untagged node received a Raft response: %+v", response)
++	} else {
++		t.Logf("untagged RPC rejected: %v", err)
++	}
++	if response, err := appendEntries(taggedNode); err != nil {
++		t.Fatalf("tagged node could not send a Raft request: %v", err)
++	} else if response.Term == 0 {
++		t.Fatalf("tagged node received no established cluster term: %+v", response)
+ 	}
+ }
+ 
