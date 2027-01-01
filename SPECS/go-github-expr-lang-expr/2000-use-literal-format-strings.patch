@@ -1,0 +1,56 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] Use literal formats for diagnostic and test output
+
+Pass a constant format for checker errors and use the non-formatting output
+functions for messages that have no arguments. This retains all original
+checks under current Go vet; regular-expression errors are rendered literally.
+
+Upstream: https://github.com/expr-lang/expr/tree/v1.17.7
+Status: Pending; downstream Go toolchain compatibility.
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+diff --git a/checker/checker.go b/checker/checker.go
+--- a/checker/checker.go
++++ b/checker/checker.go
+@@ -459,7 +459,7 @@
+ 		if s, ok := node.Right.(*ast.StringNode); ok {
+ 			_, err := regexp.Compile(s.Value)
+ 			if err != nil {
+-				return v.error(node, err.Error())
++				return v.error(node, "%s", err.Error())
+ 			}
+ 		}
+ 		if (l.IsString() || l.IsByteSlice()) && r.IsString() {
+diff --git a/internal/difflib/difflib_test.go b/internal/difflib/difflib_test.go
+--- a/internal/difflib/difflib_test.go
++++ b/internal/difflib/difflib_test.go
+@@ -190,7 +190,7 @@
+ 		Eol:      "\n",
+ 	}
+ 	result, _ := GetContextDiffString(diff)
+-	fmt.Printf(strings.Replace(result, "\t", " ", -1))
++	fmt.Print(strings.Replace(result, "\t", " ", -1))
+ 	// Output:
+ 	// *** Original
+ 	// --- Current
+diff --git a/internal/testify/assert/assertion_compare_test.go b/internal/testify/assert/assertion_compare_test.go
+--- a/internal/testify/assert/assertion_compare_test.go
++++ b/internal/testify/assert/assertion_compare_test.go
+@@ -80,7 +80,7 @@
+ 		}
+ 
+ 		if resGreater != compareGreater {
+-			t.Errorf("object greater should be greater than less for type " + currCase.cType)
++			t.Error("object greater should be greater than less for type " + currCase.cType)
+ 		}
+ 
+ 		resEqual, isComparable := compare(currCase.less, currCase.less, reflect.ValueOf(currCase.less).Kind())
+@@ -89,7 +89,7 @@
+ 		}
+ 
+ 		if resEqual != 0 {
+-			t.Errorf("objects should be equal for type " + currCase.cType)
++			t.Error("objects should be equal for type " + currCase.cType)
+ 		}
+ 	}
+ }
