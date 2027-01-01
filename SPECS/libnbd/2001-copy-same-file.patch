@@ -1,0 +1,65 @@
+From a7b4fa05e841ebb62a3e09302a1d75fc993b89a8 Mon Sep 17 00:00:00 2001
+From: Sun Yuechi <sunyuechi@iscas.ac.cn>
+Date: Tue, 29 Dec 2026 17:04:26 +0800
+Subject: [PATCH] copy: Reject copies of a regular file onto itself
+
+Copying to a hard link silently zeroed the source.
+
+Signed-off-by: Sun Yuechi <sunyuechi@iscas.ac.cn>
+---
+ copy/copy-file-to-file.sh | 10 ++++++++++
+ copy/file-ops.c           | 13 +++++++++++++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/copy/copy-file-to-file.sh b/copy/copy-file-to-file.sh
+index a83f1587..988ecea3 100755
+--- a/copy/copy-file-to-file.sh
++++ b/copy/copy-file-to-file.sh
+@@ -31,6 +31,16 @@ file=copy-file-to-file.file
+ file2=copy-file-to-file.file2
+ cleanup_fn rm -f $file $file2
+ 
++rm -f $file $file2
++printf 'original data\n' > $file
++ln $file $file2
++if $VG nbdcopy $file $file2; then
++    echo "nbdcopy accepted a hard link to its input"
++    exit 1
++fi
++printf 'original data\n' | $CMP - $file
++rm -f $file $file2
++
+ # Create a random partially sparse file.
+ touch $file
+ for i in `seq 1 100`; do
+diff --git a/copy/file-ops.c b/copy/file-ops.c
+index 21104fa2..dbb32753 100644
+--- a/copy/file-ops.c
++++ b/copy/file-ops.c
+@@ -78,6 +78,8 @@ static struct rw_ops file_ops;
+ struct rw_file {
+   struct rw rw;
+   int fd;
++  dev_t dev;
++  ino_t ino;
+   bool is_block;
+   bool seek_hole_supported;
+   int sector_size;
+@@ -339,6 +341,17 @@ file_create (const char *name, int fd,
+   }
+   else {
+     /* Regular file. */
++    rwf->dev = statbuf->st_dev;
++    rwf->ino = statbuf->st_ino;
++    if (d == WRITING && src->ops == &file_ops) {
++      const struct rw_file *in = (struct rw_file *) src;
++
++      if (!in->is_block && in->dev == rwf->dev && in->ino == rwf->ino) {
++        fprintf (stderr, "%s: %s and %s are the same file\n",
++                 prog, src->name, name);
++        exit (EXIT_FAILURE);
++      }
++    }
+     rwf->rw.size = statbuf->st_size;
+     rwf->seek_hole_supported = seek_hole_supported (fd);
+     /* Possible efficient zero methods for regular file. */

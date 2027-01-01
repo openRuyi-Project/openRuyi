@@ -5,20 +5,24 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 # The source directory.
-%global source_directory 1.23-development
+%global source_directory 1.24-stable
 
 # The Python module happens to be called lib*.so.  Don't scan it and
 # have a bogus "Provides: libnbdmod.*".
 %global __provides_exclude_from ^%{python3_sitearch}/lib.*\\.so
 
 Name:           libnbd
-Version:        1.23.13
+Version:        1.24.4
 Release:        %autorelease
 Summary:        NBD client library in userspace
 License:        LGPL-2.0-or-later AND BSD-3-Clause
 URL:            https://gitlab.com/nbdkit/libnbd
-#!RemoteAsset
-Source0:        http://libguestfs.org/download/libnbd/%{source_directory}/%{name}-%{version}.tar.gz
+#!RemoteAsset:  sha256:19dc521f2b8142ecd45d3009e191b60b76105b1c522b03ce0582adf74864b83b
+Source0:        https://download.libguestfs.org/libnbd/%{source_directory}/%{name}-%{version}.tar.gz
+# https://gitlab.com/nbdkit/libnbd/-/merge_requests/62
+Patch2000:      2000-copy-stream-to-file.patch
+# https://gitlab.com/nbdkit/libnbd/-/merge_requests/61
+Patch2001:      2001-copy-same-file.patch
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
@@ -141,4 +145,4 @@ rm %{buildroot}%{_mandir}/man3/libnbd-ocaml.3*
 %{_mandir}/man3/libnbd-python.3*
 
 %changelog
-%{?autochangelog}
+%autochangelog
