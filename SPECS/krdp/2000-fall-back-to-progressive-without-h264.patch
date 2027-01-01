@@ -1,0 +1,31 @@
+Subject: [PATCH] Use progressive graphics if no H.264 encoder is available
+
+Base: https://invent.kde.org/plasma/krdp/-/blob/v6.8.2/src/VideoStream.cpp
+Status: openRuyi-specific, not submitted upstream
+
+The default openRuyi FFmpeg build omits libx264 and libopenh264.
+Client AVC support alone does not guarantee a usable server encoder.
+Use the same KPipeWire probe as the settings module before advertising
+AVC, and keep the existing progressive path available without VA-API.
+
+--- a/src/VideoStream.cpp
++++ b/src/VideoStream.cpp
+@@ -203,5 +203,6 @@
+ bool VideoStream::h264Disabled()
+ {
+-    static const bool h264Disabled = qEnvironmentVariableIntValue("KRDP_DISABLE_H264") != 0;
++    static const bool h264Disabled = qEnvironmentVariableIntValue("KRDP_DISABLE_H264") != 0
++        || !PipeWireEncodedStream().suggestedEncoders().contains(PipeWireEncodedStream::H264Baseline);
+     return h264Disabled;
+ }
+--- a/src/kcm/ui/CodecError.qml
++++ b/src/kcm/ui/CodecError.qml
+@@ -10,6 +10,6 @@
+-    type: Kirigami.MessageType.Error
++    type: Kirigami.MessageType.Information
+     position: Kirigami.InlineMessage.Position.Header
+     Layout.fillWidth: true
+     visible: kcm.h264Support === Private.H264Support.Unsupported
+-    text: i18nc("@info:status", "Remote desktop cannot be enabled because your system does not support H264 video encoding. Please contact your distribution regarding how to enable it.")
++    text: i18nc("@info:status", "H.264 encoding is unavailable. Remote Desktop will use progressive graphics.")
+ }
