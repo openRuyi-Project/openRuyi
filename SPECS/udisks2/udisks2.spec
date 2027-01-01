@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -18,6 +19,9 @@ URL:            https://github.com/storaged-project/udisks
 #!RemoteAsset:  sha256:18630a8aad806bea0bc626ce97e71e50ec82c742956ac1c834a4275f8f22207b
 Source0:        https://github.com/storaged-project/udisks/releases/download/udisks-%{version}/udisks-%{version}.tar.bz2
 BuildSystem:    autotools
+
+# Disable core dumps in deliberate crash tests and raise signal wait timeout in udisks-test
+Patch2000:      2000-tests-disable-coredumps-and-extend-signal-timeout.patch
 
 BuildOption(conf):  --enable-smart
 BuildOption(conf):  --disable-static

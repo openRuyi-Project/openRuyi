@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -15,6 +16,9 @@ VCS:            git:https://git.kernel.org/pub/scm/network/wireless/iwd.git
 #!RemoteAsset:  sha256:d89a5e45c7180170e19be828f9e944a768c593758094fc57a358d0e7c4cb1a49
 Source:         https://www.kernel.org/pub/linux/network/wireless/iwd-%{version}.tar.xz
 BuildSystem:    autotools
+
+# Skip HMAC-SHA1/SHA256 EAP-SIM/AKA' tests when host kernel lacks AF_ALG HMAC support
+Patch2000:      2000-unit-test-eap-sim-check-kernel-hmac-support.patch
 
 BuildOption(conf):  --enable-external-ell
 BuildOption(conf):  --enable-sim-hardcoded

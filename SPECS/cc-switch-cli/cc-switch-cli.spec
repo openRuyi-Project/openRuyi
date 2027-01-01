@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: Kimmy <yucheng.or@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -24,8 +25,9 @@ BuildOption(check):  -- --test-threads=1
 %ifarch riscv64
 # Skip unsupported self-update target: Self-update is not supported for platform linux/riscv64.
 BuildOption(check):  --skip cli::commands::update::tests::fetch_update_manifest_reads_latest_json_without_release_api
-# Skip unsupported self-update target: Self-update is not supported for platform linux/riscv64.
 BuildOption(check):  --skip cli::commands::update::tests::resolve_target_release_rejects_manifest_version_mismatch_for_explicit_version
+BuildOption(check):  --skip cli::commands::update::tests::check_for_update_from_repo_marks_homebrew_managed_install
+BuildOption(check):  --skip cli::commands::update::tests::check_for_update_from_repo_uses_supplied_repo_url
 %endif
 
 BuildRequires:  rust

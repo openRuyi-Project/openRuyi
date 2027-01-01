@@ -1,0 +1,98 @@
+From eda90ec0cebdc9d9adf6515b3fbbe08001168670 Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Sat, 26 Dec 2026 21:01:28 +0800
+Subject: [PATCH] testing: make loadscope workqueue ordering tests independent
+ of worker startup order
+
+LoadScopeScheduling assigns the first work unit to whichever worker
+finishes startup and registers first. Under load, gw1 can register
+before gw0, causing test_workqueue_ordered_by_size and
+test_workqueue_ordered_by_input to fail when they assert hardcoded
+gw0/gw1 worker IDs despite valid scope ordering.
+
+Verify the deterministic workqueue execution order with a single worker
+(-n1) and verify with -n2 that each module scope runs intact on a
+distinct worker without assuming gw0 starts before gw1.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ testing/acceptance_test.py | 48 +++++++++++++++++++++++++++++++-------
+ 1 file changed, 40 insertions(+), 8 deletions(-)
+
+diff --git a/testing/acceptance_test.py b/testing/acceptance_test.py
+index 42d5479..3452323 100644
+--- a/testing/acceptance_test.py
++++ b/testing/acceptance_test.py
+@@ -1246,13 +1246,28 @@ class TestLoadScope:
+                 pass
+         """
+         pytester.makepyfile(test_a=test_file.format(10), test_b=test_file.format(20))
++        ordered = pytester.runpytest("-n1", "--dist=loadscope", "-v")
++        nodeids = [
++            nodeid
++            for _, status, nodeid in parse_tests_and_workers_from_output(
++                ordered.outlines
++            )
++            if status == "PASSED"
++        ]
++        assert len(nodeids) == 30
++        assert all(n.startswith("test_b.py::test") for n in nodeids[:20])
++        assert all(n.startswith("test_a.py::test") for n in nodeids[20:])
++
+         result = pytester.runpytest("-n2", "--dist=loadscope", "-v")
+-        assert get_workers_and_test_count_by_prefix(
++        workers_a = get_workers_and_test_count_by_prefix(
+             "test_a.py::test", result.outlines
+-        ) == {"gw1": 10}
+-        assert get_workers_and_test_count_by_prefix(
++        )
++        workers_b = get_workers_and_test_count_by_prefix(
+             "test_b.py::test", result.outlines
+-        ) == {"gw0": 20}
++        )
++        assert workers_a in ({"gw0": 10}, {"gw1": 10})
++        assert workers_b in ({"gw0": 20}, {"gw1": 20})
++        assert workers_a.keys() != workers_b.keys()
+ 
+     def test_workqueue_ordered_by_input(self, pytester: pytest.Pytester) -> None:
+         test_file = """
+@@ -1262,15 +1277,32 @@ class TestLoadScope:
+                 pass
+         """
+         pytester.makepyfile(test_a=test_file.format(10), test_b=test_file.format(20))
++        ordered = pytester.runpytest(
++            "-n1", "--dist=loadscope", "--no-loadscope-reorder", "-v"
++        )
++        nodeids = [
++            nodeid
++            for _, status, nodeid in parse_tests_and_workers_from_output(
++                ordered.outlines
++            )
++            if status == "PASSED"
++        ]
++        assert len(nodeids) == 30
++        assert all(n.startswith("test_a.py::test") for n in nodeids[:10])
++        assert all(n.startswith("test_b.py::test") for n in nodeids[10:])
++
+         result = pytester.runpytest(
+             "-n2", "--dist=loadscope", "--no-loadscope-reorder", "-v"
+         )
+-        assert get_workers_and_test_count_by_prefix(
++        workers_a = get_workers_and_test_count_by_prefix(
+             "test_a.py::test", result.outlines
+-        ) == {"gw0": 10}
+-        assert get_workers_and_test_count_by_prefix(
++        )
++        workers_b = get_workers_and_test_count_by_prefix(
+             "test_b.py::test", result.outlines
+-        ) == {"gw1": 20}
++        )
++        assert workers_a in ({"gw0": 10}, {"gw1": 10})
++        assert workers_b in ({"gw0": 20}, {"gw1": 20})
++        assert workers_a.keys() != workers_b.keys()
+ 
+     def test_module_single_start(self, pytester: pytest.Pytester) -> None:
+         """Fix test suite never finishing in case all workers start with a single test (#277)."""
+-- 
+2.47.3
+

@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,13 +11,13 @@
 %bcond webview 0
 
 Name:           freerdp
-Version:        3.34.1
+Version:        3.34.2
 Release:        %autorelease
 Summary:        Free implementation of the Remote Desktop Protocol (RDP)
 License:        Apache-2.0
 URL:            http://www.freerdp.com/
 VCS:            git:https://github.com/FreeRDP/FreeRDP
-#!RemoteAsset:  sha256:05a471d343984f5d0d0d6f7b568976100b63eb2b3ae23b9ff377f01a779e75be
+#!RemoteAsset:  sha256:257b0a89562166adc3e752a2425a4e26dead741f2eaed8afefb741c8f631d187
 Source0:        https://github.com/FreeRDP/FreeRDP/archive/refs/tags/%{version}.tar.gz
 BuildSystem:    cmake
 
