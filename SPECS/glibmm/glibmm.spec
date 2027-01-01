@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -10,14 +11,14 @@
 %global __requires_exclude ^perl\\((DocsParser|Enum|Function|FunctionBase|GtkDefs|Object|Output|Property|Util|WrapParser)\\)
 
 Name:           glibmm
-Version:        2.86.0
+Version:        2.90.0
 Release:        %autorelease
 Summary:        C++ interface for the GLib library
 License:        LGPL-2.1-or-later AND GPL-2.0-or-later
 URL:            https://gtkmm.org/
-VCS:            git:https://gitlab.gnome.org/GNOME/gtkmm.git
-#!RemoteAsset
-Source:         https://download.gnome.org/sources/glibmm/2.86/glibmm-%{version}.tar.xz
+VCS:            git:https://gitlab.gnome.org/GNOME/glibmm.git
+#!RemoteAsset:  sha256:e2efa45643f16b9fea2d6299f2f403d672eaeacddf0ff7f8094e1af9b0f5980b
+Source:         https://download.gnome.org/sources/glibmm/2.90/glibmm-%{version}.tar.xz
 BuildSystem:    meson
 
 BuildOption(conf):  -Dbuild-documentation=false
@@ -26,7 +27,7 @@ BuildRequires:  meson
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig
 BuildRequires:  pkgconfig(sigc++-3.0)
-BuildRequires:  pkgconfig(glib-2.0) >= 2.61.2
+BuildRequires:  pkgconfig(glib-2.0) >= 2.89.4
 BuildRequires:  perl(Getopt::Long)
 
 %description
@@ -51,8 +52,8 @@ chmod +x %{buildroot}%{_libdir}/glibmm-%{apiver}/proc/generate_wrap_init.pl
 chmod +x %{buildroot}%{_libdir}/glibmm-%{apiver}/proc/gmmproc
 
 %files
-%license COPYING COPYING.tools
 %doc NEWS README.md
+%license COPYING COPYING.tools
 %{_libdir}/libgiomm-%{apiver}.so.1*
 %{_libdir}/libglibmm-%{apiver}.so.1*
 %{_libdir}/libglibmm_generate_extra_defs-%{apiver}.so.1*
@@ -67,4 +68,4 @@ chmod +x %{buildroot}%{_libdir}/glibmm-%{apiver}/proc/gmmproc
 %{_libdir}/pkgconfig/glibmm-2.68.pc
 
 %changelog
-%{?autochangelog}
+%autochangelog

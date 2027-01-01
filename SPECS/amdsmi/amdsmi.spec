@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: CHEN Xuan <chenxuan@iscas.ac.cn>
+# SPDX-FileContributor: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -59,6 +60,8 @@ Requires:       python3dist(pyyaml)
 # libamd_smi.so may lack ESMI symbols; the generated ctypesgen wrapper
 # binds them eagerly at import — patch it to lazy-load them instead
 2002-Tolerate-missing-CPU-E-SMI-symbols.patch
+# Align ethtool_perm_addr storage in SmiNic::perm_address for -Werror=cast-align on rva22
+2003-Align-ethtool_perm_addr-buffer-in-SmiNic-perm_addres.patch
 
 %global _description %{expand:
 The AMD System Management Interface Library, or AMD SMI library, is a C
