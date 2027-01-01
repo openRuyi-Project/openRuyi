@@ -1,0 +1,58 @@
+From 2e73b791c3c40294837b679e26fe1d73620053ba Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:05:42 +0800
+Subject: [PATCH] Initialize test verbosity after parsing flags.
+
+Both run-length test files initialized verbosity before test flags
+were parsed. Initialize it once in TestMain and retain all test cases.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ rle16_test.go | 6 +++++-
+ rle_test.go   | 4 ----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/rle16_test.go b/rle16_test.go
+index 8a606b5..2b59997 100644
+--- a/rle16_test.go
++++ b/rle16_test.go
+@@ -1,7 +1,9 @@
+ package roaring
+ 
+ import (
++	"flag"
+ 	"fmt"
++	"os"
+ 	"math/rand"
+ 	"sort"
+ 	"testing"
+@@ -10,8 +12,10 @@ import (
+ 	. "github.com/smartystreets/goconvey/convey"
+ )
+ 
+-func init() {
++func TestMain(m *testing.M) {
++	flag.Parse()
+ 	rleVerbose = testing.Verbose()
++	os.Exit(m.Run())
+ }
+ 
+ func TestRleInterval16s(t *testing.T) {
+diff --git a/rle_test.go b/rle_test.go
+index 44140da..21d2f32 100644
+--- a/rle_test.go
++++ b/rle_test.go
+@@ -10,10 +10,6 @@ import (
+ 	. "github.com/smartystreets/goconvey/convey"
+ )
+ 
+-func init() {
+-	rleVerbose = testing.Verbose()
+-}
+-
+ func TestRleInterval32s(t *testing.T) {
+ 
+ 	Convey("canMerge, and mergeInterval32s should do what they say", t, func() {
+-- 
+2.52.0
+

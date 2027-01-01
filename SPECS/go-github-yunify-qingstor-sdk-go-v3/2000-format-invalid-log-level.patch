@@ -1,0 +1,29 @@
+From 23b196e3815953ce82ab54871b59fd3d489cecef Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:56:11 +0800
+Subject: [PATCH] logger: format the invalid-level message once
+
+Pass the constant format and level separately to Fatalf. Avoid treating
+an already formatted message as another format string.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ logger/logger.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/logger/logger.go b/logger/logger.go
+index e8a718d..5a36e59 100644
+--- a/logger/logger.go
++++ b/logger/logger.go
+@@ -56,7 +56,7 @@ func SetLevel(level string) {
+ 	if l, ok := instance.(*log.Logger); ok {
+ 		err := l.SetLevel(level)
+ 		if err != nil {
+-			Fatalf(nil, fmt.Sprintf(`log level not valid: "%s"`, level))
++			Fatalf(nil, `log level not valid: "%s"`, level)
+ 		}
+ 	}
+ }
+-- 
+2.52.0
+

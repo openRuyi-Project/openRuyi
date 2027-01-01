@@ -1,0 +1,69 @@
+From b97b7fbcf045de1bb8133c7246f16f2f9dfbe33a Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 01:41:26 +0800
+Subject: [PATCH] ocf: test compressed records without fixing DEFLATE size
+
+Go toolchain changes may produce a different valid DEFLATE stream.
+Check the size reduction against the uncompressed codec and decode the
+complete record, retaining checks for truncation and decoder errors.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ ocf/ocf_test.go | 34 ++++++++++++++++++++++++++++++++--
+ 1 file changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/ocf/ocf_test.go b/ocf/ocf_test.go
+index 090b7ec..48abb56 100644
+--- a/ocf/ocf_test.go
++++ b/ocf/ocf_test.go
+@@ -812,7 +812,22 @@ func TestEncoder_EncodeCompressesDeflate(t *testing.T) {
+ 	err = enc.Close()
+ 
+ 	require.NoError(t, err)
+-	assert.Equal(t, 926, buf.Len())
++	// DEFLATE bytes may change between Go releases. Check compression and
++	// lossless decoding instead of a particular compressed byte count.
++	plain := &bytes.Buffer{}
++	plainEnc, err := ocf.NewEncoder(schema, plain, ocf.WithCodec(ocf.Null))
++	require.NoError(t, err)
++	require.NoError(t, plainEnc.Encode(record))
++	require.NoError(t, plainEnc.Close())
++	assert.Less(t, buf.Len(), plain.Len())
++	dec, err := ocf.NewDecoder(buf)
++	require.NoError(t, err)
++	require.True(t, dec.HasNext())
++	var got FullRecord
++	require.NoError(t, dec.Decode(&got))
++	assert.Equal(t, record, got)
++	assert.False(t, dec.HasNext())
++	require.NoError(t, dec.Error())
+ }
+ 
+ func TestEncoder_EncodeCompressesDeflateWithLevel(t *testing.T) {
+@@ -850,7 +865,22 @@ func TestEncoder_EncodeCompressesDeflateWithLevel(t *testing.T) {
+ 	err = enc.Close()
+ 
+ 	require.NoError(t, err)
+-	assert.Equal(t, 926, buf.Len())
++	// DEFLATE bytes may change between Go releases. Check compression and
++	// lossless decoding instead of a particular compressed byte count.
++	plain := &bytes.Buffer{}
++	plainEnc, err := ocf.NewEncoder(schema, plain, ocf.WithCodec(ocf.Null))
++	require.NoError(t, err)
++	require.NoError(t, plainEnc.Encode(record))
++	require.NoError(t, plainEnc.Close())
++	assert.Less(t, buf.Len(), plain.Len())
++	dec, err := ocf.NewDecoder(buf)
++	require.NoError(t, err)
++	require.True(t, dec.HasNext())
++	var got FullRecord
++	require.NoError(t, dec.Decode(&got))
++	assert.Equal(t, record, got)
++	assert.False(t, dec.HasNext())
++	require.NoError(t, dec.Error())
+ }
+ 
+ func TestEncoder_EncodeCompressesSnappy(t *testing.T) {
+-- 
+2.52.0
+
