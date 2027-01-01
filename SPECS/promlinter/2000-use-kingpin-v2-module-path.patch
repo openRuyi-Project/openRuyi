@@ -1,0 +1,23 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] cmd: use the maintained Kingpin v2 module path
+
+The command uses the public Kingpin v2 API available at the current module
+path. Use the distribution's v2 provider rather than the historical gopkg.in
+alias. The analyzer library and command behavior are unchanged.
+
+Upstream: https://github.com/yeya24/promlinter/blob/v0.3.0/cmd/promlinter/main.go
+Status: Pending; downstream dependency integration.
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+diff --git a/cmd/promlinter/main.go b/cmd/promlinter/main.go
+--- a/cmd/promlinter/main.go
++++ b/cmd/promlinter/main.go
+@@ -12,7 +12,7 @@ import (
+ 	"strings"
+ 	"text/tabwriter"
+ 
+-	"gopkg.in/alecthomas/kingpin.v2"
++	"github.com/alecthomas/kingpin/v2"
+ 	"gopkg.in/yaml.v2"
+ 
+ 	"github.com/yeya24/promlinter"
