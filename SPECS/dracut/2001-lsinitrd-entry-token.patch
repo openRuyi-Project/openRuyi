@@ -1,0 +1,173 @@
+From af5112c29214dc4e2d52aa83968948405b7fe94a Mon Sep 17 00:00:00 2001
+From: Max Schwaab <max.schwaab@gmail.com>
+Date: Sun, 27 Dec 2026 22:35:42 +0100
+Subject: [PATCH] fix(lsinitrd): find the initrd in the entry token directory
+
+dracut now writes the initrd to the directory named after the entry
+token, but lsinitrd and dracut-initramfs-restore only look for the
+machine-id. So lsinitrd without arguments does not find the new initrd
+and the shutdown initramfs may not be restored.
+
+Look for the entry token from /etc/kernel/entry-token first and fall
+back to the machine-id.
+
+(cherry picked from commit 9880622003c80eb2a668740495bf11172ed73fc8)
+---
+ dracut-initramfs-restore.sh         | 13 +++++---
+ lsinitrd.sh                         | 13 +++++---
+ test/TEST-43-KERNEL-INSTALL/test.sh | 48 +++++++++++++++++++++++++----
+ 3 files changed, 60 insertions(+), 14 deletions(-)
+
+diff --git a/dracut-initramfs-restore.sh b/dracut-initramfs-restore.sh
+index e20ba179..adb92e5f 100755
+--- a/dracut-initramfs-restore.sh
++++ b/dracut-initramfs-restore.sh
+@@ -15,7 +15,7 @@ KERNEL_VERSION="$(uname -r)"
+
+ find_initrd_for_kernel_version() {
+     local kernel_version="$1"
+-    local base_path f initrd machine_id
++    local base_path f initrd machine_id entry_token="" token
+
+     if [ -d /efi/Default ] || [ -d /boot/Default ] || [ -d /boot/efi/Default ]; then
+         machine_id="Default"
+@@ -26,15 +26,20 @@ find_initrd_for_kernel_version() {
+         machine_id="Default"
+     fi
+
+-    if [ -n "$machine_id" ]; then
++    if [ -f /etc/kernel/entry-token ]; then
++        read -r entry_token < /etc/kernel/entry-token || :
++    fi
++
++    for token in "$entry_token" "$machine_id"; do
++        [ -n "$token" ] || continue
+         for base_path in /efi /boot /boot/efi; do
+-            initrd="${base_path}/${machine_id}/${kernel_version}/initrd"
++            initrd="${base_path}/${token}/${kernel_version}/initrd"
+             if [ -f "$initrd" ]; then
+                 echo "$initrd"
+                 return
+             fi
+         done
+-    fi
++    done
+
+     if [ -f "/lib/modules/${kernel_version}/initrd" ]; then
+         echo "/lib/modules/${kernel_version}/initrd"
+diff --git a/lsinitrd.sh b/lsinitrd.sh
+index 9052b3a1..50128405 100755
+--- a/lsinitrd.sh
++++ b/lsinitrd.sh
+@@ -131,7 +131,7 @@ fi
+
+ find_initrd_for_kernel_version() {
+     local kernel_version="$1"
+-    local base_path files initrd machine_id
++    local base_path files initrd machine_id entry_token="" token
+
+     if [[ -d /efi/Default ]] || [[ -d /boot/Default ]] || [[ -d /boot/efi/Default ]]; then
+         machine_id="Default"
+@@ -142,15 +142,20 @@ find_initrd_for_kernel_version() {
+         machine_id="Default"
+     fi
+
+-    if [ -n "$machine_id" ]; then
++    if [[ -f /etc/kernel/entry-token ]]; then
++        read -r entry_token < /etc/kernel/entry-token || :
++    fi
++
++    for token in "$entry_token" "$machine_id"; do
++        [ -n "$token" ] || continue
+         for base_path in /efi /boot /boot/efi; do
+-            initrd="${base_path}/${machine_id}/${kernel_version}/initrd"
++            initrd="${base_path}/${token}/${kernel_version}/initrd"
+             if [ -f "$initrd" ]; then
+                 echo "$initrd"
+                 return
+             fi
+         done
+-    fi
++    done
+
+     if [[ -f /lib/modules/${kernel_version}/initrd ]]; then
+         echo "/lib/modules/${kernel_version}/initrd"
+diff --git a/test/TEST-43-KERNEL-INSTALL/test.sh b/test/TEST-43-KERNEL-INSTALL/test.sh
+index 04e71faa..436f54c9 100755
+--- a/test/TEST-43-KERNEL-INSTALL/test.sh
++++ b/test/TEST-43-KERNEL-INSTALL/test.sh
+@@ -31,8 +31,39 @@ test_run() {
+     test_marker_check
+ }
+
+-# Run dracut without an output file and check where it puts the initrd. /boot and
+-# /etc/kernel are bind mounted in a private mount namespace to not touch the host.
++# Run a command with /boot and /etc/kernel bind mounted from the given directory in
++# a private mount namespace to not touch the host.
++with_test_boot() {
++    # shellcheck disable=SC2016
++    unshare -m sh -c '
++        mount --bind "$1"/boot /boot && mount --bind "$1"/etc-kernel /etc/kernel && shift && exec "$@"
++    ' sh "$@"
++}
++
++# Check that lsinitrd and dracut-initramfs-restore find the initrd.
++# Usage: check_initrd_lookup <directory for with_test_boot> <expected initrd>
++check_initrd_lookup() {
++    local dir="$1" expected="$2" found
++    local restore="$PKGLIBDIR/dracut-initramfs-restore"
++    [ -e "$restore" ] || restore="$PKGLIBDIR/dracut-initramfs-restore.sh"
++
++    found=$(with_test_boot "$dir" lsinitrd --kver "$KVERSION" | sed -n 's/^Image: \(.*\): .*/\1/p') || :
++    if [[ $found != "$expected" ]]; then
++        echo "Error: lsinitrd found '$found' instead of $expected" >&2
++        return 1
++    fi
++
++    # only run the lookup, the rest of the script unpacks the initrd to /run/initramfs
++    sed -n '/^find_initrd_for_kernel_version() {$/,/^}$/p' "$restore" > "$dir"/lookup.sh
++    # shellcheck disable=SC2016
++    found=$(with_test_boot "$dir" sh -ec '. "$1" && find_initrd_for_kernel_version "$2"' sh "$dir"/lookup.sh "$KVERSION")
++    if [[ $found != "$expected" ]]; then
++        echo "Error: dracut-initramfs-restore found '$found' instead of $expected" >&2
++        return 1
++    fi
++}
++
++# Run dracut without an output file and check where it puts the initrd.
+ # Usage: check_entry_token <content of entry-token file> <KERNEL_INSTALL_ENTRY_TOKEN>
+ #                          <expected directory> [<dracut option>...]
+ # The array boot_dirs contains the directories to create in /boot.
+@@ -46,16 +77,19 @@ check_entry_token() {
+     mkdir -p "$dir"/etc-kernel "$dir"/boot/loader/entries "${boot_dirs[@]/#/"$dir"/boot/}"
+     printf "%s" "$token_file_content" > "$dir"/etc-kernel/entry-token
+
+-    # shellcheck disable=SC2016
+-    KERNEL_INSTALL_ENTRY_TOKEN="$token_env" unshare -m sh -c '
+-        mount --bind "$1"/boot /boot && mount --bind "$1"/etc-kernel /etc/kernel && shift && exec "$@"
+-    ' sh "$dir" "$DRACUT" --tmpdir "$TESTDIR" -m base --no-kernel --kver "$KVERSION" -f "$@"
++    KERNEL_INSTALL_ENTRY_TOKEN="$token_env" with_test_boot "$dir" \
++        "$DRACUT" --tmpdir "$TESTDIR" -m base --no-kernel --kver "$KVERSION" -f "$@"
+
+     if [[ ! -s "$dir/boot/$expected/$KVERSION/initrd" ]]; then
+         echo "Error: dracut did not create /boot/$expected/$KVERSION/initrd, found:" >&2
+         find "$dir"/boot -type f >&2
+         return 1
+     fi
++
++    # the lookup does not know the environment variable used to create the initrd
++    if [[ $expected != "$token_env" ]]; then
++        check_initrd_lookup "$dir" "/boot/$expected/$KVERSION/initrd"
++    fi
+     rm -rf "$dir"
+ }
+
+@@ -73,6 +107,8 @@ test_entry_token() (
+     done
+
+     check_entry_token $'file-token\n' "" file-token
++    # the newline at the end of the file is optional
++    check_entry_token file-token "" file-token
+     check_entry_token $'file-token\n' env-token env-token
+     # an empty entry token is ignored
+     check_entry_token "" "" Default
