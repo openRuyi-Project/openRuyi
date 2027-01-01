@@ -1,0 +1,25 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 07:40:00 +0800
+Subject: [PATCH] Keep kernel payload compression single threaded
+
+XZ multithreaded streams include extra block-size metadata. The existing
+bzImage fixture has no spare payload bytes, so this makes copy fail before
+its output-write check. Select the original single-threaded format for
+all kernel recompression instead of depending on the system default.
+
+Reference: https://tukaani.org/xz/man/xz.1.html#threads
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/pkg/boot/bzimage/bzimage.go
++++ b/pkg/boot/bzimage/bzimage.go
+@@ -427,7 +427,7 @@
+ func compress(b []byte, dictOps string) ([]byte, error) {
+ 	Debug("b is %d bytes", len(b))
+ 	// TODO: Replace this use of `exec` with a proper Go package.
+-	c := exec.Command("xz", "--check=crc32", "--x86", dictOps, "--stdout")
++	c := exec.Command("xz", "--threads=1", "--check=crc32", "--x86", dictOps, "--stdout")
+ 	stdout, err := c.StdoutPipe()
+ 	if err != nil {
+ 		return nil, err

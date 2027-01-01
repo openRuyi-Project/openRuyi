@@ -1,0 +1,21 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 2 Dec 2026 07:40:00 +0800
+Subject: [PATCH] Enable modules for the standalone cmd2pkg fixture
+
+The temporary echo program tests module conversion and has no external
+dependencies. Explicitly enable module mode even when the parent test
+suite is running in GOPATH mode.
+
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/cmds/exp/cmd2pkg/cmd2pkg_test.go
++++ b/cmds/exp/cmd2pkg/cmd2pkg_test.go
+@@ -34,6 +34,7 @@
+ 		t.Skipf("no go compiler: %v", err)
+ 	}
+ 
++	t.Setenv("GO111MODULE", "on")
+ 	dir := t.TempDir()
+ 	t.Chdir(dir)
+ 
