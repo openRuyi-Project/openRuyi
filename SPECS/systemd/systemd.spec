@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -131,6 +132,10 @@ BuildOption(conf):  -Dtty-gid=5
 BuildOption(conf):  -Dtranslations=false
 BuildOption(conf):  -Dfdisk=enabled
 BuildOption(conf):  -Dsysupdate=enabled
+%ifarch riscv64
+# Multiple Python-based ukify invocations in test-kernel-install exceed Meson's 30s default timeout on riscv64.
+BuildOption(check):  --timeout-multiplier 5
+%endif
 
 #BuildRequires:  clang
 BuildRequires:  coreutils
@@ -629,13 +634,9 @@ fi
                         systemd-hibernate-clear.service
                         systemd-hibernate-resume.service
                         systemd-hibernate.service
-                        systemd-homed-activate.service
-                        systemd-homed-firstboot.service
-                        systemd-homed.service
                         systemd-hwdb-update.service
                         systemd-hybrid-sleep.service
                         systemd-modules-load.service
-                        systemd-network-generator.service
                         systemd-oomd.service
                         systemd-oomd.socket
                         systemd-pcrextend.socket
@@ -655,7 +656,6 @@ fi
                         systemd-pcrphase-initrd.service
                         systemd-pcrphase-sysinit.service
                         systemd-pcrphase.service
-                        systemd-portabled.service
                         systemd-pstore.service
                         systemd-quotacheck-root.service
                         systemd-quotacheck@.service
@@ -693,7 +693,24 @@ systemd-hwdb update &>/dev/null
 %posttrans udev
 # Restart some services.
 # Others are either oneshot services, or sockets, and restarting them causes issues (#1378974)
-%systemd_posttrans_with_restart systemd-udevd.service systemd-oomd.service systemd-portabled.service
+%systemd_posttrans_with_restart systemd-udevd.service systemd-oomd.service
+
+%global container_services %{shrink:
+                             machines.target
+                             systemd-machined.service
+                             systemd-machined.socket
+                             systemd-portabled.service
+                             %{!?with_bootstrap:systemd-importd.service systemd-importd.socket}
+                            }
+
+%post container
+%systemd_post %container_services
+
+%preun container
+%systemd_preun %container_services
+
+%posttrans container
+%systemd_posttrans_with_restart systemd-machined.service systemd-portabled.service
 
 %global timesyncd_units %{shrink:
                           systemd-time-wait-sync.service
@@ -1034,7 +1051,6 @@ fi
 %{pkgdir}/system-generators/systemd-gpt-auto-generator
 %{pkgdir}/system-generators/systemd-hibernate-resume-generator
 %{pkgdir}/system-generators/systemd-imds-generator
-%{pkgdir}/system-generators/systemd-import-generator
 %{pkgdir}/system-generators/systemd-integritysetup-generator
 %{pkgdir}/system-generators/systemd-run-generator
 %{pkgdir}/system-generators/systemd-ssh-generator
@@ -1054,38 +1070,26 @@ fi
 %{pkgdir}/systemd-clonesetup
 %{pkgdir}/systemd-coredump
 %{pkgdir}/systemd-executor
-%{pkgdir}/systemd-export
 %{pkgdir}/systemd-factory-reset
 %{pkgdir}/systemd-fsck
 %{pkgdir}/systemd-growfs
 %{pkgdir}/systemd-hibernate-resume
-%{pkgdir}/systemd-homed
-%{pkgdir}/systemd-homework
 %{pkgdir}/systemd-hostnamed
 %{pkgdir}/systemd-imds
 %{pkgdir}/systemd-imdsd
-%{pkgdir}/systemd-import
-%{pkgdir}/systemd-import-fs
-%{pkgdir}/systemd-importd
 %{pkgdir}/systemd-integritysetup
 %{pkgdir}/systemd-journald
 %{pkgdir}/systemd-keyutil
 %{pkgdir}/systemd-localed
 %{pkgdir}/systemd-logind
-%{pkgdir}/systemd-machined
 %{pkgdir}/systemd-makefs
 %{pkgdir}/systemd-modules-load
 %{pkgdir}/systemd-mountfsd
 %{pkgdir}/systemd-mountwork
-%{pkgdir}/systemd-network-generator
-%{pkgdir}/systemd-networkd
-%{pkgdir}/systemd-networkd-wait-online
 %{pkgdir}/systemd-nsresourced
 %{pkgdir}/systemd-nsresourcework
 %{pkgdir}/systemd-oomd
-%{pkgdir}/systemd-portabled
 %{pkgdir}/systemd-pstore
-%{pkgdir}/systemd-pull
 %{pkgdir}/systemd-quotacheck
 %{pkgdir}/systemd-random-seed
 %{pkgdir}/systemd-remount-fs
@@ -1096,7 +1100,6 @@ fi
 %{pkgdir}/systemd-report-files
 %{pkgdir}/systemd-report-sign-plain
 %{pkgdir}/systemd-report-sign-tsm
-%{pkgdir}/systemd-resolved
 %{pkgdir}/systemd-rfkill
 %{pkgdir}/systemd-sbsign
 %{pkgdir}/systemd-shutdown
@@ -1132,14 +1135,11 @@ fi
 %{user_unit_dir}/basic.target
 %{user_unit_dir}/bluetooth.target
 %{user_unit_dir}/capsule@.target
-%{user_unit_dir}/dbus-org.freedesktop.import1.service
-%{user_unit_dir}/dbus-org.freedesktop.machine1.service
 %{user_unit_dir}/default.target
 %{user_unit_dir}/exit.target
 %{user_unit_dir}/graphical-session-pre.target
 %{user_unit_dir}/graphical-session.target
 %{user_unit_dir}/machine.slice
-%{user_unit_dir}/machines.target
 %{user_unit_dir}/paths.target
 %{user_unit_dir}/printer.target
 %{user_unit_dir}/session.slice
@@ -1149,8 +1149,6 @@ fi
 %{user_unit_dir}/systemd-storage-fs.socket
 %{user_unit_dir}/sockets.target
 %{user_unit_dir}/sockets.target.wants/systemd-ask-password.socket
-%{user_unit_dir}/sockets.target.wants/systemd-importd.socket
-%{user_unit_dir}/sockets.target.wants/systemd-machined.socket
 %{user_unit_dir}/sockets.target.wants/systemd-storage-fs.socket
 %{user_unit_dir}/sound.target
 %{user_unit_dir}/systemd-journalctl@.service
@@ -1159,20 +1157,15 @@ fi
 %{user_unit_dir}/systemd-ask-password.socket
 %{user_unit_dir}/systemd-ask-password@.service
 %{user_unit_dir}/systemd-exit.service
-%{user_unit_dir}/systemd-importd.service
-%{user_unit_dir}/systemd-importd.socket
-%{user_unit_dir}/systemd-machined.service
-%{user_unit_dir}/systemd-machined.socket
-%{user_unit_dir}/systemd-nspawn@.service
 %{user_unit_dir}/systemd-tmpfiles-clean.service
 %{user_unit_dir}/systemd-tmpfiles-clean.timer
 %{user_unit_dir}/systemd-tmpfiles-setup.service
-%{user_unit_dir}/systemd-vmspawn@.service
 %{user_unit_dir}/timers.target
 %{user_unit_dir}/xdg-desktop-autostart.target
 
 %exclude %{system_unit_dir}/systemd-homed*
 %exclude %{system_unit_dir}/systemd-network*
+%exclude %{system_unit_dir}/systemd-resolved*
 %{_rundir}/utmp
 %{_prefix}/lib/environment.d/99-environment.conf
 %{_sysconfdir}/ssh/ssh_config.d/20-systemd-ssh-proxy.conf
@@ -1211,9 +1204,55 @@ fi
 %exclude %{system_unit_dir}/systemd-journal-upload.service
 %endif
 %exclude %{system_unit_dir}/systemd-boot-update.service
+%exclude %{system_unit_dir}/systemd-boot-clear-sysfail.service
+%exclude %{system_unit_dir}/systemd-boot-random-seed.service
+%exclude %{system_unit_dir}/sysinit.target.wants/systemd-boot-random-seed.service
 %exclude %{system_unit_dir}/systemd-bootctl.socket
 %exclude %{system_unit_dir}/systemd-bootctl@.service
 %exclude %{system_unit_dir}/sockets.target.wants/systemd-bootctl.socket
+%exclude %{system_unit_dir}/systemd-sysupdate-notify-bootctl.socket
+%exclude %{system_unit_dir}/systemd-sysupdate-notify-bootctl@.service
+%exclude %{system_unit_dir}/systemd-repart.service
+%exclude %{system_unit_dir}/systemd-repart.socket
+%exclude %{system_unit_dir}/systemd-repart@.service
+%exclude %{system_unit_dir}/initrd-root-fs.target.wants/systemd-repart.service
+%exclude %{system_unit_dir}/sockets.target.wants/systemd-repart.socket
+%exclude %{system_unit_dir}/sysinit.target.wants/systemd-repart.service
+%exclude %{system_unit_dir}/initrd-udevadm-cleanup-db.service
+%exclude %{system_unit_dir}/systemd-hwdb-update.service
+%exclude %{system_unit_dir}/systemd-udev-load-credentials.service
+%exclude %{system_unit_dir}/systemd-udev-settle.service
+%exclude %{system_unit_dir}/systemd-udev-trigger.service
+%exclude %{system_unit_dir}/systemd-udevd-control.socket
+%exclude %{system_unit_dir}/systemd-udevd-kernel.socket
+%exclude %{system_unit_dir}/systemd-udevd-varlink.socket
+%exclude %{system_unit_dir}/systemd-udevd.service
+%exclude %{system_unit_dir}/sockets.target.wants/systemd-udevd-kernel.socket
+%exclude %{system_unit_dir}/sockets.target.wants/systemd-udevd-varlink.socket
+%exclude %{system_unit_dir}/sysinit.target.wants/systemd-hwdb-update.service
+%exclude %{system_unit_dir}/sysinit.target.wants/systemd-udev-trigger.service
+%exclude %{system_unit_dir}/sysinit.target.wants/systemd-udevd.service
+%exclude %{system_unit_dir}/systemd-loop@.service
+%exclude %{system_unit_dir}/machines.target
+%exclude %{system_unit_dir}/dbus-org.freedesktop.machine1.service
+%exclude %{system_unit_dir}/dbus-org.freedesktop.portable1.service
+%exclude %{system_unit_dir}/systemd-machined.service
+%exclude %{system_unit_dir}/systemd-machined.socket
+%exclude %{system_unit_dir}/sockets.target.wants/systemd-machined.socket
+%exclude %{system_unit_dir}/systemd-portabled.service
+%exclude %{system_unit_dir}/systemd-nspawn@.service
+%if %{without bootstrap}
+%exclude %{system_unit_dir}/dbus-org.freedesktop.import1.service
+%exclude %{system_unit_dir}/systemd-importd.service
+%exclude %{system_unit_dir}/systemd-importd.socket
+%exclude %{system_unit_dir}/sockets.target.wants/systemd-importd.socket
+%exclude %{system_unit_dir}/systemd-vmspawn@.service
+%exclude %{system_unit_dir}/systemd-cryptenroll-firstboot.service
+%exclude %{system_unit_dir}/systemd-cryptenroll.socket
+%exclude %{system_unit_dir}/systemd-cryptenroll@.service
+%exclude %{system_unit_dir}/initrd.target.wants/systemd-cryptenroll-firstboot.service
+%exclude %{system_unit_dir}/sockets.target.wants/systemd-cryptenroll.socket
+%endif
 %exclude %{system_unit_dir}/systemd-sysusers.service
 %exclude %{system_unit_dir}/sysinit.target.wants/systemd-sysusers.service
 %exclude %{system_unit_dir}/dbus-org.freedesktop.timedate1.service
@@ -1269,6 +1308,12 @@ fi
 %{pkgdir}/repart/definitions/sysext.repart.d/30-root-verity-sig.conf
 %dir %{_datadir}/polkit-1/actions
 %{_datadir}/polkit-1/actions/io.systemd.sysext.policy
+%{system_unit_dir}/systemd-repart.service
+%{system_unit_dir}/systemd-repart.socket
+%{system_unit_dir}/systemd-repart@.service
+%{system_unit_dir}/initrd-root-fs.target.wants/systemd-repart.service
+%{system_unit_dir}/sockets.target.wants/systemd-repart.socket
+%{system_unit_dir}/sysinit.target.wants/systemd-repart.service
 
 %files dissect
 %{_bindir}/mount.ddi
@@ -1276,6 +1321,7 @@ fi
 %{_bindir}/systemd-dissect
 %{_bindir}/systemd-mstack
 %{bash_completions_dir}/systemd-dissect
+%{system_unit_dir}/systemd-loop@.service
 
 %files sysusers
 %{_bindir}/systemd-sysusers
@@ -1325,8 +1371,11 @@ fi
 %{zsh_completions_dir}/_resolvectl
 %{_libdir}/libnss_resolve.so.2
 %dir %{pkgdir}
+%{pkgdir}/systemd-resolved
 %dir %{pkgdir}/system
 %{system_unit_dir}/systemd-resolved.service
+%{system_unit_dir}/systemd-resolved-monitor.socket
+%{system_unit_dir}/systemd-resolved-varlink.socket
 %ghost /etc/resolv.conf
 %endif
 
@@ -1387,6 +1436,20 @@ fi
 %{zsh_completions_dir}/_udevadm
 
 %{_datadir}/factory/etc/vconsole.conf
+%{system_unit_dir}/initrd-udevadm-cleanup-db.service
+%{system_unit_dir}/systemd-hwdb-update.service
+%{system_unit_dir}/systemd-udev-load-credentials.service
+%{system_unit_dir}/systemd-udev-settle.service
+%{system_unit_dir}/systemd-udev-trigger.service
+%{system_unit_dir}/systemd-udevd-control.socket
+%{system_unit_dir}/systemd-udevd-kernel.socket
+%{system_unit_dir}/systemd-udevd-varlink.socket
+%{system_unit_dir}/systemd-udevd.service
+%{system_unit_dir}/sockets.target.wants/systemd-udevd-kernel.socket
+%{system_unit_dir}/sockets.target.wants/systemd-udevd-varlink.socket
+%{system_unit_dir}/sysinit.target.wants/systemd-hwdb-update.service
+%{system_unit_dir}/sysinit.target.wants/systemd-udev-trigger.service
+%{system_unit_dir}/sysinit.target.wants/systemd-udevd.service
 
 %files timesyncd
 %dir %{pkgdir}
@@ -1437,8 +1500,13 @@ fi
 %{zsh_completions_dir}/_bootctl
 %{system_unit_dir}/systemd-bootctl.socket
 %{system_unit_dir}/systemd-bootctl@.service
+%{system_unit_dir}/systemd-boot-clear-sysfail.service
+%{system_unit_dir}/systemd-boot-random-seed.service
 %{system_unit_dir}/systemd-boot-update.service
 %{system_unit_dir}/sockets.target.wants/systemd-bootctl.socket
+%{system_unit_dir}/sysinit.target.wants/systemd-boot-random-seed.service
+%{system_unit_dir}/systemd-sysupdate-notify-bootctl.socket
+%{system_unit_dir}/systemd-sysupdate-notify-bootctl@.service
 
 %files container
 %ghost %dir %attr(0700,-,-) /var/lib/machines
@@ -1500,15 +1568,45 @@ fi
 %dir %{zsh_completions_dir}
 %{zsh_completions_dir}/_machinectl
 %{zsh_completions_dir}/_systemd-nspawn
+%{pkgdir}/systemd-machined
+%{pkgdir}/systemd-portabled
+%if %{without bootstrap}
+%{pkgdir}/system-generators/systemd-import-generator
+%{pkgdir}/systemd-export
+%{pkgdir}/systemd-import
+%{pkgdir}/systemd-import-fs
+%{pkgdir}/systemd-importd
+%{pkgdir}/systemd-pull
+%{system_unit_dir}/dbus-org.freedesktop.import1.service
+%{system_unit_dir}/systemd-importd.service
+%{system_unit_dir}/systemd-importd.socket
+%{system_unit_dir}/sockets.target.wants/systemd-importd.socket
+%{system_unit_dir}/systemd-vmspawn@.service
+%{user_unit_dir}/dbus-org.freedesktop.import1.service
+%{user_unit_dir}/systemd-importd.service
+%{user_unit_dir}/systemd-importd.socket
+%{user_unit_dir}/sockets.target.wants/systemd-importd.socket
+%{user_unit_dir}/systemd-vmspawn@.service
+%endif
 %{system_unit_dir}/machines.target
+%{system_unit_dir}/dbus-org.freedesktop.machine1.service
+%{system_unit_dir}/dbus-org.freedesktop.portable1.service
 %{system_unit_dir}/systemd-machined.service
+%{system_unit_dir}/systemd-machined.socket
+%{system_unit_dir}/sockets.target.wants/systemd-machined.socket
 %{system_unit_dir}/systemd-portabled.service
 %{system_unit_dir}/systemd-nspawn@.service
+%{user_unit_dir}/machines.target
+%{user_unit_dir}/dbus-org.freedesktop.machine1.service
 %{user_unit_dir}/dbus-org.freedesktop.portable1.service
 %{user_unit_dir}/portable/profile/default/service.conf
 %{user_unit_dir}/portable/profile/nonetwork/service.conf
 %{user_unit_dir}/portable/profile/strict/service.conf
 %{user_unit_dir}/portable/profile/trusted/service.conf
+%{user_unit_dir}/systemd-machined.service
+%{user_unit_dir}/systemd-machined.socket
+%{user_unit_dir}/sockets.target.wants/systemd-machined.socket
+%{user_unit_dir}/systemd-nspawn@.service
 %{user_unit_dir}/systemd-portabled.service
 
 %if %{with journal_remote}
@@ -1601,6 +1699,9 @@ fi
 %{bash_completions_dir}/networkctl
 %dir %{zsh_completions_dir}
 %{zsh_completions_dir}/_networkctl
+%{pkgdir}/systemd-network-generator
+%{pkgdir}/systemd-networkd
+%{pkgdir}/systemd-networkd-wait-online
 %{system_unit_dir}/systemd-networkd.service
 %{system_unit_dir}/systemd-networkd.socket
 %{system_unit_dir}/systemd-network-generator.service
@@ -1626,11 +1727,18 @@ fi
 %{zsh_completions_dir}/_systemd-cryptenroll
 %{_datadir}/polkit-1/actions/io.systemd.cryptenroll.policy
 %{_libdir}/cryptsetup/libcryptsetup-token-systemd-pkcs11.so
+%{system_unit_dir}/systemd-cryptenroll-firstboot.service
+%{system_unit_dir}/systemd-cryptenroll.socket
+%{system_unit_dir}/systemd-cryptenroll@.service
+%{system_unit_dir}/initrd.target.wants/systemd-cryptenroll-firstboot.service
+%{system_unit_dir}/sockets.target.wants/systemd-cryptenroll.socket
 
 %files homed
 %{_bindir}/homectl
 %{_bindir}/systemd-home-fallback-shell
 %{pkgdir}/homed.conf
+%{pkgdir}/systemd-homed
+%{pkgdir}/systemd-homework
 %config(noreplace) %{_sysconfdir}/systemd/homed.conf
 %{bash_completions_dir}/homectl
 %dir %{_datadir}/dbus-1/system-services
