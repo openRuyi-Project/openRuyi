@@ -4,30 +4,32 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname ki18n
-# Full KF6 version (e.g. 6.21.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-ki18n
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        KDE Gettext-based UI text internationalization
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            https://invent.kde.org/frameworks/ki18n
-#!RemoteAsset:  sha256:b574b381e7510cf3b14d6a16f6ed5670220f10df7f2494c21a579d20ca1d017f
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:fcf97b077d407a0bdc1158412f4a03f91fb4b823e3fe408f6d9814f5597e0fd3
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildOption(check):  -E '^(kcatalogtest|kcountrytest|kcountrysubdivisiontest|ktimezonetest)$'
 
 BuildRequires:  gettext-runtime
+BuildRequires:  glibc-locale-base
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
 BuildRequires:  python3
 BuildRequires:  cmake(Qt6Core) >= %{qt6_version}
 BuildRequires:  cmake(Qt6Qml) >= %{qt6_version}
+BuildRequires:  cmake(Qt6QuickTest) >= %{qt6_version}
 BuildRequires:  cmake(Qt6ToolsTools) >= %{qt6_version}
 BuildRequires:  cmake(Qt6Widgets) >= %{qt6_version}
 BuildRequires:  qt6-qttools
@@ -58,6 +60,8 @@ and translators can use the familiar Gettext tools and workflows.
 Development files.
 
 %check -p
+# GNU gettext ignores the test catalogs selected via LANGUAGE under C.UTF-8.
+export LC_ALL=en_US.UTF-8
 export QT_QPA_PLATFORM=offscreen
 export QT_LOGGING_TO_CONSOLE=1
 

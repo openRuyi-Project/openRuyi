@@ -4,21 +4,21 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname ktextwidgets
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-ktextwidgets
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        KDE Text editing widgets
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/ktextwidgets
-#!RemoteAsset:  sha256:7d8bf911d600bd695d2c9a9bdd0ff26e40092195aa18926adf89aef46a330e84
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:994db7c8c9bce673610fd30ffdf629d2c021f06bf3ee8d4d504c37c5801e18f8
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}

@@ -4,21 +4,21 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname kirigami
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-kirigami
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Set of QtQuick components
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/kirigami
-#!RemoteAsset:  sha256:1cb13ef3ad1885726c383bcd1a35c494db3e9c2cf87b49398ea34d63129cf6d7
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:2c92fcac6ba5361257920aa85b1395dac34b89932fffa3e471a546968d432e01
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DQT_QML_NO_CACHEGEN:BOOL=TRUE

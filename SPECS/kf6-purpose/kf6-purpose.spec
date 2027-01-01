@@ -7,21 +7,21 @@
 # Internal QML imports
 %global __requires_exclude qt6qmlimport\\((org\\.kde\\.purpose|org\\.kde\\.kdeconnect|SSO\\.OnlineAccounts).*
 
-%define qt6_version 6.8.0
+%define qt6_version 6.10.0
 
 %define rname purpose
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-purpose
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Framework to integrate services and actions in applications
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/purpose.git
-#!RemoteAsset:  sha256:607b7cb63730a97d447454b17713b73ba7d237aa033b5580e247cc753dbf35e1
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:f43b68c81cc788fc660d0722f0027ab6ae5b1f67068477730dcfc3ebb108aa51
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 # Tests disabled: all autotests need network access (http://kde.org), unavailable in OBS builds

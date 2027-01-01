@@ -4,21 +4,21 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define qt6_version 6.9.0
+%define qt6_version 6.10.0
 
 %define rname bluez-qt
-# Full KF6 version (e.g. 6.32.0)
+# Full KF6 version (e.g. 6.33.0)
 %{!?_kf6_version: %global _kf6_version %{version}}
 
 Name:           kf6-bluez-qt
-Version:        6.32.0
+Version:        6.33.0
 Release:        %autorelease
 Summary:        Async Bluez wrapper library
 License:        LGPL-2.1-or-later
 URL:            https://www.kde.org
 VCS:            git:https://invent.kde.org/frameworks/bluez-qt
-#!RemoteAsset:  sha256:53f9705366f1e142e921f3ec314d673d51341bd20d358c33ebe8fe4218d2cd6b
-Source:         https://download.kde.org/stable/frameworks/6.32/%{rname}-%{version}.tar.xz
+#!RemoteAsset:  sha256:bfe1497abd4f347924ba0804c3560d84b3397c1fbce025d7f11e12f3f2c2ca55
+Source:         https://download.kde.org/stable/frameworks/6.33/%{rname}-%{version}.tar.xz
 BuildSystem:    cmake
 
 BuildRequires:  kf6-extra-cmake-modules >= %{_kf6_version}
