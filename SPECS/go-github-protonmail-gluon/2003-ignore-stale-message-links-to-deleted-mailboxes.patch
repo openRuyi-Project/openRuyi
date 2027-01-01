@@ -1,0 +1,82 @@
+From 04e17bdefcd2fa0c55bfb0e0d5efdaf8263bf6a2 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:44:43 +0800
+Subject: [PATCH] Ignore stale message links to locally deleted mailboxes.
+
+Queued message creation and membership events can still reference a
+locally deleted mailbox before its deletion notification arrives. Filter
+only IDs in the local deletion set; continue rejecting other unknown
+mailboxes and preserve memberships in surviving mailboxes. Extend the
+queued-event regression with messages in the old and recreated mailbox.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ internal/backend/connector_updates.go | 10 +++++++++-
+ tests/create_test.go                  |  4 ++++
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/internal/backend/connector_updates.go b/internal/backend/connector_updates.go
+index 3b19c8f..aa317f8 100644
+--- a/internal/backend/connector_updates.go
++++ b/internal/backend/connector_updates.go
+@@ -247,6 +247,10 @@ func (user *user) applyMessagesCreated(ctx context.Context, update *imap.Message
+ 			}
+ 
+ 			for _, mboxID := range message.MailboxIDs {
++				// A queued creation can precede the notification for a local deletion.
++				if _, deleted := user.deletedMailboxIDs.Load(mboxID); deleted {
++					continue
++				}
+ 				v, ok := mboxInternalIDMap[mboxID]
+ 				if !ok {
+ 					internalMBoxID, err := tx.GetMailboxIDFromRemoteID(ctx, mboxID)
+@@ -370,7 +374,11 @@ func (user *user) applyMessageMailboxesUpdated(ctx context.Context, update *imap
+ 			return nil, err
+ 		}
+ 
+-		internalMBoxIDs, err := tx.MailboxTranslateRemoteIDs(ctx, update.MailboxIDs)
++		mailboxIDs := xslices.Filter(update.MailboxIDs, func(id imap.MailboxID) bool {
++			_, deleted := user.deletedMailboxIDs.Load(id)
++			return !deleted
++		})
++		internalMBoxIDs, err := tx.MailboxTranslateRemoteIDs(ctx, mailboxIDs)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/tests/create_test.go b/tests/create_test.go
+index e88e473..c80f9ff 100644
+--- a/tests/create_test.go
++++ b/tests/create_test.go
+@@ -2,6 +2,7 @@ package tests
+ 
+ import (
+ 	"fmt"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -199,11 +200,13 @@ func TestRecreateMailboxBeforeConnectorEvents(t *testing.T) {
+ 	options := defaultServerOptions(t, withConnectorBuilder(delayedMailboxConnectorBuilder{}))
+ 	runOneToOneTestClientWithAuth(t, options, func(client *client.Client, s *testSession) {
+ 		require.NoError(t, client.Create("reused"))
++		require.NoError(t, client.Append("reused", nil, time.Now(), strings.NewReader(buildRFC5322TestLiteral("From: old@example.com\r\n\r\nold"))))
+ 		old, err := client.Select("reused", true)
+ 		require.NoError(t, err)
+ 		require.NoError(t, client.Unselect())
+ 		require.NoError(t, client.Delete("reused"))
+ 		require.NoError(t, client.Create("reused"))
++		require.NoError(t, client.Append("reused", nil, time.Now(), strings.NewReader(buildRFC5322TestLiteral("From: new@example.com\r\n\r\nnew"))))
+ 		before, err := client.Select("reused", true)
+ 		require.NoError(t, err)
+ 		require.Greater(t, before.UidValidity, old.UidValidity)
+@@ -215,6 +218,7 @@ func TestRecreateMailboxBeforeConnectorEvents(t *testing.T) {
+ 		after, err := client.Select("reused", true)
+ 		require.NoError(t, err)
+ 		require.Equal(t, before.UidValidity, after.UidValidity)
++		require.Equal(t, uint32(1), after.Messages)
+ 		require.NoError(t, client.Unselect())
+ 		matchMailboxNamesClient(t, client, "", "*", []string{"INBOX", "reused"})
+ 		require.NoError(t, client.Delete("reused"))
+-- 
+2.52.0
+

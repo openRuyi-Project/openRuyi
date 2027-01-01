@@ -1,0 +1,38 @@
+From f9e9aedf97a97dffc0da623cb61ea7754b920aa8 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:16:01 +0800
+Subject: [PATCH] Use deterministic deadlines when checking timer drains.
+
+A one-nanosecond timer can legitimately fire before the nonblocking
+receive. That consumes the notification and leaves the next receive
+blocked. Check for stale notifications with a distant deadline, then
+reset to zero before waiting for the new notification.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ timer_test.go | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/timer_test.go b/timer_test.go
+index 4cd2c19..265062f 100644
+--- a/timer_test.go
++++ b/timer_test.go
+@@ -16,13 +16,13 @@ func TestTimerDrain(t *testing.T) {
+ 		assert.Fail(t, "shouldn't have received again on the the expired timer")
+ 	default:
+ 	}
+-	tr.Reset(1)
++	tr.Reset(time.Hour)
+ 	select {
+ 	case <-tr.C:
+ 		assert.Fail(t, "received too soon")
+ 	default:
+ 	}
+-	time.Sleep(1)
++	tr.Reset(0)
+ 	<-tr.C
+ 	// Stop() should return false, as it just fired.
+ 	assert.False(t, tr.Stop())
+-- 
+2.52.0
+

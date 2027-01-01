@@ -1,0 +1,43 @@
+From b8b471e686d1a61bace32f68b05cfb1f3e4e4b0a Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:02:47 +0800
+Subject: [PATCH] Log rendered messages with a constant format.
+
+Rendered log messages may contain percent signs. Pass them as data
+rather than interpreting them again as format strings.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ file/downloader.go | 2 +-
+ file/job.go        | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/file/downloader.go b/file/downloader.go
+index b1aaae8..dded173 100644
+--- a/file/downloader.go
++++ b/file/downloader.go
+@@ -95,7 +95,7 @@ func downloader(ctx context.Context, fileSys fs.FS, params DownloaderParams, opt
+ 		}
+ 
+ 		job.Type = localType
+-		job.Logger.Printf(keyvalue.New(map[string]interface{}{
++		job.Logger.Printf("%s", keyvalue.New(map[string]interface{}{
+ 			"LocalPath":  job.LocalPath,
+ 			"RemotePath": job.RemotePath,
+ 		}))
+diff --git a/file/job.go b/file/job.go
+index 5a513e6..9432817 100644
+--- a/file/job.go
++++ b/file/job.go
+@@ -308,7 +308,7 @@ func (r *Job) UpdateStatus(s status.GetStatus, file IFile, err error) {
+ 		err = nil
+ 		s = status.Canceled
+ 	}
+-	r.Logger.Printf(libLog.New(
++	r.Logger.Printf("%s", libLog.New(
+ 		file.File().Path,
+ 		map[string]interface{}{
+ 			"status": s,
+-- 
+2.52.0
+

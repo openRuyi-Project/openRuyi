@@ -1,0 +1,58 @@
+Subject: [PATCH] client: synchronize literal cancellation with command writes
+
+A server can reject APPEND immediately after the literal header is
+flushed. A nonblocking cancellation loses the response if the writer
+has not entered its receive yet. Wait for either the writer to receive
+the rejection or the command write to complete before reporting the
+tagged response. Keep cancellation local to the current command.
+
+Reference: https://github.com/emersion/go-imap/commit/00bb0063984c32414ffd9e0117a21ea8f3eefeef
+Upstream-Status: Pending
+---
+--- a/client/client.go
++++ b/client/client.go
+@@ -206,6 +206,7 @@
+ 	// (in tests, the response is sent right after our command is received, so
+ 	// sometimes the response was received before the setup of this handler)
+ 	doneHandle := make(chan handleResult, 1)
++	writeDone := make(chan struct{})
+ 	unregister := make(chan struct{})
+ 	c.registerHandler(responses.HandlerFunc(func(resp imap.Resp) error {
+ 		select {
+@@ -216,18 +217,19 @@
+ 		}
+ 
+ 		if s, ok := resp.(*imap.StatusResp); ok && s.Tag == cmd.Tag {
+-			// This is the command's status response, we're done
++			// A rejection can arrive after the literal header is flushed but
++			// before its writer starts waiting for a continuation. Deliver it
++			// or wait for this command's write to finish before reporting status.
++			select {
++			case c.continues <- false:
++			case <-writeDone:
++			}
+ 			doneHandle <- handleResult{s, nil}
+ 			// Special handling of connection upgrading.
+ 			if upgrading {
+ 				c.upgrading = false
+ 				// Wait for upgrade to finish.
+ 				c.conn.Wait()
+-			}
+-			// Cancel any pending literal write
+-			select {
+-			case c.continues <- false:
+-			default:
+ 			}
+ 			return errUnregisterHandler
+ 		}
+@@ -246,7 +248,9 @@
+ 	}))
+ 
+ 	// Send the command to the server
+-	if err := cmd.WriteTo(c.conn.Writer); err != nil {
++	err := cmd.WriteTo(c.conn.Writer)
++	close(writeDone)
++	if err != nil {
+ 		// Error while sending the command
+ 		close(unregister)
+ 

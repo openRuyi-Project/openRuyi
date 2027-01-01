@@ -1,0 +1,38 @@
+From 83264b5fff10b6a7ead12079d26c4ef5e6c61ca7 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 03:00:45 +0800
+Subject: [PATCH] Preserve the pointer API error contract when wrapping
+ responses.
+
+Use an explicit error interface, matching catchAPIError, to retain
+*APIError in the error chain. Go 1.27 vet diagnoses passing a pointer
+to an error type with a value Error receiver directly to %w, but
+dereferencing would break existing errors.As callers, including
+rclone and the attachment-response tests. Keep vet enabled and the
+existing pointer-error regression coverage intact.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ response.go | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/response.go b/response.go
+index 9568504..de42b6c 100644
+--- a/response.go
++++ b/response.go
+@@ -229,9 +229,11 @@ func parseResponse(res *resty.Response, err error) (*resty.Response, error) {
+ 
+ 	apiErr.Status = res.StatusCode()
+ 
++	// Preserve pointer-valued API errors for errors.As callers, as catchAPIError does.
++	var responseErr error = apiErr
+ 	return res, fmt.Errorf(
+ 		"%v %s %s: %w",
+-		res.StatusCode(), method, route, apiErr,
++		res.StatusCode(), method, route, responseErr,
+ 	)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

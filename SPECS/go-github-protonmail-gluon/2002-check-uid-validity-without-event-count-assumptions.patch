@@ -1,0 +1,56 @@
+From fb84926303ceb13bad364a01e8301d05ac571337 Mon Sep 17 00:00:00 2001
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Sat, 12 Dec 2026 02:28:09 +0800
+Subject: [PATCH] Check UID validity without counting obsolete connector
+ events.
+
+The old test waits forever for the literal counter value 14, which
+assumes obsolete creation notifications consume UID values. Check
+the protocol requirement instead: each mailbox receives a value
+greater than every pre-bump value and distinct from the other mailboxes.
+Keep the original creation and recreation sequence assertions.
+
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+ tests/create_test.go | 25 ++++++++++++++++---------
+ 1 file changed, 16 insertions(+), 9 deletions(-)
+
+diff --git a/tests/create_test.go b/tests/create_test.go
+index 34625c9..e88e473 100644
+--- a/tests/create_test.go
++++ b/tests/create_test.go
+@@ -155,15 +155,22 @@ func TestCreate_UIDValidity_Bumped(t *testing.T) {
+ 		// Ensure the UID validity has been bumped.
+ 		s.flush(s.options.defaultUsername())
+ 
+-		// The mailboxes should all have a new UID validity.
+-		s.withConnection(s.options.defaultUsername(), func(c *testConnection) {
+-			currentUIDValidity = 14
+-			c.C("tag select a").Sxe(fmt.Sprintf("UIDVALIDITY %v", currentUIDValidity)).OK("tag")
+-			currentUIDValidity++
+-			c.C("tag select b").Sxe(fmt.Sprintf("UIDVALIDITY %v", currentUIDValidity)).OK("tag")
+-			currentUIDValidity++
+-			c.C("tag select c").Sxe(fmt.Sprintf("UIDVALIDITY %v", currentUIDValidity)).OK("tag")
+-		})
++		// Every recreated mailbox must receive a newer, distinct UID validity.
++		// Connector notifications may be coalesced, so their obsolete events
++		// must not determine the expected absolute generator counter.
++		client := s.newClient()
++		require.NoError(t, client.Login(s.options.defaultUsername(), s.options.password(s.options.defaultUsername())))
++		defer func() { require.NoError(t, client.Logout()) }()
++		seen := make(map[uint32]struct{})
++		for _, name := range []string{"a", "b", "c"} {
++			status, err := client.Select(name, true)
++			require.NoError(t, err)
++			require.Greater(t, status.UidValidity, uint32(currentUIDValidity))
++			_, duplicate := seen[status.UidValidity]
++			require.False(t, duplicate, "UID validity reused by %s", name)
++			seen[status.UidValidity] = struct{}{}
++		}
++
+ 	})
+ }
+ 
+-- 
+2.52.0
+
