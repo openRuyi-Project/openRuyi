@@ -1,0 +1,55 @@
+Subject: [PATCH] tests: close anonymous GET responses before the next S3 case
+
+TestObjectGetAnonymous and TestMultipleObjects share an httptest client.
+The first signed PUT after the two access-denied responses intermittently
+fails with EOF or a connection reset on both amd64 and riscv64. Close
+all four response bodies and release idle connections when the anonymous
+case ends. Keep the server, request order, signatures and assertions
+unchanged. The PUT still has to succeed on its first attempt.
+
+Reference: https://github.com/minio/minio/blob/9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a/cmd/server_test.go
+Upstream-Status: Pending
+---
+--- a/cmd/server_test.go
++++ b/cmd/server_test.go
+@@ -878,6 +878,10 @@
+ 
+ // Tests get anonymous object.
+ func (s *TestSuiteCommon) TestObjectGetAnonymous(c *check) {
++	// Do not reuse connections from anonymous access checks for the
++	// next test's signed bucket creation request.
++	defer s.client.CloseIdleConnections()
++
+ 	// generate a random bucket name.
+ 	bucketName := getRandomBucketName()
+ 	buffer := bytes.NewReader([]byte("hello world"))
+@@ -889,6 +893,7 @@
+ 	// execute the make bucket http request.
+ 	response, err := s.client.Do(request)
+ 	c.Assert(err, nil)
++	defer response.Body.Close()
+ 	// assert the response http status code.
+ 	c.Assert(response.StatusCode, http.StatusOK)
+ 
+@@ -901,18 +906,21 @@
+ 	// execute the HTTP request to upload the object.
+ 	response, err = s.client.Do(request)
+ 	c.Assert(err, nil)
++	defer response.Body.Close()
+ 	// assert the HTTP response status code.
+ 	c.Assert(response.StatusCode, http.StatusOK)
+ 
+ 	// initiate anonymous HTTP request to fetch the object which does not exist. We need to return AccessDenied.
+ 	response, err = s.client.Get(getGetObjectURL(s.endPoint, bucketName, objectName+".1"))
+ 	c.Assert(err, nil)
++	defer response.Body.Close()
+ 	// assert the http response status code.
+ 	verifyError(c, response, "AccessDenied", "Access Denied.", http.StatusForbidden)
+ 
+ 	// initiate anonymous HTTP request to fetch the object which does exist. We need to return AccessDenied.
+ 	response, err = s.client.Get(getGetObjectURL(s.endPoint, bucketName, objectName))
+ 	c.Assert(err, nil)
++	defer response.Body.Close()
+ 	// assert the http response status code.
+ 	verifyError(c, response, "AccessDenied", "Access Denied.", http.StatusForbidden)
+ }
