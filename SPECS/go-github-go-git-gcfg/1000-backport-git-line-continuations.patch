@@ -1,0 +1,89 @@
+From 29f7ed26a983eaad126debe23adb5cdf1a6bb777 Mon Sep 17 00:00:00 2001
+From: Rohit Behera <126186063+r0h1tb@users.noreply.github.com>
+Date: Mon, 19 Oct 2026 17:31:54 +0530
+Subject: [PATCH] gcfg: strip continued line endings as Git does
+
+Backport the continuation fix from v2 to the unversioned module.
+The pinned snapshot retains escaped newlines in values and accepts
+multiline subsection names. Both break TestReadStringInto.
+
+Keep the v1 API and its original subsection validation. Adapt the
+scanner and existing table tests to cover LF and CRLF values. Omit the
+unrelated BOM change.
+
+Upstream-Status: Backport [https://github.com/go-git/gcfg/commit/29f7ed26a983eaad126debe23adb5cdf1a6bb777]
+Reference: https://github.com/go-git/gcfg/pull/16
+Signed-off-by: Rohit Behera <126186063+r0h1tb@users.noreply.github.com>
+---
+diff --git a/read.go b/read.go
+--- a/read.go
++++ b/read.go
+@@ -12,7 +12,7 @@
+ 	"github.com/go-git/gcfg/token"
+ )
+ 
+-var unescape = map[rune]rune{'\\': '\\', '"': '"', 'n': '\n', 't': '\t', 'b': '\b', '\n': '\n'}
++var unescape = map[rune]rune{'\\': '\\', '"': '"', 'n': '\n', 't': '\t', 'b': '\b'}
+ 
+ // no error: invalid literals should be caught by scanner
+ func unquote(s string) string {
+@@ -24,7 +24,9 @@
+ 			case ok:
+ 				u = append(u, uc)
+ 				fallthrough
+-			case !q && c == '\n':
++			case c == '\n':
++				// A backslash at the end of a line continues the value
++				// on the next one, and both are dropped, as git does.
+ 				esc = false
+ 				continue
+ 			}
+diff --git a/scanner/scanner.go b/scanner/scanner.go
+--- a/scanner/scanner.go
++++ b/scanner/scanner.go
+@@ -161,9 +161,9 @@
+ 	ch := s.ch
+ 	s.next() // always make progress
+ 	switch ch {
+-	case '\\', '"', '\n':
++	case '\\', '"':
+ 		// ok
+-	case 'n', 't', 'b':
++	case 'n', 't', 'b', '\n':
+ 		if val {
+ 			break // ok
+ 		}
+@@ -218,6 +218,10 @@
+ 		s.next()
+ 		switch {
+ 		case inQuote && ch == '\\':
++			if s.ch == '\r' {
++				hasCR = true
++				s.next()
++			}
+ 			s.scanEscape(true)
+ 		case !inQuote && ch == '\\':
+ 			if s.ch == '\r' {
+diff --git a/read_test.go b/read_test.go
+--- a/read_test.go
++++ b/read_test.go
+@@ -139,7 +139,9 @@
+ 	{"\n[sub \"A\\\t\"]\nname=value", &cSubs{}, false},
+ 	// broken line
+ 	{"[section]\nname=value \\\n value", &cBasic{Section: cBasicS1{Name: "value  value"}}, true},
+-	{"[section]\nname=\"value \\\n value\"", &cBasic{}, false},
++	{"[section]\nname=\"value \\\n value\"", &cBasic{Section: cBasicS1{Name: "value  value"}}, true},
++	{"[section]\r\nname=value \\\r\n value", &cBasic{Section: cBasicS1{Name: "value  value"}}, true},
++	{"[section]\r\nname=\"value \\\r\n value\"", &cBasic{Section: cBasicS1{Name: "value  value"}}, true},
+ }}, {"scanning:whitespace", []readtest{
+ 	{" \n[section]\nname=value", &cBasic{Section: cBasicS1{Name: "value"}}, true},
+ 	{" [section]\nname=value", &cBasic{Section: cBasicS1{Name: "value"}}, true},
+@@ -416,7 +418,7 @@
+ 		[]string{"sect1", "subsect2", "", "", "true"},
+ 		[]string{"sect2", "", "", "", "true"},
+ 		[]string{"sect3", "", "", "", "true"},
+-		[]string{"sect3", "", "foo", "!f(){ \n\techo hello; \n\t};f", "false"},
++		[]string{"sect3", "", "foo", "!f(){ \techo hello; \t};f", "false"},
+ 	}
+ 	err := ReadWithCallback(bytes.NewReader([]byte(text)), cb)
+ 	if err != nil {
