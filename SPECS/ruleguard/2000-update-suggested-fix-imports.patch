@@ -1,0 +1,22 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Date: Wed, 02 Dec 2026 10:01:01 +0800
+Subject: [PATCH] Match import cleanup in suggested fixes
+
+Current x/tools removes imports made unused by suggested fixes. The
+quickfix fixture replaces every io.WriteString call with Buffer.WriteString,
+so its expected result must no longer import io. Retain all fix assertions.
+
+Upstream-Status: Pending
+Upstream: https://github.com/golang/tools/commit/ce95316806720072658e58867f7426cee33c98b9
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+---
+--- a/analyzer/testdata/src/quickfix/rangeClause.go.golden
++++ b/analyzer/testdata/src/quickfix/rangeClause.go.golden
+@@ -2,7 +2,6 @@
+ 
+ import (
+ 	"bytes"
+-	"io"
+ )
+ 
+ func rangeRuneSlice(s string) {

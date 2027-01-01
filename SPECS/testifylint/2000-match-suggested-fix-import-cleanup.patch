@@ -1,0 +1,44 @@
+From: cl2t <yihong.or@isrc.iscas.ac.cn>
+Subject: [PATCH] tests: match unused import cleanup in suggested fixes
+
+Current x/tools removes imports made unused by suggested fixes. The three
+formatter fixtures no longer call fmt after their rewrites, so their expected
+results must no longer import fmt. Keep every diagnostic and fix assertion.
+
+Upstream: https://github.com/golang/tools/commit/ce95316806720072658e58867f7426cee33c98b9
+Upstream-Status: Pending
+Signed-off-by: cl2t <yihong.or@isrc.iscas.ac.cn>
+
+diff --git a/analyzer/testdata/src/formatter-issue170-suite/suie_only_test.go.golden b/analyzer/testdata/src/formatter-issue170-suite/suie_only_test.go.golden
+--- a/analyzer/testdata/src/formatter-issue170-suite/suie_only_test.go.golden
++++ b/analyzer/testdata/src/formatter-issue170-suite/suie_only_test.go.golden
+@@ -1,7 +1,6 @@
+ package formatterissue170
+ 
+ import (
+-	"fmt"
+ 	"testing"
+ 
+ 	"github.com/stretchr/testify/suite"
+diff --git a/analyzer/testdata/src/formatter-issue170/require_only_test.go.golden b/analyzer/testdata/src/formatter-issue170/require_only_test.go.golden
+--- a/analyzer/testdata/src/formatter-issue170/require_only_test.go.golden
++++ b/analyzer/testdata/src/formatter-issue170/require_only_test.go.golden
+@@ -1,7 +1,6 @@
+ package formatterissue170
+ 
+ import (
+-	"fmt"
+ 	"testing"
+ 
+ 	"github.com/stretchr/testify/require"
+diff --git a/analyzer/testdata/src/error-is-as-issue231/assert_collect_test.go.golden b/analyzer/testdata/src/error-is-as-issue231/assert_collect_test.go.golden
+--- a/analyzer/testdata/src/error-is-as-issue231/assert_collect_test.go.golden
++++ b/analyzer/testdata/src/error-is-as-issue231/assert_collect_test.go.golden
+@@ -1,7 +1,6 @@
+ package errorisasissue231
+ 
+ import (
+-	"fmt"
+ 	"strconv"
+ 	"testing"
+ 	"time"
