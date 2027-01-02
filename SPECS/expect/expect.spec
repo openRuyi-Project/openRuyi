@@ -15,7 +15,7 @@ Summary:        A Tool for Automating Interactive Programs
 License:        OpenRuyi-Public-Domain
 URL:            https://core.tcl-lang.org/expect/
 # VCS: TODO: Protentially cvs https://sourceforge.net/p/expect/code/
-#!RemoteAsset
+#!RemoteAsset:  sha256:49a7da83b0bdd9f46d04a04deec19c7767bb9a323e40c4781f89caf760b92c34
 Source:         https://downloads.sourceforge.net/expect/expect%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -61,6 +61,13 @@ rm -f %{buildroot}%{_bindir}/{cryptdir,decryptdir}
 rm -f %{buildroot}%{_mandir}/man1/{cryptdir,decryptdir}.1*
 rm -f %{buildroot}%{_bindir}/autopasswd
 
+# Rename mkpasswd, which conflicts with the one from whois.
+# https://bugzilla.redhat.com/show_bug.cgi?id=1649456
+mv %{buildroot}%{_bindir}/mkpasswd %{buildroot}%{_bindir}/mkpasswd-expect
+mv %{buildroot}%{_mandir}/man1/mkpasswd.1 %{buildroot}%{_mandir}/man1/mkpasswd-expect.1
+sed -i 's/mkpasswd/mkpasswd-expect/g;s/MKPASSWD/MKPASSWD-EXPECT/g' %{buildroot}%{_mandir}/man1/mkpasswd-expect.1
+sed -i 's/mkpasswd/mkpasswd-expect/g' %{buildroot}%{_bindir}/mkpasswd-expect
+
 ln -s libexpect%{version}.so %{buildroot}%{_libdir}/libexpect.so
 
 # TODO: Fix tests.
@@ -80,4 +87,4 @@ ln -s libexpect%{version}.so %{buildroot}%{_libdir}/libexpect.so
 %{_mandir}/man3/*
 
 %changelog
-%{?autochangelog}
+%autochangelog
