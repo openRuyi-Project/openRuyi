@@ -1,0 +1,25 @@
+diff -uNr a/xflate/writer_test.go b/xflate/writer_test.go
+--- a/xflate/writer_test.go
++++ b/xflate/writer_test.go
+@@ -141,8 +141,19 @@
+ 		if err := xw.Close(); err != nil {
+ 			t.Errorf("test %d (%s), unexpected error: Close() = %v", i, v.desc, err)
+ 		}
+-		if got, want, ok := testutil.BytesCompare(b.Bytes(), v.output); !ok {
+-			t.Errorf("test %d (%s), mismatching bytes:\ngot  %s\nwant %s", i, v.desc, got, want)
++		// Verify that the encoded stream also round-trips via xflate.Reader without
++		// depending on exact stdlib compress/flate bitstream output across Go versions.
++		xr, err := NewReader(bytes.NewReader(b.Bytes()), nil)
++		if err != nil {
++			t.Errorf("test %d (%s), unexpected error: NewReader() = %v", i, v.desc, err)
++		} else {
++			xbuf, err := ioutil.ReadAll(xr)
++			if err != nil {
++				t.Errorf("test %d (%s), unexpected error: xflate ReadAll() = %v", i, v.desc, err)
++			}
++			if got, want, ok := testutil.BytesCompare(xbuf, bb.Bytes()); !ok {
++				t.Errorf("test %d (%s), mismatching xflate bytes:\ngot  %s\nwant %s", i, v.desc, got, want)
++			}
+ 		}
+ 		if xw.OutputOffset != int64(b.Len()) {
+ 			t.Errorf("test %d (%s), output offset mismatch: got %d, want %d", i, v.desc, xw.OutputOffset, b.Len())
