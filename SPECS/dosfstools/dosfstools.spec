@@ -5,6 +5,8 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%bcond tests 1
+
 Name:           dosfstools
 Version:        4.2
 Release:        %autorelease
@@ -15,7 +17,9 @@ URL:            https://github.com/dosfstools/dosfstools
 Source:         https://github.com/%{name}/%{name}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 BuildSystem:    autotools
 
-Patch:          0001-Fix-vasprintf-implementation.patch
+Patch0:         0001-Fix-vasprintf-implementation.patch
+# https://github.com/dosfstools/dosfstools/commit/ae94d63c46092bf95683dd964e4c1dc5c393458e
+Patch1:         0002-fsck-fat-cluster-chain-size.patch
 
 BuildOption(conf):   --enable-compat-symlinks
 BuildOption(build):  CFLAGS="%{optflags} -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -fno-strict-aliasing"
@@ -23,10 +27,17 @@ BuildOption(build):  CFLAGS="%{optflags} -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS
 BuildRequires:  gcc
 BuildRequires:  autoconf
 BuildRequires:  automake
+%if %{with tests}
+BuildRequires:  xxd
+%endif
 
 %description
 The dosfstools package contains programs mkfs.fat, fsck.fat and fatlabel to
 create, check and label FAT family file systems.
+
+%if %{without tests}
+%check
+%endif
 
 %files
 %doc %{_docdir}/%{name}
