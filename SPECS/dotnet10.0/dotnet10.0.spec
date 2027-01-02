@@ -27,7 +27,7 @@
 %endif
 
 %global dotnet_major 10.0
-%global dotnet_minor 115
+%global dotnet_minor 116
 %global dotnet_is_latest 1
 
 # Note: upstream can produce releases with a different tag than the SDK version
@@ -39,16 +39,16 @@
 # So we don't set 'officialBuildId', as it breaks produced builds re-bootstrapping on RISC-V.
 # Triage this if you need 'officialBuildId' in the future.
 %global dotnet_sourceRepository https://github.com/dotnet/dotnet.git
-%global dotnet_sourceVersion 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7
-# %global dotnet_officialBuildId 20261029.8
+%global dotnet_sourceVersion 70751fcf866e05a69b085a8d9e233b5da81aef80
+# %global dotnet_officialBuildId 20261119.10
 
 %{!?runtime_id:%global runtime_id linux-%{runtime_arch}}
 %global dotnet_version %{dotnet_major}.%{dotnet_minor}
-%global hostfxr_version 10.0.15
-%global runtime_version 10.0.15
-%global aspnetcore_runtime_version 10.0.15
+%global hostfxr_version 10.0.16
+%global runtime_version 10.0.16
+%global aspnetcore_runtime_version 10.0.16
 %global templates_version %{aspnetcore_runtime_version}
-%global sdk_version 10.0.115
+%global sdk_version 10.0.116
 %global sdk_feature_band_version %(echo %{sdk_version} | cut -d '-' -f 1 | sed -e 's|[[:digit:]][[:digit:]]$|00|')
 
 %global use_bundled_brotli 0
@@ -88,9 +88,9 @@ Summary:        .NET %{dotnet_major} Runtime and SDK
 License:        0BSD AND Apache-2.0 AND (Apache-2.0 WITH LLVM-exception) AND APSL-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND BSL-1.0 AND bzip2-1.0.6 AND CC0-1.0 AND CC-BY-3.0 AND CC-BY-4.0 AND CC-PDDC AND CNRI-Python AND EPL-1.0 AND GPL-2.0-only AND (GPL-2.0-only WITH GCC-exception-2.0) AND GPL-2.0-or-later AND GPL-3.0-only AND ICU AND ISC AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-openRuyi-Public-Domain AND LicenseRef-ISO-8879 AND MIT AND MIT-Wu AND MS-PL AND MS-RL AND NCSA AND OFL-1.1 AND OpenSSL AND Unicode-DFS-2015 AND Unicode-DFS-2016 AND W3C-19980720 AND X11 AND Zlib
 URL:            https://dotnet.microsoft.com
 VCS:            git:https://github.com/dotnet/dotnet.git
-#!RemoteAsset:  sha256:cb7bb9a178436b397af214ccbb37476bb43ed479a9bdb76bcd269c4700177933
-Source0:        https://builds.dotnet.microsoft.com/dotnet/source-build/dotnet-source-10.0.115-servicing.26529.108.tar.gz
-#!RemoteAsset:  sha256:a73ff8d9c1ebdd96e6999f7a90b3db2e2e3a35ba4ed7e42a6ad890e85c6899d8
+#!RemoteAsset:  sha256:bca3b081fa323619f9a567e1f4152e775c370d2f3204a43846e3ee75e39d5910
+Source0:        https://github.com/dotnet/dotnet/archive/refs/tags/%{upstream_tag}.tar.gz#/dotnet-%{sdk_version}.tar.gz
+#!RemoteAsset:  sha256:4c40a030d3a614ea72c49cf9ecbfbe14f7cde582cbeb10aa870378659b07a2ea
 Source1:        https://github.com/dotnet/dotnet/releases/download/%{upstream_tag}/release.json
 
 # Fix an error caused by fortify CFLAGS with how .NET builds some assembly files
@@ -100,12 +100,22 @@ Patch1:         0001-Dont-resolve-an-apphost-for-excluded-Helix-projects.patch
 
 ExclusiveArch:  riscv64 x86_64
 
+# Use bin packages for self-bootstrapping.
+# Set bootstrap to 1 when no source-built SDK is available yet.
+%bcond bootstrap 0
+
+%if %{with bootstrap}
 BuildRequires:  aspnetcore-runtime-%{dotnet_major}-bin
 BuildRequires:  aspnetcore-targeting-pack-%{dotnet_major}-bin
+%else
+BuildRequires:  aspnetcore-runtime-%{dotnet_major}
+BuildRequires:  aspnetcore-targeting-pack-%{dotnet_major}
+%endif
 BuildRequires:  bash-completion
 BuildRequires:  clang
 BuildRequires:  cmake
 BuildRequires:  coreutils
+%if %{with bootstrap}
 BuildRequires:  dotnet-apphost-pack-%{dotnet_major}-bin
 BuildRequires:  dotnet-host-bin
 BuildRequires:  dotnet-hostfxr-%{dotnet_major}-bin
@@ -114,6 +124,16 @@ BuildRequires:  dotnet-sdk-%{dotnet_major}-bin
 BuildRequires:  dotnet-sdk-%{dotnet_major}-source-built-artifacts-bin
 BuildRequires:  dotnet-targeting-pack-%{dotnet_major}-bin
 BuildRequires:  dotnet-templates-%{dotnet_major}-bin
+%else
+BuildRequires:  dotnet-apphost-pack-%{dotnet_major}
+BuildRequires:  dotnet-host
+BuildRequires:  dotnet-hostfxr-%{dotnet_major}
+BuildRequires:  dotnet-runtime-%{dotnet_major}
+BuildRequires:  dotnet-sdk-%{dotnet_major}
+BuildRequires:  dotnet-sdk-%{dotnet_major}-source-built-artifacts
+BuildRequires:  dotnet-targeting-pack-%{dotnet_major}
+BuildRequires:  dotnet-templates-%{dotnet_major}
+%endif
 BuildRequires:  findutils
 BuildRequires:  git
 BuildRequires:  gnupg
@@ -509,25 +529,70 @@ cat >dotnet-rpm-build.sh <<EOF
 set -euo pipefail
 set -x
 
+bootstrap_sdk="\$1"
+
+# build.sh creates a fake .git directory when building from a tarball.
+rm -rf .git
+rm -rf .dotnet .packages
+rm -rf prereqs/packages/previously-source-built
 find -depth -name 'artifacts' -type d -print -exec rm -rf {} \;
 
-./build.sh \
-  --clean-while-building \
-  --with-sdk previously-built-dotnet \
-  --source-only \
-  --source-repository %{dotnet_sourceRepository} \
-  --source-version %{dotnet_sourceVersion} \
-  --os linux \
-  --rid linux-%{runtime_arch} \
-  --arch %{runtime_arch} \
-  -p:UseSystemLibs=${system_libs}
+build_args=(
+  --clean-while-building
+  --with-sdk "\$bootstrap_sdk"
+  --source-only
+  --source-repository %{dotnet_sourceRepository}
+  --source-version %{dotnet_sourceVersion}
+  --os linux
+  --rid linux-%{runtime_arch}
+  --arch %{runtime_arch}
+  "-p:UseSystemLibs=${system_libs}"
+)
+
+./build.sh "\${build_args[@]}"
 EOF
 
 chmod +x dotnet-rpm-build.sh
 
+# Stage 1: build an SDK and package archive with the packaged bootstrap SDK.
 VERBOSE=1 retry_until_success $max_attempts \
     timeout 12h \
-    ./dotnet-rpm-build.sh
+    ./dotnet-rpm-build.sh previously-built-dotnet
+
+stage1_sdk_archive=$(find artifacts/assets/Release \
+    -maxdepth 1 \
+    -name 'dotnet-sdk-%{sdk_version}*-%{runtime_id}.tar.gz' \
+    -print \
+    -quit)
+stage1_artifacts_archive=$(find artifacts/assets/Release \
+    -maxdepth 1 \
+    -name 'Private.SourceBuilt.Artifacts.*.tar.gz' \
+    -print \
+    -quit)
+
+test -n "$stage1_sdk_archive"
+test -f "$stage1_sdk_archive"
+test -n "$stage1_artifacts_archive"
+test -f "$stage1_artifacts_archive"
+
+install -dm 0755 stage1-sdk stage1-assets
+tar xf "$stage1_sdk_archive" -C stage1-sdk
+mv "$stage1_artifacts_archive" stage1-assets/
+stage1_artifacts_archive="stage1-assets/$(basename "$stage1_artifacts_archive")"
+
+test -x stage1-sdk/dotnet
+tar tzf "$stage1_artifacts_archive" PackageVersions.props >/dev/null
+test "$(stage1-sdk/dotnet --version)" = "%{sdk_version}"
+stage1-sdk/dotnet --info
+
+# Make any archive lookup use the Stage 1 results as well.
+rm -f prereqs/packages/archive/Private.SourceBuilt.Artifacts.*.tar.gz
+ln -s "$(realpath "$stage1_artifacts_archive")" prereqs/packages/archive/
+
+# Stage 2: rebuild with both the SDK and packages produced by Stage 1.
+VERBOSE=1 retry_until_success $max_attempts \
+    timeout 12h \
+    ./dotnet-rpm-build.sh stage1-sdk
 
 %install
 install -dm 0755 %{buildroot}%{_libdir}/dotnet
