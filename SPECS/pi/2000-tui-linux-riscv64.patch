@@ -1,0 +1,42 @@
+From 1c094a6c660d1740cbec8be37378478262cb063d Mon Sep 17 00:00:00 2001
+From: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+Date: Fri, 25 Dec 2026 12:26:35 +0800
+Subject: [PATCH] tui: Enable the Linux X11 clipboard helper on riscv64
+
+Allow the Linux native platform loader and its lazy-loading test to use the riscv64 prebuild directory.
+
+Signed-off-by: corestudy <xianglun.ruyi@isrc.iscas.ac.cn>
+---
+ packages/tui/src/native-platform.ts       | 2 +-
+ packages/tui/test/native-platform.test.ts | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/packages/tui/src/native-platform.ts b/packages/tui/src/native-platform.ts
+index 3a6580a..64568f1 100644
+--- a/packages/tui/src/native-platform.ts
++++ b/packages/tui/src/native-platform.ts
+@@ -27,7 +27,7 @@ const helpers = new Map<string, NativePlatformHelper | undefined>();
+ 
+ function loadNativePlatformHelper(platform: string, suffix = ""): NativePlatformHelper | undefined {
+ 	const arch = process.arch;
+-	if (arch !== "x64" && arch !== "arm64") return undefined;
++	if (arch !== "x64" && arch !== "arm64" && !(platform === "linux" && arch === "riscv64")) return undefined;
+ 	const nativePath = path.join(
+ 		"native",
+ 		platform,
+diff --git a/packages/tui/test/native-platform.test.ts b/packages/tui/test/native-platform.test.ts
+index 0fedd06..7792a09 100644
+--- a/packages/tui/test/native-platform.test.ts
++++ b/packages/tui/test/native-platform.test.ts
+@@ -55,7 +55,7 @@ test(
+ 	},
+ );
+ 
+-test("Linux loads X11 lazily and rechecks DISPLAY", { skip: !["arm64", "x64"].includes(process.arch) }, async (t) => {
++test("Linux loads X11 lazily and rechecks DISPLAY", { skip: !["arm64", "x64", "riscv64"].includes(process.arch) }, async (t) => {
+ 	const require = createRequire(import.meta.url);
+ 	const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
+ 	const display = process.env.DISPLAY;
+-- 
+2.47.3
+
