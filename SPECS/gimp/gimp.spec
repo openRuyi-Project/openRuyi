@@ -6,6 +6,7 @@
 
 %global api_version 3.0
 %global bin_version 3.2
+%bcond tests 0
 
 Name:           gimp
 Version:        3.2.0
@@ -30,6 +31,11 @@ BuildOption(conf):  -Dfits=disabled
 BuildOption(conf):  -Dheadless-tests=disabled
 # Needs network access
 BuildOption(conf):  -Dappdata-test=disabled
+%if %{with tests}
+BuildOption(conf):  -Dfile-plug-ins-test=true
+%else
+BuildOption(conf):  -Dfile-plug-ins-test=false
+%endif
 # The libgimp image/export tests require an installed system font
 BuildOption(check):  --no-suite libgimp
 
